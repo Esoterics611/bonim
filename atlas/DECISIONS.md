@@ -46,6 +46,27 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 2026-12-20 | Demo Day follows `DEMO_DAY.md` without its awards | No ranking |
 | 2026-12-20 | GitHub sign-in: each stage uses its own address as `authDomain` and has its own GitHub OAuth app. Each stage has its own GitHub App | Redirect sign-in fails in Safari and Firefox otherwise. An OAuth app has one callback address, and a GitHub App one webhook address |
 
+## Chosen in phase 1
+
+| Date | Choice | Why |
+|---|---|---|
+| 2026-12-20 | Node 24.12 or newer, in place of "Node 22.17 or newer" above. `.nvmrc` says 24 | `firebase` 13 and `@firebase/rules-unit-testing` 6 refuse to install on older Node |
+| 2026-12-20 | Java 25 or newer on every machine that runs the emulators, including CI | `firebase-tools` 16 refuses older Java. Kept on the current major rather than pinning 15 |
+| 2026-12-20 | Playwright pinned to 1.63.0 exactly | The cloud machines that build Bonim carry that browser. Move it on purpose, not by accident |
+| 2026-12-20 | `#lib` imports and local imports carry their file ending (`#lib/server/commands.ts`) | SvelteKit 3's TypeScript settings resolve `#lib/*` only that way, and plain Node can then run the same files |
+| 2026-12-20 | The owner is a custom claim, `owner: true`, set by a script, never by a form, and read from the account on every request. The cohort role says who guides | A field a form can write cannot be trusted. A claim read only from the cookie would outlive its removal by up to 14 days |
+| 2026-12-20 | Sessions are Firebase session cookies in `__session`. Every request checks the account: revoked, disabled or a uid other than letters, digits and hyphens ends the session. A session that ends this way, and every demo sign-in or sign-out, answers with `Clear-Site-Data` | Hosting passes only that cookie. A removed person is out at once, and the next person on the device does not see their kept pages |
+| 2026-12-20 | `POST /api/command` takes only JSON and a request id. Ids are remembered for 7 days in `requests/{uid}/ids/{id}`, with `expireAt` for a TTL policy on the `ids` group | A form on another site cannot send JSON without the browser asking first. Each person's ids live under their own document, so two people's never meet |
+| 2026-12-20 | A document a command writes without having read it is created, never overwritten | A clash of new ids fails loudly instead of replacing data |
+| 2026-12-20 | The laptop stage signs in through the Auth emulator (`/dev/sign-in`), and loads the demo cohort when the server starts. Both refuse to run unless `STAGE=laptop` and the emulator is present | No second sign-in path can reach staging or production |
+| 2026-12-20 | In the demo cohort the guide, Ronnie, is also the owner and made the cohort with the `createCohort` command. Members alternate English and Hebrew | One guide, as the phase asks, and both languages on show |
+| 2026-12-20 | Language: the member's own setting, then Accept-Language, then English. A visitor cannot change it yet | Hosting passes no cookie but `__session`, so a visitor's choice has nowhere to live. Phase 2 can add it to the join pages |
+| 2026-12-20 | Labels in the rail and bottom bar are 13 px, not the 12 and 12.5 px of `design/` | `DESIGN.md`: nothing under 13 px |
+| 2026-12-20 | Until the owner chooses (open 6), Hebrew uses בנייה for Build and אולם for Hall. Changing them is two lines in `src/lib/i18n/he.ts` | The design's words are the open question itself |
+| 2026-12-20 | The service worker keeps the app's files and every page opened, never `/api` or `/dev`. `Clear-Site-Data` removes them when a session starts or ends. Phase 2's real sign-in and sign-out must send it too | A page opened by one person must not show to the next on the same device. Browsers that ignore the header keep the pages: check Safari |
+| 2026-12-20 | The test server listens on 127.0.0.1 only | The laptop stage signs anyone in |
+| 2026-12-20 | Icons are drawn from `brand.ts` with the app's own font (`npm run icons`). The home-screen name follows the page's language | The name lives in one place |
+
 ## Assumed by the kit, until the owner says otherwise
 
 | # | Assumption | Change it by |

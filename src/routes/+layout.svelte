@@ -1,0 +1,52 @@
+<script lang="ts">
+	import './layout.css';
+	import type { LayoutProps } from './$types';
+	import { brand } from '#lib/config/brand.ts';
+	import { dirOf } from '#lib/i18n/index.ts';
+	import DemoBar from '#lib/app/DemoBar.svelte';
+	import Shell from '#lib/app/Shell.svelte';
+	import { t } from '#lib/app/i18n.ts';
+	import { dismiss, toasts } from '#lib/app/toast.svelte.ts';
+	import Toasts from '#lib/ui/Toasts.svelte';
+
+	let { data, children }: LayoutProps = $props();
+
+	// The server sets lang and dir in the first byte. This keeps them right
+	// when the language changes without a full page load.
+	$effect(() => {
+		document.documentElement.lang = data.locale;
+		document.documentElement.dir = dirOf(data.locale);
+	});
+</script>
+
+<svelte:head>
+	<meta name="theme-color" content={brand.themeColor} />
+	<link rel="manifest" href="/app.{data.locale}.webmanifest" />
+	<link rel="icon" href="/icons/icon-48.png" sizes="48x48" type="image/png" />
+	<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+</svelte:head>
+
+<a class="skip" href="#page">{t('app.skip')}</a>
+{#if data.demo}
+	<DemoBar people={data.demo} current={data.me?.uid ?? null} />
+{/if}
+<Shell>
+	{@render children()}
+</Shell>
+<Toasts items={toasts} closeLabel={t('app.close')} onclose={dismiss} />
+
+<style>
+	.skip {
+		position: absolute;
+		inset-inline-start: 8px;
+		inset-block-start: -100px;
+		z-index: 50;
+		background: var(--paper);
+		color: var(--ink);
+		padding: 12px 16px;
+		border-radius: var(--r-btn);
+	}
+	.skip:focus {
+		inset-block-start: 8px;
+	}
+</style>

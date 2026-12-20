@@ -1,0 +1,72 @@
+// Keeps the app's own files, and every page a person has opened, so they can be
+// read with no connection. Lessons are pages, so a lesson opened once stays readable.
+//
+// Pages are kept for the person signed in. Signing in or out answers with
+// Clear-Site-Data, which removes them (src/routes/dev/sign-in/+server.ts).
+
+import { self } from '$app/service-worker';
+import { assets, immutable } from '$app/manifest';
+import { version } from '$app/env';
+
+const SHELL = `shell-${version}`;
+const PAGES = 'pages';
+const shellFiles = new Set([...immutable, ...assets].map((f) => f.path));
+
+/** Never kept: commands, sign-in and the laptop pages change things or depend on the moment. */
+const NEVER = [/^\/api\//, /^\/dev\//];
+
+self.addEventListener('install', (event) => {
+	event.waitUntil(
+		caches
+			.open(SHELL)
+			.then((cache) => cache.addAll([...shellFiles]))
+			.then(() => self.skipWaiting())
+	);
+});
+
+self.addEventListener('activate', (event) => {
+	event.waitUntil(
+		caches
+			.keys()
+			.then((keys) => Promise.all(keys.filter((k) => k !== SHELL && k !== PAGES).map((k) => caches.delete(k))))
+			.then(() => self.clients.claim())
+	);
+});
+
+self.addEventListener('fetch', (event) => {
+	const request = event.request;
+	const url = new URL(request.url);
+	if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+	if (NEVER.some((re) => re.test(url.pathname))) return;
+
+	if (shellFiles.has(url.pathname)) {
+		event.respondWith(caches.match(request).then((hit) => hit ?? fetch(request)));
+		return;
+	}
+
+	const isPage = request.mode === 'navigate' || url.pathname.endsWith('/__data.json');
+	if (isPage) event.respondWith(networkThenKept(request));
+});
+
+/** Ask the network; keep a good answer; with no network, give the kept one. */
+async function networkThenKept(request: Request): Promise<Response> {
+	const cache = await caches.open(PAGES);
+	try {
+		const response = await fetch(request);
+		if (response.ok && response.type === 'basic' && !response.redirected) {
+			await cache.put(request, response.clone());
+		}
+		return response;
+	} catch {
+		const kept = (await cache.match(request)) ?? (await cache.match(request, { ignoreSearch: true }));
+		return kept ?? offline();
+	}
+}
+
+function offline(): Response {
+	const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Offline</title><body style="font:17px/1.5 system-ui,sans-serif;padding:24px;max-width:36rem">
+<p>You are offline. Pages you opened before still work.</p>
+<p lang="he" dir="rtl">אין חיבור. דפים שכבר נפתחו עדיין עובדים.</p></body></html>`;
+	return new Response(html, { status: 503, headers: { 'content-type': 'text/html; charset=utf-8' } });
+}

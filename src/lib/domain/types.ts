@@ -1,5 +1,4 @@
-// Domain types. Phase 1 moves this file to src/lib/domain/types.ts.
-// Times are ISO strings. Ids are passed in. Nothing here imports anything.
+// Domain types. Times are ISO strings. Ids are passed in. Nothing here imports anything.
 
 export type Locale = 'en' | 'he';
 export type Role = 'owner' | 'guide' | 'member';
@@ -79,6 +78,23 @@ export interface GuideNote {
 export interface PausePeriod {
   from: string;
   to?: string;
+}
+
+/** courses/{id}. Written only by the publish script. */
+export interface Course {
+  id: string;
+  title: Record<Locale, string>;
+  weeks: number;
+  lessons: CourseLesson[];
+}
+
+/** A lesson as the course lists it, before its page is published. */
+export interface CourseLesson {
+  id?: string;
+  n: number;
+  week: number;
+  title: string;
+  ship: string;
 }
 
 /** A pair for two weeks. cohorts/{id}/pairs/{pairId} */

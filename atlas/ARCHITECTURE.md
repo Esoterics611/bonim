@@ -2,9 +2,9 @@
 
 ## Stack
 
-Current stable majors, checked 2026-12-20: SvelteKit 3, Svelte 5, Vite 8, `adapter-node` 6, Vitest 5, Playwright 1.6x, `firebase` 13, `firebase-admin` 14, `firebase-tools` 16, TypeScript 6 or 7.1 and later, Node 22.17 or newer.
+Current stable majors, checked 2026-12-20: SvelteKit 3, Svelte 5, Vite 8, `adapter-node` 6, Vitest 5, Playwright 1.6x, `firebase` 13, `firebase-admin` 14, `firebase-tools` 16, TypeScript 6 or 7.1 and later, Node 24.12 or newer (for `firebase` 13), and Java 25 or newer for the emulators (for `firebase-tools` 16).
 
-Chayolei and Vanguard are on SvelteKit 2. When copying from them: `$lib` becomes the `#lib` subpath import, `$env/*` becomes `$app/env/*`, `$app/stores` becomes `$app/state`, and project settings move from `svelte.config.js` into the `sveltekit()` plugin in `vite.config.ts`. See [Migrating to SvelteKit 3](https://svelte.dev/docs/kit/migrating-to-sveltekit-3).
+Chayolei and Vanguard are on SvelteKit 2. When copying from them: `$lib` becomes the `#lib` subpath import, written with the file ending (`#lib/server/commands.ts`), `$env/*` becomes `$app/env/*`, `$app/stores` becomes `$app/state`, and project settings move from `svelte.config.js` into the `sveltekit()` plugin in `vite.config.ts`. See [Migrating to SvelteKit 3](https://svelte.dev/docs/kit/migrating-to-sveltekit-3).
 
 | Part | Choice | Why |
 |---|---|---|

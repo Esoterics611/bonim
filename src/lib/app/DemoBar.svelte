@@ -1,0 +1,81 @@
+<!--
+	Laptop stage only: sign in as one of the made-up people. Works without script.
+-->
+<script lang="ts">
+	import { page } from '$app/state';
+	import { t } from './i18n.ts';
+
+	type Person = { uid: string; name: string; role: 'owner' | 'member'; crew?: string };
+	let { people, current }: { people: Person[]; current: string | null } = $props();
+
+	const label = (p: Person) =>
+		`${p.name}, ${p.role === 'owner' ? t('role.guide') : t('demo.crew', { name: p.crew ?? '' })}`;
+</script>
+
+<aside class="demo" aria-label={t('demo.label')}>
+	<span class="badge">{t('demo.badge')}</span>
+	<form method="POST" action="/dev/sign-in" class="who">
+		<input type="hidden" name="back" value={page.url.pathname} />
+		<label for="demo-person">{t('demo.who')}</label>
+		<select
+			id="demo-person"
+			name="uid"
+			onchange={(e) => e.currentTarget.form?.requestSubmit()}
+		>
+			<option value="" selected={!current}>{t('demo.nobody')}</option>
+			{#each people as p (p.uid)}
+				<option value={p.uid} selected={p.uid === current}>{label(p)}</option>
+			{/each}
+		</select>
+		<noscript><button type="submit">{t('demo.switch')}</button></noscript>
+	</form>
+</aside>
+
+<style>
+	.demo {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 4px 12px;
+		background: var(--ink);
+		color: var(--paper);
+		font-size: 13px;
+		position: relative;
+		z-index: 20;
+	}
+	.badge {
+		flex: none;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		border: 1.5px solid currentColor;
+		border-radius: 4px;
+		padding: 0 6px;
+	}
+	.who {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		min-width: 0;
+		flex: 1;
+	}
+	label {
+		flex: none;
+	}
+	select {
+		min-height: var(--tap);
+		min-width: 0;
+		flex: 1;
+		max-width: 22rem;
+		font: inherit;
+		color: var(--ink);
+		background: var(--paper);
+		border: 0;
+		border-radius: 6px;
+		padding-inline: 8px;
+	}
+	button {
+		min-height: var(--tap);
+		font: inherit;
+	}
+</style>

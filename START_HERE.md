@@ -19,6 +19,27 @@ You will paste one line per phase into Claude Code. Everything else is already i
 7. Make **two GitHub OAuth apps** (GitHub, Settings, Developer settings, OAuth Apps), one per project. Callback: `https://<project-id>.web.app/__/auth/handler`. Put each one's client ID and secret into its project's GitHub sign-in method.
 8. Create a free GitHub organization for members' repos. Crew repos there are public.
 
+## Run it on your laptop
+
+From phase 1 on. You need Node 24.12 or newer and Java 25 or newer; `bash scripts/doctor.sh` checks both.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Open the address it prints (usually `http://localhost:5173`). The black bar marked **Demo** signs you in as one of 13 made-up people: Ronnie the guide, and 12 members in crews Aleph, Bet and Gimel. Nothing reaches the internet: sign-in, data and files run in the Firebase emulators on your computer, and they are empty again the next time you start.
+
+| Command | What it does |
+|---|---|
+| `npm run check` | Types and Svelte |
+| `npm test` | Unit tests, then the access rules and the command runner on the emulators |
+| `npm run e2e` | The screens on a phone and a computer, in English and Hebrew |
+| `npm run icons` | Draws the home-screen icons again, after the name changes |
+
 ## The prompts
 
 Open Claude Code in this folder. Use a fresh session for each phase. Paste the line, read the plan it shows you, then let it build.

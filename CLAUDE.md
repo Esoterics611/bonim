@@ -16,7 +16,7 @@ An online network based on knowledge, skills, community and building. Members wo
 |---|---|
 | What it is and why | `atlas/PRODUCT.md` |
 | How it looks and speaks | `atlas/DESIGN.md`, `design/*.png`, `design/*.html` |
-| How it is built | `atlas/ARCHITECTURE.md`, `atlas/types.ts` |
+| How it is built | `atlas/ARCHITECTURE.md`, `src/lib/domain/types.ts` |
 | Video and recording | `atlas/LIVE_SESSION.md` |
 | Points, levels, scores | `atlas/POINTS_AND_SCORES.md` |
 | What to borrow from older repos | `atlas/REUSE.md` |

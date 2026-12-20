@@ -1,0 +1,29 @@
+import { fail } from '@sveltejs/kit';
+import type { Actions, PageServerLoad } from './$types';
+import { parseCommand } from '#lib/domain/commands.ts';
+import { Refused } from '#lib/domain/types.ts';
+import { translate } from '#lib/i18n/index.ts';
+import { newId, REQUEST_ID, runCommand } from '#lib/server/commands.ts';
+import { db } from '#lib/server/firebase.ts';
+
+export const load: PageServerLoad = () => ({
+	// A new id each time the form is drawn: sending the same form twice changes nothing twice.
+	requestId: newId()
+});
+
+export const actions: Actions = {
+	language: async ({ request, locals }) => {
+		if (!locals.actor) return fail(401, { error: translate(locals.locale, 'refused.signIn') });
+		const form = await request.formData();
+		const requestId = String(form.get('requestId') ?? '');
+		if (!REQUEST_ID.test(requestId)) return fail(400, { error: translate(locals.locale, 'refused.badInput') });
+		try {
+			const command = parseCommand({ type: 'setLocale', locale: form.get('locale') });
+			await runCommand(db, locals.actor, requestId, command);
+			return { saved: true };
+		} catch (e) {
+			if (e instanceof Refused) return fail(400, { error: translate(locals.locale, e.key, e.vars) });
+			throw e;
+		}
+	}
+};
