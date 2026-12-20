@@ -79,6 +79,8 @@ export interface Cohort {
   youngest?: number;
   /** under18 only. Local time, e.g. "16:00" to "21:30". */
   hallHours?: { from: string; to: string };
+  /** Lessons the guide opened before their day, as `${courseId}/${lessonId}`. */
+  opened?: string[];
 }
 
 export interface Crew {
@@ -182,20 +184,74 @@ export interface Block {
   src?: string;
 }
 
-/** cohorts/{id}/questions/{id} */
+/** cohorts/{id}/questions/{id}. A question on one block of a lesson. */
 export interface Question {
   id: string;
+  courseId: string;
   lessonId: string;
   blockId: string;
   authorId: string;
+  authorName: string;
   body: string;
-  answers: { id: string; authorId: string; body: string; at: string }[];
+  /** A picture sent with it: cohorts/{id}/pictures/{picture}.jpg, location data removed. */
+  picture?: string;
+  answers: Answer[];
   resolved: boolean;
   /** Guide keeps it for the next cohort and for print. */
   kept: boolean;
-  /** The member agreed to be named in print. */
+  /** The member agreed to be named in print and to later cohorts. */
   nameInPrint: boolean;
   at: string;
+}
+
+export interface Answer {
+  id: string;
+  authorId: string;
+  authorName: string;
+  /** Whether a guide wrote it: shown in yellow. */
+  guide: boolean;
+  body: string;
+  at: string;
+}
+
+/**
+ * courses/{courseId}/kept/{cohortId}_{questionId}. A question a guide kept, as later
+ * cohorts see it. The asker's name only if they chose it; answers without names.
+ */
+export interface KeptQuestion {
+  id: string;
+  cohortId: string;
+  cohortName: string;
+  lessonId: string;
+  blockId: string;
+  body: string;
+  authorName?: string;
+  answers: { guide: boolean; body: string }[];
+  at: string;
+}
+
+/**
+ * cohorts/{id}/pageNotes/{id}. A guide's note written on the page. It belongs to the
+ * cohort until the guide moves it into the lesson file.
+ */
+export interface PageNote {
+  id: string;
+  courseId: string;
+  lessonId: string;
+  blockId: string;
+  authorId: string;
+  authorName: string;
+  body: string;
+  at: string;
+}
+
+/** cohorts/{id}/reading/{uid}. Where a member is in each lesson, and what they finished. */
+export interface Reading {
+  userId: string;
+  /** By `${courseId}/${lessonId}`: the block they were reading. */
+  place: Record<string, string>;
+  /** By `${courseId}/${lessonId}`: when they reached the end. */
+  done: Record<string, string>;
 }
 
 /** cohorts/{id}/live/{id} */

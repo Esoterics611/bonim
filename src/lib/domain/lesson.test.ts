@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { parse as parseYaml } from 'yaml';
 import { compareLocales, parseLesson, planPublish, type ParseOptions } from './lesson.ts';
 import type { Lesson } from './types.ts';
 
@@ -26,7 +27,7 @@ function source(body: string, front: Record<string, string> = {}): string {
 
 const SHIP = '::: ship {#ship}\nOne pull request.\n:::\n\n::: explain\n- Why this branch?\n:::\n';
 const OK = `${words(400)} {#promise}\n\n${SHIP}`;
-const opts: ParseOptions = { imageExists: () => true };
+const opts: ParseOptions = { imageExists: () => true, parseYaml };
 
 function errors(src: string, o: ParseOptions = opts) {
 	const r = parseLesson(src, o);
@@ -67,7 +68,8 @@ describe('parseLesson refuses a broken file and says the line', () => {
 
 	it('a missing picture', () => {
 		const e = errors(source(`${words(400)} {#promise}\n\n![A terminal with one line](img/term.png) {#term}\n\n${SHIP}`), {
-			imageExists: () => false
+			imageExists: () => false,
+			parseYaml
 		});
 		expect(e).toEqual([{ line: 15, message: 'The picture img/term.png is not in lessons/img/.' }]);
 	});

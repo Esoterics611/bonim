@@ -1,12 +1,13 @@
 // The lesson format (courses/FORMAT.md) read into a Lesson. Pure: the caller says which
 // pictures exist. Lesson files are treated as untrusted: a short list of tags, no scripts,
 // links only to the web, mail or this site.
-import { parse as parseYaml } from 'yaml';
 import type { Block, Lesson, Locale } from './types.ts';
 
 export interface ParseOptions {
 	/** Whether a picture path such as img/fork.png exists in lessons/img/. */
 	imageExists: (src: string) => boolean;
+	/** The front matter is YAML. The caller brings the parser, so the domain imports nothing. */
+	parseYaml: (text: string) => unknown;
 }
 
 export interface LessonError {
@@ -41,7 +42,7 @@ export function parseLesson(source: string, opts: ParseOptions): ParseResult {
 	};
 	let fm: Record<string, unknown>;
 	try {
-		fm = (parseYaml(fmLines.join('\n')) ?? {}) as Record<string, unknown>;
+		fm = (opts.parseYaml(fmLines.join('\n')) ?? {}) as Record<string, unknown>;
 	} catch (e) {
 		return { ok: false, errors: [{ line: 1, message: `The front matter is not valid YAML: ${(e as Error).message}` }] };
 	}

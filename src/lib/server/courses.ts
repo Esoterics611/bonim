@@ -53,7 +53,7 @@ export function readCourseDir(id: string, root = 'courses'): ReadCourse {
 
 	for (const name of files) {
 		const file = join(lessonDir, name);
-		const result = parseLesson(readFileSync(file, 'utf8'), { imageExists });
+		const result = parseLesson(readFileSync(file, 'utf8'), { imageExists, parseYaml: parse });
 		if (!result.ok) {
 			problems.push(...result.errors.map((e) => ({ file, ...e })));
 			continue;
