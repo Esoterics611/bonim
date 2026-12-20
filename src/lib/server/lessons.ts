@@ -1,0 +1,110 @@
+// Reading lessons for a member: which cohorts they read with, whether a lesson is open to
+// them, and everything the page shows. Lessons are never read by the browser from
+// Firestore; this is the only way in, and it checks the reader every time.
+
+import type { Firestore } from 'firebase-admin/firestore';
+import type { Actor } from '#lib/domain/commands.ts';
+import { isGuide, isLessonOpen, lessonKey, lessonOpensOn } from '#lib/domain/page.ts';
+import type { Cohort, Course, KeptQuestion, Lesson, Locale, Member, PageNote, Question, Reading, User } from '#lib/domain/types.ts';
+import { renderBlock } from './render.ts';
+import type { LessonNote, PageData } from '#lib/app/lesson/types.ts';
+
+export type { LessonNote, PageData };
+
+export interface Seat {
+	cohort: Cohort;
+	me: Member | null;
+	guide: boolean;
+}
+
+/** The cohorts this person reads with: active membership, or the owner. */
+export async function seatsOf(db: Firestore, actor: Actor | null, user: User | null): Promise<Seat[]> {
+	if (!actor || !user) return [];
+	const seats: Seat[] = [];
+	for (const id of user.cohortIds ?? []) {
+		const [c, m] = await db.getAll(db.doc(`cohorts/${id}`), db.doc(`cohorts/${id}/members/${actor.uid}`));
+		const cohort = c.data() as Cohort | undefined;
+		const me = (m.data() as Member | undefined) ?? null;
+		if (!cohort || !(me?.active || actor.owner)) continue;
+		seats.push({ cohort, me, guide: isGuide(me, actor) });
+	}
+	return seats;
+}
+
+/** The seat for a course: the cohort asked for, or the first that takes it. */
+export function seatFor(seats: Seat[], courseId: string, cohortId?: string | null): Seat | null {
+	const taking = seats.filter((s) => s.cohort.courseIds.includes(courseId));
+	return taking.find((s) => s.cohort.id === cohortId) ?? taking[0] ?? null;
+}
+
+/** A lesson in the reader's language, or in English when it is not written yet. */
+export async function readLesson(db: Firestore, courseId: string, lessonId: string, locale: Locale): Promise<{ lesson: Lesson; fallback: boolean } | null> {
+	const own = (await db.doc(`courses/${courseId}/lessons/${lessonId}_${locale}`).get()).data() as Lesson | undefined;
+	if (own) return { lesson: own, fallback: false };
+	if (locale === 'en') return null;
+	const en = (await db.doc(`courses/${courseId}/lessons/${lessonId}_en`).get()).data() as Lesson | undefined;
+	return en ? { lesson: en, fallback: true } : null;
+}
+
+/** Everything the lesson page shows, or null when this person may not see it. */
+export async function lessonPage(
+	db: Firestore,
+	seat: Seat,
+	course: Course,
+	lessonId: string,
+	locale: Locale,
+	now: string
+): Promise<PageData | null> {
+	const found = await readLesson(db, course.id, lessonId, locale);
+	if (!found) return null;
+	const { lesson, fallback } = found;
+	const { cohort, guide } = seat;
+	const open = isLessonOpen(cohort, course.id, lesson, now);
+	const base = {
+		cohort: { id: cohort.id, name: cohort.name },
+		course: { id: course.id, title: course.title[locale] ?? course.title.en },
+		guide,
+		lesson: { id: lesson.id, n: lesson.n, week: lesson.week, title: lesson.title, minutes: lesson.minutes, version: lesson.version, home: lesson.home, explain: lesson.explain },
+		fallback,
+		opensOn: lessonOpensOn(cohort, lesson.week),
+		open
+	};
+	// Closed to a member: the title and the date, nothing of the text.
+	if (!open && !guide) return { ...base, blocks: [], notes: [], questions: [], kept: [], place: null };
+
+	const [questions, pageNotes, kept, reading] = await Promise.all([
+		db.collection(`cohorts/${cohort.id}/questions`).where('lessonId', '==', lesson.id).get(),
+		db.collection(`cohorts/${cohort.id}/pageNotes`).where('lessonId', '==', lesson.id).get(),
+		db.collection(`courses/${course.id}/kept`).where('lessonId', '==', lesson.id).get(),
+		seat.me ? db.doc(`cohorts/${cohort.id}/reading/${seat.me.userId}`).get() : null
+	]);
+
+	const notes: LessonNote[] = lesson.blocks
+		.filter((b) => b.kind === 'guide')
+		.map((b) => ({ id: b.id, blockId: b.on!, body: b.md }));
+	for (const d of pageNotes.docs) {
+		const n = d.data() as PageNote;
+		if (n.courseId !== course.id) continue;
+		notes.push(pageNoteView(n, guide));
+	}
+
+	return {
+		...base,
+		blocks: lesson.blocks.filter((b) => b.kind !== 'guide').map((b) => ({ id: b.id, kind: b.kind, html: renderBlock(b, course.id) })),
+		notes,
+		questions: questions.docs
+			.map((d) => d.data() as Question)
+			.filter((q) => q.courseId === course.id)
+			.sort((a, b) => a.at.localeCompare(b.at)),
+		kept: kept.docs
+			.map((d) => d.data() as KeptQuestion)
+			.filter((k) => k.cohortId !== cohort.id)
+			.sort((a, b) => a.at.localeCompare(b.at)),
+		place: ((reading?.data() as Reading | undefined)?.place ?? {})[lessonKey(course.id, lesson.id)] ?? null
+	};
+}
+
+/** Notes written on the page, for live updates. */
+export function pageNoteView(n: PageNote, guide: boolean): LessonNote {
+	return { id: n.id, blockId: n.blockId, body: n.body, authorName: n.authorName, page: true, ...(guide ? { md: `::: guide {on=${n.blockId}}\n${n.body}\n:::` } : {}) };
+}

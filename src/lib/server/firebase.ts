@@ -5,6 +5,7 @@
 import { getApps, initializeApp, type App } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
+import { getStorage } from 'firebase-admin/storage';
 import { FIREBASE_PROJECT_ID } from '$app/env/private';
 
 const app: App = getApps()[0] ?? initializeApp({ projectId: FIREBASE_PROJECT_ID });
@@ -18,3 +19,7 @@ if (!g.__bonimDb) {
 
 export const db: Firestore = g.__bonimDb;
 export const auth = getAuth(app);
+
+/** Where files go. Pictures with questions now; recordings later. Needs Blaze outside the laptop. */
+export const bucket = () =>
+	getStorage(app).bucket(process.env.FIREBASE_STORAGE_BUCKET || `${FIREBASE_PROJECT_ID}.firebasestorage.app`);

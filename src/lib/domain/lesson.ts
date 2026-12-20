@@ -228,7 +228,7 @@ export function parseLesson(source: string, opts: ParseOptions): ParseResult {
 			ship: ship!.md,
 			explain: explain!.items,
 			home,
-			blocks: blocks.map(({ line: _, ...b }) => Object.fromEntries(Object.entries(b).filter(([, v]) => v !== undefined)) as Block)
+			blocks: blocks.map(({ line: _, ...b }) => Object.fromEntries(Object.entries(b).filter(([, v]) => v !== undefined)) as unknown as Block)
 		}
 	};
 }

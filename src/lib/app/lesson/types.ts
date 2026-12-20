@@ -1,0 +1,34 @@
+// What the lesson page receives from the server. Shared by the server and the page.
+import type { KeptQuestion, Lesson, Question } from '#lib/domain/types.ts';
+
+export interface PageBlock {
+	id: string;
+	kind: Lesson['blocks'][number]['kind'];
+	html: string;
+}
+
+export interface LessonNote {
+	id: string;
+	blockId: string;
+	body: string;
+	/** Notes written on this cohort's page. Lesson notes have no author. */
+	authorName?: string;
+	page?: boolean;
+	/** The same note as Markdown for the lesson file. Guides only. */
+	md?: string;
+}
+
+export interface PageData {
+	cohort: { id: string; name: string };
+	course: { id: string; title: string };
+	guide: boolean;
+	lesson: Pick<Lesson, 'id' | 'n' | 'week' | 'title' | 'minutes' | 'version' | 'home' | 'explain'>;
+	fallback: boolean;
+	opensOn: string;
+	open: boolean;
+	blocks: PageBlock[];
+	notes: LessonNote[];
+	questions: Question[];
+	kept: KeptQuestion[];
+	place: string | null;
+}

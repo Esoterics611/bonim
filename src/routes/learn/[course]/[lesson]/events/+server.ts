@@ -1,0 +1,76 @@
+// New questions and notes for one lesson page, as they happen, without reloading.
+// Server-sent events from the server's own Firestore listeners: the browser never reads
+// Firestore here, so the rules stay closed and the reader is checked like the page.
+//
+//   event: page   data: { questions, notes }   the whole set each time; it is small
+
+import { error } from '@sveltejs/kit';
+import type { RequestHandler } from './$types';
+import { isLessonOpen } from '#lib/domain/page.ts';
+import type { Course, PageNote, Question } from '#lib/domain/types.ts';
+import { db } from '#lib/server/firebase.ts';
+import { pageNoteView, readLesson, seatFor, seatsOf } from '#lib/server/lessons.ts';
+
+export const GET: RequestHandler = async ({ params, url, locals, request }) => {
+	if (!locals.actor) error(401, { message: 'Sign in first.' });
+	const seat = seatFor(await seatsOf(db, locals.actor, locals.user), params.course, url.searchParams.get('cohort'));
+	const course = seat && ((await db.doc(`courses/${params.course}`).get()).data() as Course | undefined);
+	const found = course && (await readLesson(db, course.id, params.lesson, 'en'));
+	if (!seat || !course || !found) error(404, { message: 'Not found.' });
+	if (!seat.guide && !isLessonOpen(seat.cohort, course.id, found.lesson, new Date().toISOString())) error(404, { message: 'Not found.' });
+
+	const cohortId = seat.cohort.id;
+	const lessonId = found.lesson.id;
+	let questions: Question[] | null = null;
+	let notes: PageNote[] | null = null;
+	const stops: (() => void)[] = [];
+
+	const stream = new ReadableStream<string>({
+		start(controller) {
+			const push = (chunk: string) => {
+				try {
+					controller.enqueue(chunk);
+				} catch {
+					stops.forEach((s) => s());
+				}
+			};
+			const send = () => {
+				if (!questions || !notes) return;
+				const data = {
+					questions: questions.filter((q) => q.courseId === course.id).sort((a, b) => a.at.localeCompare(b.at)),
+					notes: notes.filter((n) => n.courseId === course.id).map((n) => pageNoteView(n, seat.guide))
+				};
+				push(`event: page\ndata: ${JSON.stringify(data)}\n\n`);
+			};
+			const fail = () => controller.close();
+			stops.push(
+				db
+					.collection(`cohorts/${cohortId}/questions`)
+					.where('lessonId', '==', lessonId)
+					.onSnapshot((s) => ((questions = s.docs.map((d) => d.data() as Question)), send()), fail),
+				db
+					.collection(`cohorts/${cohortId}/pageNotes`)
+					.where('lessonId', '==', lessonId)
+					.onSnapshot((s) => ((notes = s.docs.map((d) => d.data() as PageNote)), send()), fail)
+			);
+			// A comment every 25 seconds keeps proxies from closing a quiet connection.
+			const beat = setInterval(() => push(': beat\n\n'), 25_000);
+			stops.push(() => clearInterval(beat));
+			request.signal.addEventListener('abort', () => {
+				stops.forEach((s) => s());
+				try {
+					controller.close();
+				} catch {
+					/* already closed */
+				}
+			});
+		},
+		cancel() {
+			stops.forEach((s) => s());
+		}
+	});
+
+	return new Response(stream.pipeThrough(new TextEncoderStream()), {
+		headers: { 'content-type': 'text/event-stream', 'cache-control': 'no-cache, no-transform', 'x-accel-buffering': 'no' }
+	});
+};

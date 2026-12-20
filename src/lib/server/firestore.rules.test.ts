@@ -127,3 +127,24 @@ describe('the owner claim', () => {
 		await assertFails(getDoc(doc(db, `requests/${NOAM}/ids/abc12345`)));
 	});
 });
+
+describe('phase 3: the page', () => {
+	it('lessons, questions, notes, kept questions and reading places are read only through the server', async () => {
+		for (const db of [as(NOAM), as(null)]) {
+			await assertFails(getDoc(doc(db, 'courses/chochmat-hatzeruf/lessons/the-231-gates_en')));
+			await assertFails(getDocs(collection(db, 'courses/chochmat-hatzeruf/lessons')));
+			await assertFails(getDocs(collection(db, 'courses/chochmat-hatzeruf/kept')));
+			await assertFails(getDocs(collection(db, 'cohorts/c1/questions')));
+			await assertFails(getDocs(collection(db, 'cohorts/c1/pageNotes')));
+			await assertFails(getDoc(doc(db, `cohorts/c1/reading/${NOAM}`)));
+		}
+	});
+
+	it('a member cannot write a question, answer or note straight into the database', async () => {
+		const db = as(NOAM);
+		await assertFails(setDoc(doc(db, 'cohorts/c1/questions/q1'), { id: 'q1', authorId: NOAM, body: 'Hi' }));
+		await assertFails(setDoc(doc(db, 'cohorts/c1/pageNotes/n1'), { id: 'n1', body: 'Note' }));
+		await assertFails(setDoc(doc(db, 'courses/chochmat-hatzeruf/kept/c1_q1'), { id: 'c1_q1' }));
+		await assertFails(setDoc(doc(db, `cohorts/c1/reading/${NOAM}`), { userId: NOAM, place: {}, done: {} }));
+	});
+});
