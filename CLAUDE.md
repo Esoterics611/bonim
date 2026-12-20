@@ -10,6 +10,12 @@ An online network based on knowledge, skills, community and building. Members wo
 - Anything in `atlas/SCOPE.md` under "Not now" stays out, even if it looks easy. Suggest it in one line and move on.
 - At a gate, stop. The owner teaches a real lesson before the next phase starts.
 
+## Focus (from the owner, 2026-12-20)
+
+- Put the effort into the site and how it feels to use: the lesson page, video, chat.
+- Follow the designs in `design/` closely. They are the target, not a suggestion.
+- Stay true to the phase spec. Do not get sidetracked: no extra tools, scripts or features the phase does not ask for.
+
 ## Read before you work
 
 | For | Read |
