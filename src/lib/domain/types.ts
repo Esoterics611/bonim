@@ -172,9 +172,14 @@ export interface Block {
   /** Stable for ever: notes, questions and recordings hang on it. */
   id: string;
   kind: BlockKind;
+  /** Markdown. For a picture, the words that describe it. */
   md: string;
   /** For guide notes: the block they belong to. */
   on?: string;
+  /** For code: the language after the fence. */
+  lang?: string;
+  /** For a picture: its path, such as img/fork.png. */
+  src?: string;
 }
 
 /** cohorts/{id}/questions/{id} */

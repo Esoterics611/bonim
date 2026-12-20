@@ -19,6 +19,7 @@
 		"e2e": "node scripts/laptop.mjs playwright test",
 		"icons": "node scripts/icons.mjs",
 		"owner:grant": "node scripts/owner-grant.ts",
+		"course:check": "node scripts/course-check.ts",
 		"course:publish": "node scripts/course-publish.ts"
 	},
 	"devDependencies": {

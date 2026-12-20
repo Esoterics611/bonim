@@ -2,16 +2,14 @@
 // Loaded into the emulators when the server starts. Never runs against a real project.
 // The people are made up. They have names and nothing else.
 
-import { readFile } from 'node:fs/promises';
-import { parse } from 'yaml';
 import type { Auth } from 'firebase-admin/auth';
 import type { Firestore } from 'firebase-admin/firestore';
 import { applyCommand, type Actor } from '#lib/domain/commands.ts';
-import type { Cohort, Course, CourseLesson, Locale, Member, User } from '#lib/domain/types.ts';
+import { lessonPath, readCourseDir } from './courses.ts';
+import type { Cohort, Locale, Member, User } from '#lib/domain/types.ts';
 
 export const DEMO_COHORT = 'demo-cohort';
 const COURSE = 'build-with-ai';
-const SAMPLE_LESSON = { n: 1, id: 'put-your-name-on-the-internet' };
 const AT = '2026-12-01T09:00:00.000Z';
 
 export interface DemoPerson {
@@ -50,24 +48,6 @@ const user = (p: DemoPerson): User => ({
 	createdAt: AT
 });
 
-/** The course as `courses/build-with-ai/course.yaml` describes it. */
-export async function readCourse(id: string, root = 'courses'): Promise<Course> {
-	const raw = parse(await readFile(`${root}/${id}/course.yaml`, 'utf8')) as {
-		id: string;
-		title: Record<Locale, string>;
-		weeks: number;
-		lessons: { n: number; week: number; title: string; ship: string }[];
-	};
-	const lessons: CourseLesson[] = raw.lessons.map(({ n, week, title, ship }) => ({
-		...(n === SAMPLE_LESSON.n && id === COURSE ? { id: SAMPLE_LESSON.id } : {}),
-		n,
-		week,
-		title,
-		ship
-	}));
-	return { id: raw.id, title: raw.title, weeks: raw.weeks, lessons };
-}
-
 /** Load the demo cohort, unless it is already there. */
 export async function seedDemo(db: Firestore, auth: Auth): Promise<'seeded' | 'already'> {
 	if ((await db.doc(`cohorts/${DEMO_COHORT}`).get()).exists) return 'already';
@@ -81,8 +61,9 @@ export async function seedDemo(db: Firestore, auth: Auth): Promise<'seeded' | 'a
 
 	const batch = db.batch();
 	for (const p of DEMO_PEOPLE) batch.set(db.doc(`users/${p.uid}`), user(p));
-	const course = await readCourse(COURSE);
+	const { course, lessons } = readCourseDir(COURSE);
 	batch.set(db.doc(`courses/${COURSE}`), course);
+	for (const lesson of lessons) batch.set(db.doc(lessonPath(lesson)), lesson);
 
 	// The owner makes the cohort the way the app does: with the createCohort command.
 	const owner = DEMO_PEOPLE[0];
