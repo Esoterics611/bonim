@@ -3,11 +3,12 @@
 // Firestore here, so the rules stay closed and the reader is checked like the page.
 //
 //   event: page   data: { questions, notes }   the whole set each time; it is small
+//   event: live   data: { live, chat, names }   the lesson's live session that is not over, its chat
 
 import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { isLessonOpen } from '#lib/domain/page.ts';
-import type { Course, Member, PageNote, Question } from '#lib/domain/types.ts';
+import type { Course, LiveSession, Member, Message, PageNote, Question } from '#lib/domain/types.ts';
 import { db } from '#lib/server/firebase.ts';
 import { pageNoteView, readLesson, seatFor, seatsOf } from '#lib/server/lessons.ts';
 
@@ -43,6 +44,39 @@ export const GET: RequestHandler = async ({ params, url, locals, request }) => {
 				push(`event: page\ndata: ${JSON.stringify(data)}\n\n`);
 			};
 			const fail = () => controller.close();
+			// The live session: the one on now, or the next one planned for this lesson.
+			let live: LiveSession | null = null;
+			let chat: Message[] = [];
+			let names: Record<string, string> = {};
+			let stopChat = () => {};
+			const sendLive = () => push(`event: live\ndata: ${JSON.stringify({ live, chat, names })}\n\n`);
+			stops.push(
+				db.collection(`cohorts/${cohortId}/members`).onSnapshot((s) => {
+					names = Object.fromEntries(s.docs.map((d) => [d.id, (d.data() as Member).name]));
+					sendLive();
+				}, fail),
+				db
+					.collection(`cohorts/${cohortId}/live`)
+					.where('lessonId', '==', lessonId)
+					.onSnapshot((s) => {
+						const open = s.docs.map((d) => d.data() as LiveSession).filter((l) => l.courseId === course.id && l.state !== 'ended');
+						const next = open.find((l) => l.state === 'live') ?? open.sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0] ?? null;
+						if (next?.id !== live?.id) {
+							stopChat();
+							chat = [];
+							stopChat = next
+								? db
+										.collection(`cohorts/${cohortId}/channels/live_${next.id}/messages`)
+										.orderBy('at')
+										.limitToLast(200)
+										.onSnapshot((m) => ((chat = m.docs.map((d) => d.data() as Message)), sendLive()), fail)
+								: () => {};
+						}
+						live = next;
+						sendLive();
+					}, fail),
+				() => stopChat()
+			);
 			stops.push(
 				db
 					.collection(`cohorts/${cohortId}/questions`)

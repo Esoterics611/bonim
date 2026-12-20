@@ -27,6 +27,13 @@ if (java.error || major < 25) {
 	process.exit(1);
 }
 
+// LiveKit for live sessions: `livekit-server --dev` if it is installed (START_HERE.md).
+// Without it the app runs and the page works; only pictures and sound in a live session are missing.
+const lkPath = process.env.LIVEKIT_SERVER ?? 'livekit-server';
+const lk = spawnSync(lkPath, ['--version'], { encoding: 'utf8' }).status === 0 ? spawn(lkPath, ['--dev', '--bind', '127.0.0.1'], { stdio: 'ignore' }) : null;
+if (!lk) console.warn('livekit-server is not installed: live sessions will have no pictures or sound. See START_HERE.md.');
+process.on('exit', () => lk?.kill());
+
 const child = spawn(
 	'firebase',
 	['emulators:exec', '--only', process.env.EMULATORS ?? 'auth,firestore,storage', '--project', PROJECT, command],

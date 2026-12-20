@@ -6,11 +6,12 @@ import { error, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
 import { parseCommand, type Command } from '#lib/domain/commands.ts';
 import { inviteProblem } from '#lib/domain/doors.ts';
-import type { Application, Cohort, Course, Invite, Member, MemberPrivate } from '#lib/domain/types.ts';
+import type { Application, Cohort, Course, Invite, LiveSession, Member, MemberPrivate } from '#lib/domain/types.ts';
 import { translate } from '#lib/i18n/index.ts';
 import { act, isFailed } from '#lib/server/actions.ts';
 import { hashOf, inviteLink, newCode } from '#lib/server/codes.ts';
 import { newId } from '#lib/server/commands.ts';
+import { afterCommand } from '#lib/server/livekit.ts';
 import { auth, db } from '#lib/server/firebase.ts';
 
 /** The cohorts this person may guide: all of them for the owner. */
@@ -41,13 +42,15 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		cohorts: cohorts.map(({ id, name }) => ({ id, name })),
 		courses: locals.actor.owner ? (await docs<Course>('courses')).map(({ id, title }) => ({ id, title })) : []
 	};
-	if (!cohort) return { ...base, cohort: null, members: [], invites: [], applications: [] };
+	if (!cohort) return { ...base, cohort: null, members: [], invites: [], applications: [], lessons: [], live: [] };
 
-	const [members, privates, invites, applications] = await Promise.all([
+	const [members, privates, invites, applications, live, taken] = await Promise.all([
 		docs<Member>(`cohorts/${cohort.id}/members`),
 		docs<MemberPrivate>(`cohorts/${cohort.id}/private`),
 		db.collection('invites').where('cohortId', '==', cohort.id).get(),
-		db.collection('applications').where('status', '==', 'new').limit(50).get()
+		db.collection('applications').where('status', '==', 'new').limit(50).get(),
+		docs<LiveSession>(`cohorts/${cohort.id}/live`),
+		Promise.all(cohort.courseIds.map(async (id) => (await db.doc(`courses/${id}`).get()).data() as Course | undefined))
 	]);
 	const paid = new Set(privates.filter((p) => p.paid).map((p) => p.userId));
 	return {
@@ -61,7 +64,10 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			.map((d) => d.data() as Invite)
 			.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 			.map((i) => ({ ...i, state: inviteProblem(i, now) ?? 'invite.open' })),
-		applications: applications.docs.map((d) => d.data() as Application).sort((a, b) => a.at.localeCompare(b.at))
+		applications: applications.docs.map((d) => d.data() as Application).sort((a, b) => a.at.localeCompare(b.at)),
+		// Lessons that have a page, for planning a live session.
+		lessons: taken.flatMap((c) => (c ? c.lessons.filter((l) => l.id).map((l) => ({ courseId: c.id, lessonId: l.id!, title: `${c.title[locals.locale]} · ${l.week}.${l.n} ${l.title}` })) : [])),
+		live: live.filter((l) => l.state !== 'ended').sort((a, b) => a.startsAt.localeCompare(b.startsAt))
 	};
 };
 
@@ -119,11 +125,18 @@ export const actions: Actions = {
 			// Every session of theirs ends now, on every device.
 			after: async (cmd) => {
 				if (cmd.type === 'removeMember') await auth.revokeRefreshTokens(cmd.userId);
+				await afterCommand(cmd);
 			}
 		}),
 	paid: (e) =>
 		desk(e, (f) => ({ type: 'setPaid', cohortId: cohortId(f), userId: s(f, 'userId'), paid: f.get('paid') === 'yes' })),
 	crew: (e) => desk(e, (f) => ({ type: 'createCrew', cohortId: cohortId(f), name: s(f, 'name') })),
+	plan: (e) =>
+		desk(e, (f) => {
+			const [courseId, lessonId] = s(f, 'lesson').split('/');
+			return { type: 'planLive', cohortId: cohortId(f), courseId, lessonId, startsLocal: s(f, 'startsLocal'), minutes: Number(s(f, 'minutes')) };
+		}),
+	cancelLive: (e) => desk(e, (f) => ({ type: 'cancelLive', cohortId: cohortId(f), liveId: s(f, 'liveId') })),
 	assign: (e) =>
 		desk(e, (f) => ({
 			type: 'assignCrew',

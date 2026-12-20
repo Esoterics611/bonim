@@ -257,14 +257,27 @@ export interface Reading {
 /** cohorts/{id}/live/{id} */
 export interface LiveSession {
   id: string;
+  courseId: string;
   lessonId: string;
   guideId: string;
+  /** The wall time it was planned at, in `timeZone` (always Jerusalem). */
+  startsLocal: string;
+  timeZone: string;
+  /** The same moment as an instant, for each member's own clock. */
   startsAt: string;
   minutes: number;
   state: 'planned' | 'live' | 'ended';
+  startedAt?: string;
+  endedAt?: string;
   liveBlockId?: string;
   /** Where the guide was, in seconds from the start. Append only. */
   marks: { blockId: string; at: number }[];
+  /** Raised hands, oldest first. */
+  hands: { userId: string; at: string }[];
+  /** Who has the floor now. */
+  floor?: string;
+  /** Members the guide allows to share a screen. */
+  sharers: string[];
   recording?: Recording;
 }
 
@@ -279,6 +292,8 @@ export interface Recording {
 export interface Attendance {
   userId: string;
   liveSeconds: number;
+  /** While in the room: when they last joined. */
+  joinedAt?: string;
   /** Set when the member has caught up instead of attending. */
   caughtUpAt?: string;
 }

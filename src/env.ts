@@ -38,5 +38,9 @@ export const variables = defineEnvVars({
 	FIREBASE_AUTH_EMULATOR_HOST: {
 		description: 'Set by the Firebase emulators. Laptop stage only.',
 		schema: (value) => value || undefined
+	},
+	LIVEKIT_URL: {
+		description: 'The LiveKit server browsers connect to (wss://...). ws://127.0.0.1:7880 on the laptop stage. Its key and secret are LIVEKIT_API_KEY and LIVEKIT_API_SECRET, which are secrets.',
+		schema: (value) => value || undefined
 	}
 });

@@ -14,6 +14,8 @@
 	import State from '#lib/ui/State.svelte';
 	import Notes from './Notes.svelte';
 	import Questions from './Questions.svelte';
+	import Live from '../live/Live.svelte';
+	import { LiveRoom } from '../live/room.svelte.ts';
 	import { placeGroups } from './place.ts';
 	import { LessonState, provideLesson } from './state.svelte.ts';
 	import type { PageData } from './types.ts';
@@ -21,6 +23,28 @@
 	let { page, me, myName }: { page: PageData; me: string; myName: string } = $props();
 	// svelte-ignore state_referenced_locally
 	const lesson = provideLesson(new LessonState(page, me, myName, t('app.offline')));
+	// svelte-ignore state_referenced_locally
+	const room = new LiveRoom(page.cohort.id, me, page.guide, t('app.offline'));
+	const live = $derived(room.live?.state === 'live' ? room.live : null);
+	/** The time the guide made the paragraph "now", in the reader's own clock. */
+	const nowAt = $derived.by(() => {
+		const mark = live?.marks.at(-1);
+		if (!live?.startedAt || !mark) return '';
+		return new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(new Date(Date.parse(live.startedAt) + mark.at * 1000));
+	});
+	// Every open page glides to "now", unless following is off.
+	$effect(() => {
+		const id = live?.liveBlockId;
+		if (!id || !room.following || page.guide) return;
+		const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		document.getElementById(`b-${id}`)?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+	});
+	/** The guide clicks a paragraph to make it "now". Links, buttons and fields keep their own clicks. */
+	function makeNow(e: MouseEvent, blockId: string) {
+		if (!page.guide || !live || (e.target as Element).closest('a, button, input, textarea, select, summary, label')) return;
+		if (getSelection()?.toString()) return;
+		void room.command({ type: 'setNow', courseId: page.course.id, lessonId: page.lesson.id, blockId }).then((r) => !r.ok && 'message' in r && r.message && toast(r.message, 'refused'));
+	}
 
 	/** Wide enough for three columns. Below this the phone layout is used. */
 	const WIDE = '(min-width: 1180px)';
@@ -131,6 +155,7 @@
 				lesson.update(d.questions, d.notes);
 				lesson.live = 'on';
 			});
+			events.addEventListener('live', (e) => room.update(JSON.parse((e as MessageEvent).data)));
 			events.onerror = () => {
 				if (events?.readyState === EventSource.CLOSED) lesson.live = 'lost';
 			};
@@ -154,6 +179,7 @@
 			document.removeEventListener('visibilitychange', hide);
 			window.removeEventListener('online', back);
 			events?.close();
+			void room.leave();
 		};
 	});
 
@@ -178,7 +204,14 @@
 		<p class="eyebrow">{t('page.eyebrow', { course: page.course.title, week: page.lesson.week, n: page.lesson.n })}</p>
 		<h1>{page.lesson.title}</h1>
 	</div>
+	{#if live && !page.guide}
+		<Button tone={room.following ? 'outline' : 'now'} aria-pressed={room.following} onclick={() => room.setFollowing(!room.following)}>
+			{t(room.following ? 'live.following' : 'live.follow', { name: room.name(live.guideId) })}
+		</Button>
+	{/if}
 </header>
+
+<Live {room} questions={lesson.questions} />
 
 {#if page.fallback}<p class="notice">{t('page.inEnglish')}</p>{/if}
 
@@ -221,7 +254,9 @@
 
 		<article class="text">
 			{#each blocks as b, i (b.id)}
-				<div class="block kind-{b.kind}" id="b-{b.id}" data-block={b.id} data-kind={b.kind} tabindex="-1">
+				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+				<div class={['block', `kind-${b.kind}`, { now: live?.liveBlockId === b.id, pointable: page.guide && live && b.kind !== 'guide' }]} id="b-{b.id}" data-block={b.id} data-kind={b.kind} tabindex="-1" onclick={(e) => makeNow(e, b.id)} title={page.guide && live ? t('live.makeNow') : undefined}>
+					{#if live?.liveBlockId === b.id}<p class="kicker now-label">{t('live.nowAt', { time: nowAt })}</p>{/if}
 					{#if b.kind === 'show'}<p class="kicker">{t('page.show')}</p>{/if}
 					{#if b.kind === 'ship'}<p class="kicker">{t('page.ship')}</p>{/if}
 					<div class="md">{@html b.html}</div>
@@ -296,6 +331,11 @@
 <style>
 	.head {
 		padding: 26px 20px 14px;
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 16px;
+		flex-wrap: wrap;
 	}
 	.eyebrow {
 		margin: 0;
@@ -414,6 +454,26 @@
 		background: var(--guide-weak);
 		margin-inline: -20px;
 		padding: 12px 20px;
+	}
+	/* "Now": the paragraph the guide is on (design/Main.png). */
+	.block.now {
+		background: var(--guide);
+		color: var(--on-guide);
+		margin-inline: -20px;
+		padding: 12px 20px 14px;
+		scroll-margin-block: 280px 120px;
+	}
+	.now-label {
+		font-family: var(--font-ui);
+		font-size: 14px;
+		font-weight: 600;
+		margin: 0 0 4px;
+	}
+	.pointable {
+		cursor: pointer;
+	}
+	.pointable:hover:not(.now) {
+		background: var(--guide-weak);
 	}
 	.kind-ship {
 		background: var(--ink);
@@ -593,6 +653,11 @@
 		.explain ul {
 			font-size: 20px;
 			line-height: 1.48;
+		}
+		.block.now {
+			margin-inline: -26px;
+			padding-inline: 26px;
+			scroll-margin-block: 120px;
 		}
 		.kind-show {
 			margin-inline: -26px;

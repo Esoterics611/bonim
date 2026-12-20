@@ -1,0 +1,67 @@
+// LiveKit, from the server: room tokens, permissions that change during a session,
+// removal, and the signed webhooks that give attendance.
+// The laptop stage uses `livekit-server --dev` (key devkey, secret secret); staging and
+// production use LiveKit Cloud. Moving between them changes only these settings.
+
+import { AccessToken, RoomServiceClient, TrackSource, WebhookReceiver } from 'livekit-server-sdk';
+import { LIVEKIT_URL, STAGE } from '$app/env/private';
+import type { Command } from '#lib/domain/commands.ts';
+import { db } from './firebase.ts';
+import { LIVE_LIMITS, roomName, type Grant, type Source } from '#lib/domain/live.ts';
+
+const laptop = STAGE === 'laptop';
+export const livekitUrl = LIVEKIT_URL || (laptop ? 'ws://127.0.0.1:7880' : '');
+const key = process.env.LIVEKIT_API_KEY || (laptop ? 'devkey' : '');
+const secret = process.env.LIVEKIT_API_SECRET || (laptop ? 'secret' : '');
+export const livekitReady = Boolean(livekitUrl && key && secret);
+
+const rooms = () => new RoomServiceClient(livekitUrl.replace(/^ws/, 'http'), key, secret);
+const SOURCES: Record<Source, TrackSource> = {
+	camera: TrackSource.CAMERA,
+	microphone: TrackSource.MICROPHONE,
+	screen_share: TrackSource.SCREEN_SHARE,
+	screen_share_audio: TrackSource.SCREEN_SHARE_AUDIO
+};
+
+/** A 10-minute token for what `grant` allows. LiveKit renews it for people already connected. */
+export async function roomToken(grant: Grant, name: string): Promise<string> {
+	const t = new AccessToken(key, secret, { identity: grant.identity, name, ttl: `${LIVE_LIMITS.tokenMinutes}m` });
+	t.addGrant({
+		room: grant.room,
+		roomJoin: true,
+		canSubscribe: true,
+		canPublish: true,
+		canPublishData: true,
+		canPublishSources: grant.sources.map((s) => SOURCES[s]),
+		roomAdmin: grant.admin
+	});
+	return t.toJwt();
+}
+
+/** What changes in LiveKit after a command: sharing allowed or taken back, the end, a removal. */
+export async function afterCommand(cmd: Command): Promise<void> {
+	if (!livekitReady) return;
+	const quiet = (p: Promise<unknown>) => p.catch(() => undefined); // not in the room: nothing to change
+	switch (cmd.type) {
+		case 'allowShare': {
+			const sources = cmd.allowed ? ['camera', 'microphone', 'screen_share', 'screen_share_audio'] : ['camera', 'microphone'];
+			await quiet(rooms().updateParticipant(roomName(cmd.cohortId, cmd.liveId), cmd.userId, { permission: { canPublish: true, canSubscribe: true, canPublishData: true, canPublishSources: (sources as Source[]).map((s) => SOURCES[s]) } }));
+			return;
+		}
+		case 'endLive':
+			await quiet(rooms().deleteRoom(roomName(cmd.cohortId, cmd.liveId)));
+			return;
+		case 'removeMember': {
+			// On LiveKit Cloud this also cancels every token they hold.
+			const revokeTokenTs = BigInt(Math.floor(Date.now() / 1000));
+			const open = await db.collection(`cohorts/${cmd.cohortId}/live`).where('state', '!=', 'ended').get();
+			for (const id of open.docs.map((d) => d.id)) await quiet(rooms().removeParticipant(roomName(cmd.cohortId, id), cmd.userId, { revokeTokenTs }));
+			return;
+		}
+	}
+}
+
+/** A webhook from LiveKit, checked against our secret. Throws if it is not signed by it. */
+export function receiveWebhook(body: string, auth: string | null) {
+	return new WebhookReceiver(key, secret).receive(body, auth ?? undefined);
+}

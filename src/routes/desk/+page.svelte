@@ -12,6 +12,11 @@
 	let copied = $state(false);
 	const cid = $derived(data.cohort?.id ?? '');
 	const crewName = (id?: string) => data.cohort?.crews.find((c) => c.id === id)?.name ?? '';
+	// Times show in the reader's own clock once the page runs; Jerusalem's until then.
+	let here = $state(false);
+	$effect(() => void (here = true));
+	const whenHere = (iso: string) =>
+		new Intl.DateTimeFormat(locale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: here ? undefined : 'Asia/Jerusalem' }).format(new Date(iso));
 	const send = fromAction(enhance, () => () => async ({ update }) => {
 		copied = false;
 		await update();
@@ -161,6 +166,51 @@
 			</ul>
 		</section>
 
+		<section class="block" aria-labelledby="live-title">
+			<h2 id="live-title">{t('live.planned')}</h2>
+			{#if data.live.length}
+				<ul class="list">
+					{#each data.live as l (l.id)}
+						<li class="row">
+							<span>
+								<strong>{data.lessons.find((x) => x.courseId === l.courseId && x.lessonId === l.lessonId)?.title ?? l.lessonId}</strong><br />
+								<time datetime={l.startsAt}>{whenHere(l.startsAt)}</time> · {t('live.minutes', { n: l.minutes })}
+								<small>({t('live.inJerusalem', { time: l.startsLocal.replace('T', ' ') })})</small>
+							</span>
+							{#if l.state === 'planned'}
+								<form method="POST" action="?/cancelLive" {@attach send}>
+									<input type="hidden" name="requestId" value={data.requestId} />
+									<input type="hidden" name="cohortId" value={cid} />
+									<input type="hidden" name="liveId" value={l.id} />
+									<Button type="submit" tone="quiet">{t('live.cancel')}</Button>
+								</form>
+							{:else}
+								<span class="live-now">{t('live.live')}</span>
+							{/if}
+						</li>
+					{/each}
+				</ul>
+			{:else}
+				<p>{t('live.none')}</p>
+			{/if}
+			{#if data.lessons.length}
+				<h3>{t('live.plan')}</h3>
+				<form class="stack" method="POST" action="?/plan" {@attach send}>
+					<input type="hidden" name="requestId" value={data.requestId} />
+					<input type="hidden" name="cohortId" value={cid} />
+					<label class="field"
+						><span>{t('live.planLesson')}</span>
+						<select name="lesson" required>
+							{#each data.lessons as l (l.courseId + l.lessonId)}<option value="{l.courseId}/{l.lessonId}">{l.title}</option>{/each}
+						</select>
+					</label>
+					<Input id="live-when" name="startsLocal" type="datetime-local" label={t('live.planWhen')} required />
+					<Input id="live-minutes" name="minutes" type="number" label={t('live.planMinutes')} value="90" min="15" max="240" required />
+					<Button type="submit" tone="main">{t('live.planSave')}</Button>
+				</form>
+			{/if}
+		</section>
+
 		<section class="block" aria-labelledby="crews-title">
 			<h2 id="crews-title">{t('desk.crews')}</h2>
 			{#if data.cohort.crews.length}
@@ -218,6 +268,10 @@
 	h3 {
 		font-size: 18px;
 		margin: 18px 0 6px;
+	}
+	.live-now {
+		color: var(--live);
+		font-weight: 600;
 	}
 	.list {
 		list-style: none;
