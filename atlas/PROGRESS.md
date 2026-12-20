@@ -66,7 +66,7 @@
 
 - **Lessons from files.** `npm run course:check` reads every lesson (or `-- <course>`) and refuses a missing or repeated id, a missing picture, no `ship` or `explain`, unknown tags, scripts, odd links and 400 to 900 words of main text, with the file and line. It checks both languages have the same ids, and that `course.yaml` agrees. Drawings with scripts or links are refused.
 - **Publishing.** `npm run course:publish -- <course>` writes the listing and every lesson page per language. An edited lesson gets a new version; block ids stay, so questions stay on their paragraphs. Removed blocks and the questions left without a home are listed and kept.
-- **The first course.** `courses/chochmat-hatzeruf`: five lessons listed, lesson 1 "The 231 gates" written in English and Hebrew from sefer-forge (`tz-00`, `tz-01`, `he/t02`), with the figure of the folds, the program and its real output.
+- **The first course.** `courses/chochmat-hatzeruf`: all five lessons written in English and Hebrew from sefer-forge (`tz-00` to `tz-05`, `he/t02`): the 231 gates, the building of words, a part and two joined, the round reckoning, one word many numbers. Each has a figure, a program whose printed output was checked by running it, guide notes, a step for the shared screen and a ship; the last ship is the crew's page.
 - **The page** at `/learn/<course>/<lesson>`, rendered by the server: readable at slow 3G in about 0.75 s, before fonts and pictures. On a computer (1180 px and up): guide's notes on the starting side, text in the middle, questions on the far side, each group level with its paragraph in one measured pass, never overlapping; the first paragraph's notes run across the top. On a phone: yellow and blue tabs under a paragraph open its notes or questions in place.
 - **Questions.** Ask about a paragraph, answer, mark answered. They reach everyone on the page without reloading. Guides keep one for print and for later cohorts; the asker chooses whether their name goes with it. A kept question from an earlier cohort shows that cohort's name. Three show folded (the newest), the rest open on request, so twenty stay calm.
 - **Guide's notes on the page.** Add, change, remove; they belong to the cohort. "Copy for the lesson file" gives the Markdown to paste into the lesson.
@@ -79,7 +79,7 @@
 
 ## Phase 3: what does not work yet
 
-- Lessons 2 to 5 of Chochmat HaTzeruf are not written. The other courses have only lesson 1 of Build with AI.
+- Chochmat HaTzeruf is written in full, five lessons in English and Hebrew (2026-12-20), all still `status: draft` until the owner reads them. The other courses have only lesson 1 of Build with AI.
 - Question pictures need Storage, so Blaze, on staging. The demo site has no Storage emulator: asking works there, pictures do not.
 - A lesson's pictures are served to anyone in a cohort taking the course, even before that lesson opens.
 - Guide powers do not yet check a clearance, and kept questions keep answers without asking their writers. Both must be settled before an under-18 cohort (phase 9b).
