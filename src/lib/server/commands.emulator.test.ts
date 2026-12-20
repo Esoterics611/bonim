@@ -51,7 +51,7 @@ describe('runCommand', () => {
 	it('writes the new cohort, its first member and the event', async () => {
 		const ran = await runCommand(db, OWNER, 'request-0001', newCohort, clock);
 
-		expect(ran).toEqual({ paths: ['cohorts/id1', `cohorts/id1/members/${OWNER.uid}`], repeated: false });
+		expect(ran).toEqual({ paths: ['cohorts/id1', `cohorts/id1/members/${OWNER.uid}`, `cohorts/id1/private/${OWNER.uid}`, `users/${OWNER.uid}`], repeated: false });
 		expect((await db.doc('cohorts/id1').get()).get('name')).toBe('Cohort 1');
 		expect((await db.doc(`cohorts/id1/members/${OWNER.uid}`).get()).get('role')).toBe('owner');
 		expect((await db.doc('cohorts/id1/events/id2').get()).get('type')).toBe('cohort_created');
@@ -61,7 +61,7 @@ describe('runCommand', () => {
 		await runCommand(db, OWNER, 'request-0002', newCohort, clock);
 		const again = await runCommand(db, OWNER, 'request-0002', newCohort, clock);
 
-		expect(again).toEqual({ paths: ['cohorts/id1', `cohorts/id1/members/${OWNER.uid}`], repeated: true });
+		expect(again).toEqual({ paths: ['cohorts/id1', `cohorts/id1/members/${OWNER.uid}`, `cohorts/id1/private/${OWNER.uid}`, `users/${OWNER.uid}`], repeated: true });
 		expect((await db.collection('cohorts').get()).size).toBe(1);
 	});
 

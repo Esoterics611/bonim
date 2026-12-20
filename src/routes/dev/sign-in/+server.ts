@@ -4,10 +4,8 @@ import type { RequestHandler } from './$types';
 import { DEMO_PEOPLE } from '#lib/server/demo.ts';
 import { emulatorIdToken, laptopOnly } from '#lib/server/laptop.ts';
 import { auth } from '#lib/server/firebase.ts';
-import { CLEAR_KEPT_PAGES, endSession, startSession } from '#lib/server/session.ts';
+import { CLEAR_KEPT_PAGES, endSession, localPath, startSession } from '#lib/server/session.ts';
 
-/** Only a plain path on this site: no scheme, no host, no tab or backslash tricks. */
-const LOCAL_PATH = /^\/(?!\/)[A-Za-z0-9/_-]*$/;
 
 export const POST: RequestHandler = async ({ request, cookies }) => {
 	laptopOnly();
@@ -22,7 +20,7 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 	return new Response(null, {
 		status: 303,
 		headers: {
-			location: LOCAL_PATH.test(back) ? back : '/today',
+			location: localPath(back),
 			...CLEAR_KEPT_PAGES
 		}
 	});

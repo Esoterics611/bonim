@@ -1,0 +1,283 @@
+<script lang="ts">
+	import { enhance } from '$app/forms';
+	import { fromAction } from 'svelte/attachments';
+	import type { PageProps } from './$types';
+	import { locale, t } from '#lib/app/i18n.ts';
+	import PlaceTitle from '#lib/app/PlaceTitle.svelte';
+	import Button from '#lib/ui/Button.svelte';
+	import Input from '#lib/ui/Input.svelte';
+	import PlaceHeader from '#lib/ui/PlaceHeader.svelte';
+
+	let { data, form }: PageProps = $props();
+	let copied = $state(false);
+	const cid = $derived(data.cohort?.id ?? '');
+	const crewName = (id?: string) => data.cohort?.crews.find((c) => c.id === id)?.name ?? '';
+	const send = fromAction(enhance, () => () => async ({ update }) => {
+		copied = false;
+		await update();
+	});
+
+	async function copy(link: string) {
+		await navigator.clipboard.writeText(link);
+		copied = true;
+	}
+</script>
+
+<PlaceTitle title={t('desk.title')} />
+<PlaceHeader eyebrow={t('desk.eyebrow')} title={data.cohort?.name ?? t('desk.title')} tone="guide" />
+
+<div class="panel desk">
+	{#if form?.error}<p class="said refused" role="alert">{form.error}</p>{/if}
+	{#if form?.link}
+		<div class="link" role="status">
+			<p>{t('desk.linkReady')}</p>
+			<input readonly value={form.link} aria-label={t('desk.link')} onfocus={(e) => e.currentTarget.select()} />
+			<div class="row">
+				<Button tone="main" onclick={() => copy(form!.link!)}>{t('desk.copy')}</Button>
+				{#if copied}<span role="status">{t('desk.copied')}</span>{/if}
+			</div>
+			<p class="hint">{t('desk.linkOnce')}</p>
+		</div>
+	{/if}
+
+	{#if data.cohorts.length > 1}
+		<nav class="row" aria-label={t('desk.cohorts')}>
+			{#each data.cohorts as c (c.id)}
+				<Button tone={c.id === cid ? 'main' : 'outline'} href={`/desk?c=${c.id}`}>{c.name}</Button>
+			{/each}
+		</nav>
+	{/if}
+
+	{#if data.owner}
+		<details class="block" open={!data.cohort}>
+			<summary><h2>{t('desk.newCohort')}</h2></summary>
+			{#if data.courses.length}
+				<form class="stack" method="POST" action="?/cohort" {@attach send}>
+					<input type="hidden" name="requestId" value={data.requestId} />
+					<Input id="cohort-name" name="name" label={t('desk.cohortName')} required maxlength={80} />
+					<label class="field"
+						><span>{t('desk.course')}</span>
+						<select name="course">
+							{#each data.courses as c (c.id)}<option value={c.id}>{c.title[locale()]}</option>{/each}
+						</select>
+					</label>
+					<Input id="starts" name="startsOn" type="date" label={t('desk.startsOn')} required />
+					<Input id="zone" name="timeZone" label={t('desk.timeZone')} value="Asia/Jerusalem" required />
+					<Input id="prefix" name="cardPrefix" label={t('desk.cardPrefix')} hint={t('desk.cardPrefixHint')} value="BON" required />
+					<Button type="submit" tone="main">{t('desk.makeCohort')}</Button>
+				</form>
+			{:else}
+				<p class="hint">{t('desk.noCourses')}</p>
+			{/if}
+		</details>
+	{/if}
+
+	{#if data.cohort}
+		<section class="block" aria-labelledby="invite-title">
+			<h2 id="invite-title">{t('desk.invite')}</h2>
+			<form class="stack" method="POST" action="?/invite" {@attach send}>
+				<input type="hidden" name="requestId" value={data.requestId} />
+				<input type="hidden" name="cohortId" value={cid} />
+				<label class="field"
+					><span>{t('desk.role')}</span>
+					<select name="role">
+						<option value="member">{t('role.member')}</option>
+						{#if data.owner}<option value="guide">{t('role.guide')}</option>{/if}
+					</select>
+				</label>
+				<Input id="invite-email" name="email" type="email" label={t('desk.inviteEmail')} hint={t('desk.inviteEmailHint')} />
+				<label class="check"><input type="checkbox" name="many" value="yes" /> {t('desk.many')}</label>
+				<Input id="days" name="days" type="number" label={t('desk.days')} value="7" min="1" max="60" required />
+				<Button type="submit" tone="main">{t('desk.makeLink')}</Button>
+			</form>
+
+			{#if data.invites.length}
+				<h3>{t('desk.invites')}</h3>
+				<ul class="list invites">
+					{#each data.invites as i (i.id)}
+						<li data-state={i.state}>
+							<div>
+								<strong>{t(`role.${i.role}`)}</strong> · {i.email ?? (i.many ? t('desk.forMany') : t('desk.forOne'))}
+								· <span class="state">{t(i.state as 'invite.open')}</span>
+							</div>
+							{#if i.uses.length}<div class="hint">{t('desk.usedBy', { names: i.uses.map((u) => u.name).join(', ') })}</div>{/if}
+							{#if i.state === 'invite.open'}
+								<form method="POST" action="?/revoke" {@attach send}>
+									<input type="hidden" name="requestId" value={data.requestId} />
+									<input type="hidden" name="cohortId" value={cid} />
+									<input type="hidden" name="inviteId" value={i.id} />
+									<Button type="submit" tone="quiet">{t('desk.revoke')}</Button>
+								</form>
+							{/if}
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</section>
+
+		<section class="block" aria-labelledby="people-title">
+			<h2 id="people-title">{t('desk.people', { n: data.members.length })}</h2>
+			<ul class="list people">
+				{#each data.members as m (m.userId)}
+					<li data-user={m.userId}>
+						<div><strong>{m.name}</strong> · {t(`role.${m.role}`)}{#if m.crewId} · {crewName(m.crewId)}{/if}</div>
+						<div class="row">
+							{#if data.cohort.crews.length}
+								<form class="row" method="POST" action="?/assign" {@attach send}>
+									<input type="hidden" name="requestId" value={data.requestId} />
+									<input type="hidden" name="cohortId" value={cid} />
+									<input type="hidden" name="userId" value={m.userId} />
+									<select name="crewId" aria-label={t('desk.crewOf', { name: m.name })}>
+										<option value="">{t('desk.noCrew')}</option>
+										{#each data.cohort.crews as c (c.id)}<option value={c.id} selected={c.id === m.crewId}>{c.name}</option>{/each}
+									</select>
+									<Button type="submit" tone="quiet">{t('desk.move')}</Button>
+								</form>
+							{/if}
+							<form method="POST" action="?/paid" {@attach send}>
+								<input type="hidden" name="requestId" value={data.requestId} />
+								<input type="hidden" name="cohortId" value={cid} />
+								<input type="hidden" name="userId" value={m.userId} />
+								<input type="hidden" name="paid" value={m.paid ? 'no' : 'yes'} />
+								<Button type="submit" tone={m.paid ? 'outline' : 'quiet'} aria-pressed={m.paid}>
+									{m.paid ? t('desk.paid') : t('desk.markPaid')}
+								</Button>
+							</form>
+							{#if m.role === 'member' || data.owner}
+								<details class="remove">
+									<summary>{t('desk.remove')}</summary>
+									<form method="POST" action="?/remove" {@attach send}>
+										<input type="hidden" name="requestId" value={data.requestId} />
+										<input type="hidden" name="cohortId" value={cid} />
+										<input type="hidden" name="userId" value={m.userId} />
+										<p class="hint">{t('desk.removeHint', { name: m.name })}</p>
+										<Button type="submit" tone="now">{t('desk.removeNow', { name: m.name })}</Button>
+									</form>
+								</details>
+							{/if}
+						</div>
+					</li>
+				{/each}
+			</ul>
+		</section>
+
+		<section class="block" aria-labelledby="crews-title">
+			<h2 id="crews-title">{t('desk.crews')}</h2>
+			{#if data.cohort.crews.length}
+				<ul class="list">
+					{#each data.cohort.crews as c (c.id)}<li><strong>{c.name}</strong> · {t('desk.crewSize', { n: c.memberIds.length })}</li>{/each}
+				</ul>
+			{/if}
+			<form class="row" method="POST" action="?/crew" {@attach send}>
+				<input type="hidden" name="requestId" value={data.requestId} />
+				<input type="hidden" name="cohortId" value={cid} />
+				<Input id="crew-name" name="name" label={t('desk.crewName')} required maxlength={40} />
+				<Button type="submit">{t('desk.makeCrew')}</Button>
+			</form>
+		</section>
+
+		<section class="block" aria-labelledby="applications-title">
+			<h2 id="applications-title">{t('desk.applications')}</h2>
+			{#if !data.applications.length}<p class="hint">{t('desk.noApplications')}</p>{/if}
+			<ul class="list applications">
+				{#each data.applications as a (a.id)}
+					<li>
+						<div><strong>{a.name}</strong> · {a.contact}</div>
+						{#if a.link}<div><a href={a.link} rel="noopener noreferrer nofollow" target="_blank">{a.link}</a></div>{/if}
+						{#if a.words}<p class="words">{a.words}</p>{/if}
+						<form class="row" method="POST" action="?/decide" {@attach send}>
+							<input type="hidden" name="requestId" value={data.requestId} />
+							<input type="hidden" name="cohortId" value={cid} />
+							<input type="hidden" name="applicationId" value={a.id} />
+							<Button type="submit" name="accept" value="yes" tone="main">{t('desk.accept')}</Button>
+							<Button type="submit" name="accept" value="no" tone="quiet">{t('desk.decline')}</Button>
+						</form>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
+</div>
+
+<style>
+	.desk {
+		max-width: 48rem;
+	}
+	.block {
+		border-top: 1px solid var(--rule);
+		padding-top: 6px;
+		margin-top: 18px;
+	}
+	summary {
+		cursor: pointer;
+		min-height: var(--tap);
+	}
+	summary h2 {
+		display: inline;
+	}
+	h3 {
+		font-size: 18px;
+		margin: 18px 0 6px;
+	}
+	.list {
+		list-style: none;
+		margin: 8px 0 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+	.list li {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		padding: 10px 0;
+		border-bottom: 1px solid var(--rule);
+	}
+	.field,
+	.check {
+		display: flex;
+		gap: 8px;
+		font-weight: 600;
+	}
+	.field {
+		flex-direction: column;
+	}
+	.check {
+		align-items: center;
+		min-height: var(--tap);
+		font-weight: 400;
+	}
+	select {
+		font: inherit;
+		min-height: var(--tap);
+		padding: 0 10px;
+		border: 1.5px solid var(--line);
+		border-radius: var(--r-btn);
+		background: var(--paper);
+		color: var(--ink);
+	}
+	.link {
+		background: var(--guide-weak);
+		padding: 12px;
+		border-radius: var(--r-card);
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+	.link input {
+		font: inherit;
+		min-height: var(--tap);
+		padding: 0 10px;
+		width: 100%;
+	}
+	.words {
+		margin: 0;
+		white-space: pre-wrap;
+	}
+	.remove summary {
+		display: flex;
+		align-items: center;
+		padding-inline: 10px;
+	}
+</style>

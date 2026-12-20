@@ -5,11 +5,24 @@ import { Refused } from '#lib/domain/types.ts';
 import { translate } from '#lib/i18n/index.ts';
 import { newId, REQUEST_ID, runCommand } from '#lib/server/commands.ts';
 import { db } from '#lib/server/firebase.ts';
+import { webConfig } from '#lib/server/web-config.ts';
+import type { Member } from '#lib/domain/types.ts';
 
-export const load: PageServerLoad = () => ({
-	// A new id each time the form is drawn: sending the same form twice changes nothing twice.
-	requestId: newId()
-});
+export const load: PageServerLoad = async ({ locals }) => {
+	let guides = locals.actor?.owner ?? false;
+	for (const id of locals.user?.cohortIds ?? []) {
+		if (guides || !locals.actor) break;
+		const me = (await db.doc(`cohorts/${id}/members/${locals.actor.uid}`).get()).data() as Member | undefined;
+		guides = !!me?.active && me.role !== 'member';
+	}
+	return {
+		// A new id each time the form is drawn: sending the same form twice changes nothing twice.
+		requestId: newId(),
+		guides,
+		githubLogin: locals.user?.githubLogin ?? null,
+		config: locals.actor ? webConfig() : null
+	};
+};
 
 export const actions: Actions = {
 	language: async ({ request, locals }) => {

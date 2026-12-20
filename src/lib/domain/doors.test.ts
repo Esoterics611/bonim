@@ -214,6 +214,13 @@ describe('joinCohort', () => {
 		expect(result.docs['users/u-dana']).toMatchObject({ name: 'Dana Tal', locale: 'en', cohortIds: ['c0', 'c1'] });
 	});
 
+	it('keeps the GitHub login the server read, and sets it later for someone who came by email', () => {
+		const result = run(open(), dana, { ...join, githubLogin: 'dana-builds' });
+		expect(result.docs['users/u-dana']).toMatchObject({ githubLogin: 'dana-builds' });
+		const later = run({ 'users/u-dana': joinedUser('u-dana', 'Dana') }, dana, { type: 'setGithubLogin', githubLogin: 'dana-b' });
+		expect(later.docs['users/u-dana']).toMatchObject({ githubLogin: 'dana-b' });
+	});
+
 	it('keeps a cohort for under 18 closed while UNDER_18_OPEN is off', () => {
 		const young = { ...open(), 'cohorts/c1': { ...cohort, ages: 'under18' } };
 		expect(refusal(() => run(young, dana, join))).toBe('join.notYet');
@@ -233,6 +240,16 @@ function joinedUser(id: string, name: string): User {
 		createdAt: '2026-12-01T00:00:00.000Z'
 	};
 }
+
+describe('setUpOwner', () => {
+	const setUp = { type: 'setUpOwner', name: 'Ronnie', email: 'Ronnie@Example.test', locale: 'he' } as const;
+
+	it('gives the owner an account record once, and refuses anyone else', () => {
+		expect(run({}, owner, setUp).docs['users/u-owner']).toMatchObject({ name: 'Ronnie', email: 'ronnie@example.test', cohortIds: [] });
+		expect(run({ 'users/u-owner': joinedUser('u-owner', 'R') }, owner, setUp)).toEqual({ docs: {}, events: [] });
+		expect(refusal(() => run({}, noam, setUp))).toBe('refused.notOwner');
+	});
+});
 
 describe('the guide desk', () => {
 	it('removes a member: their member document says inactive', () => {

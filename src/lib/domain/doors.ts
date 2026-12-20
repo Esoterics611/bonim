@@ -39,7 +39,10 @@ export type DoorsCommand =
 			adult: boolean;
 			voiceMayBeRecorded: boolean;
 			email?: string;
+			githubLogin?: string;
 	  }
+	| { type: 'setGithubLogin'; githubLogin: string }
+	| { type: 'setUpOwner'; name: string; email: string; locale: Locale }
 	| { type: 'removeMember'; cohortId: string; userId: string }
 	| { type: 'setPaid'; cohortId: string; userId: string; paid: boolean }
 	| { type: 'createCrew'; cohortId: string; name: string }
@@ -86,6 +89,9 @@ export function doorsNeeds(cmd: DoorsCommand, actor: Actor): string[] {
 			return [at(cmd.cohortId), memberPath(cmd.cohortId, actor.uid)];
 		case 'assignCrew':
 			return [at(cmd.cohortId), memberPath(cmd.cohortId, actor.uid), memberPath(cmd.cohortId, cmd.userId)];
+		case 'setGithubLogin':
+		case 'setUpOwner':
+			return [`users/${actor.uid}`];
 		case 'applyToJoin':
 			return [`rates/${actor.uid}`];
 		case 'decideApplication':
@@ -109,6 +115,10 @@ export function applyDoors(state: Docs, actor: Actor, cmd: DoorsCommand, now: st
 			return createCrew(state, actor, cmd, newId);
 		case 'assignCrew':
 			return assignCrew(state, actor, cmd);
+		case 'setGithubLogin':
+			return setGithubLogin(state, actor, cmd);
+		case 'setUpOwner':
+			return setUpOwner(state, actor, cmd, now);
 		case 'applyToJoin':
 			return applyToJoin(state, actor, cmd, now, newId);
 		case 'decideApplication':
@@ -218,7 +228,8 @@ function joinCohort(state: Docs, actor: Actor, cmd: Of<'joinCohort'>, now: strin
 				...me,
 				cohortIds: [...new Set([...(me.cohortIds ?? []), cmd.cohortId])],
 				agreedAt: now,
-				voiceMayBeRecorded: cmd.voiceMayBeRecorded
+				voiceMayBeRecorded: cmd.voiceMayBeRecorded,
+				...(cmd.githubLogin ? { githubLogin: cmd.githubLogin } : {})
 			}
 		: {
 				id: actor.uid,
@@ -229,6 +240,7 @@ function joinCohort(state: Docs, actor: Actor, cmd: Of<'joinCohort'>, now: strin
 				voiceMayBeRecorded: cmd.voiceMayBeRecorded,
 				ageBand: 'adult',
 				cohortIds: [cmd.cohortId],
+				...(cmd.githubLogin ? { githubLogin: cmd.githubLogin } : {}),
 				createdAt: now
 			};
 	const member: Member = {
@@ -249,6 +261,33 @@ function joinCohort(state: Docs, actor: Actor, cmd: Of<'joinCohort'>, now: strin
 		},
 		events: [{ cohortId: cmd.cohortId, event: event(newId(), actor, 'member_joined', now, { userId: actor.uid }) }]
 	};
+}
+
+/** The server reads the login from GitHub itself, never from the browser. */
+function setGithubLogin(state: Docs, actor: Actor, cmd: Of<'setGithubLogin'>): Result {
+	const me = read<User>(state, `users/${actor.uid}`);
+	if (!me) throw new Refused('refused.noUser');
+	if (!/^[A-Za-z0-9-]{1,39}$/.test(cmd.githubLogin)) throw new Refused('refused.badInput');
+	if (me.githubLogin === cmd.githubLogin) return { docs: {}, events: [] };
+	return { docs: { [`users/${actor.uid}`]: { ...me, githubLogin: cmd.githubLogin } }, events: [] };
+}
+
+/** Run by `npm run owner:grant`: the owner gets an account record before any cohort exists. */
+function setUpOwner(state: Docs, actor: Actor, cmd: Of<'setUpOwner'>, now: string): Result {
+	if (!actor.owner) throw new Refused('refused.notOwner');
+	if (read<User>(state, `users/${actor.uid}`)) return { docs: {}, events: [] };
+	const user: User = {
+		id: actor.uid,
+		name: cmd.name.trim().slice(0, LIMITS.name) || cmd.email,
+		email: cmd.email.toLowerCase(),
+		locale: cmd.locale,
+		agreedAt: now,
+		voiceMayBeRecorded: true,
+		ageBand: 'adult',
+		cohortIds: [],
+		createdAt: now
+	};
+	return { docs: { [`users/${actor.uid}`]: user }, events: [] };
 }
 
 // ── The guide desk ───────────────────────────────────────────────────

@@ -23,6 +23,18 @@ export const variables = defineEnvVars({
 		description: 'The Firebase project. demo-bonim on the laptop stage.',
 		schema: (value) => value || undefined
 	},
+	FIREBASE_API_KEY: {
+		description: 'The web API key of the Firebase project. Public: browsers need it to sign in.',
+		schema: (value) => value || undefined
+	},
+	FIREBASE_APP_ID: {
+		description: 'The id of the web app in the Firebase project. Public.',
+		schema: (value) => value || undefined
+	},
+	FIREBASE_AUTH_DOMAIN: {
+		description: "The stage's own address, without https://. Its /__/auth/ is passed on to Firebase.",
+		schema: (value) => value || undefined
+	},
 	FIREBASE_AUTH_EMULATOR_HOST: {
 		description: 'Set by the Firebase emulators. Laptop stage only.',
 		schema: (value) => value || undefined
