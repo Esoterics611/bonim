@@ -170,6 +170,14 @@ describe('kept questions', () => {
 		expect((run(s2, eden, name).docs[kept] as KeptQuestion).authorName).toBe('Eden');
 	});
 
+	it('under 18, no name is printed until both yeses exist (phase 9b)', () => {
+		const young = { ...cohort, ages: 'under18' as const };
+		const { state } = asked();
+		const s2 = { ...state, 'cohorts/c1': young };
+		const name: Command = { type: 'setNameInPrint', cohortId: 'c1', courseId: 'tz', questionId: 'id1', nameInPrint: true };
+		expect(refused(s2, eden, name)).toBe('refused.needsBothYeses');
+	});
+
 	it('unkeeping removes the copy', () => {
 		const { state } = asked();
 		const k = run(state, guide, keep).docs;
@@ -194,6 +202,14 @@ describe('guide notes on the page', () => {
 		const edit = run(s2, guide, { ...add, noteId: 'id1', body: 'Fold it twice.' } as Command);
 		expect((edit.docs['cohorts/c1/pageNotes/id1'] as PageNote).body).toBe('Fold it twice.');
 		expect(run(s2, guide, { ...add, noteId: 'id1', body: '' } as Command).docs['cohorts/c1/pageNotes/id1']).toBeNull();
+	});
+});
+
+describe('answers have a limit', () => {
+	it('so no question grows too big to change', () => {
+		const { state, q } = asked();
+		const full = { ...q, answers: Array.from({ length: 100 }, (_, i) => ({ id: `a${i}`, authorId: 'u-noam', authorName: 'Noam', guide: false, body: 'x', at: NOW })) };
+		expect(refused({ ...state, 'cohorts/c1/questions/id1': full }, noam, { type: 'answerQuestion', cohortId: 'c1', questionId: 'id1', body: 'One more' })).toBe('refused.tooManyAnswers');
 	});
 });
 

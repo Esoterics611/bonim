@@ -19,7 +19,7 @@ export type PageCommand =
 
 type Of<T extends PageCommand['type']> = Extract<PageCommand, { type: T }>;
 
-export const PAGE_LIMITS = { body: 2000 };
+export const PAGE_LIMITS = { body: 2000, answers: 100 };
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -165,6 +165,7 @@ function mustQuestion(state: Docs, cohortId: string, questionId: string, courseI
 function answerQuestion(state: Docs, actor: Actor, cmd: Of<'answerQuestion'>, now: string, newId: () => string): Result {
 	const me = mustBelong(state, actor, cmd.cohortId);
 	const q = mustQuestion(state, cmd.cohortId, cmd.questionId);
+	if (q.answers.length >= PAGE_LIMITS.answers) throw new Refused('refused.tooManyAnswers', { max: PAGE_LIMITS.answers });
 	const answer = { id: newId(), authorId: actor.uid, authorName: me.name, guide: isGuide(me, actor), body: text(cmd.body), at: now };
 	return { docs: { [questionPath(cmd.cohortId, q.id)]: { ...q, answers: [...q.answers, answer] } }, events: [] };
 }
@@ -186,7 +187,8 @@ export function keptCopy(q: Question, cohort: Cohort): KeptQuestion {
 		lessonId: q.lessonId,
 		blockId: q.blockId,
 		body: q.body,
-		...(q.nameInPrint ? { authorName: q.authorName } : {}),
+		// Under 18 a name needs both yeses (phase 9b). Until then it is never printed.
+		...(q.nameInPrint && cohort.ages === 'adult' ? { authorName: q.authorName } : {}),
 		answers: q.answers.map((a) => ({ guide: a.guide, body: a.body })),
 		at: q.at
 	};
@@ -215,6 +217,7 @@ function setNameInPrint(state: Docs, actor: Actor, cmd: Of<'setNameInPrint'>): R
 	if (!cohort) throw new Refused('refused.noCohort');
 	const q = mustQuestion(state, cmd.cohortId, cmd.questionId, cmd.courseId);
 	if (q.authorId !== actor.uid) throw new Refused('refused.notYours');
+	if (cmd.nameInPrint && cohort.ages !== 'adult') throw new Refused('refused.needsBothYeses');
 	if (q.nameInPrint === cmd.nameInPrint) return none;
 	const next = { ...q, nameInPrint: cmd.nameInPrint };
 	return { docs: q.kept ? withKept(cohort, next) : { [questionPath(cohort.id, q.id)]: next }, events: [] };

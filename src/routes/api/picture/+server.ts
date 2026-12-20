@@ -16,7 +16,9 @@ export const POST: RequestHandler = async ({ request, url, locals }) => {
 	const me = (await db.doc(`cohorts/${cohortId}/members/${locals.actor.uid}`).get()).data() as Member | undefined;
 	if (!me?.active) error(403, { message: 'Not in this cohort.' });
 
-	const size = Number(request.headers.get('content-length') ?? 0);
+	// The length must be said first, so nothing larger is ever read.
+	const size = Number(request.headers.get('content-length'));
+	if (!Number.isInteger(size) || size <= 0) error(411, { message: 'Say the length.' });
 	if (size > PICTURE_MAX_BYTES) error(413, { message: 'Too large.' });
 	const bytes = new Uint8Array(await request.arrayBuffer());
 	if (bytes.length > PICTURE_MAX_BYTES) error(413, { message: 'Too large.' });

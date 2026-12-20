@@ -269,6 +269,8 @@ export const he: Record<Key, string> = {
 	'me.githubIs': 'החשבון המחובר: {login}.',
 	'me.signOut': 'יציאה',
 	// Phase 3, the page
+	'refused.needsBothYeses': 'לזה צריך קודם הסכמה שלך וגם של ההורה.',
+	'refused.tooManyAnswers': 'לשאלה הזאת כבר {max} תשובות. שאלו שאלה חדשה.',
 	'refused.notInCohort': 'החשבון הזה לא במחזור הזה.',
 	'refused.noLesson': 'השיעור הזה לא בקורסים של המחזור.',
 	'refused.noBlock': 'הפסקה הזאת כבר לא בשיעור. טענו את הדף מחדש.',

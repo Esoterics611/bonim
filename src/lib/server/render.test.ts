@@ -13,6 +13,12 @@ describe('renderMarkdown', () => {
 		expect(renderMarkdown('[docs](https://example.com)')).toContain('rel="noopener noreferrer"');
 	});
 
+	it('escapes tags inside inline code', () => {
+		const html = renderMarkdown('Try `<img src=x onerror=alert(1)>` now');
+		expect(html).not.toMatch(/<img/);
+		expect(html).toContain('&lt;img');
+	});
+
 	it('sets code left to right inside a Hebrew sentence', () => {
 		expect(renderMarkdown('הריצו את `which_row` עכשיו')).toContain('<code dir="ltr">which_row</code>');
 	});

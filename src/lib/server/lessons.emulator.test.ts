@@ -17,7 +17,7 @@ const member = (userId: string, role: Member['role'], active = true): Member => 
 const user = (id: string, cohortIds: string[]) => ({ id, name: id, email: `${id}@example.com`, locale: 'en', cohortIds }) as unknown as User;
 const course: Course = { id: 'tz', title: { en: 'TZ', he: 'TZ' }, weeks: 1, lessons: [{ id: 'gates', n: 1, week: 1, title: 'Gates', ship: 'It' }] };
 const lesson: Lesson = {
-	id: 'gates', courseId: 'tz', n: 1, week: 1, title: 'Gates', locale: 'en', minutes: 5, version: 1, ship: 'It', explain: ['Why?'], home: 'Why?',
+	id: 'gates', courseId: 'tz', n: 1, week: 1, title: 'Gates', locale: 'en', minutes: 5, version: 1, ship: 'It', explain: ['Secret explain'], home: 'Secret home',
 	blocks: [{ id: 'rows', kind: 'text', md: 'The secret text.' }, { id: 'ship', kind: 'ship', md: 'It' }]
 };
 
@@ -53,7 +53,7 @@ describe('reading a lesson', () => {
 		const before = '2027-01-01T10:00:00.000Z';
 		const m = await lessonPage(db, (await seat('u-in', ['c1']))!, course, 'gates', 'en', before);
 		expect(m).toMatchObject({ open: false, blocks: [] });
-		expect(JSON.stringify(m)).not.toContain('The secret text');
+		for (const secret of ['The secret text', 'Secret explain', 'Secret home']) expect(JSON.stringify(m)).not.toContain(secret);
 		const g = await lessonPage(db, (await seat('u-guide', ['c1']))!, course, 'gates', 'en', before);
 		expect(g?.blocks.map((b) => b.id)).toEqual(['rows', 'ship']);
 	});

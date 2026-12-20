@@ -34,7 +34,7 @@ const marked = new Marked({
 		},
 		codespan({ text }: Tokens.Codespan) {
 			// Code and file names read left to right, also inside a Hebrew sentence.
-			return `<code dir="ltr">${text}</code>`;
+			return `<code dir="ltr">${escapeHtml(text)}</code>`;
 		},
 		code({ text, lang }: Tokens.Code) {
 			return `<pre dir="ltr"${lang ? ` data-lang="${escapeHtml(lang)}"` : ''}><code>${escapeHtml(text)}</code></pre>`;

@@ -269,6 +269,8 @@ export const en = {
 	'me.githubIs': 'Connected as {login}.',
 	'me.signOut': 'Sign out',
 	// Phase 3, the page
+	'refused.needsBothYeses': 'This needs a yes from you and from your parent first.',
+	'refused.tooManyAnswers': 'This question has {max} answers. Ask a new one.',
 	'refused.notInCohort': 'You are not in this cohort.',
 	'refused.noLesson': 'That lesson is not in this cohort’s courses.',
 	'refused.noBlock': 'That paragraph is not in the lesson any more. Reload the page.',

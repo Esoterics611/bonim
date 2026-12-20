@@ -64,7 +64,7 @@ export async function lessonPage(
 		cohort: { id: cohort.id, name: cohort.name },
 		course: { id: course.id, title: course.title[locale] ?? course.title.en },
 		guide,
-		lesson: { id: lesson.id, n: lesson.n, week: lesson.week, title: lesson.title, minutes: lesson.minutes, version: lesson.version, home: lesson.home, explain: lesson.explain },
+		lesson: { id: lesson.id, n: lesson.n, week: lesson.week, title: lesson.title, minutes: lesson.minutes, version: lesson.version, home: '', explain: [] as string[] },
 		fallback,
 		opensOn: lessonOpensOn(cohort, lesson.week),
 		open
@@ -90,6 +90,7 @@ export async function lessonPage(
 
 	return {
 		...base,
+		lesson: { ...base.lesson, home: lesson.home, explain: lesson.explain },
 		blocks: lesson.blocks.filter((b) => b.kind !== 'guide').map((b) => ({ id: b.id, kind: b.kind, html: renderBlock(b, course.id) })),
 		notes,
 		questions: questions.docs

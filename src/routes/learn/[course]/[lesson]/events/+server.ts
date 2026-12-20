@@ -7,7 +7,7 @@
 import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { isLessonOpen } from '#lib/domain/page.ts';
-import type { Course, PageNote, Question } from '#lib/domain/types.ts';
+import type { Course, Member, PageNote, Question } from '#lib/domain/types.ts';
 import { db } from '#lib/server/firebase.ts';
 import { pageNoteView, readLesson, seatFor, seatsOf } from '#lib/server/lessons.ts';
 
@@ -53,6 +53,23 @@ export const GET: RequestHandler = async ({ params, url, locals, request }) => {
 					.where('lessonId', '==', lessonId)
 					.onSnapshot((s) => ((notes = s.docs.map((d) => d.data() as PageNote)), send()), fail)
 			);
+			// Removed from the cohort, or no longer a guide: the stream ends at once.
+			if (seat.me) {
+				const was = seat.me.role;
+				stops.push(
+					db.doc(`cohorts/${cohortId}/members/${seat.me.userId}`).onSnapshot((d) => {
+						const m = d.data() as Member | undefined;
+						if (!m?.active || (was !== 'member' && m.role !== was)) {
+							stops.forEach((s) => s());
+							try {
+								controller.close();
+							} catch {
+								/* already closed */
+							}
+						}
+					}, fail)
+				);
+			}
 			// A comment every 25 seconds keeps proxies from closing a quiet connection.
 			const beat = setInterval(() => push(': beat\n\n'), 25_000);
 			stops.push(() => clearInterval(beat));

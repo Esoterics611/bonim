@@ -88,6 +88,16 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 2026-12-20 | Applications: three a day per visitor, keyed by a hash of the address from `cf-connecting-ip`, `true-client-ip` or the connection. Check on staging which header Render sends | Stops one visitor filling the list. The address itself is never stored |
 | 2026-12-20 | `owner:grant` refuses when someone else is already the owner, and gives the owner an account record (`setUpOwner`) | Set once. The owner needs a record before any cohort exists |
 | 2026-12-20 | `course:publish` exists now, publishing the course listing only. Phase 3 adds the pages | A cohort needs a course that exists |
+| 2026-12-20 | The first real course is Chochmat HaTzeruf (`courses/chochmat-hatzeruf`), from sefer-forge discourse 009, chapters tz-00 to tz-05. Lesson 1 is written in both languages; lessons 2 to 5 are listed to adapt | The owner chose it as the initial course |
+| 2026-12-20 | Lesson files: `NN-name.md` in English, `NN-name.he.md` in Hebrew, same ids. Guide notes get ids from their block: `guide-<block>`, `guide-<block>-2` | The parser needs a rule; notes hang on blocks, not on their own ids |
+| 2026-12-20 | The lesson parser takes its YAML reader as an argument | The domain imports nothing (rule 3) |
+| 2026-12-20 | A lesson opens on the first day of its week (week 1 on the start date), in the cohort's time zone, or earlier when a guide opens it | The phase says "on its day"; the course lists weeks, not days |
+| 2026-12-20 | New questions reach the page as server-sent events from the server's own Firestore listeners. The browser still reads nothing from Firestore | Rules stay closed until phase 6, and the reader is checked like the page |
+| 2026-12-20 | Lesson pictures are served from `courses/` on the server, to readers of that course only. Question pictures are JPEG, shrunk and redrawn on the phone, metadata removed again on the server, kept in Storage under the cohort | Both stages run from the repository; Storage keeps member files |
+| 2026-12-20 | A guide's note written on the page stays with the cohort. "Copy for the lesson file" gives it as a `::: guide` block to paste into the lesson | No lesson editor in phase 3 ("Not now: a visual lesson editor") |
+| 2026-12-20 | "Read" on Learn means the member scrolled to the ship block. Reading place is saved by a command, so it follows the member across devices | Progress is program data (rule 1) |
+| 2026-12-20 | Kept questions show the asker's name only if they chose it, and never under 18 until both yeses exist (phase 9b). Answers are kept without names | Rule 11 and IN_YOUR_CORNER |
+| 2026-12-20 | Folded question lists show the newest three | A question just asked must never be hidden |
 | 2026-12-20 | The service worker never keeps an answer that carries `Clear-Site-Data`, and a failure to keep never turns an answer into "offline" | Without it, the page after sign-out or removal showed the offline page |
 | 2026-12-20 | The network rules are one file, `src/lib/config/network-rules.ts`, both languages. Claude wrote a draft | The phase asks the owner to write them in one file |
 | 2026-12-20 | After the rules audit: a custom token never starts a session; an invite for one email matches only a verified address; removing someone also takes them off every crew and ends their sessions by either route; only the owner revokes a guide invite; `owner:grant` needs a verified address; step 2 of joining is posted, so a name never sits in an address or a log | The `rules-auditor` findings, all fixed |
@@ -101,7 +111,7 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 2 | LiveKit for video: its cloud first, own server later | Two settings |
 | 3 | Recording happens in the guide's browser, without members' cameras | `LIVE_SESSION.md` |
 | 4 | No leaderboard of people and no streaks | `POINTS_AND_SCORES.md` |
-| 5 | Cohort 1 takes Build with AI, then Playwright. Blockchain follows | `courses/` |
+| 5 | Cohort 1 takes Chochmat HaTzeruf first (owner, 2026-12-20), then Build with AI and Playwright. Blockchain follows | `courses/` |
 | 6 | Lessons are written in English first, then Hebrew. The interface has both from day one | `course.yaml` |
 | 7 | Live sessions are recorded in full, and a member may keep their voice out | `LIVE_SESSION.md` |
 | 8 | Words: member, guide, live session, course, lesson, cohort, crew | `DESIGN.md` |
