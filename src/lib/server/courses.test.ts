@@ -13,9 +13,10 @@ describe('readCourseDir', () => {
 
 	it('links the listing to the pages that exist, in both languages', () => {
 		const { course, lessons } = readCourseDir('chochmat-hatzeruf');
+		expect(readCourseDir('build-with-ai').course.lessons[1].id).toBeUndefined();
 		expect(course.lessons[0].id).toBe('the-231-gates');
-		expect(course.lessons[1].id).toBeUndefined();
-		expect(lessons.map((l) => l.locale).sort()).toEqual(['en', 'he']);
+		expect(course.lessons.every((l) => l.id)).toBe(true);
+		expect(lessons.filter((l) => l.locale === 'he')).toHaveLength(course.lessons.length);
 	});
 
 	it('refuses a drawing with a script in it, and a lesson course.yaml does not list', () => {
