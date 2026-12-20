@@ -18,18 +18,47 @@ export interface User {
   ageBand: AgeBand;
   /** YYYY-MM, only for under18. Removed once reached. */
   turns18On?: string;
+  /** Cohorts joined. Access still depends on the member document being active. */
+  cohortIds: string[];
   createdAt: string;
 }
 
-/** invites/{sha256 of the code}. The code itself is never stored. */
+/** invites/{sha256 of the code}. The code itself is never stored. Read and written only by the server. */
 export interface Invite {
   id: string;
   cohortId: string;
-  role: Role;
+  /** owner is a claim, never an invite. */
+  role: 'guide' | 'member';
+  /** Only this email may use it. */
   email?: string;
+  /** One person, or many. */
+  many: boolean;
   expiresAt: string;
-  usedBy?: string;
-  revoked?: boolean;
+  createdBy: string;
+  createdAt: string;
+  uses: { userId: string; name: string; at: string }[];
+  revoked: boolean;
+  applicationId?: string;
+}
+
+/** applications/{id}. From the public page. Read and written only by the server. */
+export interface Application {
+  id: string;
+  name: string;
+  contact: string;
+  link?: string;
+  words?: string;
+  locale: Locale;
+  at: string;
+  status: 'new' | 'accepted' | 'declined';
+  decidedBy?: string;
+  inviteId?: string;
+}
+
+/** rates/{visitor key}. How often one visitor has sent the public form. */
+export interface Rate {
+  windowStart: string;
+  count: number;
 }
 
 /** cohorts/{id} */

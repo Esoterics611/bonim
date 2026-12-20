@@ -11,6 +11,7 @@
 
 import { Refused } from './types.ts';
 import type { Cohort, Course, Event, Locale, Member, User } from './types.ts';
+import { applyDoors, doorsNeeds, parseDoors, type DoorsCommand } from './doors.ts';
 
 export type Command =
 	| {
@@ -21,7 +22,8 @@ export type Command =
 			timeZone: string;
 			cardPrefix: string;
 	  }
-	| { type: 'setLocale'; locale: Locale };
+	| { type: 'setLocale'; locale: Locale }
+	| DoorsCommand;
 
 export type CommandType = Command['type'];
 
@@ -50,6 +52,8 @@ export function needs(cmd: Command, actor: Actor): string[] {
 			return [`users/${actor.uid}`, ...cmd.courseIds.map((id) => `courses/${id}`)];
 		case 'setLocale':
 			return [`users/${actor.uid}`];
+		default:
+			return doorsNeeds(cmd, actor);
 	}
 }
 
@@ -66,6 +70,8 @@ export function applyCommand(
 			return createCohort(state, actor, cmd, now, newId);
 		case 'setLocale':
 			return setLocale(state, actor, cmd);
+		default:
+			return applyDoors(state, actor, cmd, now, newId);
 	}
 }
 
@@ -114,7 +120,12 @@ function createCohort(
 		active: true
 	};
 	return {
-		docs: { [`cohorts/${id}`]: cohort, [`cohorts/${id}/members/${actor.uid}`]: member },
+		docs: {
+			[`cohorts/${id}`]: cohort,
+			[`cohorts/${id}/members/${actor.uid}`]: member,
+			[`cohorts/${id}/private/${actor.uid}`]: { userId: actor.uid, paid: false, pauses: [] },
+			[`users/${actor.uid}`]: { ...me, cohortIds: [...(me.cohortIds ?? []), id] }
+		},
 		events: [{ cohortId: id, event: event(newId(), actor, 'cohort_created', now) }]
 	};
 }
@@ -183,6 +194,6 @@ export function parseCommand(x: unknown): Command {
 		case 'setLocale':
 			return LOCALES.includes(c.locale as Locale) ? { type: 'setLocale', locale: c.locale as Locale } : bad();
 		default:
-			return bad();
+			return parseDoors(c, bad) ?? bad();
 	}
 }
