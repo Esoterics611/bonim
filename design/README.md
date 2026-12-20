@@ -12,6 +12,9 @@
 | `Defend` | Explain your work |
 | `Hall` | The hall |
 | `Record` | My record |
+| `Corner` | In your corner: a member of 18 or over and their supporter |
+| `ParentWeek` | What a parent sees each week |
+| `Consent` | A parent agrees. Shown after choosing. Every switch starts off |
 | `Print` | The printed course book |
 
 Names, scores and messages are samples.

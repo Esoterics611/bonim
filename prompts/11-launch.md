@@ -13,7 +13,7 @@
 7. Privacy notice and terms as drafts for a lawyer to finish, copy and deletion of a person's data, how long recordings are kept.
 8. Accessibility run, then a person using the site with a screen reader.
 9. A security review by a session that did not write the code, over the whole app.
-10. `atlas/RUNBOOK.md`: live session will not start, recording missing, member locked out, wrong deploy, restore. Each in five steps.
+10. `atlas/RUNBOOK.md`: live session will not start, recording missing, member locked out, wrong deploy, restore, a worrying report, a parent takes back consent. Each in five steps.
 
 ## Done when
 

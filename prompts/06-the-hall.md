@@ -2,7 +2,7 @@
 
 **Goal.** Between live sessions there is somewhere to go and someone there.
 
-Read: `atlas/PRODUCT.md`, the room rules in `atlas/LIVE_SESSION.md`, `design/Hall.png`.
+Read: `atlas/PRODUCT.md`, "Safer rooms" and "For everyone" in `atlas/IN_YOUR_CORNER.md`, the room rules in `atlas/LIVE_SESSION.md`, `design/Hall.png`.
 
 ## Build
 
@@ -14,13 +14,17 @@ Read: `atlas/PRODUCT.md`, the room rules in `atlas/LIVE_SESSION.md`, `design/Hal
 6. Files by type and size, never opened inside our own address, location data removed from pictures.
 7. Presence that tells the truth: gone within a minute of closing the page.
 8. "Go to your tables" from a live session, and the call back.
-9. Links to a card, a paragraph or a question open the thing itself.
+9. Report and block, for everyone. Reports reach two people and never the one they are about.
+10. Room and channel rules read the cohort's `ages` from the start, with tests for `under18`, although no such cohort is open yet: no adult alone with one member, guides' channel shared, hall hours.
+11. Links to a card, a paragraph or a question open the thing itself.
 
 ## Done when
 
 - Two phones sit at a table, read the same page, and follow each other.
 - Pairs for 13 people over six rounds repeat as little as possible, shown by a test.
 - A member cannot read another crew's channel or enter another pair's room.
+
+- In a test cohort marked `under18`, a guide cannot stay in a room with one member.
 
 **Then stop. This is Gate 1.** Prepare a one-page checklist for the owner to teach a real lesson to three to five friends on staging: before, during, after, and what to write down.
 

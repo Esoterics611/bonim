@@ -15,6 +15,7 @@
 | 7 The board | | |
 | 8 Explain and score | | |
 | 9 Today and pause | | |
+| 9b In your corner | | Needed before any under-18 cohort |
 | **Gate 2: cohort 1 opens** | | |
 | 10 Print and record | | |
 | 11 Launch | | |

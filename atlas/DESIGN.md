@@ -61,6 +61,7 @@ Bonim is a network. Use these in copy and in code. The right-hand words do not a
 | member | student, pupil |
 | guide | teacher, instructor, professor |
 | live session | class, lecture |
+| supporter, parent (or legal guardian), in your corner | emergency contact, sponsor, follower |
 | join, take part | enroll, register, admissions |
 | score, points | grade, mark, GPA |
 | finished, shipped, record | graduate, degree, diploma, certificate, credits |

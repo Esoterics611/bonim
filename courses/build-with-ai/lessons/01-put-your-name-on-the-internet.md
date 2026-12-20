@@ -7,6 +7,7 @@ title: Put your name on the internet
 locale: en
 minutes: 20
 status: draft
+home: Show me your page on my phone. Which sentence did you write yourself, and why that one?
 sources:
   - https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site
 ---

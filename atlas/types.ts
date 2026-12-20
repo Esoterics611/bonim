@@ -3,6 +3,7 @@
 
 export type Locale = 'en' | 'he';
 export type Role = 'owner' | 'guide' | 'mentor' | 'member';
+export type AgeBand = 'adult' | 'under18';
 export type Level = 'apprentice' | 'builder' | 'reviewer' | 'lead';
 
 /** users/{uid} */
@@ -13,6 +14,9 @@ export interface User {
   githubLogin?: string;
   locale: Locale;
   agreedAt: string; // to the network rules
+  ageBand: AgeBand;
+  /** YYYY-MM, only for under18. Removed once reached. */
+  turns18On?: string;
   createdAt: string;
 }
 
@@ -38,6 +42,12 @@ export interface Cohort {
   nextCardNumber: number;
   crews: Crew[];
   status: 'forming' | 'running' | 'finished';
+  /** Never mixed. Someone who turns 18 finishes with their cohort. */
+  ages: AgeBand;
+  /** under18 only. Starts at 13. */
+  youngest?: number;
+  /** under18 only. Local time, e.g. "16:00" to "21:30". */
+  hallHours?: { from: string; to: string };
 }
 
 export interface Crew {
@@ -98,6 +108,8 @@ export interface Lesson {
   version: number;
   ship: string;
   explain: string[];
+  /** One question anyone can ask at home. */
+  home: string;
   blocks: Block[];
 }
 
@@ -243,6 +255,58 @@ export interface Message {
   at: string;
   editedAt?: string;
   hiddenBy?: string;
+}
+
+/** supports/{id}. Someone in a member's corner. See IN_YOUR_CORNER.md. */
+export interface Support {
+  id: string;
+  memberId: string;
+  supporterId: string;
+  kind: 'supporter' | 'parent'; // parent: a parent or legal guardian, only while under18
+  shares: SupportItem[]; // chosen by the member; fixed for a parent
+  from: string;
+  endedAt?: string;
+}
+export type SupportItem = 'week' | 'demo' | 'try' | 'scores' | 'attendance' | 'sessions' | 'guides';
+
+export type ConsentItem =
+  | 'take_part'
+  | 'camera'
+  | 'voice_recorded'
+  | 'github'
+  | 'ai_tools'
+  | 'name_in_print'
+  | 'public_record';
+
+/** members under 18 only: consents/{memberId}/answers/{id}. Append only; the latest wins.
+ *  Allowed only when the parent and the member have both said yes to the current text. */
+export interface ConsentAnswer {
+  id: string;
+  memberId: string;
+  item: ConsentItem;
+  by: { userId: string; as: 'parent' | 'member' };
+  yes: boolean;
+  textVersion: string;
+  at: string;
+}
+
+/** clearances/{uid}. Owner only. Needed to guide an under18 cohort. */
+export interface Clearance {
+  userId: string;
+  checkedBy: string;
+  validUntil: string;
+}
+
+/** reports/{id}. Goes to two people, never to the person it is about. */
+export interface Report {
+  id: string;
+  byId: string;
+  about: { type: 'message' | 'question' | 'room' | 'person'; id: string };
+  body: string;
+  copy?: string; // the reported words as they were
+  toIds: string[];
+  state: 'open' | 'handled';
+  at: string;
 }
 
 /** cohorts/{id}/events/{id}. What happened, for the board's line and the guide. */
