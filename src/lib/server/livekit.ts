@@ -49,6 +49,7 @@ export async function afterCommand(cmd: Command): Promise<void> {
 			return;
 		}
 		case 'endLive':
+		case 'cancelLive':
 			await quiet(rooms().deleteRoom(roomName(cmd.cohortId, cmd.liveId)));
 			return;
 		case 'removeMember': {
@@ -61,7 +62,22 @@ export async function afterCommand(cmd: Command): Promise<void> {
 	}
 }
 
-/** A webhook from LiveKit, checked against our secret. Throws if it is not signed by it. */
-export function receiveWebhook(body: string, auth: string | null) {
+/** A webhook from LiveKit, checked against our secret. Throws if it is not signed by it, or if there is no secret. */
+export async function receiveWebhook(body: string, auth: string | null) {
+	if (!livekitReady) throw new Error('LiveKit is not set up on this stage.');
 	return new WebhookReceiver(key, secret).receive(body, auth ?? undefined);
+}
+
+/**
+ * Someone just joined with a token made earlier. Hold them to the rules as they are now:
+ * out (and their tokens cancelled) if they may no longer be there, otherwise only what they may publish now.
+ */
+export async function holdToRules(room: string, identity: string, grant: Grant | null): Promise<void> {
+	if (!livekitReady) return;
+	const quiet = (p: Promise<unknown>) => p.catch(() => undefined);
+	if (!grant) {
+		await quiet(rooms().removeParticipant(room, identity, { revokeTokenTs: BigInt(Math.floor(Date.now() / 1000)) }));
+		return;
+	}
+	await quiet(rooms().updateParticipant(room, identity, { permission: { canPublish: true, canSubscribe: true, canPublishData: true, canPublishSources: grant.sources.map((s) => SOURCES[s]) } }));
 }

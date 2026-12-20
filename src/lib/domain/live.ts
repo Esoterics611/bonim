@@ -5,7 +5,7 @@ import { Refused } from './types.ts';
 import type { Attendance, Cohort, Lesson, LiveSession, Member } from './types.ts';
 import type { Actor, Docs, Result } from './commands.ts';
 import { ID } from './doors.ts';
-import { isGuide, lessonDocPath } from './page.ts';
+import { isGuide, isLessonOpen, lessonDocPath } from './page.ts';
 
 export type LiveCommand =
 	| { type: 'planLive'; cohortId: string; courseId: string; lessonId: string; startsLocal: string; minutes: number; liveId?: string }
@@ -69,13 +69,15 @@ export interface Grant {
 
 /**
  * Whether `actor` may enter the live session's room now, and what they may publish.
- * Members from 15 minutes before the start until it ends; guides at any time before it ends.
+ * Members from 15 minutes before the start until it ends, and only while the lesson is open to them;
+ * guides at any time before it ends. Checked again by the webhook each time someone joins.
  */
-export function liveGrant(at: { cohort: Cohort; member: Member | null; live: LiveSession }, actor: Actor, now: string): Grant {
-	const { cohort, member, live } = at;
+export function liveGrant(at: { cohort: Cohort; member: Member | null; live: LiveSession; lesson: Pick<Lesson, 'id' | 'week'> | null }, actor: Actor, now: string): Grant {
+	const { cohort, member, live, lesson } = at;
 	const guide = isGuide(member, actor);
 	if (!guide && !member?.active) throw new Refused('refused.notInCohort');
 	if (live.state === 'ended') throw new Refused('refused.liveEnded');
+	if (!guide && (!lesson || !isLessonOpen(cohort, live.courseId, lesson, now))) throw new Refused('refused.lessonClosed');
 	if (!guide && live.state === 'planned' && Date.parse(now) < Date.parse(live.startsAt) - LIVE_LIMITS.openBeforeMs) throw new Refused('refused.liveNotOpen');
 	const share = guide || live.sharers.includes(actor.uid);
 	return {

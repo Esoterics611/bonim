@@ -88,7 +88,7 @@ async function desk(
 		return (command = cmd);
 	});
 	if (isFailed(ran)) return ran;
-	if (command && options.after) await options.after(command);
+	if (command && options.after && !ran.repeated) await options.after(command);
 	// The code is shown once, here, and never stored.
 	return { done: true, link: makesInvite && !ran.repeated ? inviteLink(event.url.origin, code) : null };
 }

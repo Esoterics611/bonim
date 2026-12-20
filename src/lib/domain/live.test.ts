@@ -126,7 +126,7 @@ describe('planning a live session', () => {
 });
 
 describe('room tokens', () => {
-	const grant = (actor: Actor, live: LiveSession = planned, now = NOW, m = world(live)[`cohorts/c1/members/${actor.uid}`] as Member | null) => liveGrant({ cohort, member: m, live }, actor, now);
+	const grant = (actor: Actor, live: LiveSession = planned, now = NOW, m = world(live)[`cohorts/c1/members/${actor.uid}`] as Member | null, l: Lesson = lesson) => liveGrant({ cohort, member: m, live, lesson: l }, actor, now);
 
 	it('lets a member in from 15 minutes before, to speak and show a camera only', () => {
 		expect(refusal(() => grant(eden, planned, '2027-01-14T17:40:00.000Z'))).toBe('refused.liveNotOpen');
@@ -146,6 +146,12 @@ describe('room tokens', () => {
 		expect(refusal(() => grant(gone))).toBe('refused.notInCohort');
 		expect(refusal(() => grant(outsider))).toBe('refused.notInCohort');
 		expect(refusal(() => grant(eden, { ...planned, state: 'ended' }))).toBe('refused.liveEnded');
+	});
+
+	it('keeps a member out while the lesson is still closed to them', () => {
+		const later = { ...lesson, week: 3 };
+		expect(refusal(() => grant(eden, planned, NOW, undefined, later))).toBe('refused.lessonClosed');
+		expect(grant(guide, planned, NOW, undefined, later).admin).toBe(true);
 	});
 });
 

@@ -6,8 +6,8 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { ID } from '#lib/domain/doors.ts';
 import { chatBody, livePath } from '#lib/domain/live.ts';
-import { isGuide } from '#lib/domain/page.ts';
-import { Refused, type LiveSession, type Member, type Message } from '#lib/domain/types.ts';
+import { isGuide, isLessonOpen, lessonDocPath } from '#lib/domain/page.ts';
+import { Refused, type Cohort, type Lesson, type LiveSession, type Member, type Message } from '#lib/domain/types.ts';
 import { translate } from '#lib/i18n/index.ts';
 import { newId } from '#lib/server/commands.ts';
 import { db } from '#lib/server/firebase.ts';
@@ -21,10 +21,16 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	if (typeof cohortId !== 'string' || typeof liveId !== 'string' || !ID.test(cohortId) || !ID.test(liveId) || typeof body !== 'string' || body.length > 4000) return refuse(400, 'refused.badInput');
 	if (picture !== undefined && (typeof picture !== 'string' || !/^[A-Za-z0-9]{20}$/.test(picture))) return refuse(400, 'refused.badInput');
 
-	const [m, l] = await db.getAll(db.doc(`cohorts/${cohortId}/members/${locals.actor.uid}`), db.doc(livePath(cohortId, liveId)));
+	const [c, m, l] = await db.getAll(db.doc(`cohorts/${cohortId}`), db.doc(`cohorts/${cohortId}/members/${locals.actor.uid}`), db.doc(livePath(cohortId, liveId)));
+	const cohort = c.data() as Cohort | undefined;
 	const me = m.data() as Member | undefined;
 	const live = l.data() as LiveSession | undefined;
-	if (!live || (!me?.active && !isGuide(me, locals.actor))) return refuse(403, 'refused.notInCohort');
+	const guide = isGuide(me, locals.actor);
+	if (!cohort || !live || (!me?.active && !guide)) return refuse(403, 'refused.notInCohort');
+	if (!guide) {
+		const lesson = (await db.doc(lessonDocPath(live.courseId, live.lessonId)).get()).data() as Lesson | undefined;
+		if (!lesson || !isLessonOpen(cohort, live.courseId, lesson, new Date().toISOString())) return refuse(403, 'refused.lessonClosed');
+	}
 	if (live.state === 'ended') return refuse(403, 'refused.liveEnded');
 	try {
 		const id = newId();

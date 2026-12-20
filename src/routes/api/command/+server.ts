@@ -34,9 +34,13 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	try {
 		const command = parseCommand(body.command);
 		const ran = await runCommand(db, locals.actor, body.requestId, command);
-		// Removed: every session of theirs ends now, on every device.
-		if (command.type === 'removeMember') await auth.revokeRefreshTokens(command.userId);
-		await afterCommand(command);
+		// Only a command that ran now has effects outside Firestore. A repeated request id answers
+		// as before without reading the new command, so its effects must not run either.
+		if (!ran.repeated) {
+			// Removed: every session of theirs ends now, on every device.
+			if (command.type === 'removeMember') await auth.revokeRefreshTokens(command.userId);
+			await afterCommand(command);
+		}
 		return json({ ok: true, ...ran });
 	} catch (e) {
 		if (e instanceof Refused) return refuse(e.key === 'refused.badInput' ? 400 : 403, e.key, e.vars);

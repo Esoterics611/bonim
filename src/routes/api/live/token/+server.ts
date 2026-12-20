@@ -5,7 +5,8 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { ID } from '#lib/domain/doors.ts';
 import { liveGrant, livePath } from '#lib/domain/live.ts';
-import { Refused, type Cohort, type LiveSession, type Member } from '#lib/domain/types.ts';
+import { lessonDocPath } from '#lib/domain/page.ts';
+import { Refused, type Cohort, type Lesson, type LiveSession, type Member } from '#lib/domain/types.ts';
 import { translate } from '#lib/i18n/index.ts';
 import { db } from '#lib/server/firebase.ts';
 import { livekitReady, livekitUrl, roomToken } from '#lib/server/livekit.ts';
@@ -25,7 +26,8 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	// The same answer for "no such session" and "not yours".
 	if (!cohort || !live) return refuse(403, 'refused.notInCohort');
 	try {
-		const grant = liveGrant({ cohort, member: (m.data() as Member | undefined) ?? null, live }, locals.actor, new Date().toISOString());
+		const lesson = ((await db.doc(lessonDocPath(live.courseId, live.lessonId)).get()).data() as Lesson | undefined) ?? null;
+		const grant = liveGrant({ cohort, member: (m.data() as Member | undefined) ?? null, live, lesson }, locals.actor, new Date().toISOString());
 		return json({ ok: true, url: livekitUrl, token: await roomToken(grant, locals.user?.name ?? '') });
 	} catch (e) {
 		if (e instanceof Refused) return refuse(403, e.key);

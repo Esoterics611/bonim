@@ -1,16 +1,20 @@
 // POST /api/live/webhook: LiveKit tells us who joined and left a room, signed with our secret.
+// Each joining is held to the rules as they are now: a token made before the end, before a
+// removal or before sharing was taken back gets nothing it may no longer have.
 // Attendance is added up from these, in a transaction per person.
 
 import { text } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { attend, attendancePath } from '#lib/domain/live.ts';
-import type { Attendance } from '#lib/domain/types.ts';
+import { attend, attendancePath, liveGrant, livePath, type Grant } from '#lib/domain/live.ts';
+import { lessonDocPath } from '#lib/domain/page.ts';
+import type { Attendance, Cohort, Lesson, LiveSession, Member } from '#lib/domain/types.ts';
 import { db } from '#lib/server/firebase.ts';
-import { receiveWebhook } from '#lib/server/livekit.ts';
+import { holdToRules, livekitReady, receiveWebhook } from '#lib/server/livekit.ts';
 
 const ROOM = /^live_([A-Za-z0-9-]{1,128})_([A-Za-z0-9-]{1,128})$/;
 
 export const POST: RequestHandler = async ({ request }) => {
+	if (!livekitReady) return text('Off.', { status: 503 });
 	let event;
 	try {
 		event = await receiveWebhook(await request.text(), request.headers.get('authorization'));
@@ -21,8 +25,28 @@ export const POST: RequestHandler = async ({ request }) => {
 	const room = ROOM.exec(event.room?.name ?? '');
 	const uid = event.participant?.identity;
 	if (!what || !room || !uid) return text('ok');
+	const [cohortId, liveId] = [room[1], room[2]];
 	const at = new Date(Number(event.createdAt) * 1000).toISOString();
-	const ref = db.doc(attendancePath(room[1], room[2], uid));
+
+	const [c, m, l] = await db.getAll(db.doc(`cohorts/${cohortId}`), db.doc(`cohorts/${cohortId}/members/${uid}`), db.doc(livePath(cohortId, liveId)));
+	const live = l.data() as LiveSession | undefined;
+	if (what === 'joined') {
+		const cohort = c.data() as Cohort | undefined;
+		const lesson = live ? (((await db.doc(lessonDocPath(live.courseId, live.lessonId)).get()).data() as Lesson | undefined) ?? null) : null;
+		let grant: Grant | null = null;
+		try {
+			// The owner's claim is not known here; an owner is always a member of the cohorts they lead.
+			grant = cohort && live ? liveGrant({ cohort, member: (m.data() as Member | undefined) ?? null, live, lesson }, { uid, owner: false }, at) : null;
+		} catch {
+			grant = null;
+		}
+		await holdToRules(event.room!.name, uid, grant);
+		if (!grant) return text('ok');
+	} else if (!live) {
+		return text('ok');
+	}
+
+	const ref = db.doc(attendancePath(cohortId, liveId, uid));
 	await db.runTransaction(async (tx) => {
 		const now = ((await tx.get(ref)).data() as Attendance | undefined) ?? { userId: uid, liveSeconds: 0 };
 		tx.set(ref, attend(now, what, at));

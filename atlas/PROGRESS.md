@@ -102,10 +102,14 @@
 - **End session** closes the room for everyone. Removing a member at the desk also removes them from every open room, with their tokens revoked.
 - **Tests:** domain (`live.test.ts`, 19), and Playwright (`live.spec.ts`): a guide and two members with fake devices, one not following, at 390 and 1440 px in English and Hebrew; and the door: another cohort's room is refused, a member's token has no screen share and lasts 10 minutes. In all: 171 unit, 35 emulator, 137 screens.
 
+- The `rules-auditor` found five things, all fixed with tests: a repeated request id ran the new command's LiveKit effects (also at the desk: effects now run only for a command that ran); a webhook was accepted with an empty secret when LiveKit was not set up; a token from before the end, a removal or a withdrawn share could rejoin (each joining is now held to the rules as they are, out and tokens cancelled, or only today's sources); cancelling left the room open; a session moved to a closed lesson still gave tokens and chat. In all now: 178 unit, 35 emulator, 137 screens.
+
 ## Phase 4: what does not work yet
 
 - **Not tried on real phones or on staging.** That is the owner's test below. LiveKit Cloud is not set up.
 - The guide cannot mute a member or remove one from inside the room. Removal is at the desk.
+- An owner who is not a member of the cohort is let out of its room by the join check; owners are always members of cohorts they made.
+- Not checked on a real server: whether LiveKit stops a screen share already running when sharing is taken back.
 - Attendance webhooks are not tested end to end: `livekit-server --dev` sends none unless configured. The adding-up is tested.
 - Not tested automatically: rejoining after a lost connection, the weak-connection offer, sound only with video blocked, a member's screen share, chat pictures, the test sound, the help after a refusal. Who is speaking depends on real voices.
 - The badge says "Live", not "Live, recording": recording is phase 5, and we never claim one that is not happening.
