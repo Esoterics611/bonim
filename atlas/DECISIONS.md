@@ -32,6 +32,7 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 |---|---|---|
 | 2026-12-20 | SvelteKit 3, Svelte 5, Vite 8, adapter-node 6, Node 22.17 or newer, and the current major of every other tool | SvelteKit 3.0 shipped on 2026-10-01. We start new, so we start current. Code taken from Chayolei (SvelteKit 2) is adapted as it is copied |
 | 2026-12-20 | Two Firebase projects, staging and production | Phase 2 needs both. START_HERE said one |
+| 2026-12-20 | For now one Firebase project, `bonim-staging`, with Firestore in `me-west1`. Production waits. Replaces the line above | The owner's choice |
 | 2026-12-20 | Firestore, Storage and Cloud Run in `me-west1`, created in phase 2 after the owner confirms in the console. Chayolei's `gcp-bootstrap.sh` is never run as is | That script creates Firestore in `nam5` (US) when none exists, and the location can never be changed |
 | 2026-12-20 | The script budget counts until the lesson text shows. Firebase loads after the text | Firebase 13 measured: Firestore with listeners is 145 KB gzipped, 173 KB with Auth. 150 KB in total cannot hold once pages listen |
 | 2026-12-20 | Lessons are stored one document per language, `courses/{courseId}/lessons/{lessonId}_{locale}`. The server renders them after checking membership. Browsers never read lessons from Firestore | Both languages share one lesson id. Rules cannot check "in a cohort that takes this course" from that path |

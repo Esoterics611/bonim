@@ -46,9 +46,9 @@
 
 Before phase 2 (also in `START_HERE.md`):
 
-1. Two Firebase projects, staging and production, on Blaze, each with a budget alert. No Firestore or Storage yet.
-2. In each: Email link sign-in on.
-3. Two GitHub OAuth apps, callback `https://<project-id>.web.app/__/auth/handler`, client ID and secret into each project's GitHub sign-in.
+1. Done 2026-12-20: Firebase project `bonim-staging` (alias `staging` in `.firebaserc`), owned by esoterics611@gmail.com, with Firestore in `me-west1` (locked: no reads or writes until rules are deployed), the web app "Bonim web" and the site `bonim-staging.web.app`. Still to do: put it on Blaze with a budget alert (console, Usage and billing). There is no billing account on that Google account yet. The server (sign-in, commands) needs Cloud Run, and that needs Blaze. No production project for now.
+2. In `bonim-staging`: Email link sign-in on.
+3. A GitHub OAuth app, callback `https://bonim-staging.web.app/__/auth/handler`, client ID and secret into the project's GitHub sign-in.
 4. The free GitHub organization for members' repos.
 5. Choose the Hebrew words for Build and Hall (`DECISIONS.md`, open 6). Until then the app says בנייה and אולם.
 6. Read every Hebrew string in `src/lib/i18n/he.ts`. They were written in Hebrew, not translated, but a Hebrew speaker has not read them yet.
