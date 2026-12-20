@@ -12,7 +12,7 @@
 	import Avatar from '#lib/ui/Avatar.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
-	import type { Question } from '#lib/domain/types.ts';
+	import type { LiveSession, Question } from '#lib/domain/types.ts';
 	import { shrinkPicture } from '../lesson/shrink.ts';
 	import Check from './Check.svelte';
 	import { show, type LiveRoom } from './room.svelte.ts';
@@ -75,6 +75,38 @@
 
 {#snippet person(id: string, size = 32)}
 	<Avatar name={room.name(id) || '?'} tone={id === room.guideId ? 'guide' : 'member'} {size} />
+{/snippet}
+
+{#snippet queue(live: LiveSession)}
+		<section class="queue" aria-label={t('live.queue')}>
+			<h2>{t('live.queue')}</h2>
+			{#if live.floor}
+				<div class="row">
+					{@render person(live.floor)}<span>{room.name(live.floor)}</span>
+					<button class="small-btn" onclick={() => act(room.command({ type: 'giveFloor', userId: null }))}>{t('live.takeFloor')}</button>
+				</div>
+			{/if}
+			{#each live.hands as h (h.userId)}
+				<div class="row">
+					{@render person(h.userId)}<span>{room.name(h.userId)}</span>
+					<button class="small-btn" onclick={() => act(room.command({ type: 'giveFloor', userId: h.userId }))}>{t('live.giveFloor')}</button>
+					<button class="small-btn" onclick={() => act(room.command({ type: 'allowShare', userId: h.userId, allowed: !live.sharers.includes(h.userId) }))}>
+						{live.sharers.includes(h.userId) ? t('live.stopAllow') : t('live.allowShare')}
+					</button>
+				</div>
+			{/each}
+			{#each fresh as q (q.id)}
+				<a class="row wrote" href="#b-{q.blockId}">{@render person(q.authorId)}<span><b>{room.name(q.authorId)}</b> {q.body}</span><small>{t('live.wrote')}</small></a>
+			{/each}
+			{#if !live.floor && !live.hands.length && !fresh.length}<p class="quiet">{t('live.queueEmpty')}</p>{/if}
+			<div class="guide-acts">
+				{#if live.state === 'planned'}
+					<Button tone="now" onclick={() => act(room.command({ type: 'goLive' }))}>{t('live.goLive')}</Button>
+				{:else}
+					<Button tone="main" onclick={() => act(room.command({ type: 'endLive' }))}>{t('live.end')}</Button>
+				{/if}
+			</div>
+		</section>
 {/snippet}
 
 {#snippet chatList()}
@@ -174,37 +206,7 @@
 		{/if}
 		{#if !room.guide && live.sharers.includes(room.me)}<p class="note">{t('live.mayShare')}</p>{/if}
 
-		{#if room.guide}
-			<section class="queue" aria-label={t('live.queue')}>
-				<h2>{t('live.queue')}</h2>
-				{#if live.floor}
-					<div class="row">
-						{@render person(live.floor)}<span>{room.name(live.floor)}</span>
-						<button class="small-btn" onclick={() => act(room.command({ type: 'giveFloor', userId: null }))}>{t('live.takeFloor')}</button>
-					</div>
-				{/if}
-				{#each live.hands as h (h.userId)}
-					<div class="row">
-						{@render person(h.userId)}<span>{room.name(h.userId)}</span>
-						<button class="small-btn" onclick={() => act(room.command({ type: 'giveFloor', userId: h.userId }))}>{t('live.giveFloor')}</button>
-						<button class="small-btn" onclick={() => act(room.command({ type: 'allowShare', userId: h.userId, allowed: !live.sharers.includes(h.userId) }))}>
-							{live.sharers.includes(h.userId) ? t('live.stopAllow') : t('live.allowShare')}
-						</button>
-					</div>
-				{/each}
-				{#each fresh as q (q.id)}
-					<a class="row wrote" href="#b-{q.blockId}">{@render person(q.authorId)}<span><b>{room.name(q.authorId)}</b> {q.body}</span><small>{t('live.wrote')}</small></a>
-				{/each}
-				{#if !live.floor && !live.hands.length && !fresh.length}<p class="quiet">{t('live.queueEmpty')}</p>{/if}
-				<div class="guide-acts">
-					{#if live.state === 'planned'}
-						<Button tone="now" onclick={() => act(room.command({ type: 'goLive' }))}>{t('live.goLive')}</Button>
-					{:else}
-						<Button tone="main" onclick={() => act(room.command({ type: 'endLive' }))}>{t('live.end')}</Button>
-					{/if}
-				</div>
-			</section>
-		{/if}
+		{#if room.guide}<div class="queue-wide">{@render queue(live)}</div>{/if}
 
 		<div class="chat-wide">{@render chatList()}</div>
 
@@ -218,7 +220,7 @@
 				<span>{t('live.camera')}</span>
 			</button>
 			{#if room.mayShare}
-				<button class="ctl share" aria-pressed={room.sharing} onclick={() => room.toggleShare()} disabled={room.phase !== 'in'}>
+				<button class="ctl share" aria-pressed={room.sharing} onclick={async () => (await room.toggleShare()) && toast(t('live.notWholeScreen'), 'refused')} disabled={room.phase !== 'in'}>
 					<svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg>
 					<span>{room.sharing ? t('live.stopShare') : t('live.share')}</span>
 				</button>
@@ -239,6 +241,7 @@
 	</aside>
 
 	<Sheet bind:open={chatOpen} title={t('live.chat')} closeLabel={t('live.close')}>
+		{#if room.guide}{@render queue(live)}{/if}
 		{@render chatList()}
 	</Sheet>
 {/if}
@@ -369,7 +372,7 @@
 	}
 	.count,
 	.who,
-	.queue,
+	.queue-wide,
 	.chat-wide,
 	.status .clock {
 		display: none;
@@ -563,7 +566,7 @@
 		cursor: pointer;
 	}
 	.guide-acts {
-		margin-block-start: 10px;
+		margin-block: 10px 16px;
 	}
 
 	/* The page under the phone layout: room for the picture on top and the controls below. */
@@ -637,7 +640,7 @@
 		.room > :global(button) {
 			margin: 0;
 		}
-		.queue {
+		.queue-wide {
 			display: block;
 		}
 		.chat-wide {

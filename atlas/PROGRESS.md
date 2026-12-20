@@ -1,6 +1,6 @@
 # Progress
 
-**Open phase:** 3 built (2026-12-20). Phase 4 next; Phase 2's two-phone test and the staging key are still the owner's.
+**Open phase:** 4 built (2026-12-20). Phase 5 next, after the owner's phone test of phase 4 on staging (below). Phase 2's two-phone test and the staging key are still the owner's.
 
 | Phase | State | Notes |
 |---|---|---|
@@ -8,7 +8,7 @@
 | 1 Foundation | done 2026-12-20 | `npm run dev` runs the empty app with the demo cohort on the emulators. Commands, rules, both languages, the shell, parts, install and offline, CI. Details below |
 | 2 Doors | built 2026-12-20 | Sign-in by GitHub or email link, invites, joining in four steps, apply page, guide desk, staging and demo on Render. Not yet tried by two people on two phones |
 | 3 The page | built 2026-12-20 | Lessons from Markdown, the page on phone and computer, live questions, kept questions, guide notes, pictures, Learn, reading place, offline questions. First course: Chochmat HaTzeruf, lesson 1 in both languages |
-| 4 Live session | | |
+| 4 Live session | built 2026-12-20 | Planned sessions at the desk in Jerusalem time, the room around the page, now and following, hands and the floor, sharing, chat, sound only, rejoining, attendance webhooks. Not yet tried on real phones on staging |
 | 5 Recording | | |
 | 6 The hall | | |
 | **Gate 1: one real lesson with friends** | | What broke: |
@@ -85,7 +85,38 @@
 - Guide powers do not yet check a clearance, and kept questions keep answers without asking their writers. Both must be settled before an under-18 cohort (phase 9b).
 - Not tried on a real phone, in Safari or Firefox. Picture upload was not tested by Playwright.
 
+## Phase 4: what works
+
+- **Proved first:** three browsers in one LiveKit room on the laptop (`livekit-server` 1.14.1 `--dev`), each with the other two's sound and picture in 0.3 s.
+- **Planning** at the Guide desk, under Live sessions: lesson, date and time in Jerusalem, minutes. Stored as the Jerusalem wall time and the instant; shown in the reader's own clock. Correct on both sides of the clock change (tested on 26 March 2027); a time the clock skips is refused. A planned session can be cancelled.
+- **Room tokens** from `/api/live/token`, checked every time: an active member of the cohort, from 15 minutes before the start until the end (guides any time before the end). 10 minutes long. Members may publish camera and microphone only; guides also a screen, and run the room. Laptop: `livekit-server --dev`; staging and production: LiveKit Cloud, by settings only (`LIVEKIT_URL`, and the secrets `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`).
+- **The room around the page** (`design/Main.png`, `LivePhone.png`): on a computer a column on the far side with Live and the clock, the guide's picture, who is here, who is speaking, the floor, the guide's queue, chat and the controls. On a phone the guide's picture on top with Sound only, faces under it, the page in the middle, Mic, Camera, Hand up, Chat, Leave at the bottom. Before the room, a line with the time and Come in.
+- **Now:** the guide clicks a paragraph; it turns yellow with "Now, 18:35" on every page, and pages glide there. Marks are kept in seconds from Go live. Following turns off and on from the header.
+- **Hands and the floor:** a raised hand joins the guide's queue once; giving the floor takes it out. Questions written on the page since Go live and not yet answered are in the queue too, linked to their paragraph.
+- **Screen share:** the guide shares one window (the browser is asked for a window and never this tab; a whole screen is stopped at once with a word why). It shows in place of the camera; while the guide shares, the guide's view hides members' pictures. The guide can allow a member with a hand up to share, and take it back; LiveKit enforces it.
+- **Sound only** stops receiving every picture and is remembered. A weak connection offers it. A camera that fails or is refused never takes the sound with it.
+- **Losing the connection:** LiveKit resumes by itself; if the room is lost, the page asks for a new token and rejoins, waiting longer each time. The page, chat and hands keep working the whole time.
+- **Chat** in the session, with links and pictures (the same shrinking and stripping as question pictures), kept under `channels/live_<id>`.
+- **Attendance** from LiveKit's signed webhooks (`/api/live/webhook`): time between joining and leaving, added up across rejoins.
+- **Before joining:** choose microphone and camera, see yourself, play a test sound. If the browser was told no, help for iPhone, Android or a computer, and they can still come in to listen.
+- **End session** closes the room for everyone. Removing a member at the desk also removes them from every open room, with their tokens revoked.
+- **Tests:** domain (`live.test.ts`, 19), and Playwright (`live.spec.ts`): a guide and two members with fake devices, one not following, at 390 and 1440 px in English and Hebrew; and the door: another cohort's room is refused, a member's token has no screen share and lasts 10 minutes. In all: 171 unit, 35 emulator, 137 screens.
+
+## Phase 4: what does not work yet
+
+- **Not tried on real phones or on staging.** That is the owner's test below. LiveKit Cloud is not set up.
+- The guide cannot mute a member or remove one from inside the room. Removal is at the desk.
+- Attendance webhooks are not tested end to end: `livekit-server --dev` sends none unless configured. The adding-up is tested.
+- Not tested automatically: rejoining after a lost connection, the weak-connection offer, sound only with video blocked, a member's screen share, chat pictures, the test sound, the help after a refusal. Who is speaking depends on real voices.
+- The badge says "Live", not "Live, recording": recording is phase 5, and we never claim one that is not happening.
+- "Go to your tables" is not built (study rooms are not now).
+
 ## For the owner to do by hand
+
+Phase 4 (the phase test, about 20 minutes):
+
+1. Make a LiveKit Cloud project. Put its URL in Render (`bonim-staging`, Environment) as `LIVEKIT_URL` (wss://...), and its key and secret as `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`. In LiveKit Cloud, Settings, Webhooks: `https://bonim-staging.onrender.com/api/live/webhook`, signed with the same key.
+2. At the desk, plan a live session for lesson 1 a few minutes ahead. Come in from a computer, an iPhone on mobile data and an Android. Ten minutes: speak, raise a hand, give the floor, make a paragraph now, chat, share a window. Lock the iPhone for a minute and come back. Try Sound only. Write what broke here.
 
 Phase 3:
 

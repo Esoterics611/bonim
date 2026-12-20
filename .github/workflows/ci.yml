@@ -51,6 +51,9 @@ jobs:
       - name: Emulator tests (rules and the command runner)
         run: npm run test:emulator
 
+      - name: LiveKit server, for the live session tests
+        run: curl -sSL https://get.livekit.io | bash
+
       - name: Screens at 390 px and 1440 px, in English and Hebrew
         run: npm run e2e
 

@@ -103,6 +103,19 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 2026-12-20 | After the rules audit: a custom token never starts a session; an invite for one email matches only a verified address; removing someone also takes them off every crew and ends their sessions by either route; only the owner revokes a guide invite; `owner:grant` needs a verified address; step 2 of joining is posted, so a name never sits in an address or a log | The `rules-auditor` findings, all fixed |
 | 2026-12-20 | Every guide sees new applications, with their contacts. Open for the owner to narrow | One guide in cohort 1. Applications belong to no cohort until accepted |
 
+## Chosen in phase 4
+
+| Date | Choice | Why |
+|---|---|---|
+| 2026-12-20 | A live session is planned as a wall time in Jerusalem (`startsLocal`, `timeZone`) and stored with the instant (`startsAt`). A time the clock skips is refused | The guide thinks in Jerusalem time; members see their own clock; the clock change cannot move a session |
+| 2026-12-20 | The room is part of the lesson page, not a page of its own. The live session's state, chat and names come through the page's existing event stream | One connection, the rules stay closed, and the page works if video does not |
+| 2026-12-20 | LiveKit's browser kit loads only when someone presses Come in | The lesson page keeps its script budget and reads on a weak connection |
+| 2026-12-20 | Chat goes through `/api/live/chat`, written by the server after the same checks as a command, not as a command (CLAUDE.md rule 1). Links in chat are shown as text links, never as HTML | Chat is the exception the rules name; the browser still never writes Firestore |
+| 2026-12-20 | Attendance is added up by a pure function from LiveKit's signed webhooks, in a transaction per person, not as a command | The actor is LiveKit, not a person; the arithmetic is still pure and tested |
+| 2026-12-20 | On a phone the guide's queue (and Go live, End) opens with Chat, in the sheet | The design shows no queue on a phone; a guide on a phone must still be able to lead |
+| 2026-12-20 | `setNow` carries the course and lesson, checked against the session | The server reads everything a command needs in one pass |
+| 2026-12-20 | On the laptop, `npm run dev` and `npm run e2e` start `livekit-server --dev` if it is installed; CI installs it with LiveKit's script | The browser test needs a real room; the app still runs without it |
+
 ## Assumed by the kit, until the owner says otherwise
 
 | # | Assumption | Change it by |

@@ -410,6 +410,7 @@ export const en = {
 	'live.deniedAndroid': 'Android: tap the icon left of the address, then Permissions, and allow Camera and Microphone. Then reload.',
 	'live.deniedComputer': 'Computer: click the camera or lock icon in the address bar, allow both, then reload.',
 	'live.listenOnly': 'You can still come in and listen.',
+	'live.notWholeScreen': 'Share one window, not the whole screen: it would show everyone’s pictures and the chat.',
 	'live.close': 'Close',
 	'live.planned': 'Live sessions',
 	'live.plan': 'Plan a live session',

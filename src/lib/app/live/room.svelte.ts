@@ -228,7 +228,7 @@ export class LiveRoom {
 	}
 
 	/** One window only: never the whole screen, never this tab, so pictures and chat stay out. */
-	async toggleShare() {
+	async toggleShare(): Promise<'wholeScreen' | void> {
 		const p = this.#room?.localParticipant;
 		if (!p) return;
 		const on = !this.sharing;
@@ -237,6 +237,13 @@ export class LiveRoom {
 		))
 			? on
 			: false;
+		// The browser only prefers a window. A whole screen would show pictures and chat: stop it.
+		const surface = ([...p.trackPublications.values()].find((x) => x.source === 'screen_share')?.track?.mediaStreamTrack.getSettings() as { displaySurface?: string } | undefined)?.displaySurface;
+		if (this.sharing && surface === 'monitor') {
+			await p.setScreenShareEnabled(false);
+			this.sharing = false;
+			return 'wholeScreen';
+		}
 	}
 
 	/** Stop receiving every picture. Stays until the member changes it. */
