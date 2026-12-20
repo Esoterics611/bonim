@@ -48,8 +48,8 @@ export async function freshSignIn(auth: Auth, idToken: string, nowS = Date.now()
 	try {
 		const token = await auth.verifyIdToken(idToken, true);
 		if (!UID.test(token.uid) || nowS - token.auth_time > FRESH_S) return null;
-		// An email address that was never proved cannot be trusted to match an invite.
-		if (token.firebase.sign_in_provider === 'password') return null;
+		// Email-link sign-ins are labelled "password". Their address is proved; a password one's is not.
+		if (token.firebase.sign_in_provider === 'password' && token.email_verified !== true) return null;
 		return token.uid;
 	} catch {
 		return null;

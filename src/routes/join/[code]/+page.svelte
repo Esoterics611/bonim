@@ -121,6 +121,7 @@
 		min-height: var(--tap);
 	}
 	.rules {
+		list-style: decimal;
 		margin: 0;
 		padding-inline-start: 22px;
 		line-height: 1.5;

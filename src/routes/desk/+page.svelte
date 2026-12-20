@@ -95,7 +95,7 @@
 				<h3>{t('desk.invites')}</h3>
 				<ul class="list invites">
 					{#each data.invites as i (i.id)}
-						<li data-state={i.state}>
+						<li data-state={i.state} data-invite={i.id}>
 							<div>
 								<strong>{t(`role.${i.role}`)}</strong> · {i.email ?? (i.many ? t('desk.forMany') : t('desk.forOne'))}
 								· <span class="state">{t(i.state as 'invite.open')}</span>
@@ -120,7 +120,7 @@
 			<ul class="list people">
 				{#each data.members as m (m.userId)}
 					<li data-user={m.userId}>
-						<div><strong>{m.name}</strong> · {t(`role.${m.role}`)}{#if m.crewId} · {crewName(m.crewId)}{/if}</div>
+						<div><strong>{m.name}</strong> · {t(`role.${m.role}`)}{m.crewId ? ` · ${crewName(m.crewId)}` : ''}</div>
 						<div class="row">
 							{#if data.cohort.crews.length}
 								<form class="row" method="POST" action="?/assign" {@attach send}>
@@ -143,7 +143,7 @@
 									{m.paid ? t('desk.paid') : t('desk.markPaid')}
 								</Button>
 							</form>
-							{#if m.role === 'member' || data.owner}
+							{#if (m.role === 'member' || data.owner) && m.userId !== data.me?.uid}
 								<details class="remove">
 									<summary>{t('desk.remove')}</summary>
 									<form method="POST" action="?/remove" {@attach send}>
@@ -252,7 +252,8 @@
 		font: inherit;
 		min-height: var(--tap);
 		padding: 0 10px;
-		border: 1.5px solid var(--line);
+		border: var(--line) solid var(--ink);
+		font-size: 16px;
 		border-radius: var(--r-btn);
 		background: var(--paper);
 		color: var(--ink);
@@ -267,6 +268,10 @@
 	}
 	.link input {
 		font: inherit;
+		font-size: 16px;
+		border: var(--line) solid var(--ink);
+		border-radius: var(--r-btn);
+		background: var(--paper);
 		min-height: var(--tap);
 		padding: 0 10px;
 		width: 100%;

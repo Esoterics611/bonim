@@ -381,11 +381,13 @@ export interface Event {
 }
 
 export class Refused extends Error {
-  constructor(
-    public key: string,
-    public vars: Record<string, string | number> = {}
-  ) {
+  key: string;
+  vars: Record<string, string | number>;
+  // Plain fields, not constructor shorthand: Node runs this file without a TypeScript compiler.
+  constructor(key: string, vars: Record<string, string | number> = {}) {
     super(key);
     this.name = 'Refused';
+    this.key = key;
+    this.vars = vars;
   }
 }

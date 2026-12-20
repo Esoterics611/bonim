@@ -1,0 +1,19 @@
+# The public demo: the laptop stage, with the Firebase emulators and the made-up cohort,
+# in one container on Render. Nothing here reaches a real Firebase project, and every
+# restart begins again from the demo cohort. The emulators listen inside the container only.
+FROM node:24-bookworm-slim AS node
+FROM eclipse-temurin:25-jre-noble
+COPY --from=node /usr/local /usr/local
+
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY . .
+RUN npm run build && npx firebase setup:emulators:firestore
+
+ENV NODE_ENV=production \
+    HOST=0.0.0.0 \
+    EMULATORS=auth,firestore \
+    JAVA_TOOL_OPTIONS=-Xmx192m
+# Render gives PORT and ORIGIN. The Storage emulator is left out to fit in 512 MB.
+CMD ["node", "scripts/laptop.mjs", "node build"]

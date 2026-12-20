@@ -154,6 +154,7 @@ export const en = {
 	'signIn.eyebrow': 'No password needed',
 	'signIn.title': 'Sign in',
 	'signIn.hint': 'Use your GitHub account, or get a sign-in link by email.',
+	'signIn.demo': 'This is a demo copy with made-up people: the black Demo bar signs you in as any of them.',
 	'signIn.noScript': 'Signing in needs JavaScript. Turn it on for this site and reload.',
 	'signIn.github': 'Continue with GitHub',
 	'signIn.emailTitle': 'Or get a link by email',

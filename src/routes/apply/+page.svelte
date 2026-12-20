@@ -61,7 +61,8 @@
 		font: inherit;
 		font-weight: 400;
 		padding: 10px 12px;
-		border: 1.5px solid var(--line);
+		border: var(--line) solid var(--ink);
+		font-size: 16px;
 		border-radius: var(--r-btn);
 		background: var(--paper);
 		color: var(--ink);

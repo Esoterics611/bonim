@@ -154,6 +154,7 @@ export const he: Record<Key, string> = {
 	'signIn.eyebrow': 'בלי סיסמה',
 	'signIn.title': 'כניסה',
 	'signIn.hint': 'אפשר להיכנס עם חשבון GitHub, או לקבל קישור כניסה במייל.',
+	'signIn.demo': 'זה עותק הדגמה עם אנשים מומצאים: סרגל ה-Demo השחור מכניס בתור כל אחד מהם.',
 	'signIn.noScript': 'הכניסה צריכה JavaScript. צריך להפעיל אותו לאתר הזה ולטעון מחדש.',
 	'signIn.github': 'המשך עם GitHub',
 	'signIn.emailTitle': 'או קישור במייל',

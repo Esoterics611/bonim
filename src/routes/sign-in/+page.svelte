@@ -48,6 +48,7 @@
 
 <section class="panel sign-in">
 	<p class="hint">{t('signIn.hint')}</p>
+	{#if data.stage === 'laptop'}<p class="hint demo">{t('signIn.demo')}</p>{/if}
 	<noscript><p class="refused">{t('signIn.noScript')}</p></noscript>
 
 	<Button tone="main" wide onclick={github} disabled={busy}>{t('signIn.github')}</Button>
