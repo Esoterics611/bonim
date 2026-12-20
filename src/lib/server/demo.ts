@@ -45,6 +45,7 @@ const user = (p: DemoPerson): User => ({
 	locale: p.locale,
 	agreedAt: AT,
 	voiceMayBeRecorded: true,
+	ageBand: 'adult',
 	createdAt: AT
 });
 

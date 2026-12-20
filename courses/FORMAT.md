@@ -12,6 +12,7 @@ title: Branches and pull requests
 locale: en            # en or he
 minutes: 25           # reading, without the work
 status: draft         # draft, checked, taught
+home: What happens if two people change the same line?  # one question anyone can ask
 sources: []           # files in reference/, or web pages
 ---
 
@@ -40,6 +41,7 @@ The one thing the member puts live.
 
 - Every paragraph, code block, picture, `show` and `ship` has an id: small letters, digits and hyphens, unique in the lesson. **Never change an id after publishing.** Questions and recordings hang on it.
 - One `ship` and one `explain` per lesson.
+- `home` is one question someone with no technical knowledge can ask, about the member's own work.
 - The Hebrew file has the same ids as the English one.
 - Pictures go in `lessons/img/`, with words that describe them.
 - 400 to 900 words of main text. Notes and code are extra.

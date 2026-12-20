@@ -94,7 +94,7 @@ Hosting can forward to Cloud Run in `me-west1`, but it is not one of Hosting's f
 
 ## Privacy and safety
 
-- Data kept on a member: name, email, GitHub name, language, agreement to the network rules, whether their voice may be recorded, payment yes or no, work, scores, attendance. Nothing about who they are beyond that: no date of birth, ID number, address, occupation or background. If a cohort ever needs a rule on who may join, the guide checks it and the app stores only "allowed".
+- Data kept on a member: name, email, GitHub name, language, agreement to the network rules, whether their voice may be recorded, payment yes or no, work, scores, attendance, whether they are 18 or over, and their supporters. For under 18 also the month they turn 18, a parent's contact and each consent. Nothing more about who they are: no full date of birth, ID number, address, occupation or background.
 - Photos lose their location data on the phone before upload, and again on the server.
 - Links to private files expire within the hour. Print files carry the member's name. This discourages sharing. It does not stop a screenshot, so do not promise that it does.
 - A removed member loses the room, the files and the pages at once.

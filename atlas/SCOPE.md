@@ -4,7 +4,7 @@ The first platform attempts failed by growing. This page is the fence.
 
 ## In, for cohort 1
 
-Invites and sign-in. Cohorts, crews, partners. Lesson pages with notes and questions. Live session with recording and replay. Chat with pictures and files. Study rooms. Board linked to GitHub. Review, explain, scores. Points and levels. Pause. Today. Guide's view. Hebrew and English. Phone and computer. Print. Record page.
+Invites and sign-in. Cohorts, crews, partners. Lesson pages with notes and questions. Live session with recording and replay. Chat with pictures and files. Study rooms. Board linked to GitHub. Review, explain, scores. Points and levels. Pause. Today. Guide's view. Hebrew and English. Phone and computer. Print. Record page. Supporters for everyone, and cohorts for under 18 with a parent's agreement.
 
 ## Not now
 
@@ -23,6 +23,7 @@ Invites and sign-in. Cohorts, crews, partners. Lesson pages with notes and quest
 | Direct messages between any two people | Nobody asked, and it needs moderation | Partner, crew, cohort, and member with guide |
 | Breakout rooms inside live session | The Hall already has rooms | "Go to your tables" button |
 | Courses led by members | First prove one course works | Members write questions and reviews that stay |
+| Cohorts of mixed ages | Safety rules differ | Separate cohorts, same lessons |
 | Analytics dashboards | 12 members fit in your head | One list: who has gone quiet |
 | Calendar sync, quizzes engine, plug-ins, themes | Not needed to teach | Nothing |
 

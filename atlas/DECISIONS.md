@@ -17,7 +17,8 @@ Add a row when something is settled. Never rewrite an old row. Add a new one tha
 | 2026-12-20 | Points and scores, taking part included. GitHub and a Scrum board for everyone. |
 | 2026-12-20 | First courses: AI basics, blockchain, Playwright, drawn from existing repos. |
 | 2026-12-20 | The design in `design/` is approved. |
-| 2026-12-20 | Cohort 1 is open to people 18 and over. The guide checks it, and the app stores only "allowed". Replaces open question 1. |
+| 2026-12-20 | Cohort 1 is open to people 18 and over: `UNDER_18_OPEN` stays off. Replaces open question 1. |
+| 2026-12-20 | Under 18 is in, with a parent's consent and involvement. The same feature serves every age: anyone can have someone in their corner. Settles open question 1. |
 | 2026-12-20 | The partner's approval of the pull request on GitHub moves a card to Explain. The guide runs the explanation and gives the score. The Reviewer level is the level that may run explanations and score for others. |
 | 2026-12-20 | Crew repositories are public. Members are told when they join that their work there can be read by anyone. |
 | 2026-12-20 | The app sends no email of its own until the network has its domain. The guide sends invite links however they like, and Firebase sends the sign-in emails. |
@@ -79,13 +80,15 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 6 | Lessons are written in English first, then Hebrew. The interface has both from day one | `course.yaml` |
 | 7 | Live sessions are recorded in full, and a member may keep their voice out | `LIVE_SESSION.md` |
 | 8 | Words: member, guide, live session, course, lesson, cohort, crew | `DESIGN.md` |
-| 9 | Sizes for planning only: about 12 people in 3 crews | Cohort settings |
+| 9 | Adults and under 18 are in separate cohorts, youngest 13 | `IN_YOUR_CORNER.md` |
+| 10 | An 18-and-over cohort may open before the under-18 part is finished | `prompts/09b-in-your-corner.md` |
+| 11 | Sizes for planning only: about 12 people in 3 crews | Cohort settings |
 
 ## Open
 
 | # | Question | Who |
 |---|---|---|
-| 1 | Who may join cohort 1. Settle it before the first invitation: if minors may join, recording, private rooms, parents' consent and the AI tools' own age limits all need rules first | Owner |
+| 1 | Settled 2026-12-20: 18 and over, and under 18 with a parent. Left to do: a lawyer's reading of the consent text and staff clearance, and a second cleared guide | Owner |
 | 2 | Domain, and a trademark check on the name | Owner |
 | 3 | Price and refunds, if any | Owner |
 | 4 | Second reviewer once there are more than about 24 members | Owner |

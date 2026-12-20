@@ -40,7 +40,7 @@ beforeEach(async () => {
 	await fetch(`http://${host}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
 	const user = (id: string, name: string) => ({
 		id, name, email: `${name.toLowerCase()}@example.com`, locale: 'en',
-		agreedAt: '2026-12-01T00:00:00.000Z', voiceMayBeRecorded: true, createdAt: '2026-12-01T00:00:00.000Z'
+		agreedAt: '2026-12-01T00:00:00.000Z', voiceMayBeRecorded: true, ageBand: 'adult', createdAt: '2026-12-01T00:00:00.000Z'
 	});
 	await db.doc(`users/${OWNER.uid}`).set(user(OWNER.uid, 'Ronnie'));
 	await db.doc(`users/${NOAM.uid}`).set(user(NOAM.uid, 'Noam'));

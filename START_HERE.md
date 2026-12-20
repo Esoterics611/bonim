@@ -57,6 +57,7 @@ Open Claude Code in this folder. Use a fresh session for each phase. Paste the l
 | 7 | `Read prompts/07-the-board.md and do it.` | Run the crew board from GitHub |
 | 8 | `Read prompts/08-explain-and-score.md and do it.` | Review, score and give points |
 | 9 | `Read prompts/09-today-and-pause.md and do it.` | Give each member one clear next step |
+| 9b | `Read prompts/09b-in-your-corner.md and do it.` | Let parents, partners and friends follow along. Needed before any under-18 cohort |
 | **Gate 2** | **Open cohort 1.** No new features until lesson 4 has been taught. | Have members |
 | 10 | `Read prompts/10-print-and-record.md and do it.` | Print the course book, share a record |
 | 11 | `Read prompts/11-launch.md and do it.` | Open the public address |
@@ -64,6 +65,10 @@ Open Claude Code in this folder. Use a fresh session for each phase. Paste the l
 Making courses runs beside the building:
 
 `Use the course-from-repo skill on reference/playwright-python-academy, following courses/playwright/course.yaml. Do lesson 1 only.`
+
+## If a session started before an update
+
+Paste: `Pull main, then read prompts/update-01-in-your-corner.md and do it.`
 
 ## If a session goes wrong
 
@@ -73,6 +78,7 @@ Making courses runs beside the building:
 
 ## Things only you can decide
 
-- **Who may join.** Cohort 1 is 18 and over (`atlas/DECISIONS.md`). You check it; the app stores only "allowed". A later cohort that admits minors needs rules first for recording, private rooms, parents' consent and the AI tools' age limits.
+- **Who may join.** Cohort 1 is 18 and over (`atlas/DECISIONS.md`): `UNDER_18_OPEN` stays off.
+- **Opening to under 18.** The switch stays off until the list at the end of `atlas/IN_YOUR_CORNER.md` is done. It needs a lawyer's reading and a second guide, so start both early.
 - **Which material is private.** `vanguard-academy`, `vanguard` and `defi-derivatives-law` are public on GitHub today, the full investment banking book included. Make them private before you sell them as course material.
 - **Your job.** Use nothing from Republic, INX or the Bank of Israel, and check your contract on outside work. The old accelerator project list includes a CBDC dashboard. It is left out here.

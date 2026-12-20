@@ -21,7 +21,7 @@ It is not a school, an academy, a college or a substitute for one, and it never 
 
 **Open.** We do not know yet who will come, and we do not guess. Do not write an audience into the code, the copy or the data: no age group, stage of life, occupation, background, religion, gender or country. Do not add a feature because "our members are" something. When a choice seems to depend on who they are, build the version that works for anyone, and make the rest a setting.
 
-Who may join is set per cohort by the person running it.
+Cohorts are for 18 and over, or for under 18 with a parent's agreement. Nothing else about who may join is decided by the product.
 
 What we do assume, because it is true of people in general: some have hours a day and some have ten minutes on a phone with a weak signal, and life interrupts. All of them must be able to take part.
 
@@ -33,7 +33,8 @@ What we do assume, because it is true of people in general: some have hours a da
 4. **Use any AI. Then explain it.** Work counts when the person who made it can explain lines picked from their own change, without help. It happens every week.
 5. **Pause.** One tap pauses every deadline, for any reason or none. The text and sound-only sessions stay open. The crew sees "away", and nothing else. On return, a partner helps them back in and the clock restarts with the days they had left.
 6. **A record of work.** A page that shows what someone shipped, who reviewed it and how well they explained it, with links anyone can open.
-7. **The platform is the lab.** The Playwright course tests this site. Final projects can fix real issues in it.
+7. **In your corner.** Any member can invite someone who cares, a parent, partner or friend, to see what they ship, ask one good question about it at home, and come to demo night. For a member under 18 it is also how a parent agrees and stays involved. See `IN_YOUR_CORNER.md`.
+8. **The platform is the lab.** The Playwright course tests this site. Final projects can fix real issues in it.
 
 ## The weekly loop
 

@@ -14,6 +14,7 @@ function user(id: string, name: string, locale: 'en' | 'he' = 'en'): User {
 		locale,
 		agreedAt: '2026-12-01T00:00:00.000Z',
 		voiceMayBeRecorded: true,
+		ageBand: 'adult',
 		createdAt: '2026-12-01T00:00:00.000Z'
 	};
 }
@@ -80,7 +81,8 @@ describe('createCohort', () => {
 			cardPrefix: 'BON',
 			nextCardNumber: 1,
 			crews: [],
-			status: 'forming'
+			status: 'forming',
+			ages: 'adult'
 		});
 		expect(result.docs['cohorts/c1/members/u-owner']).toEqual({
 			userId: 'u-owner',

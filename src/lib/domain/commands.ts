@@ -101,7 +101,9 @@ function createCohort(
 		cardPrefix: cmd.cardPrefix,
 		nextCardNumber: 1,
 		crews: [],
-		status: 'forming'
+		status: 'forming',
+		// Adult only until phase 9b and the owner turns UNDER_18_OPEN on.
+		ages: 'adult'
 	};
 	const member: Member = {
 		userId: actor.uid,
