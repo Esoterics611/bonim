@@ -58,6 +58,9 @@ Later: a LiveKit Cloud project for staging (phase 4), a paid LiveKit plan (Gate 
 
 ## Known problems
 
+- Cloud sessions: the machine's default Node is 22. Run `export PATH=/opt/node24/bin:$PATH` before `npm ci`.
+- There is no Prettier config, so `prettier --write` turns single quotes into double quotes and breaks a test that reads the code. Do not run it until a config that matches the code (tabs, single quotes) is added.
+- Hosting is open: Blaze (card on file, about $0 at cohort size, needed for Storage anyway) or a free host for the server such as Render. The owner decides before phase 2.
 - Not tested by hand on a real phone, in Safari or in Firefox. Playwright runs Chromium only, as a phone and as a computer.
 - The night version is tested for contrast, not looked at in screenshots.
 - The emulators print warnings about IPv6 ports and a refused update check (`firebase-public.firebaseio.com`) in the cloud sessions. Harmless.
