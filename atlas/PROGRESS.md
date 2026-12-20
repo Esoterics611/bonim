@@ -1,13 +1,13 @@
 # Progress
 
-**Open phase:** 2 (built; waiting on the owner's steps in `atlas/DEPLOY.md` and the two-phone test)
+**Open phase:** 3 built (2026-12-20). Phase 4 next; Phase 2's two-phone test and the staging key are still the owner's.
 
 | Phase | State | Notes |
 |---|---|---|
 | 0 Kickoff | done 2026-12-20 | Checked against current releases and docs. Five answers and the kickoff choices in `DECISIONS.md`; atlas, prompts, START_HERE and `doctor.sh` corrected |
 | 1 Foundation | done 2026-12-20 | `npm run dev` runs the empty app with the demo cohort on the emulators. Commands, rules, both languages, the shell, parts, install and offline, CI. Details below |
 | 2 Doors | built 2026-12-20 | Sign-in by GitHub or email link, invites, joining in four steps, apply page, guide desk, staging and demo on Render. Not yet tried by two people on two phones |
-| 3 The page | | |
+| 3 The page | built 2026-12-20 | Lessons from Markdown, the page on phone and computer, live questions, kept questions, guide notes, pictures, Learn, reading place, offline questions. First course: Chochmat HaTzeruf, lesson 1 in both languages |
 | 4 Live session | | |
 | 5 Recording | | |
 | 6 The hall | | |
@@ -62,7 +62,35 @@
 - The app sends no email of its own: the guide copies the link.
 - Firestore rules are not deployed to staging. The database's own rules lock everything, which is stricter, and the app reads through the server. Deploy them when a browser first reads Firestore (phase 6).
 
+## Phase 3: what works
+
+- **Lessons from files.** `npm run course:check` reads every lesson (or `-- <course>`) and refuses a missing or repeated id, a missing picture, no `ship` or `explain`, unknown tags, scripts, odd links and 400 to 900 words of main text, with the file and line. It checks both languages have the same ids, and that `course.yaml` agrees. Drawings with scripts or links are refused.
+- **Publishing.** `npm run course:publish -- <course>` writes the listing and every lesson page per language. An edited lesson gets a new version; block ids stay, so questions stay on their paragraphs. Removed blocks and the questions left without a home are listed and kept.
+- **The first course.** `courses/chochmat-hatzeruf`: five lessons listed, lesson 1 "The 231 gates" written in English and Hebrew from sefer-forge (`tz-00`, `tz-01`, `he/t02`), with the figure of the folds, the program and its real output.
+- **The page** at `/learn/<course>/<lesson>`, rendered by the server: readable at slow 3G in about 0.75 s, before fonts and pictures. On a computer (1180 px and up): guide's notes on the starting side, text in the middle, questions on the far side, each group level with its paragraph in one measured pass, never overlapping; the first paragraph's notes run across the top. On a phone: yellow and blue tabs under a paragraph open its notes or questions in place.
+- **Questions.** Ask about a paragraph, answer, mark answered. They reach everyone on the page without reloading. Guides keep one for print and for later cohorts; the asker chooses whether their name goes with it. A kept question from an earlier cohort shows that cohort's name. Three show folded (the newest), the rest open on request, so twenty stay calm.
+- **Guide's notes on the page.** Add, change, remove; they belong to the cohort. "Copy for the lesson file" gives the Markdown to paste into the lesson.
+- **Pictures in questions.** Shrunk to 1600 px and redrawn as JPEG on the phone (location data gone), metadata stripped again on the server, shown at once while uploading. Served only to the cohort.
+- **Learn** lists each cohort's courses by week: open, read, opens on a date, or not written yet. A lesson opens on the first day of its week, or when a guide opens it. Before that a member sees the date and nothing of the text.
+- **Reading place** is saved and restored, on any device. Lessons opened before read offline. Questions and answers written offline wait and go when the connection is back.
+- **Keyboard and screen readers:** each paragraph has a link to its notes and a link back.
+- **Tests:** domain (`lesson.test.ts`, `page.test.ts`, 150 unit in all), emulator (`lessons.emulator.test.ts`, rules for lessons, questions, notes, kept, reading and pictures; 35 in all), Playwright (`page.spec.ts`, 132 screens in all at 390 and 1440, English and Hebrew).
+- The `rules-auditor` found: inline code in a lesson was not escaped (a lesson could run script); a closed lesson's explain and home questions reached members; a removed member's live feed went on. All fixed with tests. Also fixed: answers capped at 100, a picture must state its length, no name in print under 18.
+
+## Phase 3: what does not work yet
+
+- Lessons 2 to 5 of Chochmat HaTzeruf are not written. The other courses have only lesson 1 of Build with AI.
+- Question pictures need Storage, so Blaze, on staging. The demo site has no Storage emulator: asking works there, pictures do not.
+- A lesson's pictures are served to anyone in a cohort taking the course, even before that lesson opens.
+- Guide powers do not yet check a clearance, and kept questions keep answers without asking their writers. Both must be settled before an under-18 cohort (phase 9b).
+- Not tried on a real phone, in Safari or Firefox. Picture upload was not tested by Playwright.
+
 ## For the owner to do by hand
+
+Phase 3:
+
+- Read lesson 1 of Chochmat HaTzeruf in both languages (`courses/chochmat-hatzeruf/lessons/`), then publish it to staging: `FIREBASE_PROJECT_ID=bonim-staging GOOGLE_APPLICATION_CREDENTIALS=key.json npm run course:publish -- chochmat-hatzeruf`, and `firebase deploy --only firestore:indexes --project staging` once.
+- Make the staging cohort take the course at the desk.
 
 Before people join (all in `atlas/DEPLOY.md`, one click at a time):
 

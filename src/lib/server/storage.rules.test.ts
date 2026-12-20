@@ -45,3 +45,16 @@ describe('files', () => {
 		}
 	});
 });
+
+describe('pictures sent with questions', () => {
+	it('go only through the server, even for members of that cohort', async () => {
+		await env.withSecurityRulesDisabled(async (ctx) => {
+			await ctx.storage().ref('cohorts/c1/pictures/AAAAAAAAAAAAAAAAAAAA.jpg').putString('jpg');
+		});
+		for (const ctx of [env.authenticatedContext('u-noam'), env.unauthenticatedContext()]) {
+			const storage = ctx.storage();
+			await assertFails(storage.ref('cohorts/c1/pictures/AAAAAAAAAAAAAAAAAAAA.jpg').getDownloadURL());
+			await assertFails(Promise.resolve(storage.ref('cohorts/c1/pictures/BBBBBBBBBBBBBBBBBBBB.jpg').putString('x')));
+		}
+	});
+});

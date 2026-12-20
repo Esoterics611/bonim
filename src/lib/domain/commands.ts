@@ -12,6 +12,7 @@
 import { Refused } from './types.ts';
 import type { Cohort, Course, Event, Locale, Member, User } from './types.ts';
 import { applyDoors, doorsNeeds, parseDoors, type DoorsCommand } from './doors.ts';
+import { applyPage, pageNeeds, parsePage, type PageCommand } from './page.ts';
 
 export type Command =
 	| {
@@ -23,7 +24,8 @@ export type Command =
 			cardPrefix: string;
 	  }
 	| { type: 'setLocale'; locale: Locale }
-	| DoorsCommand;
+	| DoorsCommand
+	| PageCommand;
 
 export type CommandType = Command['type'];
 
@@ -53,7 +55,7 @@ export function needs(cmd: Command, actor: Actor): string[] {
 		case 'setLocale':
 			return [`users/${actor.uid}`];
 		default:
-			return doorsNeeds(cmd, actor);
+			return isPage(cmd) ? pageNeeds(cmd, actor) : doorsNeeds(cmd, actor);
 	}
 }
 
@@ -71,7 +73,7 @@ export function applyCommand(
 		case 'setLocale':
 			return setLocale(state, actor, cmd);
 		default:
-			return applyDoors(state, actor, cmd, now, newId);
+			return isPage(cmd) ? applyPage(state, actor, cmd, now, newId) : applyDoors(state, actor, cmd, now, newId);
 	}
 }
 
@@ -137,6 +139,9 @@ function setLocale(state: Docs, actor: Actor, cmd: Extract<Command, { type: 'set
 	return { docs: { [`users/${actor.uid}`]: { ...me, locale: cmd.locale } }, events: [] };
 }
 
+const PAGE_TYPES = new Set<string>(['askQuestion', 'answerQuestion', 'setResolved', 'keepQuestion', 'setNameInPrint', 'savePageNote', 'openLesson', 'saveReadingPlace']);
+const isPage = (cmd: Command): cmd is PageCommand => PAGE_TYPES.has(cmd.type);
+
 function event(id: string, actor: Actor, type: string, at: string, refs: Event['refs'] = {}): Event {
 	return { id, actorId: actor.uid, type, refs, at };
 }
@@ -194,6 +199,6 @@ export function parseCommand(x: unknown): Command {
 		case 'setLocale':
 			return LOCALES.includes(c.locale as Locale) ? { type: 'setLocale', locale: c.locale as Locale } : bad();
 		default:
-			return parseDoors(c, bad) ?? bad();
+			return parseDoors(c, bad) ?? parsePage(c, bad) ?? bad();
 	}
 }

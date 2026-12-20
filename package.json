@@ -19,6 +19,7 @@
 		"e2e": "node scripts/laptop.mjs playwright test",
 		"icons": "node scripts/icons.mjs",
 		"owner:grant": "node scripts/owner-grant.ts",
+		"course:check": "node scripts/course-check.ts",
 		"course:publish": "node scripts/course-publish.ts"
 	},
 	"devDependencies": {
@@ -46,6 +47,7 @@
 	"dependencies": {
 		"firebase": "^13.5.1",
 		"firebase-admin": "^14.7.0",
+		"marked": "^18.4.2",
 		"yaml": "^2.9.1"
 	},
 	"allowScripts": {
