@@ -2,7 +2,7 @@
 // Times are ISO strings. Ids are passed in. Nothing here imports anything.
 
 export type Locale = 'en' | 'he';
-export type Role = 'owner' | 'guide' | 'mentor' | 'member';
+export type Role = 'owner' | 'guide' | 'member';
 export type Level = 'apprentice' | 'builder' | 'reviewer' | 'lead';
 
 /** users/{uid} */
@@ -13,6 +13,8 @@ export interface User {
   githubLogin?: string;
   locale: Locale;
   agreedAt: string; // to the network rules
+  /** Asked when joining, changeable in the room. No means left out of the recording mix. */
+  voiceMayBeRecorded: boolean;
   createdAt: string;
 }
 
@@ -33,7 +35,8 @@ export interface Cohort {
   name: string;
   courseIds: string[];
   startsOn: string; // YYYY-MM-DD, in timeZone
-  timeZone: 'Asia/Jerusalem';
+  /** IANA name. A setting per cohort, 'Asia/Jerusalem' by default. */
+  timeZone: string;
   cardPrefix: string; // "BON"
   nextCardNumber: number;
   crews: Crew[];
@@ -86,8 +89,13 @@ export interface Pair {
   to: string;
 }
 
-/** courses/{courseId}/lessons/{lessonId}. Written only by the publish script. */
+/**
+ * courses/{courseId}/lessons/{lessonId}_{locale}: one document per language.
+ * Written only by the publish script. Read only by the server, which renders it
+ * after checking that the reader is in a cohort taking the course.
+ */
 export interface Lesson {
+  /** The same in every language. Questions and recordings use this id. */
   id: string;
   courseId: string;
   n: number;
@@ -168,6 +176,7 @@ export interface Card {
   why: string;
   stage: Stage;
   ownerId?: string;
+  /** The partner who reads the pull request. Their approval moves the card to Explain. */
   reviewerId?: string;
   lessonId?: string;
   dueAt?: string;
@@ -223,6 +232,14 @@ export interface PointLine {
   cause: { type: 'card' | 'review' | 'question' | 'session'; id: string };
   at: string;
   reversedBy?: string;
+}
+
+/** cohorts/{id}/presence/{uid}. A beat every 30 seconds. None for 60 seconds means gone. */
+export interface Presence {
+  userId: string;
+  at: string; // the server's time
+  where?: { roomId?: string; lessonId?: string };
+  gone?: boolean;
 }
 
 /** cohorts/{id}/rooms/{id} */

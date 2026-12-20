@@ -14,7 +14,7 @@ Read: all of `atlas/POINTS_AND_SCORES.md`, `design/Defend.png`.
 6. Scores 1 to 4 with one written line. Asked for in under a minute on a phone.
 7. Points appear as lines, with a small notice saying what they were for.
 8. Levels: show what is needed and why the next one is not open yet.
-9. Final project: demo scoring by several judges, and each person's part. Follow `reference/vanguard-accelerator/business/DEMO_DAY.md`.
+9. Final project: demo scoring by several judges, and each person's part. Follow `reference/vanguard-accelerator/business/DEMO_DAY.md`, without its awards.
 10. Guide desk: what is waiting for me, oldest first. Export scores to a spreadsheet file.
 
 ## Done when

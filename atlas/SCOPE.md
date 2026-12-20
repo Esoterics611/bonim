@@ -11,6 +11,8 @@ Invites and sign-in. Cohorts, crews, partners. Lesson pages with notes and quest
 | Not now | Why | What we do meanwhile |
 |---|---|---|
 | Taking payment in the app | 12 people can pay by transfer | Guide marks "paid" by hand |
+| Email sent by the app | Needs the domain and a sender | The guide sends invite links themselves. Firebase sends the sign-in emails |
+| Awards and prizes at Demo Day | They rank people | Scores with written reasons |
 | App Store and Play Store apps | The site installs to the home screen | Home-screen install, web notifications |
 | Tokens, wallets, on-chain records | Adds risk and friction, helps nobody learn | Points in our own database |
 | Leaderboards of people, daily streaks | They punish anyone whose life gets busy, and push for empty activity | Crew goals, personal record |

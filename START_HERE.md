@@ -13,9 +13,11 @@ You will paste one line per phase into Claude Code. Everything else is already i
    Or open `Esoterics611/bonim` in Claude Code on the web. Phase 0 runs well there. Give that session the older repos too, since some are private. Phones, cameras and the local video server need your own computer, from phase 1 on.
 2. `bash scripts/doctor.sh` says what is missing on your machine.
 3. `bash scripts/get-references.sh` clones your older repos into `reference/`. Claude Code reads them and never edits them.
-4. Create a **new** Firebase project in the console, signed in with the project's own Google account. Do not reuse Chayolei's or Sefer Forge's. Put it on the Blaze plan and set a budget alert. File storage and server code both need Blaze.
-5. Choose the Firestore region when asked. It can never be changed. The plan is `me-west1` (Tel Aviv).
-6. Create a free GitHub organization for members' repos.
+4. Create **two new** Firebase projects in the console, one for staging and one for production, signed in with the project's own Google account. Do not reuse Chayolei's or Sefer Forge's. Put both on the Blaze plan and set a budget alert on each. File storage and server code both need Blaze.
+5. **Do not create Firestore or Storage yet.** Their region can never be changed. Phase 2 checks `me-west1` (Tel Aviv) with you and then creates them. Never run Chayolei's `gcp-bootstrap.sh` on these projects: it creates Firestore in the US.
+6. In each project: Authentication, Sign-in method, turn on **Email link (passwordless sign-in)** under Email/Password.
+7. Make **two GitHub OAuth apps** (GitHub, Settings, Developer settings, OAuth Apps), one per project. Callback: `https://<project-id>.web.app/__/auth/handler`. Put each one's client ID and secret into its project's GitHub sign-in method.
+8. Create a free GitHub organization for members' repos. Crew repos there are public.
 
 ## The prompts
 
@@ -50,6 +52,6 @@ Making courses runs beside the building:
 
 ## Things only you can decide
 
-- **Who may join.** The kit assumes nothing about members. Settle it before the first invitation goes out. If minors may join, recording, private rooms, parents' consent and the AI tools' age limits need rules first.
+- **Who may join.** Cohort 1 is 18 and over (`atlas/DECISIONS.md`). You check it; the app stores only "allowed". A later cohort that admits minors needs rules first for recording, private rooms, parents' consent and the AI tools' age limits.
 - **Which material is private.** `vanguard-academy`, `vanguard` and `defi-derivatives-law` are public on GitHub today, the full investment banking book included. Make them private before you sell them as course material.
 - **Your job.** Use nothing from Republic, INX or the Bank of Israel, and check your contract on outside work. The old accelerator project list includes a CBDC dashboard. It is left out here.

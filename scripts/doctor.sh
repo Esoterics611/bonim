@@ -7,7 +7,7 @@ opt() { printf '  later    %s\n           %s\n' "$1" "$2"; }
 has() { command -v "$1" >/dev/null 2>&1; }
 
 echo "Needed now"
-if has node && [ "$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)" -ge 22 ]; then ok "Node $(node -v)"; else bad "Node 22 or newer" "https://nodejs.org"; fi
+if has node && [ "$(node -p 'const [a,b]=process.versions.node.split(".").map(Number); a>22||(a===22&&b>=17)?1:0' 2>/dev/null || echo 0)" = 1 ]; then ok "Node $(node -v)"; else bad "Node 22.17 or newer" "SvelteKit 3 needs it: https://nodejs.org"; fi
 has git && ok "git" || bad "git" "https://git-scm.com"
 has gh && ok "GitHub CLI" || bad "GitHub CLI" "https://cli.github.com, then: gh auth login"
 jv=$(java -version 2>&1 | sed -n 's/.*version "\([0-9]*\).*/\1/p' | head -1)
