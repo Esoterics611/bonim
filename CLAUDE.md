@@ -42,6 +42,15 @@ Read only what the phase names. Do not re-derive the system each session.
 13. **Members under 18.** No adult alone with one of them, no private channel, nothing without both yeses. The server enforces it. `UNDER_18_OPEN` stays off until the owner turns it on.
 14. `reference/` is read-only and is never imported from.
 
+## Work lean
+
+Context runs out. Before each step, ask whether it is needed.
+
+- Do not over-engineer. Build what the phase asks and nothing more.
+- Test a thing once. Do not rerun the same check, read the same file twice or verify what a passing command already proved.
+- Read only the lines you need (`grep`, `sed -n`), not whole files or long logs.
+- Prefer one command that does three things over three calls. Keep replies short.
+
 ## Testing
 
 - Domain: Vitest, with the failing case first.
