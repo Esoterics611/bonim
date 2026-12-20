@@ -8,9 +8,9 @@ You will paste one line per phase into Claude Code. Everything else is already i
 
 1. Get the project. On your computer:
    ```bash
-   gh repo clone Esoterics611/amud && cd amud
+   gh repo clone Esoterics611/bonim amud && cd amud
    ```
-   Or open `Esoterics611/amud` in Claude Code on the web. Phase 0 runs well there. Give that session the older repos too, since some are private. Phones, cameras and the local video server need your own computer, from phase 1 on.
+   Or open `Esoterics611/bonim` in Claude Code on the web. The repo still has the first name. Rename it on GitHub under Settings when the name is final. Old links keep working. Phase 0 runs well there. Give that session the older repos too, since some are private. Phones, cameras and the local video server need your own computer, from phase 1 on.
 2. `bash scripts/doctor.sh` says what is missing on your machine.
 3. `bash scripts/get-references.sh` clones your older repos into `reference/`. Claude Code reads them and never edits them.
 4. Create a **new** Firebase project in the console, signed in with the project's own Google account. Do not reuse Chayolei's or Sefer Forge's. Put it on the Blaze plan and set a budget alert. File storage and server code both need Blaze.
