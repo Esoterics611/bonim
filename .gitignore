@@ -1,0 +1,16 @@
+node_modules/
+.svelte-kit/
+build/
+dist/
+reference/
+shots/
+test-results/
+playwright-report/
+.env
+.env.*
+!.env.example
+*service-account*.json
+*-debug.log
+.firebase/
+recordings-local/
+.claude/settings.local.json

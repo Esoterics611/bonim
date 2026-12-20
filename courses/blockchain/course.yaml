@@ -1,0 +1,19 @@
+id: blockchain
+title: { en: Blockchain basics, he: יסודות הבלוקצ׳יין }
+weeks: 4
+for: Someone who finished Build with AI.
+ends_with: A small contract on a test network, with tests and a page that uses it.
+rules:
+  - Test networks only. No real money, no advice on buying anything, no token of ours.
+  - No student puts a real wallet or seed phrase near the course.
+# These sources describe one project. Use its contracts as examples to read and take apart,
+# and write the general explanations fresh. Opens for a cohort when all eight are checked.
+lessons:
+  - { n: 1, week: 1, title: A ledger nobody owns, ship: A paper ledger your crew could not cheat on, status: write, sources: [] }
+  - { n: 2, week: 1, title: Keys, ship: A signed message your partner verified, status: adapt, sources: [vanguard/vanguard-docs/docs/getting-started/wallet-setup.md, vanguard/vanguard-docs/docs/getting-started/testnet-eth.md] }
+  - { n: 3, week: 2, title: Read a contract, ship: A contract explained line by line, status: adapt, sources: [vanguard/contracts/contracts/VGRDToken.sol, vanguard/vanguard-docs/docs/contract-reference/vgrd-token.md] }
+  - { n: 4, week: 2, title: Write a small one, ship: An escrow for two people, status: adapt, sources: [vanguard/contracts/contracts/BountyEscrow.sol, vanguard/vanguard-docs/docs/contract-reference/bounty-escrow.md] }
+  - { n: 5, week: 3, title: Attack it, ship: A failing test that steals from your partner's contract, status: adapt, sources: [vanguard/contracts/test/Treasury.test.ts, vanguard/vanguard-docs/docs/risk-and-compliance/contract-risk.md, chayolei/contracts/audit/README.md] }
+  - { n: 6, week: 3, title: Deploy to a test network, ship: A verified contract anyone can read, status: adapt, sources: [vanguard/vanguard-docs/docs/developer-guide/deployment.md, vanguard/contracts/scripts/deploy.ts] }
+  - { n: 7, week: 4, title: Voting and who really decides, ship: A one-page report on one real organization, status: adapt, sources: [vanguard/vanguard-docs/docs/governance/model.md, vanguard-academy/english-book/part-1-foundations/chapter-1-emergence/1.2-dao-economic-entity.md] }
+  - { n: 8, week: 4, title: When not to use one, ship: A demo, and the case against your own project, status: write, sources: [] }

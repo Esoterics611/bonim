@@ -1,0 +1,16 @@
+id: build-with-ai
+title: { en: Build with AI, he: בונים עם AI }
+weeks: 4
+for: Someone who has never shipped software. Needs a laptop.
+ends_with: A small product with at least ten real users, made by a crew of four.
+teaches: Method before tools. Any coding agent works. Each student uses his own account.
+# status: ready = only needs our format. adapt = source exists, must be rewritten. write = no source yet.
+lessons:
+  - { n: 1, week: 1, title: Put your name on the internet, ship: A live page with your own sentence, status: ready, sources: [] }
+  - { n: 2, week: 1, title: What the agent knows and what it makes up, ship: A written list of three wrong answers and how you caught them, status: write, sources: [] }
+  - { n: 3, week: 2, title: Ask for work the way a lead does, ship: A one-page spec and the change it produced, status: adapt, sources: [chayolei/CLAUDE.md, sefer-forge/CLAUDE.md] }
+  - { n: 4, week: 2, title: Branches and pull requests, ship: A pull request under 60 lines that your partner approved, status: write, sources: [] }
+  - { n: 5, week: 3, title: Find the person before the feature, ship: Notes from one real conversation and a sprint goal, status: adapt, sources: [vanguard-accelerator/business/TEAM_FORMATION.md] }
+  - { n: 6, week: 3, title: Read code you did not write, ship: A review that found something real, status: adapt, sources: [playwright-python-academy/docs/part5-robustness/26-reviewing-ai-code.md] }
+  - { n: 7, week: 4, title: Tests, secrets and other people's data, ship: Three tests and a page with no secret in its history, status: adapt, sources: [playwright-python-academy/docs/part3-pytest/16-the-test-pyramid.md] }
+  - { n: 8, week: 4, title: Ten users, ship: Ten people used it and one thing changed because of them, status: adapt, sources: [vanguard-accelerator/business/DEMO_DAY.md] }

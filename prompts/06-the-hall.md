@@ -1,0 +1,27 @@
+# Phase 6: the hall
+
+**Goal.** Between classes there is somewhere to go and someone there.
+
+Read: `atlas/PRODUCT.md`, the room rules in `atlas/LIVE_CLASS.md`, `design/Hall.png`.
+
+## Build
+
+1. Partners: make pairs for two weeks. Avoid repeats, prefer people who can meet at the same hours, put on-duty students in a three. The teacher can change any pair before it is announced. Write this as a pure function with tests.
+2. "Sit down with": a room for two, with the same page open. Each can take the lead, and the other follows.
+3. Tables: crew, quiet, open, and office hours with the teacher. See who is there before entering. A table closes when empty.
+4. Talk: one channel for the cohort, one per crew, one per pair, and one for each student with the teachers. Text, pictures, files, code blocks, replies, edit for 15 minutes. The teacher can hide a message, and hiding is recorded.
+5. Messages are written by the browser under rules: the right member, the right length, server time, no more than 20 a minute. Test each rule.
+6. Files by type and size, never opened inside our own address, location data removed from pictures.
+7. Presence that tells the truth: gone within a minute of closing the page.
+8. "Go to your tables" from class, and the call back.
+9. Links to a card, a paragraph or a question open the thing itself.
+
+## Done when
+
+- Two phones sit at a table, read the same page, and follow each other.
+- Pairs for 13 people over six rounds repeat as little as possible, shown by a test.
+- A student cannot read another crew's channel or enter another pair's room.
+
+**Then stop. This is Gate 1.** Prepare a one-page guide for the owner to teach a real lesson to three to five friends on staging: before, during, after, and what to write down.
+
+**Not now:** messages between any two people, voice notes, emoji packs.
