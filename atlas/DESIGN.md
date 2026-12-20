@@ -53,7 +53,7 @@ Page text 19 to 21 px, line height about 1.48, 45 to 70 characters a line. Title
 
 ## Word list
 
-Bonim is a network. Use these in copy and in code. The right-hand words do not appear in the product.
+Bonim is a network. Use these in copy and in the names we choose in code. The right-hand words do not appear in the product. Programming terms keep their meaning: a Python class, a CSS class, a TLS certificate.
 
 | Say | Do not say |
 |---|---|

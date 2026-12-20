@@ -1,11 +1,11 @@
 node_modules/
 .svelte-kit/
-build/
-dist/
-reference/
-shots/
-test-results/
-playwright-report/
+/build/
+/dist/
+/reference/
+/shots/
+/test-results/
+/playwright-report/
 .env
 .env.*
 !.env.example
@@ -14,3 +14,14 @@ playwright-report/
 .firebase/
 recordings-local/
 .claude/settings.local.json
+
+# Build and tools
+/.svelte-kit
+.output
+vite.config.ts.timestamp-*
+firebase-debug.log
+firestore-debug.log
+storage-debug.log
+ui-debug.log
+emulator-data/
+.DS_Store

@@ -1,0 +1,188 @@
+// Every change to program data is a Command, applied here by pure functions.
+// The server runs it inside a Firestore transaction (src/lib/server/commands.ts):
+//
+//   1. needs(command, actor)  lists the documents to read
+//   2. the server reads them in the transaction
+//   3. applyCommand(...)      returns the documents to write and the events
+//   4. the server writes only the documents that changed
+//
+// Nothing here reads the clock, makes ids or touches the network. `now` and
+// `newId` are passed in, so the same input always gives the same result.
+
+import { Refused } from './types.ts';
+import type { Cohort, Course, Event, Locale, Member, User } from './types.ts';
+
+export type Command =
+	| {
+			type: 'createCohort';
+			name: string;
+			courseIds: string[];
+			startsOn: string;
+			timeZone: string;
+			cardPrefix: string;
+	  }
+	| { type: 'setLocale'; locale: Locale };
+
+export type CommandType = Command['type'];
+
+/** Who sends a command. `owner` comes from a claim set by `npm run owner:grant`, never by a form. */
+export interface Actor {
+	uid: string;
+	owner: boolean;
+}
+
+/** Documents by path. `null` means the document does not exist. */
+export type Docs = Record<string, unknown>;
+
+export interface Result {
+	/** Whole documents to write, by path. `null` deletes. */
+	docs: Record<string, object | null>;
+	events: { cohortId: string; event: Event }[];
+}
+
+export const LIMITS = { name: 80, courses: 20 };
+const LOCALES: Locale[] = ['en', 'he'];
+
+/** The documents a command must read, decided before anything is read. */
+export function needs(cmd: Command, actor: Actor): string[] {
+	switch (cmd.type) {
+		case 'createCohort':
+			return [`users/${actor.uid}`, ...cmd.courseIds.map((id) => `courses/${id}`)];
+		case 'setLocale':
+			return [`users/${actor.uid}`];
+	}
+}
+
+/** Apply a command as `actor`. Throws `Refused` with a dictionary key when it may not happen. */
+export function applyCommand(
+	state: Docs,
+	actor: Actor,
+	cmd: Command,
+	now: string,
+	newId: () => string
+): Result {
+	switch (cmd.type) {
+		case 'createCohort':
+			return createCohort(state, actor, cmd, now, newId);
+		case 'setLocale':
+			return setLocale(state, actor, cmd);
+	}
+}
+
+function createCohort(
+	state: Docs,
+	actor: Actor,
+	cmd: Extract<Command, { type: 'createCohort' }>,
+	now: string,
+	newId: () => string
+): Result {
+	if (!actor.owner) throw new Refused('refused.notOwner');
+	const me = state[`users/${actor.uid}`] as User | null | undefined;
+	if (!me) throw new Refused('refused.noUser');
+
+	const name = cmd.name.trim();
+	if (!name || name.length > LIMITS.name) throw new Refused('refused.badName', { max: LIMITS.name });
+	for (const id of cmd.courseIds) {
+		if (!(state[`courses/${id}`] as Course | null | undefined)) {
+			throw new Refused('refused.unknownCourse', { id });
+		}
+	}
+	if (!isCalendarDate(cmd.startsOn)) throw new Refused('refused.badDate');
+	if (!isTimeZone(cmd.timeZone)) throw new Refused('refused.badTimeZone');
+	if (!/^[A-Z]{2,5}$/.test(cmd.cardPrefix)) throw new Refused('refused.badCardPrefix');
+
+	const id = newId();
+	const cohort: Cohort = {
+		id,
+		name,
+		courseIds: [...new Set(cmd.courseIds)],
+		startsOn: cmd.startsOn,
+		timeZone: cmd.timeZone,
+		cardPrefix: cmd.cardPrefix,
+		nextCardNumber: 1,
+		crews: [],
+		status: 'forming',
+		// Adult only until phase 9b and the owner turns UNDER_18_OPEN on.
+		ages: 'adult'
+	};
+	const member: Member = {
+		userId: actor.uid,
+		name: me.name,
+		role: 'owner',
+		level: 'apprentice',
+		away: false,
+		active: true
+	};
+	return {
+		docs: { [`cohorts/${id}`]: cohort, [`cohorts/${id}/members/${actor.uid}`]: member },
+		events: [{ cohortId: id, event: event(newId(), actor, 'cohort_created', now) }]
+	};
+}
+
+function setLocale(state: Docs, actor: Actor, cmd: Extract<Command, { type: 'setLocale' }>): Result {
+	const me = state[`users/${actor.uid}`] as User | null | undefined;
+	if (!me) throw new Refused('refused.noUser');
+	if (me.locale === cmd.locale) return { docs: {}, events: [] };
+	return { docs: { [`users/${actor.uid}`]: { ...me, locale: cmd.locale } }, events: [] };
+}
+
+function event(id: string, actor: Actor, type: string, at: string, refs: Event['refs'] = {}): Event {
+	return { id, actorId: actor.uid, type, refs, at };
+}
+
+/** YYYY-MM-DD that exists on the calendar. */
+export function isCalendarDate(s: string): boolean {
+	const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+	if (!m) return false;
+	const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+	const date = new Date(Date.UTC(y, mo - 1, d));
+	return date.getUTCFullYear() === y && date.getUTCMonth() === mo - 1 && date.getUTCDate() === d;
+}
+
+/** An IANA time zone name this runtime knows. */
+export function isTimeZone(s: string): boolean {
+	if (!s || s.length > 64) return false;
+	try {
+		new Intl.DateTimeFormat('en', { timeZone: s });
+		return true;
+	} catch {
+		return false;
+	}
+}
+
+// ── Untrusted input ─────────────────────────────────────────────────
+
+/**
+ * Turn a request body into a Command, keeping only the fields the command has.
+ * Shape only: whether it may happen is decided by applyCommand.
+ */
+export function parseCommand(x: unknown): Command {
+	const bad = (): never => {
+		throw new Refused('refused.badInput');
+	};
+	if (!x || typeof x !== 'object' || Array.isArray(x)) bad();
+	const c = x as Record<string, unknown>;
+	const str = (v: unknown, max: number): string => (typeof v === 'string' && v.length <= max ? v : bad());
+
+	switch (c.type) {
+		case 'createCohort': {
+			const ids = c.courseIds;
+			if (!Array.isArray(ids) || ids.length === 0 || ids.length > LIMITS.courses) bad();
+			return {
+				type: 'createCohort',
+				name: str(c.name, 200),
+				courseIds: (ids as unknown[]).map((id) => {
+					const s = str(id, 64);
+					return /^[a-z0-9-]+$/.test(s) ? s : bad();
+				}),
+				startsOn: str(c.startsOn, 10),
+				timeZone: str(c.timeZone, 64),
+				cardPrefix: str(c.cardPrefix, 8)
+			};
+		}
+		case 'setLocale':
+			return LOCALES.includes(c.locale as Locale) ? { type: 'setLocale', locale: c.locale as Locale } : bad();
+		default:
+			return bad();
+	}
+}

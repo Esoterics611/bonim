@@ -32,7 +32,7 @@ A level gives responsibility. Points open the door. A guide walks you through it
 |---|---|---|
 | Apprentice | Joining | Take cards |
 | Builder | 100 points and one shipped card | Take issues on the platform itself |
-| Reviewer | 400 points, 8 useful reviews, a guide's yes | Approve a card into Explain |
+| Reviewer | 400 points, 8 useful reviews, a guide's yes | Run explanations and score cards for others |
 | Crew lead | 800 points, a guide's yes | Run a crew's sprint, hold a table |
 
 ## Scoring a card
@@ -50,10 +50,12 @@ Below 2 on Explained, the card goes back to Building. Say it as "not yet".
 
 ## Explaining
 
-1. When a card enters Explain, the reviewer picks up to three places in the change. The app suggests lines the member added, longest function first, never generated files or lock files.
+A card enters Explain when the partner approves its pull request on GitHub. From there the guide, or a member at Reviewer level, runs the explanation and gives the score.
+
+1. When a card enters Explain, the guide picks up to three places in the change. The app suggests lines the member added, longest function first, never generated files or lock files.
 2. Live in a session, or recorded: the question appears, and sound records for 90 seconds in one go.
 3. AI may have written the code. It may not answer. The member says how they used it. Saying so never lowers a score.
-4. The reviewer passes it or asks one more thing.
+4. The guide passes it or asks one more thing.
 
 A recorded answer can be read off a screen. That is why at least one in three explanations is live, and every final project is.
 
@@ -68,6 +70,8 @@ The weights come from the accelerator's assessment.
 | Final project | 50 | Team score from the demo, adjusted for the person's own part, plus their live explanation |
 
 50 and over: finished. Under 50: not yet, with a place in the next cohort. Show the sum and every part. Never show a number without its reasons.
+
+Demo scoring follows `reference/vanguard-accelerator/business/DEMO_DAY.md`, without its awards.
 
 ## Pause
 

@@ -21,7 +21,7 @@ Read: the rest of `atlas/LIVE_SESSION.md`. The traps listed there are real. Plan
 
 - A 30-minute test session, with two screen shares and one browser crash, plays from start to end with sound in step.
 - Tapping each of five paragraphs starts within two seconds of where the guide was.
-- A member who refused recording cannot be heard in the result.
+- With the guide on headphones, a member who refused recording cannot be heard in the result.
 - Nobody outside the cohort can open a file link, and a copied link stops working within the hour.
 
 **Not now:** transcripts, automatic summaries, member cameras in recordings.

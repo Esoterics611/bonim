@@ -10,9 +10,9 @@ Read: `atlas/PRODUCT.md`, "Safer rooms" and "For everyone" in `atlas/IN_YOUR_COR
 2. "Sit down with": a room for two, with the same page open. Each can take the lead, and the other follows.
 3. Tables: crew, quiet, open, and office hours with the guide. See who is there before entering. A table closes when empty.
 4. Talk: one channel for the cohort, one per crew, one per pair, and one for each member with the guides. Text, pictures, files, code blocks, replies, edit for 15 minutes. The guide can hide a message, and hiding is recorded.
-5. Messages are written by the browser under rules: the right member, the right length, server time, no more than 20 a minute. Test each rule.
+5. Messages are written by the browser under rules: the right member, the right length, server time, one message every 3 seconds through a pace document written in the same batch. Test each rule.
 6. Files by type and size, never opened inside our own address, location data removed from pictures.
-7. Presence that tells the truth: gone within a minute of closing the page.
+7. Presence that tells the truth: gone within a minute of closing the page. A heartbeat every 30 seconds, as `atlas/ARCHITECTURE.md` says.
 8. "Go to your tables" from a live session, and the call back.
 9. Report and block, for everyone. Reports reach two people and never the one they are about.
 10. Room and channel rules read the cohort's `ages` from the start, with tests for `under18`, although no such cohort is open yet: no adult alone with one member, guides' channel shared, hall hours.

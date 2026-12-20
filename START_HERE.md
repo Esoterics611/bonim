@@ -13,9 +13,32 @@ You will paste one line per phase into Claude Code. Everything else is already i
    Or open `Esoterics611/bonim` in Claude Code on the web. Phase 0 runs well there. Give that session the older repos too, since some are private. Phones, cameras and the local video server need your own computer, from phase 1 on.
 2. `bash scripts/doctor.sh` says what is missing on your machine.
 3. `bash scripts/get-references.sh` clones your older repos into `reference/`. Claude Code reads them and never edits them.
-4. Create a **new** Firebase project in the console, signed in with the project's own Google account. Do not reuse Chayolei's or Sefer Forge's. Put it on the Blaze plan and set a budget alert. File storage and server code both need Blaze.
-5. Choose the Firestore region when asked. It can never be changed. The plan is `me-west1` (Tel Aviv).
-6. Create a free GitHub organization for members' repos.
+4. Create **two new** Firebase projects in the console, one for staging and one for production, signed in with the project's own Google account. Do not reuse Chayolei's or Sefer Forge's. Put both on the Blaze plan and set a budget alert on each. File storage and server code both need Blaze.
+5. **Do not create Firestore or Storage yet.** Their region can never be changed. Phase 2 checks `me-west1` (Tel Aviv) with you and then creates them. Never run Chayolei's `gcp-bootstrap.sh` on these projects: it creates Firestore in the US.
+6. In each project: Authentication, Sign-in method, turn on **Email link (passwordless sign-in)** under Email/Password.
+7. Make **two GitHub OAuth apps** (GitHub, Settings, Developer settings, OAuth Apps), one per project. Callback: `https://<project-id>.web.app/__/auth/handler`. Put each one's client ID and secret into its project's GitHub sign-in method.
+8. Create a free GitHub organization for members' repos. Crew repos there are public.
+
+## Run it on your laptop
+
+From phase 1 on. You need Node 24.12 or newer and Java 25 or newer; `bash scripts/doctor.sh` checks both.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Open the address it prints (usually `http://localhost:5173`). The black bar marked **Demo** signs you in as one of 13 made-up people: Ronnie the guide, and 12 members in crews Aleph, Bet and Gimel. Nothing reaches the internet: sign-in, data and files run in the Firebase emulators on your computer, and they are empty again the next time you start.
+
+| Command | What it does |
+|---|---|
+| `npm run check` | Types and Svelte |
+| `npm test` | Unit tests, then the access rules and the command runner on the emulators |
+| `npm run e2e` | The screens on a phone and a computer, in English and Hebrew |
+| `npm run icons` | Draws the home-screen icons again, after the name changes |
 
 ## The prompts
 
@@ -55,6 +78,7 @@ Paste: `Pull main, then read prompts/update-01-in-your-corner.md and do it.`
 
 ## Things only you can decide
 
+- **Who may join.** Cohort 1 is 18 and over (`atlas/DECISIONS.md`): `UNDER_18_OPEN` stays off.
 - **Opening to under 18.** The switch stays off until the list at the end of `atlas/IN_YOUR_CORNER.md` is done. It needs a lawyer's reading and a second guide, so start both early.
 - **Which material is private.** `vanguard-academy`, `vanguard` and `defi-derivatives-law` are public on GitHub today, the full investment banking book included. Make them private before you sell them as course material.
 - **Your job.** Use nothing from Republic, INX or the Bank of Israel, and check your contract on outside work. The old accelerator project list includes a CBDC dashboard. It is left out here.

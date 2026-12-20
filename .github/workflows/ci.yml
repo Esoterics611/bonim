@@ -1,0 +1,63 @@
+# Check, unit tests, emulator tests, and the screens in both languages at both sizes.
+name: CI
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # firebase-tools 16 runs the emulators on Java 25 or newer.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Firebase emulators cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ hashFiles('package-lock.json') }}
+
+      - run: npm ci
+
+      - name: Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Types and Svelte
+        run: npm run check
+
+      - name: Unit tests
+        run: npm run test:unit
+
+      - name: Emulator tests (rules and the command runner)
+        run: npm run test:emulator
+
+      - name: Screens at 390 px and 1440 px, in English and Hebrew
+        run: npm run e2e
+
+      - name: Keep the report when something failed
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7

@@ -1,0 +1,16 @@
+rules_version = '2';
+
+// Closed by default (CLAUDE.md rule 2). Nothing is open unless a rule below
+// opens it, and every opening has tests for who may and who may not
+// (src/lib/server/firestore.rules.test.ts). Browsers never write program data:
+// changes go through POST /api/command, which uses the Admin SDK.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // A person reads their own user document, one at a time. Nobody lists users.
+    match /users/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

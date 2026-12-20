@@ -1,0 +1,61 @@
+import type { Handle, HandleServerError, ServerInit } from '@sveltejs/kit/hooks';
+import { building } from '$app/env';
+import { STAGE, FIREBASE_AUTH_EMULATOR_HOST, FIREBASE_PROJECT_ID } from '$app/env/private';
+import type { User } from '#lib/domain/types.ts';
+import { dirOf, fromAcceptLanguage, isLocale, translate } from '#lib/i18n/index.ts';
+import { auth, db } from '#lib/server/firebase.ts';
+import { seedDemo } from '#lib/server/demo.ts';
+import { CLEAR_KEPT_PAGES, endSession, SESSION_COOKIE, sessionFrom } from '#lib/server/session.ts';
+
+// Without a stage the server answers as production would: no demo, no dev pages.
+const stage = STAGE ?? 'production';
+
+export const init: ServerInit = async () => {
+	if (building) return;
+	if (!STAGE || !FIREBASE_PROJECT_ID) {
+		throw new Error('Set STAGE and FIREBASE_PROJECT_ID. On a laptop, start with `npm run dev`.');
+	}
+	if (STAGE !== 'laptop') return;
+	if (!FIREBASE_AUTH_EMULATOR_HOST || !process.env.FIRESTORE_EMULATOR_HOST) {
+		throw new Error('The laptop stage runs on the Firebase emulators. Start it with `npm run dev`.');
+	}
+	const done = await seedDemo(db, auth);
+	console.log(done === 'seeded' ? 'Demo cohort loaded.' : 'Demo cohort already loaded.');
+};
+
+export const handle: Handle = async ({ event, resolve }) => {
+	event.locals.stage = stage;
+	const session = await sessionFrom(auth, event.cookies.get(SESSION_COOKIE));
+	if (session.dropped) endSession(event.cookies);
+	event.locals.actor = session.actor;
+	event.locals.user = event.locals.actor
+		? (((await db.doc(`users/${event.locals.actor.uid}`).get()).data() as User | undefined) ?? null)
+		: null;
+
+	// Language: the person's own choice, then the browser's.
+	const chosen = event.locals.user?.locale;
+	const locale = isLocale(chosen) ? chosen : fromAcceptLanguage(event.request.headers.get('accept-language'));
+	event.locals.locale = locale;
+
+	const response = await resolve(event, {
+		// lang and dir are in the first byte, so the page never flips after loading.
+		transformPageChunk: ({ html }) => html.replace('%bonim.lang%', locale).replace('%bonim.dir%', dirOf(locale))
+	});
+
+	// Hosting's CDN must never keep an answer made for one person.
+	if (!response.headers.has('cache-control')) response.headers.set('cache-control', 'private, no-cache');
+	response.headers.append('vary', 'Accept-Language');
+	// A session that ended on its own: drop what was kept for that person.
+	if (session.dropped) response.headers.set('clear-site-data', CLEAR_KEPT_PAGES['clear-site-data']);
+	return response;
+};
+
+export const handleError: HandleServerError = (caught) => {
+	const locale = caught.event.locals.locale ?? 'en';
+	if (caught.kind === 'app') return; // error(…) already says what happened
+	if (caught.kind === 'framework' && caught.error.status === 404) {
+		return { message: translate(locale, 'error.notFound') };
+	}
+	console.error(caught.error);
+	return { message: translate(locale, 'error.generic') };
+};
