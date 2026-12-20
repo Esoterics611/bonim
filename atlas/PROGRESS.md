@@ -46,6 +46,7 @@
 
 Before phase 2 (also in `START_HERE.md`):
 
+0. Render, about 5 minutes: (a) In Google Cloud, IAM, Service accounts, `bonim-server`, Keys, Add key, JSON. A file downloads. (b) Sign up at render.com with GitHub and give it the `bonim` repo. (c) New, Blueprint, pick `bonim`. It reads `render.yaml`. (d) In the new service: Environment, Secret files, add `firebase-admin.json` and paste the file's contents. Then delete the downloaded file. (e) If the address is not `bonim-staging.onrender.com`, set `ORIGIN` to the real one.
 1. Done 2026-12-20: Firebase project `bonim-staging` (alias `staging` in `.firebaserc`), owned by esoterics611@gmail.com, with Firestore in `me-west1` (locked: no reads or writes until rules are deployed), the web app "Bonim web" and the site `bonim-staging.web.app`. Still to do: put it on Blaze with a budget alert (console, Usage and billing). There is no billing account on that Google account yet. The server (sign-in, commands) needs Cloud Run, and that needs Blaze. No production project for now.
 2. In `bonim-staging`: Email link sign-in on.
 3. A GitHub OAuth app, callback `https://bonim-staging.web.app/__/auth/handler`, client ID and secret into the project's GitHub sign-in.
@@ -60,7 +61,7 @@ Later: a LiveKit Cloud project for staging (phase 4), a paid LiveKit plan (Gate 
 
 - Cloud sessions: the machine's default Node is 22. Run `export PATH=/opt/node24/bin:$PATH` before `npm ci`.
 - There is no Prettier config, so `prettier --write` turns single quotes into double quotes and breaks a test that reads the code. Do not run it until a config that matches the code (tabs, single quotes) is added.
-- Hosting is open: Blaze (card on file, about $0 at cohort size, needed for Storage anyway) or a free host for the server such as Render. The owner decides before phase 2.
+- Staging hosting is Render's free plan for now (see DECISIONS). Files need Blaze.
 - Not tested by hand on a real phone, in Safari or in Firefox. Playwright runs Chromium only, as a phone and as a computer.
 - The night version is tested for contrast, not looked at in screenshots.
 - The emulators print warnings about IPv6 ports and a refused update check (`firebase-public.firebaseio.com`) in the cloud sessions. Harmless.
