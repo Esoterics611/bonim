@@ -2,27 +2,44 @@
 
 ## In one sentence
 
-A study hall for builders: you learn a page with a partner, build something real with a crew, put it live, and explain it in your own words.
+Bonim is an online network where people share knowledge, gain skills, find each other and build real things.
+
+## What it stands on
+
+| | Means here |
+|---|---|
+| **Knowledge** | Pages worth reading, with the discussion kept beside them |
+| **Skills** | Things you can do at the end that you could not do at the start |
+| **Community** | Partners, crews and a hall with someone in it |
+| **Building** | Real work, put live, used by real people |
+
+## What it is not
+
+It is not a school, an academy, a college or a substitute for one, and it never presents itself that way. No degrees, diplomas, credits, grades in the school sense, terms or admissions language. See the word list in `DESIGN.md`.
 
 ## Who it is for
 
-People aged 18 and over in Israel: those with a year or two before the army, those serving now, and those just out. Some have three free hours a day. Some have ten minutes on a phone with a weak signal. Both must be able to finish.
+**Open.** We do not know yet who will come, and we do not guess. Do not write an audience into the code, the copy or the data: no age group, stage of life, occupation, background, religion, gender or country. Do not add a feature because "our members are" something. When a choice seems to depend on who they are, build the version that works for anyone, and make the rest a setting.
+
+Who may join is set per cohort by the person running it.
+
+What we do assume, because it is true of people in general: some have hours a day and some have ten minutes on a phone with a weak signal, and life interrupts. All of them must be able to take part.
 
 ## What makes it different
 
-1. **The page.** A lesson looks like a page of Talmud. The main text is in the middle, the teacher's notes on one side, the students' questions on the other, each tied to its paragraph. Good questions stay for the next cohort, and the best are printed with the student's name. The material gets better every time it is taught.
-2. **The class happens on the page.** Nobody watches a shared screen of slides. Everyone has the lesson open and it follows the teacher. A student with a weak connection turns the picture off and loses nothing. Because the app knows which paragraph was live at every moment, the recording can be played from any paragraph.
-3. **Pairs and crews.** Every student has a learning partner, who changes every two weeks, and a crew of about four for the whole course.
-4. **Use any AI. Then explain it.** Work counts when the student can explain lines picked from his own change, without help. This is the exam, and it happens every week.
-5. **On duty.** One tap pauses every deadline. The student gets the text and sound-only classes. His crew sees that he is away, and nothing else. When he returns, his partner helps him back in and the clock restarts with the days he had left.
-6. **A record, not a degree.** A page that shows what he shipped, who reviewed it and how well he explained it, with links anyone can open.
+1. **The page.** A lesson looks like a page of Talmud. The main text is in the middle, the guide's notes on one side, the members' questions on the other, each tied to its paragraph. Good questions stay for the next cohort, and the best are printed with the member's name. The material gets better every time it is used.
+2. **The live session happens on the page.** Nobody watches a shared screen of slides. Everyone has the page open and it follows the guide. Someone with a weak connection turns the picture off and loses nothing. Because the app knows which paragraph was live at every moment, the recording can be played from any paragraph.
+3. **Partners and crews.** Everyone has a partner, who changes every two weeks, and a crew of about four for the whole course.
+4. **Use any AI. Then explain it.** Work counts when the person who made it can explain lines picked from their own change, without help. It happens every week.
+5. **Pause.** One tap pauses every deadline, for any reason or none. The text and sound-only sessions stay open. The crew sees "away", and nothing else. On return, a partner helps them back in and the clock restarts with the days they had left.
+6. **A record of work.** A page that shows what someone shipped, who reviewed it and how well they explained it, with links anyone can open.
 7. **The platform is the lab.** The Playwright course tests this site. Final projects can fix real issues in it.
 
 ## The weekly loop
 
 | Step | What happens | Where |
 |---|---|---|
-| Learn | Read the page with a partner, then class on the same page | Learn, Hall |
+| Learn | Read the page with a partner, then meet live on the same page | Learn, Hall |
 | Build | One card, one branch, one small change that works | Build |
 | Show | Open a pull request. A partner reads it and asks | Build |
 | Explain | Answer about your own lines, live or in 90 seconds of sound | Build |
@@ -33,21 +50,19 @@ Then it is live, and the crew's goal moves.
 
 | Place | Answers | Holds |
 |---|---|---|
-| **Today** | What do I do now? | One next step, the week's four steps, the crew goal, On duty |
-| **Learn** | What are we studying? | Courses, pages, live class, replays, files |
+| **Today** | What do I do now? | One next step, the week's four steps, the crew goal, Pause |
+| **Learn** | What are we working through? | Courses, pages, live sessions, replays, files |
 | **Build** | What are we making? | The board, cards, reviews, explanations, scores |
-| **Hall** | Who is here? | Partner room, study tables, talk |
+| **Hall** | Who is here? | Partner room, tables, talk |
 | **Me** | What have I done? | Record, points, settings |
 
-Teachers see the same five places with more in them, plus **Teach**: people, calendar, what needs an answer, who has gone quiet. There is no separate admin site.
+Guides see the same five places with more in them, plus the **Guide desk**: people, calendar, what needs an answer, who has gone quiet. There is no separate admin site.
 
-## The program
-
-A student takes the courses in order and comes out able to build, test, deploy, explain and run a project. That replaces part of what he would look for in a degree. It is not a degree, and the product never says it is.
+## First courses
 
 1. **Build with AI**, 4 weeks
 2. **Playwright automation**, 6 weeks
 3. **Blockchain basics**, 4 weeks, test networks only
 4. Later, from the owner's books: investment banking, derivatives law, history and philosophy, managing a team
 
-**Cohort 1 takes course 1, then course 2.** Blockchain opens when its lessons are written.
+**Cohort 1 takes course 1, then course 2.** Blockchain opens when its lessons are written. Later, members can propose and lead courses of their own. Keep the model ready for that, and do not build it yet.

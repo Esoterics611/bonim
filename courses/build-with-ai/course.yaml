@@ -3,7 +3,7 @@ title: { en: Build with AI, he: בונים עם AI }
 weeks: 4
 for: Someone who has never shipped software. Needs a laptop.
 ends_with: A small product with at least ten real users, made by a crew of four.
-teaches: Method before tools. Any coding agent works. Each student uses his own account.
+teaches: Method before tools. Any coding agent works. Members use their own accounts.
 # status: ready = only needs our format. adapt = source exists, must be rewritten. write = no source yet.
 lessons:
   - { n: 1, week: 1, title: Put your name on the internet, ship: A live page with your own sentence, status: ready, sources: [] }

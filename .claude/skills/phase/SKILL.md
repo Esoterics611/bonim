@@ -4,7 +4,7 @@ description: Start or continue a build phase of the platform. Use when the owner
 ---
 
 1. Read `atlas/PROGRESS.md`. Say in two sentences which phase is open and what is left.
-2. If a gate is next, stop. Say what the owner should do and what to watch for. Do not start the next phase until he says the gate is passed.
+2. If a gate is next, stop. Say what the owner should do and what to watch for. Do not start the next phase until they say the gate is passed.
 3. Read the phase file in `prompts/` and only the atlas files it names.
 4. List its steps as tasks. Write the failing domain test for the first one.
 5. Build one step at a time. Run the tests after each.

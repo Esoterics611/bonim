@@ -2,7 +2,7 @@
 // Times are ISO strings. Ids are passed in. Nothing here imports anything.
 
 export type Locale = 'en' | 'he';
-export type Role = 'owner' | 'teacher' | 'mentor' | 'student';
+export type Role = 'owner' | 'guide' | 'mentor' | 'member';
 export type Level = 'apprentice' | 'builder' | 'reviewer' | 'lead';
 
 /** users/{uid} */
@@ -12,7 +12,7 @@ export interface User {
   email: string;
   githubLogin?: string;
   locale: Locale;
-  confirmed18At: string;
+  agreedAt: string; // to the network rules
   createdAt: string;
 }
 
@@ -34,7 +34,7 @@ export interface Cohort {
   courseIds: string[];
   startsOn: string; // YYYY-MM-DD, in timeZone
   timeZone: 'Asia/Jerusalem';
-  cardPrefix: string; // "AMUD"
+  cardPrefix: string; // "BON"
   nextCardNumber: number;
   crews: Crew[];
   status: 'forming' | 'running' | 'finished';
@@ -55,25 +55,25 @@ export interface Member {
   role: Role;
   crewId?: string;
   level: Level;
-  away: boolean; // all that others learn about On duty
+  away: boolean; // all that others learn about Pause
   active: boolean; // false removes access everywhere
 }
 
-/** cohorts/{id}/private/{uid}. That student and teachers only. */
+/** cohorts/{id}/private/{uid}. That member and guides only. */
 export interface MemberPrivate {
   userId: string;
   paid: boolean;
-  duty: DutyPeriod[];
+  pauses: PausePeriod[];
 }
 
-/** cohorts/{id}/teacherNotes/{uid}. Teachers only. The student cannot read it. */
-export interface TeacherNote {
+/** cohorts/{id}/guideNotes/{uid}. Guides only. The member cannot read it. */
+export interface GuideNote {
   userId: string;
   body: string;
   at: string;
 }
 
-export interface DutyPeriod {
+export interface PausePeriod {
   from: string;
   to?: string;
 }
@@ -101,14 +101,14 @@ export interface Lesson {
   blocks: Block[];
 }
 
-export type BlockKind = 'text' | 'code' | 'image' | 'teacher' | 'show' | 'ship';
+export type BlockKind = 'text' | 'code' | 'image' | 'guide' | 'show' | 'ship';
 
 export interface Block {
   /** Stable for ever: notes, questions and recordings hang on it. */
   id: string;
   kind: BlockKind;
   md: string;
-  /** For teacher notes: the block they belong to. */
+  /** For guide notes: the block they belong to. */
   on?: string;
 }
 
@@ -121,23 +121,23 @@ export interface Question {
   body: string;
   answers: { id: string; authorId: string; body: string; at: string }[];
   resolved: boolean;
-  /** Teacher keeps it for the next cohort and for print. */
+  /** Guide keeps it for the next cohort and for print. */
   kept: boolean;
-  /** The student agreed to be named in print. */
+  /** The member agreed to be named in print. */
   nameInPrint: boolean;
   at: string;
 }
 
-/** cohorts/{id}/classes/{id} */
-export interface ClassSession {
+/** cohorts/{id}/live/{id} */
+export interface LiveSession {
   id: string;
   lessonId: string;
-  teacherId: string;
+  guideId: string;
   startsAt: string;
   minutes: number;
   state: 'planned' | 'live' | 'ended';
   liveBlockId?: string;
-  /** Where the teacher was, in seconds from the start. Append only. */
+  /** Where the guide was, in seconds from the start. Append only. */
   marks: { blockId: string; at: number }[];
   recording?: Recording;
 }
@@ -149,11 +149,11 @@ export interface Recording {
   seconds: number;
 }
 
-/** cohorts/{id}/classes/{id}/attendance/{uid} */
+/** cohorts/{id}/live/{id}/attendance/{uid} */
 export interface Attendance {
   userId: string;
   liveSeconds: number;
-  /** Set when the student has caught up instead of attending. */
+  /** Set when the member has caught up instead of attending. */
   caughtUpAt?: string;
 }
 
@@ -162,7 +162,7 @@ export const STAGES: Stage[] = ['next', 'building', 'show', 'explain', 'shipped'
 
 /** cohorts/{id}/cards/{key} */
 export interface Card {
-  key: string; // "AMUD-14"
+  key: string; // "BON-14"
   crewId: string;
   title: string;
   why: string;
@@ -171,7 +171,7 @@ export interface Card {
   reviewerId?: string;
   lessonId?: string;
   dueAt?: string;
-  /** Deadline after On duty periods are added. Computed, never typed. */
+  /** Deadline after Pause periods are added. Computed, never typed. */
   effectiveDueAt?: string;
   pr?: PullRequest;
   aiUse?: 'none' | 'helped' | 'wrote_most';
@@ -200,7 +200,7 @@ export interface Explanation {
   at?: string;
 }
 
-/** Each 1 to 4. See POINTS_AND_GRADES.md. */
+/** Each 1 to 4. See POINTS_AND_SCORES.md. */
 export interface Score {
   works: Mark;
   clear: Mark;
@@ -220,7 +220,7 @@ export interface PointLine {
   userId: string;
   kind: PointKind;
   points: number;
-  cause: { type: 'card' | 'review' | 'question' | 'class'; id: string };
+  cause: { type: 'card' | 'review' | 'question' | 'session'; id: string };
   at: string;
   reversedBy?: string;
 }
@@ -228,7 +228,7 @@ export interface PointLine {
 /** cohorts/{id}/rooms/{id} */
 export interface Room {
   id: string;
-  kind: 'class' | 'pair' | 'crew' | 'table' | 'office';
+  kind: 'session' | 'pair' | 'crew' | 'table' | 'office';
   name: string;
   allowed: 'cohort' | string[];
   quiet?: boolean;
@@ -245,12 +245,12 @@ export interface Message {
   hiddenBy?: string;
 }
 
-/** cohorts/{id}/events/{id}. What happened, for the board's line and the teacher. */
+/** cohorts/{id}/events/{id}. What happened, for the board's line and the guide. */
 export interface Event {
   id: string;
   actorId: string; // a user id, or "system"
   type: string;
-  refs: { cardKey?: string; lessonId?: string; classId?: string; userId?: string };
+  refs: { cardKey?: string; lessonId?: string; sessionId?: string; userId?: string };
   at: string;
 }
 

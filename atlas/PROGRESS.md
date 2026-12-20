@@ -8,13 +8,13 @@
 | 1 Foundation | | |
 | 2 Doors | | |
 | 3 The page | | |
-| 4 Live class | | |
+| 4 Live session | | |
 | 5 Recording | | |
 | 6 The hall | | |
 | **Gate 1: one real lesson with friends** | | What broke: |
 | 7 The board | | |
-| 8 Explain and grade | | |
-| 9 Today and duty | | |
+| 8 Explain and score | | |
+| 9 Today and pause | | |
 | **Gate 2: cohort 1 opens** | | |
 | 10 Print and record | | |
 | 11 Launch | | |

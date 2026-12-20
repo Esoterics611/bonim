@@ -1,6 +1,6 @@
 ---
 name: phone-check
-description: Look at changed screens the way a student sees them. Use before calling any screen finished.
+description: Look at changed screens the way a member sees them. Use before calling any screen finished.
 ---
 
 1. Run the app with the demo cohort.

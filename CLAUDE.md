@@ -1,6 +1,6 @@
-# Amud: conventions for Claude sessions
+# Bonim: conventions for Claude sessions
 
-An online program for people aged 18 and over in Israel, before, during or after army service. Students learn in pairs and crews, build real software, publish it, and explain it without help. One web app serves phone and computer.
+An online network based on knowledge, skills, community and building. Members work in pairs and crews, build real things, publish them, and explain them without help. One web app serves phone and computer.
 
 ## What the business needs now
 
@@ -17,8 +17,8 @@ An online program for people aged 18 and over in Israel, before, during or after
 | What it is and why | `atlas/PRODUCT.md` |
 | How it looks and speaks | `atlas/DESIGN.md`, `design/*.png`, `design/*.html` |
 | How it is built | `atlas/ARCHITECTURE.md`, `atlas/types.ts` |
-| Video and recording | `atlas/LIVE_CLASS.md` |
-| Points, levels, grades | `atlas/POINTS_AND_GRADES.md` |
+| Video and recording | `atlas/LIVE_SESSION.md` |
+| Points, levels, scores | `atlas/POINTS_AND_SCORES.md` |
 | What to borrow from older repos | `atlas/REUSE.md` |
 | What was decided | `atlas/DECISIONS.md` |
 
@@ -35,15 +35,17 @@ Read only what the phase names. Do not re-derive the system each session.
 7. **The name is in one place:** `src/lib/config/brand.ts`.
 8. **No secrets in the repo.** `.env` is local. In the cloud, secrets live in Secret Manager.
 9. **No blockchain in the platform.** No wallet, token or on-chain record. The blockchain course uses test networks in its own repos.
-10. **Never claim what is not so.** No degree, diploma, academic credit, "academy" or "college" in copy. Never say a recording is private from people who can see it.
-11. `reference/` is read-only and is never imported from.
+10. **A network, not a school.** Never call it an academy, school, college or program of study, and never use student, teacher, class, grade, degree, diploma or credits in copy or code. Use the word list in `atlas/DESIGN.md`. Older repos use those words. Do not carry them over.
+11. **No assumed member.** We do not know who members are. Nothing in copy, data, features or sample content may assume age, stage of life, occupation, background, religion, gender or country. See `atlas/PRODUCT.md`.
+12. **Never claim what is not so.** Never say a recording is private from people who can see it.
+13. `reference/` is read-only and is never imported from.
 
 ## Testing
 
 - Domain: Vitest, with the failing case first.
 - Rules: the Firebase emulator.
 - Screens: Playwright, at 390 px and 1440 px, in Hebrew and English. Selectors live only in page objects. Wait on state, never on time.
-- Students will study this suite in the Playwright course. Write tests you would put in front of a class.
+- Members will study this suite in the Playwright course. Write tests you would put in front of other people.
 
 ## How a phase ends
 
@@ -52,4 +54,4 @@ Read only what the phase names. Do not re-derive the system each session.
 3. If rules changed, run the `rules-auditor` agent and fix what it finds.
 4. Update `atlas/PROGRESS.md`: what works, what does not, what the owner must do by hand.
 5. Record any choice you made in `atlas/DECISIONS.md`.
-6. Commit. Then tell the owner, in plain words, what he can now do and how to try it. List anything you did not test.
+6. Commit. Then tell the owner, in plain words, what they can now do and how to try it. List anything you did not test.

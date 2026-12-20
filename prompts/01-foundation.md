@@ -7,7 +7,7 @@ Read: `atlas/ARCHITECTURE.md`, `atlas/DESIGN.md`, `atlas/types.ts`, rows 1 to 4 
 ## Build
 
 1. SvelteKit with TypeScript strict, Tailwind and `adapter-node`, in this folder, keeping the kit's files. Folders as in the architecture file.
-2. `npm run dev` starts the Firebase emulators (Auth, Firestore, Storage) and the app together, and loads a demo cohort: one teacher, 12 students in 3 crews, one course with the sample lesson. A bar marked "demo", shown only on the laptop stage, switches between people.
+2. `npm run dev` starts the Firebase emulators (Auth, Firestore, Storage) and the app together, and loads a demo cohort: one guide, 12 members in 3 crews, one course with the sample lesson. Sample people have ordinary names and no other traits. A bar marked "demo", shown only on the laptop stage, switches between people.
 3. Move `atlas/types.ts` to `src/lib/domain/types.ts`. Write the command pattern: `applyCommand(state, actor, command, now)` returns the new documents and events, or throws `Refused`. Prove it with two commands: `createCohort` and `setLocale`.
 4. `POST /api/command`: check the sign-in, read what the command needs in a transaction, apply, write only what changed. Give each request an id, so sending it twice does nothing the second time.
 5. `firestore.rules` and `storage.rules`: deny all, then open a person's own user document. Tests for both sides.

@@ -2,18 +2,18 @@ id: playwright
 title: { en: Playwright automation, he: אוטומציה עם Playwright }
 weeks: 6
 for: Someone who finished Build with AI, or writes a little code.
-ends_with: A test suite for a real site, running on every change, that the student can defend in an interview.
+ends_with: A test suite for a real site, running on every change, that the member can defend in an interview.
 # The existing book has 35 chapters and is the strongest source. It is a book to read alone,
 # so each lesson takes one idea from it and adds something to ship.
 # Its running example automates eBay. Practise on our own staging site instead: we have
-# permission, it has known bugs, and what students find can be fixed.
-practice_site: The staging address of this platform, with a practice student for each person.
+# permission, it has known bugs, and what members find can be fixed.
+practice_site: The staging address of this platform, with a practice member for each person.
 lessons:
   - { n: 1, week: 1, title: Set up a machine you can trust, ship: A first test that opens the staging site, status: adapt, sources: [playwright-python-academy/docs/part1-python/01-setup-and-tooling.md] }
   - { n: 2, week: 1, title: Enough Python to read a test, ship: A small script with one function and one class, status: adapt, sources: [playwright-python-academy/docs/part1-python/02-python-from-typescript.md, playwright-python-academy/docs/part1-python/03-classes-and-oop.md] }
   - { n: 3, week: 2, title: Never sleep, ship: A test that waits for the page and not for the clock, status: adapt, sources: [playwright-python-academy/docs/part2-playwright/06-architecture.md, playwright-python-academy/docs/part2-playwright/07-locators-and-auto-waiting.md] }
   - { n: 4, week: 2, title: Find things the way a person does, ship: Ten locators that survive a redesign, status: adapt, sources: [playwright-python-academy/docs/part2-playwright/08-locator-strategies.md, playwright-python-academy/docs/part2-playwright/10-actions-and-assertions.md] }
-  - { n: 5, week: 3, title: Fixtures, ship: A signed-in student any test can use, status: adapt, sources: [playwright-python-academy/docs/part3-pytest/12-pytest-fundamentals.md, playwright-python-academy/docs/part3-pytest/13-fixtures-and-di.md] }
+  - { n: 5, week: 3, title: Fixtures, ship: A signed-in member any test can use, status: adapt, sources: [playwright-python-academy/docs/part3-pytest/12-pytest-fundamentals.md, playwright-python-academy/docs/part3-pytest/13-fixtures-and-di.md] }
   - { n: 6, week: 3, title: One test, many cases, ship: A sign-up test run with ten kinds of input, status: adapt, sources: [playwright-python-academy/docs/part3-pytest/14-data-driven-testing.md] }
   - { n: 7, week: 4, title: Page objects, ship: A suite with selectors in one place only, status: adapt, sources: [playwright-python-academy/docs/part4-architecture/18-page-object-model.md, playwright-python-academy/docs/part4-architecture/19-components-and-base.md] }
   - { n: 8, week: 4, title: Services and settings, ship: The same tests on a laptop and on staging, status: adapt, sources: [playwright-python-academy/docs/part4-architecture/20-service-layer.md, playwright-python-academy/docs/part4-architecture/21-config-and-environments.md] }

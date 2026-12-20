@@ -17,24 +17,24 @@ sources: []           # files in reference/, or web pages
 
 A paragraph of main text. {#promise}
 
-::: teacher {on=promise}
-What the teacher adds beside that paragraph.
+::: guide {on=promise}
+What the guide adds beside that paragraph.
 :::
 
 ```bash {#first-branch}
-git switch -c AMUD-14-contact-form
+git switch -c BON-14-contact-form
 ```
 
 ::: show {#conflict}
-What the teacher does on the shared screen, step by step.
+What the guide does on the shared screen, step by step.
 :::
 
 ::: ship {#ship}
-The one thing the student puts live.
+The one thing the member puts live.
 :::
 
 ::: explain
-- A question about his own change.
+- A question about their own change.
 :::
 ````
 

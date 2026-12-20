@@ -5,7 +5,7 @@ for: Someone who finished Build with AI.
 ends_with: A small contract on a test network, with tests and a page that uses it.
 rules:
   - Test networks only. No real money, no advice on buying anything, no token of ours.
-  - No student puts a real wallet or seed phrase near the course.
+  - No member puts a real wallet or seed phrase near the course.
 # These sources describe one project. Use its contracts as examples to read and take apart,
 # and write the general explanations fresh. Opens for a cohort when all eight are checked.
 lessons:

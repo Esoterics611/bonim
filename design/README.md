@@ -4,11 +4,11 @@
 
 | File | Screen |
 |---|---|
-| `Main` | The page, live in class, on a computer |
+| `Main` | The page, live in live session, on a computer |
 | `Board` | The board |
-| `Today`, `TodayOnDuty` | Today, and the same place on duty |
+| `Today`, `TodayPaused` | Today, and the same place paused |
 | `PagePhone`, `PageHe` | The page on a phone, in English and Hebrew |
-| `LivePhone` | Class on a phone |
+| `LivePhone` | Live session on a phone |
 | `Defend` | Explain your work |
 | `Hall` | The hall |
 | `Record` | My record |
