@@ -63,7 +63,7 @@ worker             recordings, print
 | Stage | App and data | Video | Use |
 |---|---|---|---|
 | **Laptop** | Vite and the Firebase emulators, demo cohort | `livekit-server --dev` | Building and testing |
-| **Staging** | A second Firebase project, `*.web.app` | LiveKit Cloud free plan | Rehearsals, and the site the Playwright course tests |
+| **Staging** | Firebase project `bonim-staging`. For now the server runs on Render's free plan (`render.yaml`), then on Firebase Hosting and Cloud Run once Blaze is on | LiveKit Cloud free plan | Rehearsals, and the site the Playwright course tests |
 | **Production** | The main Firebase project, then your own domain | LiveKit Cloud or your own server | Members |
 
 **Do not run real members on the laptop stage.** Phones refuse the camera on a page without HTTPS, the sign-in emulator has no security, and everything stops when the laptop sleeps. The staging address costs about nothing, works from any phone and takes one command. Phase 2 puts it up.
