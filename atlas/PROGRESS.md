@@ -62,5 +62,7 @@ Later: a LiveKit Cloud project for staging (phase 4), a paid LiveKit plan (Gate 
 - The emulators print warnings about IPv6 ports and a refused update check (`firebase-public.firebaseio.com`) in the cloud sessions. Harmless.
 - The $50 LiveKit plan's 150,000 minutes was not confirmed on a current page. Check before paying.
 - Phase 0 read Firebase's docs through search results, not the pages themselves. Check the region list in the console before creating the database.
+- Cloud sessions: a personal environment named "Bonim" now installs Java 25 and runs `npm ci` before Claude starts. Its setup script has not yet run in a fresh session. Node 24 is at `/opt/node24/bin`; put it first on `PATH`.
+- `.gitignore` once hid `src/routes/build/` behind the rule for the build output, so CI showed a 404 for Build. Output folders are now ignored only at the root.
 
 ## Releases
