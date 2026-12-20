@@ -46,6 +46,7 @@ const user = (p: DemoPerson): User => ({
 	agreedAt: AT,
 	voiceMayBeRecorded: true,
 	ageBand: 'adult',
+	cohortIds: [DEMO_COHORT],
 	createdAt: AT
 });
 
@@ -99,11 +100,12 @@ export async function seedDemo(db: Firestore, auth: Auth): Promise<'seeded' | 'a
 	for (const [path, doc] of Object.entries(made.docs)) batch.set(db.doc(path), doc!);
 	for (const { cohortId, event } of made.events) batch.set(db.doc(`cohorts/${cohortId}/events/${event.id}`), event);
 
-	// Members join without invitations here; joining arrives in phase 2.
+	// Members join without invitations here, so the demo starts full.
 	for (const crew of CREWS) {
 		for (const name of crew.members) {
 			const member: Member = { userId: uidOf(name), name, role: 'member', crewId: crew.id, level: 'apprentice', away: false, active: true };
 			batch.set(db.doc(`cohorts/${DEMO_COHORT}/members/${member.userId}`), member);
+			batch.set(db.doc(`cohorts/${DEMO_COHORT}/private/${member.userId}`), { userId: member.userId, paid: false, pauses: [] });
 		}
 	}
 	await batch.commit();

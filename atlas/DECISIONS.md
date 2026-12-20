@@ -70,6 +70,29 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 2026-12-20 | The test server listens on 127.0.0.1 only | The laptop stage signs anyone in |
 | 2026-12-20 | Icons are drawn from `brand.ts` with the app's own font (`npm run icons`). The home-screen name follows the page's language | The name lives in one place |
 
+## Chosen in phase 2
+
+| Date | Choice | Why |
+|---|---|---|
+| 2026-12-20 | Phase 2 step 8 as built: one project, staging on Render, deployed by Render from `main`. No production project, deploy script or GitHub Actions yet | The owner's choice of one project and Render. Render pulls the code, so no key is stored in GitHub |
+| 2026-12-20 | A public demo site, `bonim-demo` on Render: the laptop stage with the Auth and Firestore emulators in one container, Java heap 192 MB, no Storage emulator | The owner asked for the emulators on staging too. A separate site keeps the Demo bar away from real data. 512 MB on the free plan |
+| 2026-12-20 | `authDomain` is the stage's own address, and the app passes `/__/auth/*` on to `<project>.firebaseapp.com` | Redirect sign-in in Safari and Firefox, without Firebase Hosting |
+| 2026-12-20 | A session starts only from a sign-in made in the last 5 minutes. An email-link sign-in counts only with a verified address | A stolen old token is no good. Email-link sign-ins are labelled "password" by Firebase |
+| 2026-12-20 | Joining a GitHub account to an email account happens only by connecting GitHub while signed in (custom token, then Firebase's link). When GitHub's address already has an account, the person is asked to sign in by email first | They prove they hold both. Firebase refuses a GitHub account that belongs to someone else |
+| 2026-12-20 | The GitHub login is read from GitHub's API by the numeric id Firebase keeps, never from the browser | A browser could send any name |
+| 2026-12-20 | Step 4 of joining, connecting GitHub, can be done later from Me | GitHub sign-in may not be set up when the first people join. Crews need it only from phase 7 |
+| 2026-12-20 | Anything but a plain yes to "18 or over?" deletes the account made at sign-in, ends the session and writes nothing | "Leaves no trace" |
+| 2026-12-20 | The owner invites guides; guides invite members. A one-person link stays usable by the person who used it | Guides cannot make guides. Opening one's own link again must not lock one out |
+| 2026-12-20 | Removing someone revokes all their sessions, in every cohort. Their member document says inactive; nothing is deleted | "Ends access at once, everywhere". They sign in again for any other cohort |
+| 2026-12-20 | `users/{uid}.cohortIds` lists the cohorts joined. Access still depends on the member document being active | Saves a collection-group index |
+| 2026-12-20 | Applications: three a day per visitor, keyed by a hash of the address from `cf-connecting-ip`, `true-client-ip` or the connection. Check on staging which header Render sends | Stops one visitor filling the list. The address itself is never stored |
+| 2026-12-20 | `owner:grant` refuses when someone else is already the owner, and gives the owner an account record (`setUpOwner`) | Set once. The owner needs a record before any cohort exists |
+| 2026-12-20 | `course:publish` exists now, publishing the course listing only. Phase 3 adds the pages | A cohort needs a course that exists |
+| 2026-12-20 | The service worker never keeps an answer that carries `Clear-Site-Data`, and a failure to keep never turns an answer into "offline" | Without it, the page after sign-out or removal showed the offline page |
+| 2026-12-20 | The network rules are one file, `src/lib/config/network-rules.ts`, both languages. Claude wrote a draft | The phase asks the owner to write them in one file |
+| 2026-12-20 | After the rules audit: a custom token never starts a session; an invite for one email matches only a verified address; removing someone also takes them off every crew and ends their sessions by either route; only the owner revokes a guide invite; `owner:grant` needs a verified address; step 2 of joining is posted, so a name never sits in an address or a log | The `rules-auditor` findings, all fixed |
+| 2026-12-20 | Every guide sees new applications, with their contacts. Open for the owner to narrow | One guide in cohort 1. Applications belong to no cohort until accepted |
+
 ## Assumed by the kit, until the owner says otherwise
 
 | # | Assumption | Change it by |

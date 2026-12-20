@@ -1,12 +1,12 @@
 # Progress
 
-**Open phase:** 2
+**Open phase:** 2 (built; waiting on the owner's steps in `atlas/DEPLOY.md` and the two-phone test)
 
 | Phase | State | Notes |
 |---|---|---|
 | 0 Kickoff | done 2026-12-20 | Checked against current releases and docs. Five answers and the kickoff choices in `DECISIONS.md`; atlas, prompts, START_HERE and `doctor.sh` corrected |
 | 1 Foundation | done 2026-12-20 | `npm run dev` runs the empty app with the demo cohort on the emulators. Commands, rules, both languages, the shell, parts, install and offline, CI. Details below |
-| 2 Doors | | |
+| 2 Doors | built 2026-12-20 | Sign-in by GitHub or email link, invites, joining in four steps, apply page, guide desk, staging and demo on Render. Not yet tried by two people on two phones |
 | 3 The page | | |
 | 4 Live session | | |
 | 5 Recording | | |
@@ -42,20 +42,39 @@
 - The TTL policy on `expireAt` for the `ids` collection group must be turned on when Firestore is created (phase 2).
 - Phase 2's real sign-in and sign-out must answer with `Clear-Site-Data`, as the demo bar does.
 
+## Phase 2: what works
+
+- **Sign-in** without passwords, through Firebase Auth: GitHub, or a link by email that works on another device (it asks which address). The server turns a sign-in from the last 5 minutes into the `__session` cookie; the browser keeps no sign-in of its own. On Render, `/__/auth/*` is passed on to Firebase so redirect sign-in works in Safari.
+- **Invites** from the guide desk: member or (owner only) guide, one person or many, an optional email, 1 to 60 days. Only the hash of the code is stored; the link is shown once. The desk shows who used each link, and revokes.
+- **Joining** in four steps: sign in; name and language (a plain link, nothing stored); the network rules, "18 or over?" and voice recording; connect GitHub, or later from Me. An unknown, revoked, expired, used or other-email link says so kindly before anyone signs in. Answering no to 18 deletes the account made at sign-in and shows a kind page: nothing is kept.
+- **Apply** at `/apply`: what the network is, and name, contact, a link or up to 200 words. Three a day per visitor. The same thank-you whatever is sent. The guide accepts (a one-person link, 14 days) or declines at the desk.
+- **Guide desk** at `/desk` (Me links to it for guides): make a cohort (owner), people, crews, paid by hand, remove. Removing ends every session of that person at once, on every device.
+- `npm run owner:grant -- <email>` makes the first owner, once. `npm run course:publish -- <id>` publishes a course listing (phase 3 adds pages).
+- Tests: domain (`doors.test.ts`), rules (another cohort, own role, listing users, invites and applications closed), and Playwright: join by email link, other device, one-person link used once, under 18 leaves no trace, revoked and expired links, removal signs out. Four projects: phone and computer, English and Hebrew.
+- The demo site (`bonim-demo`): the laptop stage with the emulators, in a container on Render.
+- The `rules-auditor` found five things to fix (a link token could start a session, unverified email on invites, removal by the command route kept sessions, a removed person stayed on their crew, `owner:grant` trusted an unverified address). All fixed, with tests where a test can show it.
+
+## Phase 2: what does not work yet
+
+- Not tried on real phones, by two people, on staging. That is the owner's test below.
+- GitHub sign-in has no automated test: the emulator cannot stand in for GitHub. Try it by hand on an iPhone first.
+- The network rules in `src/lib/config/network-rules.ts` are a draft by Claude. The owner writes them.
+- The app sends no email of its own: the guide copies the link.
+- Firestore rules are not deployed to staging. The database's own rules lock everything, which is stricter, and the app reads through the server. Deploy them when a browser first reads Firestore (phase 6).
+
 ## For the owner to do by hand
 
-Before phase 2 (also in `START_HERE.md`):
+Before people join (all in `atlas/DEPLOY.md`, one click at a time):
 
-0. Render, about 5 minutes: (a) In Google Cloud, IAM, Service accounts, `bonim-server`, Keys, Add key, JSON. A file downloads. (b) Sign up at render.com with GitHub and give it the `bonim` repo. (c) New, Blueprint, pick `bonim`. It reads `render.yaml`. (d) In the new service: Environment, Secret files, add `firebase-admin.json` and paste the file's contents. Then delete the downloaded file. (e) If the address is not `bonim-staging.onrender.com`, set `ORIGIN` to the real one.
-1. Done 2026-12-20: Firebase project `bonim-staging` (alias `staging` in `.firebaserc`), owned by esoterics611@gmail.com, with Firestore in `me-west1` (locked: no reads or writes until rules are deployed), the web app "Bonim web" and the site `bonim-staging.web.app`. Still to do: put it on Blaze with a budget alert (console, Usage and billing). There is no billing account on that Google account yet. The server (sign-in, commands) needs Cloud Run, and that needs Blaze. No production project for now.
-2. In `bonim-staging`: Email link sign-in on.
-3. A GitHub OAuth app, callback `https://bonim-staging.web.app/__/auth/handler`, client ID and secret into the project's GitHub sign-in.
-4. The free GitHub organization for members' repos.
-5. Choose the Hebrew words for Build and Hall (`DECISIONS.md`, open 6). Until then the app says בנייה and אולם.
-6. Read every Hebrew string in `src/lib/i18n/he.ts`. They were written in Hebrew, not translated, but a Hebrew speaker has not read them yet.
-7. On your own computer: install Java 25 or newer (Temurin from adoptium.net) and Node 24.12 or newer, then `bash scripts/doctor.sh`.
+1. Firebase: Authentication, **Get started**, email link on, `bonim-staging.onrender.com` as an authorized domain.
+2. A GitHub OAuth app with callback `https://bonim-staging.onrender.com/__/auth/handler`, its ID and secret in Firebase's GitHub sign-in.
+3. Sign in on staging once, then `owner:grant` (a Claude session can run it). Make the cohort at the desk.
+4. Rewrite the network rules in `src/lib/config/network-rules.ts`, in both languages.
+5. The phase test: two people, two phones, one invite; one joins with GitHub, one by email.
+6. Choose the Hebrew words for Build and Hall (`DECISIONS.md`, open 6). Read every Hebrew string in `src/lib/i18n/he.ts`.
+7. Blaze with a budget alert, when there is a card: then the TTL policy, Storage, and moving staging to Firebase Hosting.
 
-Later: a LiveKit Cloud project for staging (phase 4), a paid LiveKit plan (Gate 1), one GitHub App per stage and the crew template repo (phase 7). Make `vanguard-academy`, `vanguard` and `defi-derivatives-law` private before selling course material.
+Later: the free GitHub organization (phase 7), a LiveKit Cloud project (phase 4), a paid LiveKit plan (Gate 1). Make `vanguard-academy`, `vanguard` and `defi-derivatives-law` private before selling course material.
 
 ## Known problems
 

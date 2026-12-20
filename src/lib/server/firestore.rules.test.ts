@@ -35,6 +35,13 @@ beforeEach(async () => {
 		await setDoc(doc(db, 'cohorts/c1'), { id: 'c1', name: 'Cohort 1' });
 		await setDoc(doc(db, 'courses/build-with-ai'), { id: 'build-with-ai' });
 		await setDoc(doc(db, `requests/${NOAM}/ids/abc12345`), { uid: NOAM, at: 'x' });
+		await setDoc(doc(db, `cohorts/c1/members/${NOAM}`), { userId: NOAM, role: 'member', active: true });
+		await setDoc(doc(db, `cohorts/c1/private/${NOAM}`), { userId: NOAM, paid: false });
+		await setDoc(doc(db, 'cohorts/c2'), { id: 'c2', name: 'Cohort 2' });
+		await setDoc(doc(db, `cohorts/c2/members/${EDEN}`), { userId: EDEN, role: 'member', active: true });
+		await setDoc(doc(db, `invites/${'a'.repeat(64)}`), { cohortId: 'c1', role: 'member' });
+		await setDoc(doc(db, 'applications/a1'), { name: 'Dana', contact: 'dana@example.test' });
+		await setDoc(doc(db, 'rates/visitor-1'), { count: 1 });
 	});
 });
 
@@ -72,6 +79,39 @@ describe('everything else', () => {
 			await assertFails(getDoc(doc(db, `requests/${NOAM}/ids/abc12345`)));
 			await assertFails(setDoc(doc(db, 'cohorts/c2'), { id: 'c2' }));
 			await assertFails(setDoc(doc(db, 'anything/at-all'), { x: 1 }));
+		}
+	});
+});
+
+describe('phase 2: doors', () => {
+	it('a member cannot read another cohort, or its people', async () => {
+		await assertFails(getDoc(doc(as(NOAM), 'cohorts/c2')));
+		await assertFails(getDoc(doc(as(NOAM), `cohorts/c2/members/${EDEN}`)));
+		await assertFails(getDocs(collection(as(NOAM), 'cohorts/c2/members')));
+	});
+
+	it('a member cannot change their own role, or come back after being removed', async () => {
+		const db = as(NOAM);
+		await assertFails(updateDoc(doc(db, `cohorts/c1/members/${NOAM}`), { role: 'guide' }));
+		await assertFails(updateDoc(doc(db, `cohorts/c1/members/${NOAM}`), { active: true }));
+		await assertFails(updateDoc(doc(db, `cohorts/c1/private/${NOAM}`), { paid: true }));
+		await assertFails(setDoc(doc(db, `cohorts/c2/members/${NOAM}`), { userId: NOAM, role: 'member', active: true }));
+	});
+
+	it('nobody lists users, not even a member of a cohort', async () => {
+		await assertFails(getDocs(collection(as(NOAM), 'users')));
+		await assertFails(getDocs(collection(as(EDEN), 'users')));
+	});
+
+	it('invites, applications and visit counts are read and written only by the server', async () => {
+		for (const db of [as(NOAM), as(null), env.authenticatedContext('u-owner', { owner: true }).firestore()]) {
+			await assertFails(getDoc(doc(db, `invites/${'a'.repeat(64)}`)));
+			await assertFails(getDocs(collection(db, 'invites')));
+			await assertFails(setDoc(doc(db, `invites/${'b'.repeat(64)}`), { cohortId: 'c1', role: 'guide' }));
+			await assertFails(getDoc(doc(db, 'applications/a1')));
+			await assertFails(setDoc(doc(db, 'applications/a2'), { name: 'Spam' }));
+			await assertFails(getDoc(doc(db, 'rates/visitor-1')));
+			await assertFails(setDoc(doc(db, 'rates/visitor-1'), { count: 0 }));
 		}
 	});
 });

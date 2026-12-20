@@ -1,6 +1,6 @@
 # Staging on Render's free plan: the default while the Firebase project has no card (atlas/DECISIONS.md).
 # Render reads this file when you choose New > Blueprint and pick this repo.
-# When Blaze is on, staging moves to Firebase Hosting and Cloud Run, and this file can go.
+# When Blaze is on, staging moves to Firebase Hosting and Cloud Run; the demo can stay here.
 services:
   - type: web
     name: bonim-staging
@@ -19,7 +19,28 @@ services:
         value: bonim-staging
       - key: ORIGIN # change it if Render gives the service another address
         value: https://bonim-staging.onrender.com
+      # Sign-in in the browser. Public by design: Firebase web keys identify the project, the rules guard it.
+      - key: FIREBASE_API_KEY
+        value: AIzaSyBrGSSMGe2T6gpqDMLeWaYQoDSX56vG5so
+      - key: FIREBASE_APP_ID
+        value: "1:74197900960:web:4cdeda51f08c50342ef3c5"
+      - key: FIREBASE_AUTH_DOMAIN # this address: its /__/auth/ is passed on to Firebase
+        value: bonim-staging.onrender.com
       # The key of the service account bonim-server, uploaded in Render as the secret file
       # firebase-admin.json. Never committed.
       - key: GOOGLE_APPLICATION_CREDENTIALS
         value: /etc/secrets/firebase-admin.json
+
+  # The public demo: the laptop stage with the emulators and the made-up cohort (demo/Dockerfile).
+  # The black Demo bar signs anyone in as anyone, so it never holds real people or data.
+  - type: web
+    name: bonim-demo
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    dockerfilePath: ./demo/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: ORIGIN # change it if Render gives the service another address
+        value: https://bonim-demo.onrender.com

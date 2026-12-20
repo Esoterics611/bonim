@@ -36,6 +36,28 @@ export async function sessionFrom(auth: Auth, cookie: string | undefined): Promi
 	}
 }
 
+/** Only a plain path on this site: no scheme, no host, no tab or backslash tricks. */
+export const LOCAL_PATH = /^\/(?!\/)[A-Za-z0-9/_-]*$/;
+export const localPath = (p: string | null | undefined, otherwise = '/today') => (p && LOCAL_PATH.test(p) ? p : otherwise);
+
+/** A sign-in older than this cannot start a session: a stolen old token is no good. */
+const FRESH_S = 5 * 60;
+
+/** Check an ID token from the browser: real, not revoked, and from a sign-in just now. */
+export async function freshSignIn(auth: Auth, idToken: string, nowS = Date.now() / 1000): Promise<string | null> {
+	try {
+		const token = await auth.verifyIdToken(idToken, true);
+		if (!UID.test(token.uid) || nowS - token.auth_time > FRESH_S) return null;
+		// A custom token only connects GitHub to a session that exists; it never starts one.
+		if (token.firebase.sign_in_provider === 'custom') return null;
+		// Email-link sign-ins are labelled "password". Their address is proved; a password one's is not.
+		if (token.firebase.sign_in_provider === 'password' && token.email_verified !== true) return null;
+		return token.uid;
+	} catch {
+		return null;
+	}
+}
+
 /** Turn a fresh ID token into a session cookie. */
 export async function startSession(auth: Auth, cookies: Cookies, idToken: string): Promise<void> {
 	const value = await auth.createSessionCookie(idToken, { expiresIn: FOURTEEN_DAYS_MS });

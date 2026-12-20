@@ -15,6 +15,7 @@ function user(id: string, name: string, locale: 'en' | 'he' = 'en'): User {
 		agreedAt: '2026-12-01T00:00:00.000Z',
 		voiceMayBeRecorded: true,
 		ageBand: 'adult',
+		cohortIds: [],
 		createdAt: '2026-12-01T00:00:00.000Z'
 	};
 }

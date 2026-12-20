@@ -29,7 +29,7 @@ if (java.error || major < 25) {
 
 const child = spawn(
 	'firebase',
-	['emulators:exec', '--only', 'auth,firestore,storage', '--project', PROJECT, command],
+	['emulators:exec', '--only', process.env.EMULATORS ?? 'auth,firestore,storage', '--project', PROJECT, command],
 	{
 		stdio: 'inherit',
 		shell: process.platform === 'win32',

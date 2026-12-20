@@ -51,16 +51,19 @@ self.addEventListener('fetch', (event) => {
 /** Ask the network; keep a good answer; with no network, give the kept one. */
 async function networkThenKept(request: Request): Promise<Response> {
 	const cache = await caches.open(PAGES);
+	let response: Response;
 	try {
-		const response = await fetch(request);
-		if (response.ok && response.type === 'basic' && !response.redirected) {
-			await cache.put(request, response.clone());
-		}
-		return response;
+		response = await fetch(request);
 	} catch {
 		const kept = (await cache.match(request)) ?? (await cache.match(request, { ignoreSearch: true }));
 		return kept ?? offline();
 	}
+	// An answer that clears what was kept is never kept itself. Keeping can fail while the
+	// browser clears, and that must not turn an answer that arrived into "offline".
+	if (response.ok && response.type === 'basic' && !response.redirected && !response.headers.has('clear-site-data')) {
+		await cache.put(request, response.clone()).catch(() => {});
+	}
+	return response;
 }
 
 function offline(): Response {
