@@ -36,6 +36,11 @@ if (!user) {
 	console.error(`No account for ${email} in ${projectId} yet. Sign in on the site once, then run this again.`);
 	process.exit(1);
 }
+// Someone could make an account with the owner's address first. Only a proved address counts.
+if (!user.emailVerified) {
+	console.error(`${email} has not been proved: sign in with an email link once, then run this again.`);
+	process.exit(1);
+}
 await auth.setCustomUserClaims(user.uid, { ...user.customClaims, owner: true });
 await runCommand(getFirestore(app), { uid: user.uid, owner: true }, newId(), {
 	type: 'setUpOwner',

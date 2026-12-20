@@ -90,6 +90,8 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 2026-12-20 | `course:publish` exists now, publishing the course listing only. Phase 3 adds the pages | A cohort needs a course that exists |
 | 2026-12-20 | The service worker never keeps an answer that carries `Clear-Site-Data`, and a failure to keep never turns an answer into "offline" | Without it, the page after sign-out or removal showed the offline page |
 | 2026-12-20 | The network rules are one file, `src/lib/config/network-rules.ts`, both languages. Claude wrote a draft | The phase asks the owner to write them in one file |
+| 2026-12-20 | After the rules audit: a custom token never starts a session; an invite for one email matches only a verified address; removing someone also takes them off every crew and ends their sessions by either route; only the owner revokes a guide invite; `owner:grant` needs a verified address; step 2 of joining is posted, so a name never sits in an address or a log | The `rules-auditor` findings, all fixed |
+| 2026-12-20 | Every guide sees new applications, with their contacts. Open for the owner to narrow | One guide in cohort 1. Applications belong to no cohort until accepted |
 
 ## Assumed by the kit, until the owner says otherwise
 

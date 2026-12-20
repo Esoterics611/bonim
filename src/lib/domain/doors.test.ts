@@ -126,6 +126,13 @@ describe('revokeInvite', () => {
 		expect(result.docs[`invites/${HASH}`]).toMatchObject({ revoked: true });
 	});
 
+	it('lets only the owner take back a guide invite', () => {
+		const s = state({ [`invites/${HASH}`]: invite({ role: 'guide' }) });
+		const revoke = { type: 'revokeInvite', cohortId: 'c1', inviteId: HASH } as const;
+		expect(refusal(() => run(s, guide, revoke))).toBe('refused.notOwner');
+		expect(run(s, owner, revoke).docs[`invites/${HASH}`]).toMatchObject({ revoked: true });
+	});
+
 	it('refuses an invite of another cohort', () => {
 		const other = state({ [`invites/${HASH}`]: invite({ cohortId: 'c2' }) });
 		expect(refusal(() => run(other, guide, { type: 'revokeInvite', cohortId: 'c1', inviteId: HASH }))).toBe(
@@ -252,9 +259,14 @@ describe('setUpOwner', () => {
 });
 
 describe('the guide desk', () => {
-	it('removes a member: their member document says inactive', () => {
-		const result = run(state(), guide, { type: 'removeMember', cohortId: 'c1', userId: 'u-noam' });
-		expect(result.docs['cohorts/c1/members/u-noam']).toMatchObject({ active: false });
+	it('removes a member: their member document says inactive, and they are on no crew', () => {
+		const crewed = state({
+			'cohorts/c1': { ...cohort, crews: [{ id: 'k1', name: 'Aleph', memberIds: ['u-noam', 'u-dana'] }] },
+			'cohorts/c1/members/u-noam': { ...member('u-noam', 'Noam', 'member'), crewId: 'k1' }
+		});
+		const result = run(crewed, guide, { type: 'removeMember', cohortId: 'c1', userId: 'u-noam' });
+		expect(result.docs['cohorts/c1/members/u-noam']).toEqual(member('u-noam', 'Noam', 'member', false));
+		expect((result.docs['cohorts/c1'] as Cohort).crews[0].memberIds).toEqual(['u-dana']);
 	});
 
 	it('does not let a member remove anyone, or a guide remove the owner or another guide', () => {

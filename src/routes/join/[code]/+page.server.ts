@@ -3,7 +3,7 @@
 // Steps 2 and 3 are plain forms, so they work before any script. Nothing is stored
 // until step 3 is sent, and nothing at all for someone under 18.
 
-import { error, redirect } from '@sveltejs/kit';
+import { error, fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { inviteProblem } from '#lib/domain/doors.ts';
 import type { Cohort, Invite, Locale, Member } from '#lib/domain/types.ts';
@@ -41,14 +41,18 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 	if (!locals.actor) return { ...base, step: 'signIn' as const, problem: null };
 
 	// Someone who already has an account skips step 2.
-	const name = url.searchParams.get('name')?.trim() ?? locals.user?.name ?? '';
-	const chosen = url.searchParams.get('locale');
-	const locale: Locale = isLocale(chosen) ? chosen : locals.locale;
-	if (!name && !locals.user) return { ...base, step: 'about' as const, problem: null, name: '', locale };
-	return { ...base, step: 'rules' as const, problem: null, name, locale };
+	const locale: Locale = locals.locale;
+	if (!locals.user) return { ...base, step: 'about' as const, problem: null, name: '', locale };
+	return { ...base, step: 'rules' as const, problem: null, name: locals.user.name, locale };
 };
 
 export const actions: Actions = {
+	// Step 2 is posted, not put in the address, so the name never sits in a log. Nothing is stored.
+	about: async ({ request }) => {
+		const form = await request.formData();
+		const chosen = String(form.get('locale') ?? '');
+		return { about: true, name: String(form.get('name') ?? '').trim().slice(0, 80), locale: isLocale(chosen) ? chosen : null };
+	},
 	join: async ({ request, params, locals, cookies, url }) => {
 		const form = await request.formData();
 		// Anything but a plain yes counts as no. Someone under 18 leaves no trace:
@@ -73,10 +77,14 @@ export const actions: Actions = {
 			agree: form.get('agree') === 'yes',
 			adult: true,
 			voiceMayBeRecorded: form.get('voice') === 'yes',
-			...(account?.email ? { email: account.email } : {}),
+			// Only a proved address can match an invite made for one email.
+			...(account?.email && account.emailVerified ? { email: account.email } : {}),
 			...(githubLogin ? { githubLogin } : {})
 		}));
-		if (isFailed(ran)) return ran;
+		// Refused: stay on step 3, with what was given, and say why.
+		if (isFailed(ran)) {
+			return fail(ran.status, { ...ran.data, about: true, name: String(form.get('name') ?? ''), locale: isLocale(locale) ? locale : null });
+		}
 		redirect(303, githubLogin || locals.user?.githubLogin ? '/today' : `${url.pathname}?step=github`);
 	}
 };

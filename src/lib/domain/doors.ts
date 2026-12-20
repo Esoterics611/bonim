@@ -82,7 +82,7 @@ export function doorsNeeds(cmd: DoorsCommand, actor: Actor): string[] {
 				`users/${actor.uid}`
 			];
 		case 'removeMember':
-			return [memberPath(cmd.cohortId, actor.uid), memberPath(cmd.cohortId, cmd.userId)];
+			return [at(cmd.cohortId), memberPath(cmd.cohortId, actor.uid), memberPath(cmd.cohortId, cmd.userId)];
 		case 'setPaid':
 			return [memberPath(cmd.cohortId, actor.uid), privatePath(cmd.cohortId, cmd.userId)];
 		case 'createCrew':
@@ -182,9 +182,10 @@ function createInvite(state: Docs, actor: Actor, cmd: Of<'createInvite'>, now: s
 }
 
 function revokeInvite(state: Docs, actor: Actor, cmd: Of<'revokeInvite'>): Result {
-	mustGuide(state, actor, cmd.cohortId);
+	const { owner } = mustGuide(state, actor, cmd.cohortId);
 	const invite = read<Invite>(state, `invites/${cmd.inviteId}`);
 	if (!invite || invite.cohortId !== cmd.cohortId) throw new Refused('invite.unknown');
+	if (invite.role === 'guide' && !owner) throw new Refused('refused.notOwner');
 	if (invite.revoked) return { docs: {}, events: [] };
 	return { docs: { [`invites/${cmd.inviteId}`]: { ...invite, revoked: true } }, events: [] };
 }
@@ -299,8 +300,18 @@ function removeMember(state: Docs, actor: Actor, cmd: Of<'removeMember'>, now: s
 	if (them.role !== 'member' && !owner) throw new Refused('refused.notOwner');
 	if (cmd.userId === actor.uid) throw new Refused('refused.notSelf');
 	if (!them.active) return { docs: {}, events: [] };
+	// Off every crew too: later places grant access by crew.
+	const cohort = read<Cohort>(state, at(cmd.cohortId));
+	const { crewId: _crew, ...rest } = them;
+	const docs: Result['docs'] = { [memberPath(cmd.cohortId, cmd.userId)]: { ...rest, active: false } };
+	if (cohort?.crews.some((c) => c.memberIds.includes(cmd.userId))) {
+		docs[at(cmd.cohortId)] = {
+			...cohort,
+			crews: cohort.crews.map((c) => ({ ...c, memberIds: c.memberIds.filter((id) => id !== cmd.userId) }))
+		};
+	}
 	return {
-		docs: { [memberPath(cmd.cohortId, cmd.userId)]: { ...them, active: false } },
+		docs,
 		events: [{ cohortId: cmd.cohortId, event: event(newId(), actor, 'member_removed', now, { userId: cmd.userId }) }]
 	};
 }

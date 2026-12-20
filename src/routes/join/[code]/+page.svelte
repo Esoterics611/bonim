@@ -13,7 +13,11 @@
 	let { data, form }: PageProps = $props();
 	let busy = $state(false);
 	let githubProblem = $state<Problem | null>(null);
-	const n = $derived({ signIn: 1, about: 2, rules: 3, github: 4, problem: 0 }[data.step]);
+	// After step 2 is posted, the page shows step 3 with what was given.
+	const step = $derived(form && 'about' in form && form.about && form.name ? 'rules' : data.step);
+	const name = $derived(form && 'about' in form && form.name ? form.name : data.name);
+	const chosenLocale = $derived(form && 'about' in form && form.locale ? form.locale : data.locale);
+	const n = $derived({ signIn: 1, about: 2, rules: 3, github: 4, problem: 0 }[step]);
 
 	async function connect() {
 		busy = true;
@@ -30,17 +34,17 @@
 	title={data.cohortName ? t('join.cohort', { name: data.cohortName }) : t('join.title')}
 />
 
-<section class="panel join" data-step={data.step}>
-	{#if data.step === 'problem'}
+<section class="panel join" data-step={step}>
+	{#if step === 'problem'}
 		<p class="said refused" role="alert">{t(data.problem as 'invite.unknown')}</p>
 		<p class="hint">{t('join.problemHint')}</p>
-	{:else if data.step === 'signIn'}
+	{:else if step === 'signIn'}
 		<p class="hint">{t('join.signInHint')}</p>
 		<Button tone="main" wide href={`/sign-in?next=/join/${data.code}`}>
 			{t('join.signIn')}
 		</Button>
-	{:else if data.step === 'about'}
-		<form class="stack" method="GET">
+	{:else if step === 'about'}
+		<form class="stack" method="POST" action="?/about">
 			<Input id="name" name="name" label={t('join.name')} hint={t('join.nameHint')} autocomplete="name" required maxlength={80} />
 			<fieldset class="row">
 				<legend>{t('me.language')}</legend>
@@ -49,7 +53,7 @@
 			</fieldset>
 			<Button type="submit" tone="main">{t('join.next')}</Button>
 		</form>
-	{:else if data.step === 'rules'}
+	{:else if step === 'rules'}
 		<form
 			class="stack"
 			method="POST"
@@ -63,8 +67,8 @@
 			})}
 		>
 			<input type="hidden" name="requestId" value={data.requestId} />
-			<input type="hidden" name="name" value={data.name} />
-			<input type="hidden" name="locale" value={data.locale} />
+			<input type="hidden" name="name" value={name} />
+			<input type="hidden" name="locale" value={chosenLocale} />
 
 			<h2>{t('join.rulesTitle')}</h2>
 			<ol class="rules">
@@ -88,7 +92,7 @@
 			<Button type="submit" tone="main" disabled={busy}>{t('join.join')}</Button>
 			{#if form?.error}<p class="said refused" role="alert">{form.error}</p>{/if}
 		</form>
-	{:else if data.step === 'github'}
+	{:else if step === 'github'}
 		<p class="hint">{t('join.githubHint')}</p>
 		<div class="row">
 			<Button tone="main" onclick={connect} disabled={busy}>{t('me.githubConnect')}</Button>

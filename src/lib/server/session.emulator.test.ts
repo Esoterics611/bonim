@@ -2,20 +2,25 @@
 import { deleteApp, initializeApp, type App } from 'firebase-admin/app';
 import { getAuth, type Auth } from 'firebase-admin/auth';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { sessionFrom } from './session.ts';
+import { freshSignIn, sessionFrom } from './session.ts';
 
 let app: App;
 let auth: Auth;
 
 /** A session cookie made the way a real sign-in ends. */
 async function cookieFor(uid: string): Promise<string> {
+	return auth.createSessionCookie(await customIdToken(uid), { expiresIn: 60 * 60 * 1000 });
+}
+
+/** An ID token from a custom token: what the browser holds while connecting GitHub. */
+async function customIdToken(uid: string): Promise<string> {
 	const token = await auth.createCustomToken(uid);
 	const res = await fetch(
 		`http://${process.env.FIREBASE_AUTH_EMULATOR_HOST}/identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=test`,
 		{ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token, returnSecureToken: true }) }
 	);
 	const { idToken } = (await res.json()) as { idToken: string };
-	return auth.createSessionCookie(idToken, { expiresIn: 60 * 60 * 1000 });
+	return idToken;
 }
 
 beforeAll(() => {
@@ -73,6 +78,10 @@ describe('sessionFrom', () => {
 	it('drops the cookie of an account whose id could change a document path', async () => {
 		await auth.createUser({ uid: 'u_odd' });
 		expect(await sessionFrom(auth, await cookieFor('u_odd'))).toEqual({ actor: null, dropped: true });
+	});
+
+	it('never starts a session from a custom token: those only connect GitHub to a session that exists', async () => {
+		expect(await freshSignIn(auth, await customIdToken('u-noam'))).toBeNull();
 	});
 
 	it('treats no cookie as a visitor, with nothing to drop', async () => {

@@ -52,6 +52,7 @@
 - `npm run owner:grant -- <email>` makes the first owner, once. `npm run course:publish -- <id>` publishes a course listing (phase 3 adds pages).
 - Tests: domain (`doors.test.ts`), rules (another cohort, own role, listing users, invites and applications closed), and Playwright: join by email link, other device, one-person link used once, under 18 leaves no trace, revoked and expired links, removal signs out. Four projects: phone and computer, English and Hebrew.
 - The demo site (`bonim-demo`): the laptop stage with the emulators, in a container on Render.
+- The `rules-auditor` found five things to fix (a link token could start a session, unverified email on invites, removal by the command route kept sessions, a removed person stayed on their crew, `owner:grant` trusted an unverified address). All fixed, with tests where a test can show it.
 
 ## Phase 2: what does not work yet
 
