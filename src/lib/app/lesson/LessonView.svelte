@@ -14,13 +14,82 @@
 	import State from '#lib/ui/State.svelte';
 	import Notes from './Notes.svelte';
 	import Questions from './Questions.svelte';
+	import Live from '../live/Live.svelte';
+	import Replay from './Replay.svelte';
+	import { clock, type ReplayPlayer } from './replay.svelte.ts';
+	import { LiveRoom } from '../live/room.svelte.ts';
+	import { beat } from '../hall/presence.svelte.ts';
+	import { seat } from '../hall/seat.svelte.ts';
 	import { placeGroups } from './place.ts';
 	import { LessonState, provideLesson } from './state.svelte.ts';
 	import type { PageData } from './types.ts';
 
-	let { page, me, myName }: { page: PageData; me: string; myName: string } = $props();
+	let { page, me, myName, voice = false }: { page: PageData; me: string; myName: string; voice?: boolean } = $props();
 	// svelte-ignore state_referenced_locally
 	const lesson = provideLesson(new LessonState(page, me, myName, t('app.offline')));
+	// svelte-ignore state_referenced_locally
+	const room = new LiveRoom(page.cohort.id, me, page.guide, t('app.offline'), voice);
+	const live = $derived(room.live?.state === 'live' ? room.live : null);
+	/** The time the guide made the paragraph "now", in the reader's own clock. */
+	const nowAt = $derived.by(() => {
+		const mark = live?.marks.at(-1);
+		if (!live?.startedAt || !mark) return '';
+		return new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(new Date(Date.parse(live.startedAt) + mark.at * 1000));
+	});
+	// Every open page glides to "now", unless following is off.
+	$effect(() => {
+		const id = live?.liveBlockId;
+		if (!id || !room.following || page.guide) return;
+		const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		document.getElementById(`b-${id}`)?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+	});
+	/**
+	 * A tap on a paragraph. Live, the guide's tap makes it "now". After the session, it plays what
+	 * was said about it; a paragraph that was live twice offers both. Links, buttons and fields keep their own clicks.
+	 */
+	function tap(e: MouseEvent, blockId: string) {
+		if ((e.target as Element).closest('a, button, input, textarea, select, summary, label')) return;
+		if (getSelection()?.toString()) return;
+		if (page.guide && live) {
+			void room.command({ type: 'setNow', courseId: page.course.id, lessonId: page.lesson.id, blockId }).then((r) => !r.ok && 'message' in r && r.message && toast(r.message, 'refused'));
+			return;
+		}
+		const times = player?.times.get(blockId);
+		if (!player || !times?.length) return;
+		if (times.length === 1) void player.play(times[0], blockId);
+		else choosing = choosing === blockId ? null : blockId;
+	}
+
+	// ── The replay ───────────────────────────────────────────────────
+	let player = $state<ReplayPlayer | null>(null);
+	let choosing = $state<string | null>(null);
+	/** The stream's word once it speaks, the page's until then. Not while a session is live. */
+	const replayView = $derived(live ? null : (room.replay ?? page.replay));
+	const replayKey = $derived(replayView ? `${replayView.live.id}/${replayView.live.recording.version}/${replayView.live.recording.state}` : '');
+	const playable = (id: string) => !live && !!player?.ready && !!player.times.get(id)?.length;
+	// As the sound plays, the page follows the paragraph that was live.
+	let followed: string | null = null;
+	$effect(() => {
+		const id = player?.playing ? player.block : null;
+		if (!id || id === followed) return;
+		followed = id;
+		const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		document.getElementById(`b-${id}`)?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+	});
+	// Caught up: heard to the end, and one question or answer written on the page since the session.
+	$effect(() => {
+		const p = player;
+		const since = replayView?.live.startedAt;
+		if (!p || !since) return;
+		let latest: { id: string; at: string } | null = null;
+		for (const q of lesson.questions) {
+			const times = [q.authorId === me ? q.at : '', ...q.answers.filter((a) => a.authorId === me).map((a) => a.at)];
+			for (const at of times) if (at && at >= since && (!latest || at > latest.at)) latest = { id: q.id, at };
+		}
+		p.mine = latest?.id ?? null;
+		if (latest && p.heard && !p.caughtUp) void p.catchUp(latest.id, false);
+	});
+	const blockText = (id: string) => document.querySelector(`#b-${id} .md`)?.textContent?.trim().replace(/\s+/g, ' ').slice(0, 140) ?? '';
 
 	/** Wide enough for three columns. Below this the phone layout is used. */
 	const WIDE = '(min-width: 1180px)';
@@ -96,17 +165,33 @@
 		const wide = matchMedia(WIDE);
 		wide.addEventListener('change', place);
 
-		// Back to where this person was, unless the address names a paragraph.
-		if (page.place && page.place !== first && !location.hash) {
+		// A link to a question opens it: its paragraph's questions, then the question itself.
+		const asked = new URL(location.href).searchParams.get('q');
+		const question = asked ? lesson.questions.find((q) => q.id === asked) : null;
+		if (question) {
+			tabs[question.blockId] = 'questions';
+			void tick().then(() => {
+				const el = [...document.querySelectorAll<HTMLElement>(`[data-question="${CSS.escape(question.id)}"]`)].find((x) => x.offsetParent);
+				el?.scrollIntoView({ block: 'center' });
+				el?.classList.add('asked');
+			});
+		}
+		// Back to where this person was, unless the address names a paragraph or a question.
+		else if (page.place && page.place !== first && !location.hash) {
 			document.getElementById(`b-${page.place}`)?.scrollIntoView({ block: 'start' });
 		}
 
 		const seen = new IntersectionObserver(
 			(entries) => {
-				for (const e of entries) {
-					if (!e.isIntersecting) continue;
+				// Several short paragraphs can be in the band at once: the topmost is where I am.
+				const top = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+				for (const e of top ? [top] : []) {
 					const id = (e.target as HTMLElement).dataset.block!;
 					reading = id;
+					// Where I am, for my partner and my table; the one who leads takes the others along.
+					here = { id, para: blocks.indexOf(e.target) + 1 };
+					seat.moved(location.pathname, id);
+					if (told) beat.at(page.cohort.id, `${location.pathname}#b-${id}`, here.para);
 					if (id === 'ship' || (e.target as HTMLElement).dataset.kind === 'ship') {
 						if (!reachedEnd) {
 							reachedEnd = true;
@@ -117,7 +202,16 @@
 			},
 			{ rootMargin: '0px 0px -70% 0px' }
 		);
-		root?.querySelectorAll('[data-block]').forEach((el) => seen.observe(el));
+		const blocks: Element[] = [...(root?.querySelectorAll('[data-block]') ?? [])];
+		blocks.forEach((el) => seen.observe(el));
+		// Presence loads Firestore, so it starts once the page has settled, and only for its members.
+		let here = { id: '', para: 0 };
+		let told = false;
+		const settle = setTimeout(() => {
+			if (!me || (!page.open && !page.guide)) return;
+			told = true;
+			beat.at(page.cohort.id, here.id ? `${location.pathname}#b-${here.id}` : location.pathname, here.para);
+		}, 3000);
 		const every = setInterval(() => savePlace(), 8000);
 		const hide = () => document.visibilityState === 'hidden' && savePlace();
 		document.addEventListener('visibilitychange', hide);
@@ -131,6 +225,7 @@
 				lesson.update(d.questions, d.notes);
 				lesson.live = 'on';
 			});
+			events.addEventListener('live', (e) => room.update(JSON.parse((e as MessageEvent).data)));
 			events.onerror = () => {
 				if (events?.readyState === EventSource.CLOSED) lesson.live = 'lost';
 			};
@@ -149,11 +244,13 @@
 			observer?.disconnect();
 			seen.disconnect();
 			clearInterval(every);
+			clearTimeout(settle);
 			savePlace();
 			wide.removeEventListener('change', place);
 			document.removeEventListener('visibilitychange', hide);
 			window.removeEventListener('online', back);
 			events?.close();
+			void room.leave();
 		};
 	});
 
@@ -178,7 +275,20 @@
 		<p class="eyebrow">{t('page.eyebrow', { course: page.course.title, week: page.lesson.week, n: page.lesson.n })}</p>
 		<h1>{page.lesson.title}</h1>
 	</div>
+	{#if live && !page.guide}
+		<Button tone={room.following ? 'outline' : 'now'} aria-pressed={room.following} onclick={() => room.setFollowing(!room.following)}>
+			{t(room.following ? 'live.following' : 'live.follow', { name: room.name(live.guideId) })}
+		</Button>
+	{/if}
 </header>
+
+<Live {room} questions={lesson.questions} crew={page.crew} />
+
+{#if replayView && (page.open || page.guide)}
+	{#key replayKey}
+		<Replay view={replayView} cohortId={page.cohort.id} title={page.lesson.title} name={room.name} text={blockText} bind:player />
+	{/key}
+{/if}
 
 {#if page.fallback}<p class="notice">{t('page.inEnglish')}</p>{/if}
 
@@ -221,7 +331,28 @@
 
 		<article class="text">
 			{#each blocks as b, i (b.id)}
-				<div class="block kind-{b.kind}" id="b-{b.id}" data-block={b.id} data-kind={b.kind} tabindex="-1">
+				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+				<div
+					class={['block', `kind-${b.kind}`, { now: live?.liveBlockId === b.id, pointable: (page.guide && live && b.kind !== 'guide') || playable(b.id), playing: !live && player && (player.playing || player.pos > 0) && player.block === b.id }]}
+					id="b-{b.id}"
+					data-block={b.id}
+					data-kind={b.kind}
+					tabindex="-1"
+					onclick={(e) => tap(e, b.id)}
+					title={page.guide && live ? t('live.makeNow') : undefined}
+				>
+					{#if live?.liveBlockId === b.id}<p class="kicker now-label">{t('live.nowAt', { time: nowAt })}</p>{/if}
+					{#if playable(b.id)}
+						<!-- The paragraph's moments in the replay: shown when it was live twice and tapped, and to the keyboard. -->
+						<div class={['from', { open: choosing === b.id }]}>
+							{#each player!.times.get(b.id)! as at (at)}
+								<button type="button" class="from-btn" onclick={() => ((choosing = null), player!.play(at, b.id))}>
+									<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z" /></svg>
+									{t('replay.playFrom', { time: clock(at) })}
+								</button>
+							{/each}
+						</div>
+					{/if}
 					{#if b.kind === 'show'}<p class="kicker">{t('page.show')}</p>{/if}
 					{#if b.kind === 'ship'}<p class="kicker">{t('page.ship')}</p>{/if}
 					<div class="md">{@html b.html}</div>
@@ -296,6 +427,11 @@
 <style>
 	.head {
 		padding: 26px 20px 14px;
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 16px;
+		flex-wrap: wrap;
 	}
 	.eyebrow {
 		margin: 0;
@@ -414,6 +550,69 @@
 		background: var(--guide-weak);
 		margin-inline: -20px;
 		padding: 12px 20px;
+	}
+	/* "Now": the paragraph the guide is on (design/Main.png). */
+	.block.playing {
+		background: var(--guide-weak);
+		margin-inline: -20px;
+		padding: 12px 20px;
+		scroll-margin-block: 140px 120px;
+	}
+	.from {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+	.from.open,
+	.from:focus-within {
+		position: static;
+		width: auto;
+		height: auto;
+		clip-path: none;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-block: 0 10px;
+	}
+	.from-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		min-height: var(--tap);
+		padding: 0 14px;
+		border: var(--line) solid var(--ink);
+		border-radius: var(--r-btn);
+		background: var(--paper);
+		color: var(--ink);
+		font: inherit;
+		font-family: var(--font-ui);
+		font-size: 14px;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		cursor: pointer;
+	}
+	.block.now {
+		background: var(--guide);
+		color: var(--on-guide);
+		margin-inline: -20px;
+		padding: 12px 20px 14px;
+		scroll-margin-block: 280px 120px;
+	}
+	.now-label {
+		font-family: var(--font-ui);
+		font-size: 14px;
+		font-weight: 600;
+		margin: 0 0 4px;
+	}
+	.pointable {
+		cursor: pointer;
+	}
+	@media (hover: hover) {
+		.pointable:hover:not(.now) {
+			background: var(--guide-weak);
+		}
 	}
 	.kind-ship {
 		background: var(--ink);
@@ -593,6 +792,12 @@
 		.explain ul {
 			font-size: 20px;
 			line-height: 1.48;
+		}
+		.block.now,
+		.block.playing {
+			margin-inline: -26px;
+			padding-inline: 26px;
+			scroll-margin-block: 120px;
 		}
 		.kind-show {
 			margin-inline: -26px;

@@ -103,6 +103,56 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 2026-12-20 | After the rules audit: a custom token never starts a session; an invite for one email matches only a verified address; removing someone also takes them off every crew and ends their sessions by either route; only the owner revokes a guide invite; `owner:grant` needs a verified address; step 2 of joining is posted, so a name never sits in an address or a log | The `rules-auditor` findings, all fixed |
 | 2026-12-20 | Every guide sees new applications, with their contacts. Open for the owner to narrow | One guide in cohort 1. Applications belong to no cohort until accepted |
 
+## Chosen in phase 4
+
+| Date | Choice | Why |
+|---|---|---|
+| 2026-12-20 | A live session is planned as a wall time in Jerusalem (`startsLocal`, `timeZone`) and stored with the instant (`startsAt`). A time the clock skips is refused | The guide thinks in Jerusalem time; members see their own clock; the clock change cannot move a session |
+| 2026-12-20 | The room is part of the lesson page, not a page of its own. The live session's state, chat and names come through the page's existing event stream | One connection, the rules stay closed, and the page works if video does not |
+| 2026-12-20 | LiveKit's browser kit loads only when someone presses Come in | The lesson page keeps its script budget and reads on a weak connection |
+| 2026-12-20 | Chat goes through `/api/live/chat`, written by the server after the same checks as a command, not as a command (CLAUDE.md rule 1). Links in chat are shown as text links, never as HTML | Chat is the exception the rules name; the browser still never writes Firestore |
+| 2026-12-20 | Attendance is added up by a pure function from LiveKit's signed webhooks, in a transaction per person, not as a command | The actor is LiveKit, not a person; the arithmetic is still pure and tested |
+| 2026-12-20 | On a phone the guide's queue (and Go live, End) opens with Chat, in the sheet | The design shows no queue on a phone; a guide on a phone must still be able to lead |
+| 2026-12-20 | `setNow` carries the course and lesson, checked against the session | The server reads everything a command needs in one pass |
+| 2026-12-20 | On the laptop, `npm run dev` and `npm run e2e` start `livekit-server --dev` if it is installed; CI installs it with LiveKit's script | The browser test needs a real room; the app still runs without it |
+
+## Chosen in phase 5
+
+| Date | Choice | Why |
+|---|---|---|
+| 2026-12-21 | Parts go up through the server (`/api/recording/part`), not straight to Storage | The server checks each part against the session (the guide, an open segment, the size); works the same on the emulators; Storage rules stay closed |
+| 2026-12-21 | File links are signed by the server for one person (uid, path, expiry, 20 minutes) and need that person's sign-in, not Cloud Storage signed URLs | A copied link is useless to anyone else at once; it works on the emulators and on Render without a signing service account |
+| 2026-12-21 | The worker makes one mono sound file for the whole session, beside the pictures of each piece | Sound only, the lock screen and keep for offline need one file; it is small (64 kbit/s) |
+| 2026-12-21 | Who allowed their voice is sent only to guides, in the lesson's event stream | The guide's browser needs it for the mix; members have no need to know each other's choice |
+| 2026-12-21 | The recorder tells the server of each segment before sending any parts, and before End | A slow connection never leaves a segment unknown when the session ends; parts may follow after the end |
+| 2026-12-21 | Parts left by a crashed tab never end the recording; the guide's wish to record is kept on the device | The guide may be recording again already; a reload carries on recording |
+| 2026-12-21 | Recording is offered only in Chrome and Edge on a computer | The guide records on a computer (`LIVE_SESSION.md`, trap 6); only Chromium is tested |
+| 2026-12-21 | A cut is typed in replay time at the desk and turned into session time on the server | The guide reads times off the player |
+| 2026-12-21 | The place in a replay is remembered on the device, not in the database | No write for every few seconds of listening; the next device starts from a paragraph anyway |
+| 2026-12-21 | Which paragraph is playing is found on the replay's clock, so a paragraph made "now" in a gap or after the last part plays from where the sound resumes | Taps never land on the paragraph before |
+| 2026-12-21 | One guide's browser records a session (`recording.by`); another guide in the room is refused, and their page does not offer Record | Two recorders would pick the same segment names and write over each other's parts |
+| 2026-12-21 | A member under 18 is never in the recording mix until phase 9b asks the parent too | `IN_YOUR_CORNER.md`: every switch starts off, and nothing without both yeses. The member's own yes is kept for then |
+| 2026-12-21 | "Heard to the end" is taken from the member's browser, checked only for who, which session and the 7 days | Proving that sound was played would need writes outside commands for every listen; a cohort of about 12 does not need it |
+| 2026-12-21 | `BODY_SIZE_LIMIT` is 17M wherever the built server runs (Render, the browser tests; `npm run dev` has no limit) | adapter-node refuses bodies over 512 KB by default: a 10-second part, and a question picture, are larger |
+
+## Chosen in phase 6
+
+| Date | Choice | Why |
+|---|---|---|
+| 2026-12-21 | The browser signs in to Firebase for the hall with a custom token from `/api/hall/token`, kept in memory for the tab; the session stays the cookie | Talk and presence are written straight to Firestore under rules (`ARCHITECTURE.md`); `/api/session` still refuses custom tokens |
+| 2026-12-21 | Firestore loads only on the hall and, 3 seconds after the text, on a lesson page | The 150 KB script budget counts what comes before the text |
+| 2026-12-21 | A draft round keeps each group as `{ memberIds }` | Firestore keeps no list inside a list |
+| 2026-12-21 | The hall shows the announced round on now, or before the cohort starts the first one coming; the desk plans after the last announced round and never one that is over | A cohort that has not started still has partners to meet |
+| 2026-12-21 | Reports are read only by the server: every guide of the cohort and the owner see them at the desk, except one about themselves; the reporter reads the answer on Me | "Reaches two people, never the one it is about": in cohort 1 that is the guide and the owner |
+| 2026-12-21 | Talk files go through the server like pictures (by type and up to 10 MB) and come back only as downloads with a sandbox policy | The same checks on the emulators and on Render, Storage rules stay closed, and nothing sent is opened on our address |
+| 2026-12-21 | Hall rooms are voice only, never recorded; lead and follow go over LiveKit's data channel | Lighter on phones; the page itself is the shared thing |
+| 2026-12-21 | Besides LiveKit's webhook, getting up or closing the page tells the server to look at who is left | The laptop stage has no webhooks; the server still decides, from LiveKit's own list |
+| 2026-12-21 | Unread counts and drafts are kept on the device | No writes for reading |
+| 2026-12-21 | A swap at the desk is sent as a new plan for the round, not its own command | One place checks partners: members only, no blocks |
+| 2026-12-21 | A hidden message's record is `hidden/{channel}_{message}` and lists its files; members get 404 for those files, guides still get them | Ids are unique per channel only; hiding should hide the files too |
+| 2026-12-21 | A block names someone you share a cohort with | Blocking is not a way to test whether an account exists |
+| 2026-12-21 | From the owner: this is a proof of concept. Unit and rules tests stay; screens get a few short smoke tests on one project | Time goes into the product, not the test suite (`CLAUDE.md`, Testing) |
+
 ## Assumed by the kit, until the owner says otherwise
 
 | # | Assumption | Change it by |

@@ -9,8 +9,19 @@
 	import { PLACES, type Place } from '#lib/config/places.ts';
 	import PlaceIcon from '#lib/ui/PlaceIcon.svelte';
 	import { t } from './i18n.ts';
+	import ReportSheet from './hall/ReportSheet.svelte';
+	import RoomBar from './hall/RoomBar.svelte';
+	import { seat } from './hall/seat.svelte.ts';
+	import { beat } from './hall/presence.svelte.ts';
 
 	let { children }: { children: Snippet } = $props();
+
+	// Where I am, for those who see me in the hall; a lesson adds its paragraph.
+	$effect(() => {
+		const path = page.url.pathname;
+		beat.go(path);
+		seat.moved(path);
+	});
 
 	const here = (place: Place) =>
 		page.url.pathname === `/${place}` || page.url.pathname.startsWith(`/${place}/`);
@@ -36,10 +47,14 @@
 		{@render links('rail')}
 	</nav>
 
-	<main id="page" tabindex="-1">
+	<main id="page" tabindex="-1" class={{ seated: seat.phase !== 'out' }}>
 		{@render children()}
 	</main>
 </div>
+
+<!-- The table I sit at stays while I move between pages. -->
+<RoomBar />
+<ReportSheet />
 
 <nav class="bar-nav" aria-label={t('nav.label')}>
 	{@render links('bar')}
@@ -56,6 +71,9 @@
 		min-width: 0;
 		/* Room for the bottom bar on a phone */
 		padding-block-end: calc(var(--bar) + max(18px, env(safe-area-inset-bottom)));
+	}
+	main.seated {
+		padding-block-end: calc(var(--bar) + 200px);
 	}
 	main:focus {
 		outline: none;

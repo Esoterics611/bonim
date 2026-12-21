@@ -19,5 +19,6 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 	if (!course) missing();
 	const page = await lessonPage(db, seat!, course!, params.lesson, locals.locale, new Date().toISOString());
 	if (!page) missing();
-	return { page: page!, me: locals.actor.uid };
+	// `me` is the layout's (name, voice): the page keeps only the id, under its own name.
+	return { page: page!, uid: locals.actor.uid };
 };

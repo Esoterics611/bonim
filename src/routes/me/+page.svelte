@@ -5,6 +5,7 @@
 	import PlaceTitle from '#lib/app/PlaceTitle.svelte';
 	import { locale, t } from '#lib/app/i18n.ts';
 	import { LOCALES } from '#lib/i18n/index.ts';
+	import { HOURS } from '#lib/domain/hall.ts';
 	import Avatar from '#lib/ui/Avatar.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import PlaceHeader from '#lib/ui/PlaceHeader.svelte';
@@ -68,6 +69,54 @@
 		</form>
 	</section>
 
+	<section class="panel hours" aria-labelledby="hours-title">
+		<h2 id="hours-title">{t('me.hours')}</h2>
+		<p class="hint">{t('me.hoursHint')}</p>
+		<form method="POST" action="?/hours" {@attach fromAction(enhance, () => () => async ({ update }) => update({ reset: false }))}>
+			<input type="hidden" name="requestId" value={data.requestId} />
+			<div class="choices" role="group" aria-labelledby="hours-title">
+				{#each HOURS as h (h)}
+					<label class="hour"><input type="checkbox" name="hours" value={h} checked={data.hours.includes(h)} />{t(`hours.${h}`)}</label>
+				{/each}
+			</div>
+			<Button type="submit">{t('me.hoursSave')}</Button>
+			{#if form && 'hoursSaved' in form}<p class="said" role="status">{t('me.hoursSaved')}</p>{/if}
+		</form>
+	</section>
+
+	{#if data.reports.length}
+		<section class="panel hours" aria-labelledby="reports-title">
+			<h2 id="reports-title">{t('me.reports')}</h2>
+			<ul class="blocked">
+				{#each data.reports as r (r.id)}
+					<li class="report" data-report={r.id}>
+						<span><b>{t(`desk.reportKind.${r.kind}`)}</b>{#if r.why}: {r.why}{/if}</span>
+						<span class="hint">{r.state === 'answered' ? t('me.reportAnswer', { answer: r.answer }) : t('me.reportOpen')}</span>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
+
+	{#if data.blocked.length}
+		<section class="panel hours" aria-labelledby="blocked-title">
+			<h2 id="blocked-title">{t('me.blocked')}</h2>
+			<p class="hint">{t('me.blockedHint')}</p>
+			<ul class="blocked">
+				{#each data.blocked as b (b.uid)}
+					<li>
+						<span>{b.name}</span>
+						<form method="POST" action="?/unblock" {@attach fromAction(enhance, () => () => async ({ update }) => update())}>
+							<input type="hidden" name="requestId" value={data.requestId} />
+							<input type="hidden" name="userId" value={b.uid} />
+							<Button type="submit">{t('block.undo', { name: b.name })}</Button>
+						</form>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
+
 	<section class="panel github" aria-labelledby="github-title">
 		<h2 id="github-title">GitHub</h2>
 		{#if data.githubLogin}
@@ -114,6 +163,43 @@
 	}
 	.said {
 		margin: 12px 0 0;
+	}
+	.blocked {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+	.blocked li.report {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 2px;
+	}
+	.blocked li {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+	}
+	.hours .choices {
+		margin-block-end: 12px;
+	}
+	.hour {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: var(--tap);
+		padding-inline: 12px;
+		border: var(--line) solid var(--ink);
+		border-radius: var(--r-btn);
+	}
+	.hour input {
+		inline-size: 20px;
+		block-size: 20px;
+		margin: 0;
+		accent-color: var(--ink);
 	}
 	.refused {
 		border-inline-start: 4px solid var(--live);

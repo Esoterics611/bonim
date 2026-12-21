@@ -20,7 +20,8 @@
 		"icons": "node scripts/icons.mjs",
 		"owner:grant": "node scripts/owner-grant.ts",
 		"course:check": "node scripts/course-check.ts",
-		"course:publish": "node scripts/course-publish.ts"
+		"course:publish": "node scripts/course-publish.ts",
+		"worker": "node scripts/worker.ts"
 	},
 	"devDependencies": {
 		"@firebase/rules-unit-testing": "^6.0.0",
@@ -47,6 +48,8 @@
 	"dependencies": {
 		"firebase": "^13.5.1",
 		"firebase-admin": "^14.7.0",
+		"livekit-client": "^2.26.3",
+		"livekit-server-sdk": "^2.21.0",
 		"marked": "^18.4.2",
 		"yaml": "^2.9.1"
 	},

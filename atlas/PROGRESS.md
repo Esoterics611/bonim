@@ -1,6 +1,6 @@
 # Progress
 
-**Open phase:** 3 built (2026-12-20). Phase 4 next; Phase 2's two-phone test and the staging key are still the owner's.
+**Open phase:** 6 built (2026-12-21). **Gate 1 is next**: the owner teaches a real lesson to three to five friends on staging (`atlas/GATE_1.md`). Phase 7 starts only after that.
 
 | Phase | State | Notes |
 |---|---|---|
@@ -8,10 +8,10 @@
 | 1 Foundation | done 2026-12-20 | `npm run dev` runs the empty app with the demo cohort on the emulators. Commands, rules, both languages, the shell, parts, install and offline, CI. Details below |
 | 2 Doors | built 2026-12-20 | Sign-in by GitHub or email link, invites, joining in four steps, apply page, guide desk, staging and demo on Render. Not yet tried by two people on two phones |
 | 3 The page | built 2026-12-20 | Lessons from Markdown, the page on phone and computer, live questions, kept questions, guide notes, pictures, Learn, reading place, offline questions. First course: Chochmat HaTzeruf, lesson 1 in both languages |
-| 4 Live session | | |
-| 5 Recording | | |
-| 6 The hall | | |
-| **Gate 1: one real lesson with friends** | | What broke: |
+| 4 Live session | built 2026-12-20 | Planned sessions at the desk in Jerusalem time, the room around the page, now and following, hands and the floor, sharing, chat, sound only, rejoining, attendance webhooks. Not yet tried on real phones on staging |
+| 5 Recording | built 2026-12-21 | Recorded in the guide's browser with only the voices that may be recorded, kept through a crash; `npm run worker` makes it; the page plays it: tap a paragraph, picture or sound, jump list, caught up, keep for offline; the desk cuts, deletes, attaches. Not yet a real 30-minute session, nor on real phones |
+| 6 The hall | built 2026-12-21 | Partners made at the desk (fewest repeats, same hours, paused in a three, blocks kept apart), talk in four kinds of channel, tables and pair rooms with lead and follow, truthful presence, Go to your tables, report and block, the under-18 room rules on the server. Not yet tried by people on real phones |
+| **Gate 1: one real lesson with friends** | next | Checklist in `atlas/GATE_1.md`. What broke: |
 | 7 The board | | |
 | 8 Explain and score | | |
 | 9 Today and pause | | |
@@ -85,7 +85,114 @@
 - Guide powers do not yet check a clearance, and kept questions keep answers without asking their writers. Both must be settled before an under-18 cohort (phase 9b).
 - Not tried on a real phone, in Safari or Firefox. Picture upload was not tested by Playwright.
 
+## Phase 4: what works
+
+- **Proved first:** three browsers in one LiveKit room on the laptop (`livekit-server` 1.14.1 `--dev`), each with the other two's sound and picture in 0.3 s.
+- **Planning** at the Guide desk, under Live sessions: lesson, date and time in Jerusalem, minutes. Stored as the Jerusalem wall time and the instant; shown in the reader's own clock. Correct on both sides of the clock change (tested on 26 March 2027); a time the clock skips is refused. A planned session can be cancelled.
+- **Room tokens** from `/api/live/token`, checked every time: an active member of the cohort, from 15 minutes before the start until the end (guides any time before the end). 10 minutes long. Members may publish camera and microphone only; guides also a screen, and run the room. Laptop: `livekit-server --dev`; staging and production: LiveKit Cloud, by settings only (`LIVEKIT_URL`, and the secrets `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`).
+- **The room around the page** (`design/Main.png`, `LivePhone.png`): on a computer a column on the far side with Live and the clock, the guide's picture, who is here, who is speaking, the floor, the guide's queue, chat and the controls. On a phone the guide's picture on top with Sound only, faces under it, the page in the middle, Mic, Camera, Hand up, Chat, Leave at the bottom. Before the room, a line with the time and Come in.
+- **Now:** the guide clicks a paragraph; it turns yellow with "Now, 18:35" on every page, and pages glide there. Marks are kept in seconds from Go live. Following turns off and on from the header.
+- **Hands and the floor:** a raised hand joins the guide's queue once; giving the floor takes it out. Questions written on the page since Go live and not yet answered are in the queue too, linked to their paragraph.
+- **Screen share:** the guide shares one window (the browser is asked for a window and never this tab; a whole screen is stopped at once with a word why). It shows in place of the camera; while the guide shares, the guide's view hides members' pictures. The guide can allow a member with a hand up to share, and take it back; LiveKit enforces it.
+- **Sound only** stops receiving every picture and is remembered. A weak connection offers it. A camera that fails or is refused never takes the sound with it.
+- **Losing the connection:** LiveKit resumes by itself; if the room is lost, the page asks for a new token and rejoins, waiting longer each time. The page, chat and hands keep working the whole time.
+- **Chat** in the session, with links and pictures (the same shrinking and stripping as question pictures), kept under `channels/live_<id>`.
+- **Attendance** from LiveKit's signed webhooks (`/api/live/webhook`): time between joining and leaving, added up across rejoins.
+- **Before joining:** choose microphone and camera, see yourself, play a test sound. If the browser was told no, help for iPhone, Android or a computer, and they can still come in to listen.
+- **End session** closes the room for everyone. Removing a member at the desk also removes them from every open room, with their tokens revoked.
+- **Tests:** domain (`live.test.ts`, 19), and Playwright (`live.spec.ts`): a guide and two members with fake devices, one not following, at 390 and 1440 px in English and Hebrew; and the door: another cohort's room is refused, a member's token has no screen share and lasts 10 minutes. In all: 171 unit, 35 emulator, 137 screens.
+
+- The `rules-auditor` found five things, all fixed with tests: a repeated request id ran the new command's LiveKit effects (also at the desk: effects now run only for a command that ran); a webhook was accepted with an empty secret when LiveKit was not set up; a token from before the end, a removal or a withdrawn share could rejoin (each joining is now held to the rules as they are, out and tokens cancelled, or only today's sources); cancelling left the room open; a session moved to a closed lesson still gave tokens and chat. In all now: 178 unit, 35 emulator, 137 screens.
+
+## Phase 4: what does not work yet
+
+- **Not tried on real phones or on staging.** That is the owner's test below. LiveKit Cloud is not set up.
+- The guide cannot mute a member or remove one from inside the room. Removal is at the desk.
+- An owner who is not a member of the cohort is let out of its room by the join check; owners are always members of cohorts they made.
+- Not checked on a real server: whether LiveKit stops a screen share already running when sharing is taken back.
+- Attendance webhooks are not tested end to end: `livekit-server --dev` sends none unless configured. The adding-up is tested.
+- Not tested automatically: rejoining after a lost connection, the weak-connection offer, sound only with video blocked, a member's screen share, chat pictures, the test sound, the help after a refusal. Who is speaking depends on real voices.
+- The badge said "Live" until recording came in phase 5. It says "Live, recording" only while the guide's browser records.
+- "Go to your tables" is not built (study rooms are not now).
+
+## Phase 5: what works
+
+- **Recording in the guide's browser** (Chrome or Edge on a computer; elsewhere the button says why not). Go live starts it; Stop recording and Record are in the queue. While it records, everyone's badge says "Live, recording", and the guide sees "Wear headphones".
+- **Whose voice is in it:** the guide's, and each member's who left "My voice may be recorded" on (in the check before coming in, and in the room). A member who says no can still speak; they are left out of the mix, and the hint says exactly that. Proved with three fake microphones, each a different tone: the member who said no is 35 dB under the others, at the noise floor.
+- **Kept on the device first:** every 10 seconds a part goes to the device's storage, then to the server in the background. When the picture changes (camera, a shared window, none), a new segment starts. After a crash, the page offers "Send the rest" and the recording carries on. The screen stays on. Leaving with parts not sent asks first.
+- **`npm run worker`** (needs ffmpeg) makes every waiting recording: measures each segment, plays them on one clock from Go live, 720 and 480 pictures (never enlarged) and one sound file for the whole session. Running it twice does nothing new; a second worker never takes one that is being made. A failure shows at the desk in words, with Retry, or "Make it from what arrived" when parts never came.
+- **The replay on the page** (`design/PagePhone.png`, `PageHe.png`): the black bar under the title. Tap a paragraph to hear what was said about it, from where the guide made it "now"; the paragraph turns pale yellow and the page follows. Sound only or the picture, 1 to 2 times speed, the place remembered on the device, lock-screen controls, a jump list of paragraphs, questions asked out loud and shared screens.
+- **Private files:** a link from the server for one person, 20 minutes long, renewed while playing. It opens only with that person's sign-in, only for an active member of the cohort, only for the files of the current version. A copied link gives another member or a stranger nothing.
+- **Caught up:** heard to the end, and one question or answer written, within 7 days of the session.
+- **Keep for offline:** one tap keeps the lesson's sound and page on the device; it plays with no connection.
+- **The desk, under Recordings:** delete (the files go at once), cut a stretch out (the old files stop at once, new ones are made), attach a file from any recorder, and line it up with the start.
+- **Cloud Run job:** `worker/Dockerfile` and `worker/cloudbuild.yaml`, and the steps in `DEPLOY.md`. Not deployed: it needs Blaze.
+- **Fixed on the way:** the lesson page hid the layout's `me`, so the voice box always started unticked and your own name was missing in the question form; the server refused uploads over 512 KB (`BODY_SIZE_LIMIT`), which would also have refused question pictures; a page kept for offline by script was not found offline; ending a session right after a segment began lost that segment.
+- **Tests:** domain (`recording.test.ts`, 35), server links and ranges (6), the worker against the emulators with real ffmpeg (5), and Playwright (`live.spec.ts`): the recorder with three people, a crash and a camera change, the mix measured; a member replaying five paragraphs, following, jump list, speed, picture, offline, caught up; the desk cutting, attaching, lining up and deleting. At 390 and 1440 px, English and Hebrew. In all: 221 unit, 40 emulator, 149 screens.
+
+- The `rules-auditor` looked at the new ways in (part uploads, file links, the file route, the voices in the event stream, the commands, the worker). The session restarted before it wrote its report; from its notes, five things, four fixed with tests: a worker still making a recording that the guide deleted (or deleted and attached again) could bring the deleted one back, and its files stayed in Storage (a worker now renews only its own claim on its own version, stops when overtaken and removes what it made; versions never repeat after a delete); a second guide in the room could record the same session and write over the parts (one guide's browser records a session; others are refused); a member under 18 could put their own voice in the mix without a parent's yes (never, until phase 9b asks the parent). The fifth: "heard to the end" is the member's browser's word (see `DECISIONS.md`). In all now: 225 unit, 41 emulator, 149 screens.
+
+## Phase 5: what does not work yet
+
+- **Not run:** a real 30-minute session with two screen shares and a crash. The automatic test records about a minute, with a crash and a camera change. Screen share is not recorded by the automatic test (a fake screen cannot be chosen).
+- **Not tried on real phones:** the lock-screen controls, iPhone sound starting from a tap, keep for offline on a phone's storage.
+- Only Chromium is tested. The recorder is offered only in Chrome and Edge on a computer.
+- Speakers instead of headphones: members' voices then reach the guide's microphone, whatever they chose. The guide is told; nothing can stop it.
+- Paused days are not counted out of the 7 days for caught up (pause is phase 9).
+- "Heard to the end" is what the member's browser says. Nothing on the server checks that the sound was played.
+- Only the guide who started recording a session can record it. If that guide's computer dies for good, the rest of the session is not recorded; attach a recording from another device at the desk.
+- The auditor's written report was lost to a restart. Run the `rules-auditor` once more on phase 5 at the start of the next session.
+- The worker on Cloud Run is not deployed (Blaze). Until then the owner runs `npm run worker` on the laptop, against staging.
+- A 30-minute session with the camera makes about 600 MB of parts on the way up (2.5 Mbit/s); on a slow connection the parts arrive after the session. Not measured.
+
+## Phase 6: what works
+
+- **Partners** (desk, Partners): "Make pairs for …" proposes the next two-week round with the pure function in `src/lib/domain/hall.ts`: fewest repeats, then the same meeting hours (Me, When you can meet), a paused member goes in a three, people who blocked each other are never paired. Swap any two people, then Announce. Members see "Eden is your partner until …" in the hall. Test: 13 people over six rounds, no pair repeats.
+- **Sit down with**: a voice room for the pair. Anyone at a table can **Lead**; the others' pages follow to the same lesson and paragraph, and **Stop following** is one tap. The room bar stays while you move between pages.
+- **Tables**: your crew's (guides see every crew's), the quiet table (no microphones), open tables anyone starts ("Empty table"), and a guide's office hours (opened from the hall for one or two hours). Each card shows who is sitting there before you go in. An open table is gone when nobody is at it. Hall rooms are never recorded.
+- **Talk**: one channel for the cohort, one per crew, one per pair, one for each member with all the guides. Text, pictures (location data removed by the server), files (PDF, text, code, data, zip, up to 10 MB, always downloaded, never opened on our address), code blocks between ``` lines, replies, edits for 15 minutes, drafts kept on the device, unread counts. A link to a paragraph or a question opens it here. A guide can hide a message; the words are kept for the guides and the hiding is recorded.
+- **Rules for talk** (`firestore.rules`, tested in the emulator): only the right people read each channel; a message must be by its author, at the server's time, 1 to 4000 characters, and written in one batch with the pace document, so one message every 3 seconds. Edits only by the author, only the words, only for 15 minutes; nobody deletes.
+- **Presence**: a beat every 30 seconds; closing the page says "gone" at once through the server; a minute without a beat is gone. Shows which lesson and paragraph a partner is on.
+- **Go to your tables**: the guide's button in a live session sends members to their crew's table; **Call everyone back** brings them out of it.
+- **Report and block**, for everyone: report a message, a question, a room or a person. The report keeps the words as they were. It reaches the guides and the owner at the desk, never the one it is about; the reporter reads the answer on Me. Block hides someone's messages and keeps you out of the same pair; undo it on Me.
+- **Under 18** (no such cohort is open): the server refuses a room token that would leave an adult alone with one member, and outside the hall hours (16:00 to 21:30 by default). When someone leaves and the room is no longer safe, everyone is told at once and the room closes two minutes later unless someone comes in. The guides' channel is shared by every guide; there is no channel between two people.
+- **Rules audit** (2026-12-21): Firestore rules held. Seven holes in the server were closed, each with a test where it is pure: someone removed from a cohort is put out of its hall rooms too; arriving in a room is checked again by the webhook, not only at the door; a report about office hours is about the guide who holds them, so it never reaches them; partners are members only and never two people where one blocked the other (a swap is checked the same way); a hidden message's record is kept per channel and cannot be written over; you can block only someone you share a cohort with; a hidden message's files are no longer served to members.
+- **Tests:** domain 32 for the hall (264 unit in all), rules 47 for phase 6 (59 emulator in all), and five short screen tests on one phone: two people at a table following each other both ways, talk with a reply, an edit, code and a paragraph link, a member kept out of another crew's channel and table, report and hide and block with the answer coming back, and a guide refused a room with one member in an under-18 cohort.
+
+## Phase 6: what does not work yet
+
+- **Not tried by people on real phones**, nor on staging. Voices at tables were heard only by fake microphones.
+- **Go to your tables** was not checked by an automatic test (the long live-session test was unsteady); try it by hand (below).
+- The two-minute close of an unsafe under-18 room was checked by hand-run tests, not the regular suite.
+- The desk's partner screen (make, swap, announce) is tested in the domain, not by a screen test.
+- Links to a card: there are no card pages before phase 7. A link to our own address opens here; cards will too.
+- The hall hours end while people sit in an under-18 room: nobody is sent out until someone comes or goes.
+- Unread counts are kept on each device, not across devices.
+- **The demo site cannot hold the hall:** its browser would need to reach the Firestore emulator inside the container, and the container has no LiveKit or Storage. Try the hall on the laptop (`TRY_IT_LOCALLY.md`) or on staging.
+- **Before `UNDER_18_OPEN` is turned on** (from the audit; not needed for adult cohorts): a guide's clearance is not checked by the rules or the room check yet; the hall hours apply to rooms, not to talk; the two-minute close lives in the server's memory, so a restart loses it; an owner who is demoted keeps the owner claim until their sign-in is revoked.
+
 ## For the owner to do by hand
+
+Phase 6 (before Gate 1, about 20 minutes):
+
+0. Merge `claude/beautiful-archimedes-5bg08t` into `main`. Staging and the demo deploy from `main`, which still has phase 3 only.
+1. `firebase deploy --only firestore:rules --project staging` (the hall's rules: talk, pace, presence).
+2. On two phones on staging: open the hall, start a table, sit down together, take the lead and open lesson 1; the other phone should follow. Write in the cohort channel, reply, edit, send a picture.
+3. At the desk, make and announce partners. As a guide in a live session, press Go to your tables, then Call everyone back.
+
+
+
+Phase 5 (the phase test, about 45 minutes):
+
+1. In Render (`bonim-staging`, Environment), add `FILE_LINK_SECRET`: any long random string. Run `firebase deploy --only firestore:indexes --project staging` once (the worker's index).
+2. Install ffmpeg on the laptop. With the staging key: `FIREBASE_PROJECT_ID=bonim-staging GOOGLE_APPLICATION_CREDENTIALS=key.json npm run worker -- --watch` (needs Storage, so Blaze).
+3. Lead a 30-minute session from Chrome on a computer, with headphones. Share a window twice. One member says no to their voice and speaks anyway. Close the tab once in the middle, come back, press Send the rest.
+4. After End, wait for "Ready" at the desk. On an iPhone: tap five paragraphs, lock the phone while it plays, keep it for offline and play it in flight mode. Listen for the member who said no. Write what broke here.
+
+Phase 4 (the phase test, about 20 minutes):
+
+1. Make a LiveKit Cloud project. Put its URL in Render (`bonim-staging`, Environment) as `LIVEKIT_URL` (wss://...), and its key and secret as `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`. In LiveKit Cloud, Settings, Webhooks: `https://bonim-staging.onrender.com/api/live/webhook`, signed with the same key.
+2. At the desk, plan a live session for lesson 1 a few minutes ahead. Come in from a computer, an iPhone on mobile data and an Android. Ten minutes: speak, raise a hand, give the floor, make a paragraph now, chat, share a window. Lock the iPhone for a minute and come back. Try Sound only. Write what broke here.
 
 Phase 3:
 

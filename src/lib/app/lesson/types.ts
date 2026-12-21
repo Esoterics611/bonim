@@ -1,5 +1,5 @@
 // What the lesson page receives from the server. Shared by the server and the page.
-import type { KeptQuestion, Lesson, Question } from '#lib/domain/types.ts';
+import type { Attendance, KeptQuestion, Lesson, LiveSession, Question, Recording } from '#lib/domain/types.ts';
 
 export interface PageBlock {
 	id: string;
@@ -20,6 +20,8 @@ export interface LessonNote {
 
 export interface PageData {
 	cohort: { id: string; name: string };
+	/** My crew in this cohort, for "Go to your tables". */
+	crew: { id: string; name: string } | null;
 	course: { id: string; title: string };
 	guide: boolean;
 	lesson: Pick<Lesson, 'id' | 'n' | 'week' | 'title' | 'minutes' | 'version' | 'home' | 'explain'>;
@@ -31,4 +33,12 @@ export interface PageData {
 	questions: Question[];
 	kept: KeptQuestion[];
 	place: string | null;
+	/** The latest live session of this lesson with a recording: ready, or being made. */
+	replay: ReplayView | null;
+}
+
+/** What the page is told about a session's replay. Members never see the worker's errors or claims. */
+export interface ReplayView {
+	live: Pick<LiveSession, 'id' | 'startedAt' | 'endedAt' | 'marks' | 'floors' | 'guideId'> & { recording: Omit<Recording, 'claim' | 'error' | 'cuts'> };
+	me: Pick<Attendance, 'heardAt' | 'wroteAt' | 'caughtUpAt' | 'liveSeconds'> | null;
 }

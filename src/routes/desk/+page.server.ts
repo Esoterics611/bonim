@@ -1,4 +1,5 @@
-// The guide desk: people, crews, paid by hand, remove; invites; applications.
+// The guide desk: people, crews, paid by hand, remove; invites; applications; live sessions
+// and their recordings: delete, cut a stretch out, try again, line up an attached file.
 // Every change is a Command through the one writer. Removing someone also ends
 // every session they have, so they are out at once, everywhere.
 
@@ -6,12 +7,18 @@ import { error, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
 import { parseCommand, type Command } from '#lib/domain/commands.ts';
 import { inviteProblem } from '#lib/domain/doors.ts';
-import type { Application, Cohort, Course, Invite, Member, MemberPrivate } from '#lib/domain/types.ts';
+import { makePairs, swapIn, pairRound, roundOn } from '#lib/domain/hall.ts';
+import { wallTime } from '#lib/domain/live.ts';
+import { livePath } from '#lib/domain/live.ts';
+import { readClock, toSession } from '#lib/domain/recording.ts';
+import type { Application, Cohort, Course, Invite, LiveSession, Member, MemberPrivate, Report, Round, User } from '#lib/domain/types.ts';
 import { translate } from '#lib/i18n/index.ts';
 import { act, isFailed } from '#lib/server/actions.ts';
 import { hashOf, inviteLink, newCode } from '#lib/server/codes.ts';
 import { newId } from '#lib/server/commands.ts';
-import { auth, db } from '#lib/server/firebase.ts';
+import { afterCommand } from '#lib/server/livekit.ts';
+import { afterRecordingCommand } from '#lib/server/recordings.ts';
+import { auth, bucket, db } from '#lib/server/firebase.ts';
 
 /** The cohorts this person may guide: all of them for the owner. */
 async function guided(locals: App.Locals): Promise<Cohort[]> {
@@ -41,14 +48,20 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		cohorts: cohorts.map(({ id, name }) => ({ id, name })),
 		courses: locals.actor.owner ? (await docs<Course>('courses')).map(({ id, title }) => ({ id, title })) : []
 	};
-	if (!cohort) return { ...base, cohort: null, members: [], invites: [], applications: [] };
+	if (!cohort) return { ...base, cohort: null, members: [], invites: [], applications: [], lessons: [], live: [], ended: [], rounds: [], nextRound: null, reports: [] };
 
-	const [members, privates, invites, applications] = await Promise.all([
+	const [members, privates, invites, applications, live, taken, rounds, reports] = await Promise.all([
 		docs<Member>(`cohorts/${cohort.id}/members`),
 		docs<MemberPrivate>(`cohorts/${cohort.id}/private`),
 		db.collection('invites').where('cohortId', '==', cohort.id).get(),
-		db.collection('applications').where('status', '==', 'new').limit(50).get()
+		db.collection('applications').where('status', '==', 'new').limit(50).get(),
+		docs<LiveSession>(`cohorts/${cohort.id}/live`),
+		Promise.all(cohort.courseIds.map(async (id) => (await db.doc(`courses/${id}`).get()).data() as Course | undefined)),
+		docs<Round>(`cohorts/${cohort.id}/rounds`),
+		docs<Report>(`cohorts/${cohort.id}/reports`)
 	]);
+	rounds.sort((a, b) => b.n - a.n);
+	const announced = rounds.find((r) => r.state === 'announced');
 	const paid = new Set(privates.filter((p) => p.paid).map((p) => p.userId));
 	return {
 		...base,
@@ -61,7 +74,34 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			.map((d) => d.data() as Invite)
 			.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 			.map((i) => ({ ...i, state: inviteProblem(i, now) ?? 'invite.open' })),
-		applications: applications.docs.map((d) => d.data() as Application).sort((a, b) => a.at.localeCompare(b.at))
+		applications: applications.docs.map((d) => d.data() as Application).sort((a, b) => a.at.localeCompare(b.at)),
+		// Lessons that have a page, for planning a live session.
+		lessons: taken.flatMap((c) => (c ? c.lessons.filter((l) => l.id).map((l) => ({ courseId: c.id, lessonId: l.id!, title: `${c.title[locals.locale]} · ${l.week}.${l.n} ${l.title}` })) : [])),
+		// The draft being changed, and the pairs members see now.
+		// Never a report about the one reading: it goes to the other guide, or the owner.
+		reports: reports
+			.filter((r) => r.about !== locals.actor!.uid)
+			.sort((a, b) => (a.state === b.state ? b.at.localeCompare(a.at) : a.state === 'open' ? -1 : 1))
+			.slice(0, 50),
+		rounds: rounds.filter((r) => r.state === 'draft' || r === announced).slice(0, 2),
+		// The next round to plan: after the last announced, and never one already over.
+		nextRound: pairRound(cohort.startsOn, Math.max((announced?.n ?? 0) + 1, roundOn(cohort.startsOn, wallTime(Date.now(), cohort.timeZone).slice(0, 10)))),
+		live: live.filter((l) => l.state !== 'ended').sort((a, b) => a.startsAt.localeCompare(b.startsAt)),
+		// Sessions that ended, newest first, with what became of their recordings.
+		ended: live
+			.filter((l) => l.state === 'ended')
+			.sort((a, b) => (b.startedAt ?? '').localeCompare(a.startedAt ?? ''))
+			.slice(0, 20)
+			.map((l) => {
+				const r = l.recording;
+				return {
+					id: l.id,
+					courseId: l.courseId,
+					lessonId: l.lessonId,
+					startedAt: l.startedAt ?? l.startsAt,
+					recording: r ? { state: r.state, source: r.source, seconds: r.seconds, error: r.error ?? '', version: r.version, start: r.segments[0]?.start ?? 0 } : null
+				};
+			})
 	};
 };
 
@@ -82,12 +122,13 @@ async function desk(
 		return (command = cmd);
 	});
 	if (isFailed(ran)) return ran;
-	if (command && options.after) await options.after(command);
+	if (command && options.after && !ran.repeated) await options.after(command);
 	// The code is shown once, here, and never stored.
 	return { done: true, link: makesInvite && !ran.repeated ? inviteLink(event.url.origin, code) : null };
 }
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? '');
+const ID = /^[A-Za-z0-9-]{1,128}$/;
 const cohortId = (f: FormData) => s(f, 'cohortId');
 
 export const actions: Actions = {
@@ -119,11 +160,68 @@ export const actions: Actions = {
 			// Every session of theirs ends now, on every device.
 			after: async (cmd) => {
 				if (cmd.type === 'removeMember') await auth.revokeRefreshTokens(cmd.userId);
+				await afterCommand(cmd);
 			}
 		}),
 	paid: (e) =>
 		desk(e, (f) => ({ type: 'setPaid', cohortId: cohortId(f), userId: s(f, 'userId'), paid: f.get('paid') === 'yes' })),
 	crew: (e) => desk(e, (f) => ({ type: 'createCrew', cohortId: cohortId(f), name: s(f, 'name') })),
+	plan: (e) =>
+		desk(e, (f) => {
+			const [courseId, lessonId] = s(f, 'lesson').split('/');
+			return { type: 'planLive', cohortId: cohortId(f), courseId, lessonId, startsLocal: s(f, 'startsLocal'), minutes: Number(s(f, 'minutes')) };
+		}),
+	cancelLive: (e) => desk(e, (f) => ({ type: 'cancelLive', cohortId: cohortId(f), liveId: s(f, 'liveId') })),
+	processRecording: (e) => desk(e, (f) => ({ type: 'processRecording', cohortId: cohortId(f), liveId: s(f, 'liveId') })),
+	deleteRecording: (e) => desk(e, (f) => ({ type: 'deleteRecording', cohortId: cohortId(f), liveId: s(f, 'liveId') }), { after: (cmd) => afterRecordingCommand(cmd, bucket()) }),
+	// Times as the replay shows them, turned into the session's own clock.
+	cutRecording: async (e) => {
+		const f = await e.request.clone().formData();
+		const live = ID.test(s(f, 'liveId')) && ID.test(cohortId(f)) ? ((await db.doc(livePath(cohortId(f), s(f, 'liveId'))).get()).data() as LiveSession | undefined) : undefined;
+		const pieces = live?.recording?.pieces ?? [];
+		const from = readClock(s(f, 'from'));
+		const to = readClock(s(f, 'to'));
+		return desk(e, () => ({ type: 'cutRecording', cohortId: cohortId(f), liveId: s(f, 'liveId'), from: from === null ? NaN : toSession(pieces, from), to: to === null ? NaN : toSession(pieces, to) }));
+	},
+	// "Go live is at 1:30 in the file": the file began 90 seconds before Go live.
+	alignRecording: (e) =>
+		desk(e, (f) => {
+			const at = readClock(s(f, 'at'));
+			return { type: 'alignRecording', cohortId: cohortId(f), liveId: s(f, 'liveId'), start: at === null ? NaN : -at };
+		}),
+	// The pure pairing function proposes; the guide changes it before anyone sees it.
+	pairs: async (e) => {
+		const f = await e.request.clone().formData();
+		const c = cohortId(f);
+		const n = Number(s(f, 'n'));
+		let groups: string[][] = [];
+		if (ID.test(c) && Number.isInteger(n) && n >= 1) {
+			const [members, rounds] = await Promise.all([docs<Member>(`cohorts/${c}/members`), docs<Round>(`cohorts/${c}/rounds`)]);
+			const people = members.filter((m) => m.active && m.role === 'member');
+			const users = await Promise.all(people.map(async (m) => (await db.doc(`users/${m.userId}`).get()).data() as User | undefined));
+			const blocked = users.flatMap((u) => (u?.blocked ?? []).map((b) => [u!.id, b] as [string, string]));
+			groups = makePairs(
+				people.map((m, i) => ({ id: m.userId, away: m.away, hours: users[i]?.hours ?? [] })),
+				rounds.filter((r) => r.state === 'announced' && r.n < n).map((r) => r.groups.map((g) => g.memberIds)),
+				{ seed: Date.now() % 2 ** 31, blocked }
+			);
+		}
+		return desk(e, () => ({ type: 'planPairs', cohortId: c, n, groups }));
+	},
+	answerReport: (e) => desk(e, (f) => ({ type: 'answerReport', cohortId: cohortId(f), reportId: s(f, 'reportId'), answer: s(f, 'answer') })),
+	// A swap is a new plan for the same round, so the same checks apply (members only, no blocks).
+	swapPartners: async (e) => {
+		const f = await e.request.clone().formData();
+		const c = cohortId(f);
+		const n = Number(s(f, 'n'));
+		let groups: string[][] = [];
+		if (ID.test(c) && Number.isInteger(n) && n >= 1) {
+			const round = (await db.doc(`cohorts/${c}/rounds/r${n}`).get()).data() as Round | undefined;
+			groups = swapIn(round?.groups.map((g) => g.memberIds) ?? [], s(f, 'a'), s(f, 'b'));
+		}
+		return desk(e, () => ({ type: 'planPairs', cohortId: c, n, groups }));
+	},
+	announcePairs: (e) => desk(e, (f) => ({ type: 'announcePairs', cohortId: cohortId(f), n: Number(s(f, 'n')) })),
 	assign: (e) =>
 		desk(e, (f) => ({
 			type: 'assignCrew',

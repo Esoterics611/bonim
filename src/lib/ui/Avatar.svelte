@@ -1,6 +1,6 @@
-<!-- A person's first letter in a circle. Yellow for the guide, blue for members. -->
+<!-- A person's first letter in a circle. Yellow for the guide, blue for members, white at a table. -->
 <script lang="ts">
-	let { name, tone = 'member', size = 28 }: { name: string; tone?: 'guide' | 'member'; size?: number } =
+	let { name, tone = 'member', size = 28 }: { name: string; tone?: 'guide' | 'member' | 'plain'; size?: number } =
 		$props();
 	const letter = $derived([...name.trim()][0]?.toLocaleUpperCase() ?? '?');
 </script>
@@ -35,5 +35,9 @@
 	.member {
 		background: var(--member);
 		color: var(--on-member);
+	}
+	.plain {
+		background: var(--paper);
+		color: var(--ink);
 	}
 </style>

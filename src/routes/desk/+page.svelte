@@ -7,15 +7,28 @@
 	import Button from '#lib/ui/Button.svelte';
 	import Input from '#lib/ui/Input.svelte';
 	import PlaceHeader from '#lib/ui/PlaceHeader.svelte';
+	import { clock } from '#lib/app/lesson/replay.svelte.ts';
+	import Attach from './Attach.svelte';
+	import LineUp from './LineUp.svelte';
 
 	let { data, form }: PageProps = $props();
 	let copied = $state(false);
 	const cid = $derived(data.cohort?.id ?? '');
 	const crewName = (id?: string) => data.cohort?.crews.find((c) => c.id === id)?.name ?? '';
+	// Times show in the reader's own clock once the page runs; Jerusalem's until then.
+	let here = $state(false);
+	$effect(() => void (here = true));
+	const whenHere = (iso: string) =>
+		new Intl.DateTimeFormat(locale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: here ? undefined : 'Asia/Jerusalem' }).format(new Date(iso));
 	const send = fromAction(enhance, () => () => async ({ update }) => {
 		copied = false;
 		await update();
 	});
+
+	const nameOf = (uid: string) => data.members.find((m) => m.userId === uid)?.name ?? uid;
+	const draft = $derived(data.rounds.find((r) => r.state === 'draft'));
+	const pairable = $derived(data.members.filter((m) => m.role === 'member').length);
+	const day = (date: string) => new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
 
 	async function copy(link: string) {
 		await navigator.clipboard.writeText(link);
@@ -161,6 +174,126 @@
 			</ul>
 		</section>
 
+		<section class="block" aria-labelledby="live-title">
+			<h2 id="live-title">{t('live.planned')}</h2>
+			{#if data.live.length}
+				<ul class="list">
+					{#each data.live as l (l.id)}
+						<li class="row">
+							<span>
+								<strong>{data.lessons.find((x) => x.courseId === l.courseId && x.lessonId === l.lessonId)?.title ?? l.lessonId}</strong><br />
+								<time datetime={l.startsAt}>{whenHere(l.startsAt)}</time> · {t('live.minutes', { n: l.minutes })}
+								<small>({t('live.inJerusalem', { time: l.startsLocal.replace('T', ' ') })})</small>
+							</span>
+							{#if l.state === 'planned'}
+								<form method="POST" action="?/cancelLive" {@attach send}>
+									<input type="hidden" name="requestId" value={data.requestId} />
+									<input type="hidden" name="cohortId" value={cid} />
+									<input type="hidden" name="liveId" value={l.id} />
+									<Button type="submit" tone="quiet">{t('live.cancel')}</Button>
+								</form>
+							{:else}
+								<span class="live-now">{t('live.live')}</span>
+							{/if}
+						</li>
+					{/each}
+				</ul>
+			{:else}
+				<p>{t('live.none')}</p>
+			{/if}
+			{#if data.lessons.length}
+				<h3>{t('live.plan')}</h3>
+				<form class="stack" method="POST" action="?/plan" {@attach send}>
+					<input type="hidden" name="requestId" value={data.requestId} />
+					<input type="hidden" name="cohortId" value={cid} />
+					<label class="field"
+						><span>{t('live.planLesson')}</span>
+						<select name="lesson" required>
+							{#each data.lessons as l (l.courseId + l.lessonId)}<option value="{l.courseId}/{l.lessonId}">{l.title}</option>{/each}
+						</select>
+					</label>
+					<Input id="live-when" name="startsLocal" type="datetime-local" label={t('live.planWhen')} required />
+					<Input id="live-minutes" name="minutes" type="number" label={t('live.planMinutes')} value="90" min="15" max="240" required />
+					<Button type="submit" tone="main">{t('live.planSave')}</Button>
+				</form>
+			{/if}
+		</section>
+
+		<section class="block" aria-labelledby="recordings-title">
+			<h2 id="recordings-title">{t('desk.recordings')}</h2>
+			{#if data.ended.length}
+				<ul class="list">
+					{#each data.ended as { recording: r, ...l } (l.id)}
+						<li data-recording={l.id}>
+							<span>
+								<strong>{data.lessons.find((x) => x.courseId === l.courseId && x.lessonId === l.lessonId)?.title ?? l.lessonId}</strong><br />
+								<time datetime={l.startedAt}>{whenHere(l.startedAt)}</time>
+							</span>
+							<p class="rec-state" role="status">
+								{#if !r}{t('desk.recNone')}
+								{:else if r.state === 'recording'}{t('desk.recArriving')}
+								{:else if r.state === 'processing'}{t('desk.recMaking')}
+								{:else if r.state === 'ready'}{t('desk.recReady', { length: clock(r.seconds) })}
+								{:else}{t('desk.recFailed', { error: r.error })}{/if}
+							</p>
+							{#if r}
+								<div class="acts">
+									{#if r.state === 'failed' || r.state === 'recording'}
+										<form method="POST" action="?/processRecording" {@attach send}>
+											<input type="hidden" name="requestId" value={data.requestId} />
+											<input type="hidden" name="cohortId" value={cid} />
+											<input type="hidden" name="liveId" value={l.id} />
+											<Button type="submit" tone="main">{r.state === 'failed' ? t('desk.recRetry') : t('desk.recFromArrived')}</Button>
+										</form>
+									{/if}
+									<form method="POST" action="?/deleteRecording" {@attach send} onsubmit={(e) => !confirm(t('desk.recDeleteSure')) && e.preventDefault()}>
+										<input type="hidden" name="requestId" value={data.requestId} />
+										<input type="hidden" name="cohortId" value={cid} />
+										<input type="hidden" name="liveId" value={l.id} />
+										<Button type="submit" tone="quiet">{t('desk.recDelete')}</Button>
+									</form>
+								</div>
+							{/if}
+							{#if r?.state === 'ready'}
+								<details>
+									<summary>{t('desk.recCut')}</summary>
+									<form class="stack cut" method="POST" action="?/cutRecording" {@attach send}>
+										<input type="hidden" name="requestId" value={data.requestId} />
+										<input type="hidden" name="cohortId" value={cid} />
+										<input type="hidden" name="liveId" value={l.id} />
+										<p class="hint">{t('desk.recCutHint')}</p>
+										<div class="times">
+											<Input id="cut-from-{l.id}" name="from" label={t('desk.recCutFrom')} inputmode="numeric" dir="ltr" required />
+											<Input id="cut-to-{l.id}" name="to" label={t('desk.recCutTo')} inputmode="numeric" dir="ltr" required />
+										</div>
+										<Button type="submit" tone="main">{t('desk.recCut')}</Button>
+									</form>
+								</details>
+							{/if}
+							{#if r?.state === 'ready' && r.source === 'attached'}
+								<details>
+									<summary>{t('desk.recLineUp')}</summary>
+									<form class="stack" method="POST" action="?/alignRecording" {@attach send}>
+										<input type="hidden" name="requestId" value={data.requestId} />
+										<input type="hidden" name="cohortId" value={cid} />
+										<input type="hidden" name="liveId" value={l.id} />
+										<LineUp cohortId={cid} liveId={l.id} start={r.start} />
+										<Button type="submit" tone="main">{t('desk.recLineUpSave')}</Button>
+									</form>
+								</details>
+							{/if}
+							<details>
+								<summary>{t('desk.recAttach')}</summary>
+								<div class="stack"><Attach cohortId={cid} liveId={l.id} version={r?.version ?? 0} /></div>
+							</details>
+						</li>
+					{/each}
+				</ul>
+			{:else}
+				<p>{t('desk.recNoSessions')}</p>
+			{/if}
+		</section>
+
 		<section class="block" aria-labelledby="crews-title">
 			<h2 id="crews-title">{t('desk.crews')}</h2>
 			{#if data.cohort.crews.length}
@@ -174,6 +307,74 @@
 				<Input id="crew-name" name="name" label={t('desk.crewName')} required maxlength={40} />
 				<Button type="submit">{t('desk.makeCrew')}</Button>
 			</form>
+		</section>
+
+		<section class="block" aria-labelledby="reports-title">
+			<h2 id="reports-title">{t('desk.reports')}</h2>
+			{#if !data.reports.length}<p class="hint">{t('desk.noReports')}</p>{/if}
+			<ul class="list">
+				{#each data.reports as r (r.id)}
+					<li data-report={r.id}>
+						<div><strong>{t(`desk.reportKind.${r.kind}`)}</strong> · {whenHere(r.at)} · {t('desk.reportBy', { name: nameOf(r.by) })}{#if r.about} · {t('desk.reportAbout', { name: nameOf(r.about) })}{/if}</div>
+						{#if r.kept}<blockquote class="words" dir="auto">{r.kept}</blockquote>{/if}
+						{#if r.why}<p class="words" dir="auto">{r.why}</p>{/if}
+						{#if r.state === 'answered'}
+							<p class="hint">{t('desk.reportAnswered', { name: nameOf(r.answeredBy ?? '') })}: {r.answer}</p>
+						{:else}
+							<form class="row" method="POST" action="?/answerReport" {@attach send}>
+								<input type="hidden" name="requestId" value={data.requestId} />
+								<input type="hidden" name="cohortId" value={cid} />
+								<input type="hidden" name="reportId" value={r.id} />
+								<Input id="answer-{r.id}" name="answer" label={t('desk.reportAnswer')} required maxlength={2000} />
+								<Button type="submit">{t('desk.reportSend')}</Button>
+							</form>
+						{/if}
+					</li>
+				{/each}
+			</ul>
+		</section>
+
+		<section class="block" aria-labelledby="partners-title">
+			<h2 id="partners-title">{t('desk.partners')}</h2>
+			{#each data.rounds as r (r.id)}
+				<h3>{t('desk.round', { n: r.n, from: day(r.from), to: day(r.to) })}</h3>
+				<p class="hint">{t(r.state === 'draft' ? 'desk.pairsDraft' : 'desk.pairsAnnounced')}</p>
+				<ol class="list pairs" data-round={r.n}>
+					{#each r.groups as g, i (i)}<li>{g.memberIds.map(nameOf).join(' · ')}</li>{/each}
+				</ol>
+				{#if r.state === 'draft'}
+					<form class="row" method="POST" action="?/swapPartners" {@attach send}>
+						<input type="hidden" name="requestId" value={data.requestId} />
+						<input type="hidden" name="cohortId" value={cid} />
+						<input type="hidden" name="n" value={r.n} />
+						{#each ['a', 'b'] as k (k)}
+							<label class="field">
+								{t(k === 'a' ? 'desk.swapThis' : 'desk.swapWith')}
+								<select name={k} required>
+									{#each r.groups.flatMap((g) => g.memberIds) as id (id)}<option value={id}>{nameOf(id)}</option>{/each}
+								</select>
+							</label>
+						{/each}
+						<Button type="submit">{t('desk.swap')}</Button>
+					</form>
+					<form class="row" method="POST" action="?/announcePairs" {@attach send}>
+						<input type="hidden" name="requestId" value={data.requestId} />
+						<input type="hidden" name="cohortId" value={cid} />
+						<input type="hidden" name="n" value={r.n} />
+						<Button type="submit" tone="main">{t('desk.announcePairs')}</Button>
+					</form>
+				{/if}
+			{/each}
+			{#if pairable < 2}
+				<p class="hint">{t('desk.fewForPairs')}</p>
+			{:else if data.nextRound}
+				<form class="row" method="POST" action="?/pairs" {@attach send}>
+					<input type="hidden" name="requestId" value={data.requestId} />
+					<input type="hidden" name="cohortId" value={cid} />
+					<input type="hidden" name="n" value={draft?.n ?? data.nextRound.n} />
+					<Button type="submit" tone={draft ? 'quiet' : 'main'}>{draft ? t('desk.pairsAgain') : t('desk.makePairs', { from: day(data.nextRound.from), to: day(data.nextRound.to) })}</Button>
+				</form>
+			{/if}
 		</section>
 
 		<section class="block" aria-labelledby="applications-title">
@@ -219,6 +420,27 @@
 		font-size: 18px;
 		margin: 18px 0 6px;
 	}
+	.rec-state {
+		margin: 0;
+	}
+	.acts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.hint {
+		margin: 0;
+		color: var(--muted);
+		font-size: 14px;
+	}
+	.times {
+		display: flex;
+		gap: 12px;
+	}
+	.live-now {
+		color: var(--live);
+		font-weight: 600;
+	}
 	.list {
 		list-style: none;
 		margin: 8px 0 0;
@@ -232,7 +454,11 @@
 		flex-direction: column;
 		gap: 6px;
 		padding: 10px 0;
-		border-bottom: 1px solid var(--rule);
+		border-block-end: 1px solid var(--rule);
+	}
+	/* The next section draws its own rule. */
+	.list li:last-child {
+		border-block-end: 0;
 	}
 	.field,
 	.check {

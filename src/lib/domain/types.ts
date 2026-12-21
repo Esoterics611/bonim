@@ -2,6 +2,8 @@
 
 export type Locale = 'en' | 'he';
 export type Role = 'owner' | 'guide' | 'member';
+/** Times of day someone can usually meet. */
+export type Hours = 'morning' | 'afternoon' | 'evening' | 'night';
 export type AgeBand = 'adult' | 'under18';
 export type Level = 'apprentice' | 'builder' | 'reviewer' | 'lead';
 
@@ -20,6 +22,10 @@ export interface User {
   turns18On?: string;
   /** Cohorts joined. Access still depends on the member document being active. */
   cohortIds: string[];
+  /** When they can usually meet: partners are matched on it. */
+  hours?: Hours[];
+  /** People whose messages they do not see, and who are never their partner. */
+  blocked?: string[];
   createdAt: string;
 }
 
@@ -138,12 +144,61 @@ export interface CourseLesson {
   ship: string;
 }
 
-/** A pair for two weeks. cohorts/{id}/pairs/{pairId} */
+/** A pair for two weeks. cohorts/{id}/pairs/{pairId}, written when the guide announces the round. */
 export interface Pair {
   id: string;
-  memberIds: string[]; // two, or three when the number is odd
+  n: number;
+  memberIds: string[]; // two, or three when the number is odd or someone paused
   from: string;
   to: string;
+}
+
+/** cohorts/{id}/rounds/r{n}: the pairs for two weeks. A draft the guide changes, then announced. */
+export interface Round {
+  id: string;
+  n: number;
+  from: string;
+  to: string;
+  state: 'draft' | 'announced';
+  /** Firestore keeps no list inside a list, so each group is a map. */
+  groups: { memberIds: string[] }[];
+}
+
+/** cohorts/{id}/tables/{id}: a table that is there before anyone sits at it. */
+export interface Table {
+  id: string;
+  kind: 'office';
+  guideId: string;
+  until: string;
+}
+
+/** cohorts/{id}/reports/{id}. Read by the server only; guides and the owner see it, never the one it is about. */
+export interface Report {
+  id: string;
+  by: string;
+  kind: 'message' | 'question' | 'room' | 'person';
+  /** channelId/messageId, a question id, a room id or a user id */
+  ref: string;
+  /** Who it is about, when it is about someone. */
+  about?: string;
+  /** The words as they were when reported, kept even if edited or hidden later. */
+  kept?: string;
+  why: string;
+  at: string;
+  state: 'open' | 'answered';
+  answer?: string;
+  answeredBy?: string;
+  answeredAt?: string;
+}
+
+/** cohorts/{id}/hidden/{channelId}_{messageId}. Guides only: what a guide hid, and who. */
+export interface Hidden {
+  channelId: string;
+  message: Message;
+  /** Files of the hidden message: no longer served to members. */
+  paths: string[];
+  by: string;
+  at: string;
 }
 
 /**
@@ -257,29 +312,104 @@ export interface Reading {
 /** cohorts/{id}/live/{id} */
 export interface LiveSession {
   id: string;
+  courseId: string;
   lessonId: string;
   guideId: string;
+  /** The wall time it was planned at, in `timeZone` (always Jerusalem). */
+  startsLocal: string;
+  timeZone: string;
+  /** The same moment as an instant, for each member's own clock. */
   startsAt: string;
   minutes: number;
   state: 'planned' | 'live' | 'ended';
+  startedAt?: string;
+  endedAt?: string;
   liveBlockId?: string;
   /** Where the guide was, in seconds from the start. Append only. */
   marks: { blockId: string; at: number }[];
+  /** Raised hands, oldest first. */
+  hands: { userId: string; at: string }[];
+  /** Who has the floor now. */
+  floor?: string;
+  /** Members the guide allows to share a screen. */
+  sharers: string[];
+  /** Who was given the floor, in seconds from the start: questions asked aloud, for the jump list. */
+  floors?: { userId: string; at: number }[];
   recording?: Recording;
+  /** "Go to your tables": members are at their tables until the guide calls them back. */
+  tables?: boolean;
+  /** The last recording's version, kept after it is deleted: versions never repeat. */
+  recordingVersion?: number;
 }
 
+/**
+ * Made in the guide's browser, or attached from a file. Kept on the live session.
+ * Files live in Storage under cohorts/{id}/recordings/{liveId}/: raw/{segment}/{part} as they
+ * arrive, v{version}/ as the worker makes them. Only the current version is ever served.
+ */
 export interface Recording {
   state: 'recording' | 'processing' | 'ready' | 'failed';
-  /** One per continuous stretch; the player joins them on one clock. */
-  segments: { start: number; seconds: number; video?: string; audio: string }[];
+  source: 'browser' | 'attached';
+  /** The guide whose browser records it. Only theirs adds segments and parts. */
+  by?: string;
+  /** The recorder is running now. Everyone in the room sees "Live, recording" while it is. */
+  on: boolean;
+  /** One per continuous stretch: a recorder cannot swap its picture, so each share starts one. */
+  segments: Segment[];
+  /** Stretches the guide cut out, in seconds from Go live. */
+  cuts: { from: number; to: number }[];
+  /** Raised by each cut or attach. Files of version n are under v{n}/. */
+  version: number;
+  /** What plays, in order, made by the worker. Empty until it is ready. */
+  pieces: Piece[];
+  /** Playable seconds: the pieces added up. */
   seconds: number;
+  /** The pieces' sound joined in one mono file: sound only, the lock screen, offline. */
+  sound?: string;
+  /** Why the worker failed, shown to the guide with a retry. */
+  error?: string;
+  /** A worker is on it until then; another run leaves it alone. */
+  claim?: { by: string; until: string };
+}
+
+export interface Segment {
+  /** s0, s1… from the browser; a1, a2… attached. */
+  id: string;
+  /** Seconds from Go live. Below 0 when an attached file began before. */
+  start: number;
+  /** What the recorder had: the guide's camera, a shared window, or sound alone. */
+  picture: 'camera' | 'screen' | 'none';
+  /** The file type the browser or the file had. */
+  type: string;
+  /** Parts sent, once the last is in. */
+  parts?: number;
+  /** True length, measured by the worker. */
+  seconds?: number;
+}
+
+/** A stretch that plays: a segment, or the part of one left after a cut. */
+export interface Piece {
+  segmentId: string;
+  /** Seconds from Go live. */
+  start: number;
+  /** Seconds into the segment's own file. */
+  from: number;
+  seconds: number;
+  /** 720p and 480p H.264, under v{version}/. None for sound alone. */
+  video?: { hd: string; sd: string };
 }
 
 /** cohorts/{id}/live/{id}/attendance/{uid} */
 export interface Attendance {
   userId: string;
   liveSeconds: number;
-  /** Set when the member has caught up instead of attending. */
+  /** While in the room: when they last joined. */
+  joinedAt?: string;
+  /** The replay played to the end. */
+  heardAt?: string;
+  /** A question or answer they wrote on the page, since the session started. */
+  wroteAt?: string;
+  /** Set when the member has caught up instead of attending: heard and wrote, within seven days. */
   caughtUpAt?: string;
 }
 
@@ -377,7 +507,10 @@ export interface Message {
   files?: { path: string; kind: 'image' | 'file'; name: string }[];
   at: string;
   editedAt?: string;
+  /** The message this one answers. */
+  replyTo?: string;
   hiddenBy?: string;
+  hiddenAt?: string;
 }
 
 /** supports/{id}. Someone in a member's corner. See IN_YOUR_CORNER.md. */
@@ -418,18 +551,6 @@ export interface Clearance {
   userId: string;
   checkedBy: string;
   validUntil: string;
-}
-
-/** reports/{id}. Goes to two people, never to the person it is about. */
-export interface Report {
-  id: string;
-  byId: string;
-  about: { type: 'message' | 'question' | 'room' | 'person'; id: string };
-  body: string;
-  copy?: string; // the reported words as they were
-  toIds: string[];
-  state: 'open' | 'handled';
-  at: string;
 }
 
 /** cohorts/{id}/events/{id}. What happened, for the board's line and the guide. */

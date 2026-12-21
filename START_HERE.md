@@ -23,6 +23,8 @@ You will paste one line per phase into Claude Code. Everything else is already i
 
 From phase 1 on. You need Node 24.12 or newer and Java 25 or newer; `bash scripts/doctor.sh` checks both.
 
+From phase 4 on, live sessions need the LiveKit server on your laptop: `brew install livekit` on a Mac, or `curl -sSL https://get.livekit.io | bash` on Linux. `npm run dev` starts it by itself (`livekit-server --dev`). Without it everything else works; a live session just has no pictures or sound.
+
 ```bash
 npm install
 ```

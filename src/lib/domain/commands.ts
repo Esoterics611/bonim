@@ -13,6 +13,9 @@ import { Refused } from './types.ts';
 import type { Cohort, Course, Event, Locale, Member, User } from './types.ts';
 import { applyDoors, doorsNeeds, parseDoors, type DoorsCommand } from './doors.ts';
 import { applyPage, pageNeeds, parsePage, type PageCommand } from './page.ts';
+import { applyLive, LIVE_TYPES, liveNeeds, parseLive, type LiveCommand } from './live.ts';
+import { applyRecording, parseRecording, RECORDING_TYPES, recordingNeeds, type RecordingCommand } from './recording.ts';
+import { applyHall, HALL_TYPES, hallNeeds, parseHall, type HallCommand } from './hall.ts';
 
 export type Command =
 	| {
@@ -24,8 +27,13 @@ export type Command =
 			cardPrefix: string;
 	  }
 	| { type: 'setLocale'; locale: Locale }
+	/** Whether my voice may go into recordings. Asked when joining, changeable in the room. */
+	| { type: 'setVoice'; voiceMayBeRecorded: boolean }
 	| DoorsCommand
-	| PageCommand;
+	| PageCommand
+	| LiveCommand
+	| RecordingCommand
+	| HallCommand;
 
 export type CommandType = Command['type'];
 
@@ -53,8 +61,12 @@ export function needs(cmd: Command, actor: Actor): string[] {
 		case 'createCohort':
 			return [`users/${actor.uid}`, ...cmd.courseIds.map((id) => `courses/${id}`)];
 		case 'setLocale':
+		case 'setVoice':
 			return [`users/${actor.uid}`];
 		default:
+			if (isHall(cmd)) return hallNeeds(cmd, actor);
+			if (isRecording(cmd)) return recordingNeeds(cmd, actor);
+			if (isLive(cmd)) return liveNeeds(cmd, actor);
 			return isPage(cmd) ? pageNeeds(cmd, actor) : doorsNeeds(cmd, actor);
 	}
 }
@@ -72,7 +84,15 @@ export function applyCommand(
 			return createCohort(state, actor, cmd, now, newId);
 		case 'setLocale':
 			return setLocale(state, actor, cmd);
+		case 'setVoice': {
+			const user = state[`users/${actor.uid}`] as User | null;
+			if (!user) throw new Refused('refused.noUser');
+			return { docs: { [`users/${actor.uid}`]: { ...user, voiceMayBeRecorded: cmd.voiceMayBeRecorded } }, events: [] };
+		}
 		default:
+			if (isHall(cmd)) return applyHall(state, actor, cmd, now, newId);
+			if (isRecording(cmd)) return applyRecording(state, actor, cmd, now);
+			if (isLive(cmd)) return applyLive(state, actor, cmd, now, newId);
 			return isPage(cmd) ? applyPage(state, actor, cmd, now, newId) : applyDoors(state, actor, cmd, now, newId);
 	}
 }
@@ -141,6 +161,9 @@ function setLocale(state: Docs, actor: Actor, cmd: Extract<Command, { type: 'set
 
 const PAGE_TYPES = new Set<string>(['askQuestion', 'answerQuestion', 'setResolved', 'keepQuestion', 'setNameInPrint', 'savePageNote', 'openLesson', 'saveReadingPlace']);
 const isPage = (cmd: Command): cmd is PageCommand => PAGE_TYPES.has(cmd.type);
+const isLive = (cmd: Command): cmd is LiveCommand => LIVE_TYPES.has(cmd.type);
+const isHall = (cmd: Command): cmd is HallCommand => HALL_TYPES.has(cmd.type);
+const isRecording = (cmd: Command): cmd is RecordingCommand => RECORDING_TYPES.has(cmd.type);
 
 function event(id: string, actor: Actor, type: string, at: string, refs: Event['refs'] = {}): Event {
 	return { id, actorId: actor.uid, type, refs, at };
@@ -198,7 +221,9 @@ export function parseCommand(x: unknown): Command {
 		}
 		case 'setLocale':
 			return LOCALES.includes(c.locale as Locale) ? { type: 'setLocale', locale: c.locale as Locale } : bad();
+		case 'setVoice':
+			return typeof c.voiceMayBeRecorded === 'boolean' ? { type: 'setVoice', voiceMayBeRecorded: c.voiceMayBeRecorded } : bad();
 		default:
-			return parseDoors(c, bad) ?? parsePage(c, bad) ?? bad();
+			return parseDoors(c, bad) ?? parsePage(c, bad) ?? parseLive(c, bad) ?? parseRecording(c, bad) ?? parseHall(c, bad) ?? bad();
 	}
 }

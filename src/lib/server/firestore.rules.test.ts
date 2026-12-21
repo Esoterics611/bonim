@@ -7,7 +7,7 @@ import {
 	initializeTestEnvironment,
 	type RulesTestEnvironment
 } from '@firebase/rules-unit-testing';
-import { collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch } from 'firebase/firestore';
 
 let env: RulesTestEnvironment;
 const NOAM = 'u-noam';
@@ -146,5 +146,210 @@ describe('phase 3: the page', () => {
 		await assertFails(setDoc(doc(db, 'cohorts/c1/pageNotes/n1'), { id: 'n1', body: 'Note' }));
 		await assertFails(setDoc(doc(db, 'courses/chochmat-hatzeruf/kept/c1_q1'), { id: 'c1_q1' }));
 		await assertFails(setDoc(doc(db, `cohorts/c1/reading/${NOAM}`), { userId: NOAM, place: {}, done: {} }));
+	});
+});
+
+describe('phase 6: talk, pace and presence', () => {
+	const GUIDE = 'u-guide';
+	const MAYA = 'u-maya';
+	const GONE = 'u-gone';
+	const msg = 'cohorts/c1/channels';
+
+	beforeEach(async () => {
+		await env.withSecurityRulesDisabled(async (ctx) => {
+			const db = ctx.firestore();
+			const put = (path: string, data: object) => setDoc(doc(db, path), data);
+			await put(`cohorts/c1/members/${NOAM}`, { userId: NOAM, role: 'member', active: true, crewId: 'aleph' });
+			await put(`cohorts/c1/members/${MAYA}`, { userId: MAYA, role: 'member', active: true, crewId: 'bet' });
+			await put(`cohorts/c1/members/${GUIDE}`, { userId: GUIDE, role: 'guide', active: true });
+			await put(`cohorts/c1/members/${GONE}`, { userId: GONE, role: 'member', active: false, crewId: 'aleph' });
+			await put('cohorts/c1/pairs/r1-0', { id: 'r1-0', memberIds: [NOAM, GONE] });
+			await put('cohorts/c1/pairs/r1-1', { id: 'r1-1', memberIds: [MAYA, 'u-other'] });
+			for (const ch of ['cohort', 'crew-aleph', 'crew-bet', 'pair-r1-0', 'pair-r1-1', `guides-${NOAM}`, `guides-${MAYA}`]) {
+				await put(`${msg}/${ch}/messages/m0`, { id: 'm0', authorId: GUIDE, body: 'Welcome', at: Timestamp.now() });
+			}
+			await put(`cohorts/c2/channels/cohort/messages/m0`, { id: 'm0', authorId: EDEN, body: 'Other cohort', at: Timestamp.now() });
+			await put('cohorts/c1/tables/office-u-guide', { id: 'office-u-guide', kind: 'office', guideId: GUIDE, until: '2027-01-01T00:00:00Z' });
+			await put('cohorts/c1/rounds/r2', { id: 'r2', state: 'draft', groups: [{ memberIds: [NOAM, MAYA] }] });
+			await put('cohorts/c1/reports/x1', { id: 'x1', by: NOAM, about: MAYA, why: 'Rude' });
+			await put('cohorts/c1/hidden/m9', { channelId: 'cohort', by: GUIDE });
+		});
+	});
+
+	/** A message and its pace, in one batch, as the browser sends them. */
+	function say(db: ReturnType<typeof as>, ch: string, id: string, data: Record<string, unknown> = {}, pace: Record<string, unknown> = {}) {
+		const b = writeBatch(db);
+		b.set(doc(db, `${msg}/${ch}/messages/${id}`), { id, authorId: NOAM, body: 'Hello', at: serverTimestamp(), ...data });
+		b.set(doc(db, `cohorts/c1/pace/${NOAM}`), { at: serverTimestamp(), channel: ch, message: id, ...pace });
+		return b.commit();
+	}
+
+	it('a member reads the cohort, their crew, their pair and their own channel with the guides', async () => {
+		const db = as(NOAM);
+		for (const ch of ['cohort', 'crew-aleph', 'pair-r1-0', `guides-${NOAM}`]) await assertSucceeds(getDocs(collection(db, `${msg}/${ch}/messages`)));
+	});
+
+	it("a member cannot read another crew's channel, another pair's, another member's with the guides, or another cohort", async () => {
+		const db = as(NOAM);
+		for (const ch of ['crew-bet', 'pair-r1-1', `guides-${MAYA}`, 'live_l1', 'anything']) {
+			await assertFails(getDocs(collection(db, `${msg}/${ch}/messages`)));
+			await assertFails(getDoc(doc(db, `${msg}/${ch}/messages/m0`)));
+		}
+		await assertFails(getDocs(collection(db, 'cohorts/c2/channels/cohort/messages')));
+	});
+
+	it('someone removed, or a visitor, reads no channel, not even their old crew or pair', async () => {
+		for (const db of [as(GONE), as(null)]) {
+			for (const ch of ['cohort', 'crew-aleph', 'pair-r1-0']) await assertFails(getDocs(collection(db, `${msg}/${ch}/messages`)));
+		}
+	});
+
+	it("guides and the owner read every channel of the cohort, each member's channel with the guides included", async () => {
+		for (const db of [as(GUIDE), env.authenticatedContext('u-owner', { owner: true }).firestore()]) {
+			for (const ch of ['cohort', 'crew-aleph', 'crew-bet', 'pair-r1-1', `guides-${NOAM}`, `guides-${MAYA}`]) {
+				await assertSucceeds(getDocs(collection(db, `${msg}/${ch}/messages`)));
+			}
+		}
+	});
+
+	it('a message is written by its own author, at the server time, with the pace in the same batch', async () => {
+		await assertSucceeds(say(as(NOAM), 'crew-aleph', 'm1'));
+	});
+
+	it('a message without its pace, as someone else, or with the browser\'s own clock is refused', async () => {
+		const db = as(NOAM);
+		await assertFails(setDoc(doc(db, `${msg}/cohort/messages/m1`), { id: 'm1', authorId: NOAM, body: 'Hi', at: serverTimestamp() }));
+		await assertFails(say(db, 'cohort', 'm2', { authorId: MAYA }));
+		await assertFails(say(db, 'cohort', 'm3', { at: Timestamp.fromMillis(Date.now()) }));
+		await assertFails(say(db, 'cohort', 'm4', { id: 'm5' }));
+		await assertFails(say(db, 'cohort', 'm6', {}, { message: 'm7' }));
+		await assertFails(say(db, 'cohort', 'm8', {}, { channel: 'crew-aleph' }));
+	});
+
+	it('a message of the wrong length, with extra fields, or in a channel not theirs is refused', async () => {
+		const db = as(NOAM);
+		await assertFails(say(db, 'cohort', 'm1', { body: 'x'.repeat(4001) }));
+		await assertFails(say(db, 'cohort', 'm2', { body: '' }));
+		await assertFails(say(db, 'cohort', 'm3', { hiddenBy: NOAM }));
+		await assertFails(say(db, 'cohort', 'm4', { editedAt: serverTimestamp() }));
+		await assertFails(say(db, 'crew-bet', 'm5'));
+		await assertFails(say(db, 'pair-r1-1', 'm6'));
+		await assertSucceeds(say(db, 'cohort', 'm7', { body: 'x'.repeat(4000) }));
+	});
+
+	it('files must be pictures or files this cohort took in, at most four', async () => {
+		const db = as(NOAM);
+		const pic = { path: 'cohorts/c1/pictures/AAAAAAAAAAAAAAAAAAAA', kind: 'image', name: 'board.jpg' };
+		await assertFails(say(db, 'cohort', 'm1', { body: '', files: [{ ...pic, path: 'cohorts/c2/pictures/AAAAAAAAAAAAAAAAAAAA' }] }));
+		await assertFails(say(db, 'cohort', 'm2', { body: '', files: [{ ...pic, kind: 'file' }] }));
+		await assertFails(say(db, 'cohort', 'm3', { body: '', files: [pic, pic, pic, pic, pic] }));
+		await assertFails(say(db, 'cohort', 'm4', { body: '', files: [{ ...pic, url: 'https://elsewhere.example' }] }));
+		await assertSucceeds(say(db, 'cohort', 'm5', { body: '', files: [pic, { path: 'cohorts/c1/files/BBBBBBBBBBBBBBBBBBBB', kind: 'file', name: 'notes.pdf' }] }));
+	});
+
+	it('one message every 3 seconds: the second within 3 seconds is refused', async () => {
+		const db = as(NOAM);
+		await assertSucceeds(say(db, 'cohort', 'm1'));
+		await assertFails(say(db, 'cohort', 'm2'));
+	});
+
+	it('the pace cannot be moved on alone, or onto a message that is there already', async () => {
+		const db = as(NOAM);
+		await assertFails(setDoc(doc(db, `cohorts/c1/pace/${NOAM}`), { at: serverTimestamp(), channel: 'cohort', message: 'm1' }));
+		await assertFails(setDoc(doc(db, `cohorts/c1/pace/${NOAM}`), { at: serverTimestamp(), channel: 'cohort', message: 'm0' }));
+		await assertFails(setDoc(doc(as(MAYA), `cohorts/c1/pace/${NOAM}`), { at: serverTimestamp(), channel: 'cohort', message: 'm1' }));
+	});
+
+	it('the author edits the words for 15 minutes; nobody else, and nothing else', async () => {
+		await assertSucceeds(say(as(NOAM), 'cohort', 'm1'));
+		const path = `${msg}/cohort/messages/m1`;
+		await assertSucceeds(updateDoc(doc(as(NOAM), path), { body: 'Hello again', editedAt: serverTimestamp() }));
+		await assertFails(updateDoc(doc(as(NOAM), path), { body: 'Hi', editedAt: Timestamp.now() }));
+		await assertFails(updateDoc(doc(as(NOAM), path), { authorId: MAYA, editedAt: serverTimestamp() }));
+		await assertFails(updateDoc(doc(as(NOAM), path), { hiddenBy: NOAM, editedAt: serverTimestamp() }));
+		await assertFails(updateDoc(doc(as(GUIDE), path), { body: 'Changed', editedAt: serverTimestamp() }));
+		await assertFails(deleteDoc(doc(as(NOAM), path)));
+	});
+
+	it('after 15 minutes, or once a guide hid it, the words stay as they are', async () => {
+		await env.withSecurityRulesDisabled(async (ctx) => {
+			await setDoc(doc(ctx.firestore(), `${msg}/cohort/messages/old`), { id: 'old', authorId: NOAM, body: 'Old', at: Timestamp.fromMillis(Date.now() - 16 * 60_000) });
+			await setDoc(doc(ctx.firestore(), `${msg}/cohort/messages/hid`), { id: 'hid', authorId: NOAM, body: '', at: Timestamp.now(), hiddenBy: GUIDE });
+		});
+		await assertFails(updateDoc(doc(as(NOAM), `${msg}/cohort/messages/old`), { body: 'New', editedAt: serverTimestamp() }));
+		await assertFails(updateDoc(doc(as(NOAM), `${msg}/cohort/messages/hid`), { body: 'Back', editedAt: serverTimestamp() }));
+	});
+
+	it('a guide hides through the server only, never by writing the message', async () => {
+		await assertFails(updateDoc(doc(as(GUIDE), `${msg}/cohort/messages/m0`), { body: '', hiddenBy: GUIDE }));
+		await assertFails(deleteDoc(doc(as(GUIDE), `${msg}/cohort/messages/m0`)));
+	});
+
+	it('presence is written by its own person at the server time, and read by the cohort only', async () => {
+		const mine = doc(as(NOAM), `cohorts/c1/presence/${NOAM}`);
+		await assertSucceeds(setDoc(mine, { at: serverTimestamp(), where: '/hall' }));
+		await assertSucceeds(getDocs(collection(as(MAYA), 'cohorts/c1/presence')));
+		await assertSucceeds(setDoc(mine, { at: serverTimestamp(), where: '/learn/c/l#b-x', para: 2, table: 'crew-aleph' }));
+		await assertSucceeds(deleteDoc(mine));
+		await assertFails(setDoc(mine, { at: serverTimestamp(), where: '/hall', table: 'live_c1_l1' }));
+		await assertFails(setDoc(mine, { at: serverTimestamp(), where: '/hall', para: 'two' }));
+		await assertFails(setDoc(doc(as(MAYA), `cohorts/c1/presence/${NOAM}`), { at: serverTimestamp(), where: '/hall' }));
+		await assertFails(setDoc(mine, { at: Timestamp.now(), where: '/hall' }));
+		await assertFails(setDoc(mine, { at: serverTimestamp(), where: '/hall', name: 'Ronnie' }));
+		await assertFails(setDoc(doc(as(GONE), `cohorts/c1/presence/${GONE}`), { at: serverTimestamp(), where: '/hall' }));
+		await assertFails(setDoc(doc(as(EDEN), `cohorts/c1/presence/${EDEN}`), { at: serverTimestamp(), where: '/hall' }));
+		await assertFails(getDocs(collection(as(EDEN), 'cohorts/c1/presence')));
+		await assertFails(getDocs(collection(as(null), 'cohorts/c1/presence')));
+	});
+
+	it('office hours are read by the cohort and written by the server only', async () => {
+		await assertSucceeds(getDocs(collection(as(NOAM), 'cohorts/c1/tables')));
+		await assertFails(getDocs(collection(as(EDEN), 'cohorts/c1/tables')));
+		await assertFails(setDoc(doc(as(GUIDE), 'cohorts/c1/tables/office-u-guide'), { until: '2099-01-01T00:00:00Z' }));
+	});
+
+	it('draft pairs, pairs, reports and hidden messages are read only through the server', async () => {
+		for (const db of [as(NOAM), as(GUIDE), as(MAYA)]) {
+			await assertFails(getDoc(doc(db, 'cohorts/c1/rounds/r2')));
+			await assertFails(getDocs(collection(db, 'cohorts/c1/pairs')));
+			await assertFails(getDoc(doc(db, 'cohorts/c1/reports/x1')));
+			await assertFails(getDoc(doc(db, 'cohorts/c1/hidden/m9')));
+			await assertFails(setDoc(doc(db, 'cohorts/c1/reports/x2'), { by: NOAM }));
+		}
+	});
+});
+
+describe('phase 6: a cohort under 18', () => {
+	const GUIDE = 'u-guide';
+	const GUIDE2 = 'u-guide2';
+	const MAYA = 'u-maya';
+
+	beforeEach(async () => {
+		await env.withSecurityRulesDisabled(async (ctx) => {
+			const db = ctx.firestore();
+			await setDoc(doc(db, 'cohorts/y1'), { id: 'y1', ages: 'under18' });
+			for (const [uid, role] of [[NOAM, 'member'], [MAYA, 'member'], [GUIDE, 'guide'], [GUIDE2, 'guide']]) {
+				await setDoc(doc(db, `cohorts/y1/members/${uid}`), { userId: uid, role, active: true });
+			}
+			await setDoc(doc(db, `cohorts/y1/channels/guides-${NOAM}/messages/m0`), { id: 'm0', authorId: GUIDE, body: 'Hi', at: Timestamp.now() });
+		});
+	});
+
+	it("a member's channel with the guides is shared by every guide: no adult talks with one member alone", async () => {
+		await assertSucceeds(getDocs(collection(as(GUIDE), `cohorts/y1/channels/guides-${NOAM}/messages`)));
+		await assertSucceeds(getDocs(collection(as(GUIDE2), `cohorts/y1/channels/guides-${NOAM}/messages`)));
+		await assertSucceeds(getDocs(collection(as(NOAM), `cohorts/y1/channels/guides-${NOAM}/messages`)));
+		await assertFails(getDocs(collection(as(MAYA), `cohorts/y1/channels/guides-${NOAM}/messages`)));
+	});
+
+	it('there is no channel between one guide and one member, or between any two people', async () => {
+		for (const ch of [`guide-${GUIDE}-${NOAM}`, `dm-${NOAM}-${MAYA}`, `${GUIDE}`]) {
+			await assertFails(getDocs(collection(as(GUIDE), `cohorts/y1/channels/${ch}/messages`)));
+			const db = as(NOAM);
+			const b = writeBatch(db);
+			b.set(doc(db, `cohorts/y1/channels/${ch}/messages/m1`), { id: 'm1', authorId: NOAM, body: 'Hi', at: serverTimestamp() });
+			b.set(doc(db, `cohorts/y1/pace/${NOAM}`), { at: serverTimestamp(), channel: ch, message: 'm1' });
+			await assertFails(b.commit());
+		}
 	});
 });

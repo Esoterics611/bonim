@@ -7,6 +7,7 @@ import type { Actor } from '#lib/domain/commands.ts';
 import { isGuide, isLessonOpen, lessonKey, lessonOpensOn } from '#lib/domain/page.ts';
 import type { Cohort, Course, KeptQuestion, Lesson, Locale, Member, PageNote, Question, Reading, User } from '#lib/domain/types.ts';
 import { renderBlock } from './render.ts';
+import { lessonReplay } from './recordings.ts';
 import type { LessonNote, PageData } from '#lib/app/lesson/types.ts';
 
 export type { LessonNote, PageData };
@@ -62,6 +63,7 @@ export async function lessonPage(
 	const open = isLessonOpen(cohort, course.id, lesson, now);
 	const base = {
 		cohort: { id: cohort.id, name: cohort.name },
+		crew: cohort.crews.filter((c) => c.id === seat.me?.crewId).map(({ id, name }) => ({ id, name }))[0] ?? null,
 		course: { id: course.id, title: course.title[locale] ?? course.title.en },
 		guide,
 		lesson: { id: lesson.id, n: lesson.n, week: lesson.week, title: lesson.title, minutes: lesson.minutes, version: lesson.version, home: '', explain: [] as string[] },
@@ -70,13 +72,14 @@ export async function lessonPage(
 		open
 	};
 	// Closed to a member: the title and the date, nothing of the text.
-	if (!open && !guide) return { ...base, blocks: [], notes: [], questions: [], kept: [], place: null };
+	if (!open && !guide) return { ...base, blocks: [], notes: [], questions: [], kept: [], place: null, replay: null };
 
-	const [questions, pageNotes, kept, reading] = await Promise.all([
+	const [questions, pageNotes, kept, reading, replay] = await Promise.all([
 		db.collection(`cohorts/${cohort.id}/questions`).where('lessonId', '==', lesson.id).get(),
 		db.collection(`cohorts/${cohort.id}/pageNotes`).where('lessonId', '==', lesson.id).get(),
 		db.collection(`courses/${course.id}/kept`).where('lessonId', '==', lesson.id).get(),
-		seat.me ? db.doc(`cohorts/${cohort.id}/reading/${seat.me.userId}`).get() : null
+		seat.me ? db.doc(`cohorts/${cohort.id}/reading/${seat.me.userId}`).get() : null,
+		lessonReplay(db, cohort.id, course.id, lesson.id, seat.me?.userId ?? null)
 	]);
 
 	const notes: LessonNote[] = lesson.blocks
@@ -101,7 +104,8 @@ export async function lessonPage(
 			.map((d) => d.data() as KeptQuestion)
 			.filter((k) => k.cohortId !== cohort.id)
 			.sort((a, b) => a.at.localeCompare(b.at)),
-		place: ((reading?.data() as Reading | undefined)?.place ?? {})[lessonKey(course.id, lesson.id)] ?? null
+		place: ((reading?.data() as Reading | undefined)?.place ?? {})[lessonKey(course.id, lesson.id)] ?? null,
+		replay
 	};
 }
 

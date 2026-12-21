@@ -10,10 +10,12 @@ import { version } from '$app/env';
 
 const SHELL = `shell-${version}`;
 const PAGES = 'pages';
+/** Sounds of replays a member chose to keep on this device (src/lib/app/lesson/replay.svelte.ts). */
+const SOUNDS = 'sounds';
 const shellFiles = new Set([...immutable, ...assets].map((f) => f.path));
 
 /** Never kept: commands, sign-in and the laptop pages change things or depend on the moment. */
-const NEVER = [/^\/api\//, /^\/dev\//];
+const NEVER = [/^\/api\//, /^\/dev\//, /^\/recordings\//];
 
 self.addEventListener('install', (event) => {
 	event.waitUntil(
@@ -28,7 +30,7 @@ self.addEventListener('activate', (event) => {
 	event.waitUntil(
 		caches
 			.keys()
-			.then((keys) => Promise.all(keys.filter((k) => k !== SHELL && k !== PAGES).map((k) => caches.delete(k))))
+			.then((keys) => Promise.all(keys.filter((k) => k !== SHELL && k !== PAGES && k !== SOUNDS).map((k) => caches.delete(k))))
 			.then(() => self.clients.claim())
 	);
 });
@@ -55,7 +57,9 @@ async function networkThenKept(request: Request): Promise<Response> {
 	try {
 		response = await fetch(request);
 	} catch {
-		const kept = (await cache.match(request)) ?? (await cache.match(request, { ignoreSearch: true }));
+		// A page kept by "keep for offline" was fetched by script, without the browser's language
+		// header: past the exact match, any kept copy is better than none.
+		const kept = (await cache.match(request)) ?? (await cache.match(request, { ignoreSearch: true, ignoreVary: true }));
 		return kept ?? offline();
 	}
 	// An answer that clears what was kept is never kept itself. Keeping can fail while the

@@ -9,7 +9,9 @@ import { parseCommand } from '#lib/domain/commands.ts';
 import { Refused } from '#lib/domain/types.ts';
 import { translate } from '#lib/i18n/index.ts';
 import { REQUEST_ID, runCommand } from '#lib/server/commands.ts';
-import { auth, db } from '#lib/server/firebase.ts';
+import { auth, bucket, db } from '#lib/server/firebase.ts';
+import { afterCommand } from '#lib/server/livekit.ts';
+import { afterRecordingCommand } from '#lib/server/recordings.ts';
 
 export const POST: RequestHandler = async ({ request, locals }) => {
 	const refuse = (status: number, key: string, vars?: Record<string, string | number>) =>
@@ -33,8 +35,14 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	try {
 		const command = parseCommand(body.command);
 		const ran = await runCommand(db, locals.actor, body.requestId, command);
-		// Removed: every session of theirs ends now, on every device.
-		if (command.type === 'removeMember') await auth.revokeRefreshTokens(command.userId);
+		// Only a command that ran now has effects outside Firestore. A repeated request id answers
+		// as before without reading the new command, so its effects must not run either.
+		if (!ran.repeated) {
+			// Removed: every session of theirs ends now, on every device.
+			if (command.type === 'removeMember') await auth.revokeRefreshTokens(command.userId);
+			await afterCommand(command);
+			await afterRecordingCommand(command, bucket());
+		}
 		return json({ ok: true, ...ran });
 	} catch (e) {
 		if (e instanceof Refused) return refuse(e.key === 'refused.badInput' ? 400 : 403, e.key, e.vars);

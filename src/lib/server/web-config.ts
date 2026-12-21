@@ -11,7 +11,7 @@ import type { WebConfig } from '#lib/config/web.ts';
 export function webConfig(): WebConfig {
 	const projectId = FIREBASE_PROJECT_ID ?? '';
 	if (STAGE === 'laptop') {
-		return { apiKey: 'demo-key', authDomain: 'localhost', projectId, emulator: `http://${FIREBASE_AUTH_EMULATOR_HOST}` };
+		return { apiKey: 'demo-key', authDomain: 'localhost', projectId, emulator: `http://${FIREBASE_AUTH_EMULATOR_HOST}`, firestoreEmulator: process.env.FIRESTORE_EMULATOR_HOST };
 	}
 	if (!FIREBASE_API_KEY || !FIREBASE_AUTH_DOMAIN) throw new Error('Set FIREBASE_API_KEY and FIREBASE_AUTH_DOMAIN.');
 	return { apiKey: FIREBASE_API_KEY, authDomain: FIREBASE_AUTH_DOMAIN, projectId, appId: FIREBASE_APP_ID };

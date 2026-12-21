@@ -2,8 +2,9 @@ rules_version = '2';
 
 // Closed by default (CLAUDE.md rule 2). Nothing is open unless a rule below
 // opens it, and every opening has tests for who may and who may not
-// (src/lib/server/firestore.rules.test.ts). Browsers never write program data:
-// changes go through POST /api/command, which uses the Admin SDK.
+// (src/lib/server/firestore.rules.test.ts). Program data changes only through
+// POST /api/command, which uses the Admin SDK. The browser writes three things
+// itself, under the rules here: talk, presence, and the pace that keeps talk slow.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -11,6 +12,121 @@ service cloud.firestore {
     // A person reads their own user document, one at a time. Nobody lists users.
     match /users/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // ── Who is who in a cohort ─────────────────────────────────────────
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function memberPath(c) {
+      return /databases/$(database)/documents/cohorts/$(c)/members/$(request.auth.uid);
+    }
+    function inCohort(c) {
+      return signedIn() && exists(memberPath(c)) && get(memberPath(c)).data.active == true;
+    }
+    // A guide of this cohort, or the owner. Guides see every channel and room, and say so at the door.
+    function guides(c) {
+      return signedIn() && (request.auth.token.owner == true || (inCohort(c) && get(memberPath(c)).data.role != 'member'));
+    }
+
+    // ── Talk ──────────────────────────────────────────────────────────
+
+    // One channel for the cohort, one per crew, one per pair, and one for each member
+    // with all the guides together. Nothing between any two people.
+    function channelName(ch) {
+      return ch is string && ch.matches('cohort|crew-[A-Za-z0-9-]{1,64}|pair-[A-Za-z0-9-]{1,64}|guides-[A-Za-z0-9-]{1,128}');
+    }
+    function pairPath(c, ch) {
+      return /databases/$(database)/documents/cohorts/$(c)/pairs/$(ch[5:ch.size()]);
+    }
+    function mayTalk(c, ch) {
+      return channelName(ch) && (guides(c) || (inCohort(c) && (
+        ch == 'cohort'
+        || (ch.matches('crew-.+') && get(memberPath(c)).data.get('crewId', '') == ch[5:ch.size()])
+        || (ch.matches('pair-.+') && exists(pairPath(c, ch)) && request.auth.uid in get(pairPath(c, ch)).data.memberIds)
+        || ch == 'guides-' + request.auth.uid
+      )));
+    }
+    // A picture or file the server took in for this cohort.
+    function fileOk(c, f) {
+      return f is map && f.keys().hasOnly(['path', 'kind', 'name']) && f.keys().hasAll(['path', 'kind', 'name'])
+        && ((f.kind == 'image' && f.path.matches('cohorts/' + c + '/pictures/[A-Za-z0-9]{20}'))
+          || (f.kind == 'file' && f.path.matches('cohorts/' + c + '/files/[A-Za-z0-9]{20}')))
+        && f.name is string && f.name.size() <= 200;
+    }
+    function filesOk(c, d) {
+      return !('files' in d) || (d.files is list && d.files.size() >= 1 && d.files.size() <= 4
+        && fileOk(c, d.files[0])
+        && (d.files.size() < 2 || fileOk(c, d.files[1]))
+        && (d.files.size() < 3 || fileOk(c, d.files[2]))
+        && (d.files.size() < 4 || fileOk(c, d.files[3])));
+    }
+    function bodyOk(d) {
+      return d.body is string && d.body.size() <= 4000 && (d.body.size() > 0 || 'files' in d);
+    }
+    function pacePath(c) {
+      return /databases/$(database)/documents/cohorts/$(c)/pace/$(request.auth.uid);
+    }
+
+    match /cohorts/{c}/channels/{ch}/messages/{id} {
+      allow get, list: if mayTalk(c, ch);
+
+      // Written by its author, at the server's time, with the pace in the same batch.
+      allow create: if mayTalk(c, ch)
+        && request.resource.data.keys().hasOnly(['id', 'authorId', 'body', 'at', 'files', 'replyTo'])
+        && request.resource.data.id == id
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.at == request.time
+        && bodyOk(request.resource.data)
+        && filesOk(c, request.resource.data)
+        && (!('replyTo' in request.resource.data) || (request.resource.data.replyTo is string && request.resource.data.replyTo.matches('[A-Za-z0-9-]{1,128}')))
+        && getAfter(pacePath(c)).data.at == request.time
+        && getAfter(pacePath(c)).data.channel == ch
+        && getAfter(pacePath(c)).data.message == id;
+
+      // Its author may change the words for 15 minutes. Hidden stays hidden: only the server hides.
+      allow update: if mayTalk(c, ch)
+        && resource.data.authorId == request.auth.uid
+        && !('hiddenBy' in resource.data)
+        && request.time < resource.data.at + duration.value(15, 'm')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['body', 'editedAt'])
+        && request.resource.data.editedAt == request.time
+        && bodyOk(request.resource.data);
+    }
+
+    // One message every 3 seconds: each message moves this on, in the same batch.
+    match /cohorts/{c}/pace/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['at', 'channel', 'message'])
+        && request.resource.data.at == request.time
+        && (resource == null || request.time > resource.data.at + duration.value(3, 's'))
+        && channelName(request.resource.data.channel)
+        && request.resource.data.message is string && request.resource.data.message.matches('[A-Za-z0-9-]{1,128}')
+        && !exists(/databases/$(database)/documents/cohorts/$(c)/channels/$(request.resource.data.channel)/messages/$(request.resource.data.message))
+        && existsAfter(/databases/$(database)/documents/cohorts/$(c)/channels/$(request.resource.data.channel)/messages/$(request.resource.data.message));
+    }
+
+    // ── Presence ──────────────────────────────────────────────────────
+
+    // Each open page beats every 30 seconds at the server's time. Readers treat a minute
+    // without a beat as gone; closing the page deletes it at once when it can.
+    match /cohorts/{c}/presence/{uid} {
+      allow get, list: if inCohort(c) || guides(c);
+      allow create, update: if signedIn() && request.auth.uid == uid && (inCohort(c) || guides(c))
+        && request.resource.data.keys().hasOnly(['at', 'where', 'para', 'table'])
+        && request.resource.data.at == request.time
+        && request.resource.data.where is string && request.resource.data.where.size() <= 200
+        && (!('para' in request.resource.data) || (request.resource.data.para is int && request.resource.data.para >= 1 && request.resource.data.para <= 10000))
+        && (!('table' in request.resource.data) || (request.resource.data.table is string
+          && request.resource.data.table.matches('quiet|open-[a-z0-9]{4,12}|crew-[A-Za-z0-9-]{1,64}|pair-[A-Za-z0-9-]{1,64}|office-[A-Za-z0-9-]{1,128}')));
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Office hours a guide opened. Written by the server only.
+    match /cohorts/{c}/tables/{id} {
+      allow get, list: if inCohort(c) || guides(c);
     }
   }
 }

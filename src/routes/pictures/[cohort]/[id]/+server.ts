@@ -10,6 +10,11 @@ export const GET: RequestHandler = async ({ params, locals }) => {
 	}
 	const me = (await db.doc(`cohorts/${params.cohort}/members/${locals.actor.uid}`).get()).data() as Member | undefined;
 	if (!me?.active && !locals.actor.owner) error(404, { message: 'Not found.' });
+	// A guide hid the message it came with: members no longer get it; guides still can.
+	if (me?.role === 'member') {
+		const hidden = await db.collection(`cohorts/${params.cohort}/hidden`).where('paths', 'array-contains', `cohorts/${params.cohort}/pictures/${params.id}`).limit(1).get();
+		if (!hidden.empty) error(404, { message: 'Not found.' });
+	}
 	const [body] = await bucket()
 		.file(`cohorts/${params.cohort}/pictures/${params.id}.jpg`)
 		.download()
