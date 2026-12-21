@@ -286,7 +286,7 @@ Later: a LiveKit Cloud project (phase 4), a paid LiveKit plan (Gate 1). Make `va
 
 ## Known problems
 
-- Staging, 2026-12-20: every page that reads the database answers 500 (an invite link, for one). The same pages work on the demo site, and the key of `bonim-server` exists. Most likely the key is not in Render as the secret file `firebase-admin.json`. Check Render, `bonim-staging`, Environment, Secret Files, and Logs.
+- ~~Staging, 2026-12-20: every page that reads the database answers 500.~~ Checked 2026-12-21: `/today`, `/learn`, `/apply` and an unknown invite link all answer 200 on staging.
 - Cloud sessions: the machine's default Node is 22. Run `export PATH=/opt/node24/bin:$PATH` before `npm ci`.
 - There is no Prettier config, so `prettier --write` turns single quotes into double quotes and breaks a test that reads the code. Do not run it until a config that matches the code (tabs, single quotes) is added.
 - Staging hosting is Render's free plan for now (see DECISIONS). Files need Blaze.
