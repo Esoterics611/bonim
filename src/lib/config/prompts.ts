@@ -34,7 +34,8 @@ lessons:
 Rules:
 - 3 to 8 weeks, usually two lessons a week. Follow the order of the source, from the easy to the hard.
 - Each lesson covers what a person can read in about 25 minutes and then build in an evening.
-- Each ship is something concrete a partner can open and check: a page, a program, a written list, a drawing, a recording. Not "understand X".
+- Each ship is something concrete a partner can open and check: a page, a program, a written piece (an insight, a source sheet, an explanation of a passage, a translation), a drawing, a recording. Not "understand X". Each one becomes a chapter of the member's own חיבור, so each must stand on its own.
+- The last lesson is the publishing lesson: its ship is the member's חיבור, their shipped pieces gathered with a title and an opening, published on the web and as a printed book.
 - Put any value that contains a comma or a colon in single quotes.
 
 ${VOICE}`;

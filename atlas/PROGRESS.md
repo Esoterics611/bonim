@@ -1,6 +1,6 @@
 # Progress
 
-**Open phase:** 11 (launch), the screens built 2026-12-21; the rest is the owner's (below). Phases 7, 8, 9, 9b's part for everyone and 10 built 2026-12-21; the under-18 part is post-MVP (owner, 2026-12-21; `SCOPE.md`). **Gate 2** (cohort 1 opens) is the owner's to run; the checklist is in `atlas/GATE_2.md`. The owner is trying **Gate 1** with friends on staging at the same time (owner, 2026-12-21: keep building while it runs; what it finds is fixed first).
+**Open phase:** the design pass (owner, 2026-12-21: "it should look good"), after phase 12 (written work and each member's חיבור, built 2026-12-21; `VISION_CHECK.md`). Phase 11's screens built 2026-12-21; the rest is the owner's (below). Phases 7, 8, 9, 9b's part for everyone and 10 built 2026-12-21; the under-18 part is post-MVP (owner, 2026-12-21; `SCOPE.md`). **Gate 2** (cohort 1 opens) is the owner's to run; the checklist is in `atlas/GATE_2.md`. The owner is trying **Gate 1** with friends on staging at the same time (owner, 2026-12-21: keep building while it runs; what it finds is fixed first).
 
 **Start here:** `atlas/WORKFLOWS.md`: how to add a course, and every workflow from the owner's, a guide's and a member's side, with what works and what is missing.
 
@@ -21,6 +21,7 @@
 | 9b In your corner | built 2026-12-21 (for everyone) | A member invites up to three people, chooses what each gets, and sees exactly what they see; the week page with "ask this at home" and try it; end at once. **Under 18 (consent, parents, clearance, rooms) is post-MVP** (owner, 2026-12-21) |
 | **Gate 2: cohort 1 opens** | | |
 | 10 Print and record | built 2026-12-21 | The book of a course from the desk (cover, contents, notes and kept questions by their paragraph, ship box, writing lines, page numbers), a lesson as a two-sided handout, a named copy for each member; the record on Me and at `/r/<address>`, off until turned on, scores only if chosen, never points; a file to keep. Not yet held on paper by the owner |
+| 12 Written work and the חיבור | built 2026-12-21 | A card ships as a piece written here, no GitHub: read, approved, defended, scored. Each member gathers their shipped cards into their own חיבור: published on the web, printed as an A5 book, downloaded; shown in the course's library. Every course ends with the publishing lesson |
 | 11 Launch | screens built 2026-12-21 | The public page with a real lesson's opening, privacy and terms drafts, a second cohort from the desk (kept questions carry over), a copy of my data, error lines without personal data, `RUNBOOK.md`. Owner's: name and domain, load test, video decision, alerts, lawyer, screen-reader session, outside security review |
 
 ## Phase 1: what works
@@ -173,6 +174,24 @@
 - Unread counts are kept on each device, not across devices.
 - **The demo site cannot hold the hall:** its browser would need to reach the Firestore emulator inside the container, and the container has no LiveKit or Storage. Try the hall on the laptop (`TRY_IT_LOCALLY.md`) or on staging.
 - **Before `UNDER_18_OPEN` is turned on** (from the audit; not needed for adult cohorts): a guide's clearance is not checked by the rules or the room check yet; the hall hours apply to rooms, not to talk; the two-minute close lives in the server's memory, so a restart loses it; an owner who is demoted keeps the owner claim until their sign-in is revoked.
+
+## Phase 12: what works (2026-12-21)
+
+The owner: "The cards and the product are for members to turn their lessons and what they learned into a printed or digital knowledge product they own and publish. That is the final phase of the course." See `VISION_CHECK.md`.
+
+- **Written work** in the card (Build → the card → לכתוב את העבודה כאן): a draft only its writer sees, "להגיש לקריאה" moves it to Show. The reader reads it in the card and approves ("קראתי את העבודה: אישור"); the guide asks about passages and scores, with "מחזיק" and "מבוסס על מקורות" in place of "works" and "tested". It reaches the record like code does. Markdown is drawn by the lessons' renderer, which drops raw HTML and odd links.
+- **My חיבור** (Me → לפתוח את החיבור, or `/me/work`): my shipped cards as chapters, in my order, with a title and an opening. "לפרסם" opens `/w/<random link>` to anyone with it; "להוריד מהאוויר" makes it 404. The same page prints as an A5 book (cover, chapters list, a chapter to a page, page numbers) and downloads as one HTML file.
+- **The library**: a published חיבור can also show in its course's library on Learn, for this and later cohorts. Learn ends each course with "בסוף: החיבור שלכם".
+- **Today** in the course's last week (or once the cohort is finished): "לחיבור שלי", when nothing more pressing waits.
+- **Desk → חיבורים**: each member's, published or a draft.
+- **Courses**: every ship is a chapter; the last lesson is the publishing lesson (`courses/STRUCTURE.md`, `courses/PROMPTS.md`, the planning prompt).
+
+## Phase 12: what does not work yet
+
+- Today's publish step was not walked: the demo cohort is in its first weeks.
+- A guide cannot keep a member's piece for later cohorts the way questions are kept; the member's own "show in the library" does that now.
+- The existing courses' last lessons are not yet publishing lessons: the owner rewrites them with the prompts.
+- The book is A5 from the browser; no printer's file, no ISBN.
 
 ## Phase 11: what works (2026-12-21)
 
@@ -375,6 +394,8 @@ Later: a LiveKit Cloud project (phase 4), a paid LiveKit plan (Gate 1). Make `va
 
 ## Known problems
 
+- **Staging may not reach Firestore** (2026-12-21). The public page on staging shows no lesson sample, and before the fix the first Firestore read ended the server. Check Render → bonim-staging → Logs for `[front] no sample:` and `"error":true` lines with `GoogleAuth` in them, and that the secret file `firebase-admin.json` is still under Environment → Secret Files. If signing in and Today work for you on staging, the cause is narrower (the courses read only).
+
 - ~~Staging, 2026-12-20: every page that reads the database answers 500.~~ Checked 2026-12-21: `/today`, `/learn`, `/apply` and an unknown invite link all answer 200 on staging.
 - Cloud sessions: the machine's default Node is 22. Run `export PATH=/opt/node24/bin:$PATH` before `npm ci`.
 - There is no Prettier config, so `prettier --write` turns single quotes into double quotes and breaks a test that reads the code. Do not run it until a config that matches the code (tabs, single quotes) is added.
@@ -393,3 +414,4 @@ Later: a LiveKit Cloud project (phase 4), a paid LiveKit plan (Gate 1). Make `va
 |---|---|---|---|
 | 2026-12-21 | staging and demo (push to `main`, 4092466) | Before Gate 1: Hebrew only, Courses at the desk, Today, more than one cohort, add people already in the network, lessons in portions | Type check, 281 unit and 59 emulator tests, CI green. On staging as a visitor: Today, sign-in and Learn in Hebrew, no script errors. Not signed in on staging (no account here). The Chochmat HaTzeruf lessons on staging are as last published: republish them with `npm run course:publish -- chochmat-hatzeruf` (staging key) to get the portions |
 | 2026-12-21 | staging and demo (push to `main`, 7769e9e) | Publish from code: Desk → קורסים → קורסים בקוד → פרסום מהקוד publishes a course in `courses/` with the server's own key, no key file on the laptop | 281 unit and 59 emulator tests. Staging: new build live 13:45, Today, sign-in and Learn in Hebrew, the courses desk asks for sign-in. Demo: Ronnie pressed it for חכמת הצירוף ("פורסם: 5 שיעורים"), Eden sees lesson 1 with 4 portions and 4 questions, no script errors. Not pressed on staging (no account here): the owner presses it once to get the portions there |
+| 2026-12-21 | staging and demo (push to `main`, e86b756, then fixes 236fb45 and 2e41787) | Phases 9, 9b, 10 and 11's screens | Type check, 356 unit and 60 emulator tests, CI green. Demo served the new front page at once. Staging answered 502: the new public page was the first page a visitor opens that reads Firestore, and a Firestore client that could not start left an unhandled rejection that ended Node. Fixed by logging unhandled errors instead of exiting and letting the front page stand without its sample. After the fix staging answers 200 on `/`, `/sign-in`, `/today`, `/privacy`. **The lesson sample does not show on staging**: Firestore reads seem to fail there (see Known problems). Not signed in on staging (no account here) |

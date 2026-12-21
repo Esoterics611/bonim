@@ -133,11 +133,13 @@
 	let openKey: string | null = $state(null);
 	const openCard = $derived(openKey ? (b?.cards.find((c) => c.key === openKey) ?? null) : null);
 	let pullUrl = $state('');
+	let pieceDraft = $state('');
 	let editing = $state(false);
 	let edit = $state({ title: '', why: '', lessonId: '', dueOn: '', reviewerId: '' });
 	function open(c: Card) {
 		openKey = c.key;
 		pullUrl = c.pr?.url ?? '';
+		pieceDraft = c.piece?.md ?? '';
 		editing = false;
 		edit = { title: c.title, why: c.why, lessonId: c.lessonId ?? '', dueOn: c.dueAt ? localDay(c.dueAt) : '', reviewerId: c.reviewerId ?? '' };
 	}
@@ -159,6 +161,12 @@
 		const c = openCard!;
 		if (await run({ type: 'linkPullRequest', cohortId: b!.cohort.id, key: c.key, url: pullUrl.trim() }, t('build.pullLinked'))) pullUrl = '';
 	}
+	// Written work, here instead of GitHub (phase 12).
+	async function savePiece(handIn: boolean) {
+		const c = openCard!;
+		await run({ type: 'writePiece', cohortId: b!.cohort.id, key: c.key, md: pieceDraft, handIn }, t(handIn ? 'build.pieceHanded' : 'build.pieceSaved'));
+	}
+	const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 	const lessonTitle = (id?: string) => b?.lessons.find((l) => l.id === id)?.title ?? '';
 
 	// ── A new card ──
@@ -387,20 +395,40 @@
 							{#if c.issue}<dt>{t('build.issue')}</dt><dd><a href={c.issue.url} target="_blank" rel="noopener">#{c.issue.number}</a></dd>{/if}
 						</dl>
 
+						{#if c.pieceHtml && (c.piece?.handedIn || !isOwner(c) || c.stage !== 'building')}
+							<section class="piece" aria-label={t('build.piece')}>
+								<h4>{t('build.piece')}{#if !c.piece?.handedIn} · <span class="draft">{t('build.pieceDraft')}</span>{/if}</h4>
+								<div class="text" dir="auto">{@html c.pieceHtml}</div>
+							</section>
+						{/if}
+
 						<Explain {c} cohortId={b.cohort.id} uid={b.uid} examiner={b.examiner} canRead={canRead(c)} {busy} {run} {nameOf} />
 
 						<div class="acts col">
 							{#if c.stage === 'next' && inCrew && (!c.ownerId || isOwner(c))}
 								<Button tone="main" wide disabled={busy} onclick={() => moveTo(c, 'building')}>{t('build.take')}</Button>
 							{/if}
-							{#if (c.stage === 'next' || c.stage === 'building') && (isOwner(c) || b.guide) && c.ownerId}
+							{#if isOwner(c) && (c.stage === 'building' || c.stage === 'show')}
+								<details class="write" open={!!c.piece || c.stage === 'building'}>
+									<summary>{t('build.pieceWrite')}</summary>
+									<p class="hint">{t('build.pieceHint')}</p>
+									<textarea bind:value={pieceDraft} rows="10" maxlength={20000} dir="auto" aria-label={t('build.piece')}></textarea>
+									<p class="hint">{t('build.pieceWords', { n: words(pieceDraft) })}</p>
+									<div class="acts">
+										<Button tone="main" disabled={busy || !pieceDraft.trim()} onclick={() => savePiece(true)}>{c.piece?.handedIn ? t('build.save') : t('build.pieceHandIn')}</Button>
+										{#if !c.piece?.handedIn}<Button disabled={busy} onclick={() => savePiece(false)}>{t('build.pieceSave')}</Button>{/if}
+									</div>
+								</details>
+							{/if}
+							{#if (c.stage === 'next' || c.stage === 'building') && (isOwner(c) || b.guide) && c.ownerId && !c.piece?.handedIn}
+								{#if isOwner(c)}<p class="or">{t('build.or')}</p>{/if}
 								<form class="pull" onsubmit={(e) => (e.preventDefault(), linkPull())}>
 									<Input id="pull-url" label={t('build.pullUrl')} hint={t('build.pullUrlHint', { key: c.key })} bind:value={pullUrl} placeholder="https://github.com/…/pull/5" dir="ltr" required />
 									<Button type="submit" disabled={busy}>{t('build.toShow')}</Button>
 								</form>
 							{/if}
 							{#if c.stage === 'show' && canRead(c)}
-								<Button tone="main" wide disabled={busy} onclick={() => moveTo(c, 'explain')}>{t('build.approve')}</Button>
+								<Button tone="main" wide disabled={busy} onclick={() => moveTo(c, 'explain')}>{t(c.piece && !c.pr ? 'build.approvePiece' : 'build.approve')}</Button>
 							{/if}
 							{#if (c.stage === 'show' && (isOwner(c) || b.guide)) || (c.stage === 'explain' && isOwner(c))}
 								<Button wide disabled={busy} onclick={() => moveTo(c, 'building')}>{t('build.backToBuilding')}</Button>
@@ -859,5 +887,68 @@
 		background: var(--ground);
 		color: var(--muted);
 		font-size: 13px;
+	}
+	.piece {
+		border-inline-start: 4px solid var(--guide);
+		background: var(--ground);
+		padding: 12px 14px;
+		margin-block: 12px;
+		border-radius: 0 var(--r-card) var(--r-card) 0;
+	}
+	.piece h4 {
+		margin: 0 0 6px;
+		font-size: 15px;
+	}
+	.piece .draft {
+		color: var(--muted);
+		font-weight: 400;
+	}
+	.piece .text {
+		font-family: var(--font-page);
+		font-size: 18px;
+		line-height: 1.6;
+		max-block-size: 50vh;
+		overflow: auto;
+	}
+	.piece .text :global(p) {
+		margin: 0 0 10px;
+	}
+	.piece .text :global(blockquote) {
+		margin: 8px 0;
+		padding-inline-start: 12px;
+		border-inline-start: 3px solid var(--rule);
+		color: var(--muted);
+	}
+	.write {
+		border: var(--line) solid var(--ink);
+		border-radius: var(--r-card);
+		padding: 4px 12px 12px;
+	}
+	.write summary {
+		min-block-size: var(--tap);
+		display: flex;
+		align-items: center;
+		font-weight: 700;
+		cursor: pointer;
+	}
+	.write textarea {
+		inline-size: 100%;
+		font: 18px/1.6 var(--font-page);
+		border: var(--line) solid var(--rule);
+		border-radius: var(--r-btn);
+		padding: 10px;
+		background: var(--paper);
+		color: var(--ink);
+		resize: vertical;
+	}
+	.write .hint {
+		color: var(--muted);
+		font-size: 14px;
+		margin: 4px 0 8px;
+	}
+	.or {
+		text-align: center;
+		color: var(--muted);
+		margin: 4px 0;
 	}
 </style>

@@ -8,6 +8,7 @@ import type { Card, Cohort, Course, Crew, Event, Member, MemberPrivate, Pair, Pa
 import { effectiveDue } from '#lib/domain/today.ts';
 import { db } from './firebase.ts';
 import { seatsOf } from './lessons.ts';
+import { renderMarkdown } from './render.ts';
 
 const OK = /^[A-Za-z0-9-]{1,128}$/;
 
@@ -64,6 +65,8 @@ export async function boardView(locals: App.Locals, cohortId: string | null, cre
 	const list = cards.docs
 		.map((d) => d.data() as Card)
 		.map((card) => (card.dueAt && card.ownerId && pausesOf.get(card.ownerId)?.length ? { ...card, dueAt: effectiveDue(card.dueAt, pausesOf.get(card.ownerId)!, now, cohort.timeZone) } : card))
+		// Written work reaches the reader drawn by the same safe renderer as lessons; a draft only its writer sees.
+		.map((card) => (card.piece && (card.piece.handedIn || card.ownerId === uid) ? { ...card, pieceHtml: renderMarkdown(card.piece.md) } : card.piece ? { ...card, piece: undefined } : card))
 		.sort((a, b) => b.movedAt.localeCompare(a.movedAt));
 	return {
 		...base,

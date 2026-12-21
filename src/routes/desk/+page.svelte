@@ -91,7 +91,7 @@
 
 	{#if data.cohort}
 		<nav class="sections" aria-label={t('desk.sections')}>
-			{#each [['waiting', t('desk.waiting')], ['quiet', t('desk.quiet')], ['people', t('desk.peopleShort')], ['invite', t('desk.invite')], ['live', t('live.planned')], ['recordings', t('desk.recordings')], ['crews', t('desk.crews')], ['partners', t('desk.partners')], ['print', t('desk.print')], ['reports', t('desk.reports')], ['applications', t('desk.applications')]] as [id, label] (id)}
+			{#each [['waiting', t('desk.waiting')], ['quiet', t('desk.quiet')], ['people', t('desk.peopleShort')], ['invite', t('desk.invite')], ['live', t('live.planned')], ['recordings', t('desk.recordings')], ['crews', t('desk.crews')], ['partners', t('desk.partners')], ['print', t('desk.print')], ['works', t('desk.works')], ['reports', t('desk.reports')], ['applications', t('desk.applications')]] as [id, label] (id)}
 				<a href="#s-{id}">{label}</a>
 			{/each}
 		</nav>
@@ -506,6 +506,21 @@
 					<Button type="submit" tone={draft ? 'quiet' : 'main'}>{draft ? t('desk.pairsAgain') : t('desk.makePairs', { from: day(data.nextRound.from), to: day(data.nextRound.to) })}</Button>
 				</form>
 			{/if}
+		</section>
+
+		<section class="block" id="s-works" aria-labelledby="works-title">
+			<h2 id="works-title">{t('desk.works')}</h2>
+			<p class="hint">{t('desk.worksHint')}</p>
+			<ul class="list">
+				{#each data.works as w (w.link)}
+					<li class="spread">
+						<span><b>{w.author}</b> · <span dir="auto">{w.title || t('desk.workUntitled')}</span> · {t('learn.chapters', { n: w.chapters })}</span>
+						{#if w.on}<a href="/w/{w.link}">{t('desk.workOpen')}</a>{:else}<span class="hint">{t('desk.workDraft')}</span>{/if}
+					</li>
+				{:else}
+					<li class="hint">{t('desk.worksNone')}</li>
+				{/each}
+			</ul>
 		</section>
 
 		<section class="block" id="s-print" aria-labelledby="print-title">

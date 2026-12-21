@@ -103,6 +103,8 @@
 	// ── Pass and score ──
 	let scoring = $state(false);
 	const LINES = ['works', 'clear', 'tested', 'explained'] as const;
+	// Written work reads two of the four marks in its own words (phase 12).
+	const mk = (l: (typeof LINES)[number]) => (c.piece && !c.pr && (l === 'works' || l === 'tested') ? 'build.markW' : 'build.mark');
 	let marks: Record<(typeof LINES)[number], Mark | 0> = $state({ works: 0, clear: 0, tested: 0, explained: 0 });
 	let note = $state('');
 	const ready = $derived(LINES.every((l) => marks[l]) && note.trim());
@@ -225,13 +227,13 @@
 					<form class="form" onsubmit={(e) => (e.preventDefault(), score())}>
 						{#each LINES as l (l)}
 							<fieldset class="marks">
-								<legend>{t(`build.mark.${l}`)}</legend>
+								<legend>{t(`${mk(l)}.${l}` as 'build.mark.works')}</legend>
 								<div class="four">
 									{#each [1, 2, 3, 4] as n (n)}
-										<label class={{ on: marks[l] === n }} title={t(`build.mark.${l}.${n}` as 'build.mark.works.1')}><input type="radio" name="m-{l}" value={n} bind:group={marks[l]} />{n}</label>
+										<label class={{ on: marks[l] === n }} title={t(`${mk(l)}.${l}.${n}` as 'build.mark.works.1')}><input type="radio" name="m-{l}" value={n} bind:group={marks[l]} />{n}</label>
 									{/each}
 								</div>
-								{#if marks[l]}<small>{t(`build.mark.${l}.${marks[l]}` as 'build.mark.works.1')}</small>{/if}
+								{#if marks[l]}<small>{t(`${mk(l)}.${l}.${marks[l]}` as 'build.mark.works.1')}</small>{/if}
 							</fieldset>
 						{/each}
 						<label class="field">{t('build.scoreNote')}<input bind:value={note} maxlength="300" required dir="auto" /></label>
@@ -250,7 +252,7 @@
 {#if c.stage === 'shipped' && c.score}
 	<section class="box">
 		<h4>{t('build.scoreTitle', { name: nameOf(c.score.by) })}</h4>
-		<p>{LINES.map((l) => `${t(`build.mark.${l}`)} ${c.score![l]}`).join(' · ')}</p>
+		<p>{LINES.map((l) => `${t(`${mk(l)}.${l}` as 'build.mark.works')} ${c.score![l]}`).join(' · ')}</p>
 		<p dir="auto">{c.score.note}</p>
 	</section>
 {/if}

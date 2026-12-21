@@ -16,6 +16,8 @@ Desk, then **Courses** (owner only).
 5. **Publish.** It is on the page at once for every cohort that has the course. Lessons open week by week from the cohort's start date. To open one early, open it and press "Open now" on the page.
 6. **Change it later.** "Copy the published text", change it (by hand or with the AI), paste, Check, Publish. Keep the ids: questions, notes and recordings hang on them. The checker lists any block you removed. Questions on it are kept, but have no paragraph to sit on.
 
+**Every course ends with the publishing lesson** (owner, 2026-12-21). The planning prompt asks for it: each lesson's ship is a chapter of the member's own חיבור, and the last lesson's ship is the חיבור itself, gathered and published from Me → החיבור שלי. See `STRUCTURE.md` and `atlas/VISION_CHECK.md`.
+
 After Publish, a cohort must have the course. For a new cohort, choose it in "Make a cohort". Adding a course to a cohort that already exists is not built yet.
 
 ## In the repo (with Claude Code)

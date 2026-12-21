@@ -318,3 +318,32 @@ Written before building (2026-12-21). The public address, ready for more than on
 | L-M1 | Download a copy of everything the network holds about me | Me → עותק של המידע שלי | **Works 2026-12-21**: Noam's `my-data.json`: user, notices, devices (no addresses), supports, and per cohort member, private, reading, points, cards, questions, reports, messages |
 
 **Not in this phase (post-MVP):** deleting a person's data from a button (meanwhile: the guide removes them from the cohort; the owner deletes by the runbook), the booklet, English pages, the final name and domain (owner).
+
+---
+
+# Phase 12: written work, and the member's own חיבור
+
+Written before building (2026-12-21), from `VISION_CHECK.md`. The owner: "The cards and the product are for members to turn their lessons and what they learned into a printed or digital knowledge product they own and publish. That is the final phase of the course." Every card is a chapter; the course ends with each member publishing their own חיבור.
+
+## Written work, through the week
+
+| # | What | Where | State |
+|---|---|---|---|
+| W-M1 | Write the card's work here, no GitHub: a draft saved as I go, then "hand in", and the card moves to Show | Build → the card → לכתוב כאן | **Works 2026-12-21**: Alex wrote BON-5 in the card, saved a draft (only Alex sees it), handed it in: the card moved to Show |
+| W-M2 | My partner reads the piece in the card and answers in the same short form, then approves: the card moves to Explain | Build → the card | **Works 2026-12-21**: Noam opened Eden's BON-12 and read the piece; "קראתי את העבודה: אישור" moved it to Explain |
+| W-G1 | The guide picks passages to defend; I answer live or in 90 seconds; the guide scores with the four marks ("tested" reads "grounded in sources" for writing) | Build → the card | **Works 2026-12-21**: the scoring form and the score line read "מחזיק" and "מבוסס על מקורות" for written work. Questions on passages use the same form (file and lines stay optional) |
+| W-M3 | A shipped piece is on my record | Me, `/r/<address>` | **Works 2026-12-21**: BON-11, written, is on Noam's record beside BON-1 |
+
+## The course's last phase: my חיבור
+
+| # | What | Where | State |
+|---|---|---|---|
+| W-M4 | In the course's last week (or once it has finished), Today's one step is to put my חיבור together | Today | Built: in the last week of the longest course, or once the cohort is finished, with shipped cards and nothing published, Today's step is "לחיבור שלי" unless a session, a sent-back card or a reader waits. Not walked (the demo cohort is in its first weeks) |
+| W-M5 | Gather it: a title, an opening, and my shipped pieces as chapters, in the order I choose; see it as others will | Me → החיבור שלי | **Works 2026-12-21**: Noam's two shipped cards were already listed; title, opening, moved one down |
+| W-M6 | Publish it: a web page anyone with the link can read. Off again: the link answers "not found" | Me → החיבור שלי → לפרסם | **Works 2026-12-21**: "לפרסם" gave /w/… that opened signed out; "להוריד מהאוויר" made it 404 |
+| W-M7 | Print it as a book (A5, cover, contents, chapters) or save the PDF, and download it as a file I keep | The חיבור's page → להדפיס / להוריד | **Works 2026-12-21**: an A5 book of 5 pages (cover, chapters list, opening, a chapter to a page, numbers at the foot); the file downloads as one HTML page |
+| W-M8 | Show it in the course's library, where members of this and later cohorts read it | Me → החיבור שלי → also in the library; Learn → the course → חיבורים | **Works 2026-12-21**: Eden's Learn shows "בסוף: החיבור שלכם" under each course and Noam's חיבור in the course's library |
+| W-G2 | The guide sees who has published, with links | Desk → חיבורים | **Works 2026-12-21**: Desk → חיבורים lists Noam's, with "לקרוא" |
+| W-O1 | Every course's last lesson is the publishing lesson | `courses/STRUCTURE.md`, `courses/PROMPTS.md`, `src/lib/config/prompts.ts` | **Done 2026-12-21**: STRUCTURE.md, PROMPTS.md and the planning prompt say every ship is a chapter and the last lesson is the publishing lesson |
+
+**Not in this phase:** editing a shipped piece after scoring (a new card instead), co-written works, ISBN or a printer's file, selling.

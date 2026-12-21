@@ -41,6 +41,8 @@
 				return t('step.away');
 			case 'rest':
 				return t('step.rest');
+			case 'publish':
+				return t('step.publish', { n: 'n' in v ? (v.n ?? 0) : 0 });
 			default:
 				return t(k(`step.${s.kind}`), { key: v.key ?? '', title: v.title ?? '', who: v.who ?? '' });
 		}

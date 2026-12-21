@@ -21,6 +21,7 @@ import { applyBoard, BOARD_TYPES, boardNeeds, GITHUB_TYPES, parseBoard, SERVER_T
 import { applyToday, noticesFrom, parseToday, TODAY_TYPES, todayNeeds, type TodayCommand } from './today.ts';
 import { applyCorner, CORNER_TYPES, cornerNeeds, parseCorner, type CornerCommand } from './corner.ts';
 import { applyRecord, parseRecord, RECORD_TYPES, recordNeeds, type RecordCommand } from './record.ts';
+import { applyWork, parseWork, WORK_TYPES, workNeeds, type WorkCommand } from './work.ts';
 
 export type Command =
 	| {
@@ -43,7 +44,8 @@ export type Command =
 	| BoardCommand
 	| TodayCommand
 	| CornerCommand
-	| RecordCommand;
+	| RecordCommand
+	| WorkCommand;
 
 export type CommandType = Command['type'];
 
@@ -77,6 +79,7 @@ export function needs(cmd: Command, actor: Actor): string[] {
 			if (isToday(cmd)) return todayNeeds(cmd, actor);
 			if (isCorner(cmd)) return cornerNeeds(cmd, actor);
 			if (isRecord(cmd)) return recordNeeds(cmd, actor);
+			if (isWork(cmd)) return workNeeds(cmd, actor);
 			if (isBoard(cmd)) return boardNeeds(cmd, actor);
 			if (isAuthoring(cmd)) return authoringNeeds(cmd);
 			if (isHall(cmd)) return hallNeeds(cmd, actor);
@@ -115,6 +118,7 @@ function applyOne(state: Docs, actor: Actor, cmd: Command, now: string, newId: (
 			if (isToday(cmd)) return applyToday(state, actor, cmd, now, newId);
 			if (isCorner(cmd)) return applyCorner(state, actor, cmd, now, newId);
 			if (isRecord(cmd)) return applyRecord(state, actor, cmd, now);
+			if (isWork(cmd)) return applyWork(state, actor, cmd, now, newId);
 			if (isBoard(cmd)) return applyBoard(state, actor, cmd, now, newId);
 			if (isAuthoring(cmd)) return applyAuthoring(state, actor, cmd, now);
 			if (isHall(cmd)) return applyHall(state, actor, cmd, now, newId);
@@ -196,6 +200,7 @@ const isAuthoring = (cmd: Command): cmd is AuthoringCommand => AUTHORING_TYPES.h
 const isToday = (cmd: Command): cmd is TodayCommand => TODAY_TYPES.has(cmd.type);
 const isCorner = (cmd: Command): cmd is CornerCommand => CORNER_TYPES.has(cmd.type);
 const isRecord = (cmd: Command): cmd is RecordCommand => RECORD_TYPES.has(cmd.type);
+const isWork = (cmd: Command): cmd is WorkCommand => WORK_TYPES.has(cmd.type);
 
 function event(id: string, actor: Actor, type: string, at: string, refs: Event['refs'] = {}): Event {
 	return { id, actorId: actor.uid, type, refs, at };
@@ -256,6 +261,6 @@ export function parseCommand(x: unknown): Command {
 		case 'setVoice':
 			return typeof c.voiceMayBeRecorded === 'boolean' ? { type: 'setVoice', voiceMayBeRecorded: c.voiceMayBeRecorded } : bad();
 		default:
-			return parseDoors(c, bad) ?? parsePage(c, bad) ?? parseLive(c, bad) ?? parseRecording(c, bad) ?? parseHall(c, bad) ?? parseBoard(c, bad) ?? parseToday(c, bad) ?? parseCorner(c, bad) ?? parseRecord(c, bad) ?? bad();
+			return parseDoors(c, bad) ?? parsePage(c, bad) ?? parseLive(c, bad) ?? parseRecording(c, bad) ?? parseHall(c, bad) ?? parseBoard(c, bad) ?? parseToday(c, bad) ?? parseCorner(c, bad) ?? parseRecord(c, bad) ?? parseWork(c, bad) ?? bad();
 	}
 }

@@ -3,6 +3,7 @@ import { isLessonOpen, lessonKey, lessonOpensOn } from '#lib/domain/page.ts';
 import type { Course, Reading } from '#lib/domain/types.ts';
 import { db } from '#lib/server/firebase.ts';
 import { seatsOf } from '#lib/server/lessons.ts';
+import type { Work } from '#lib/domain/work.ts';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	const now = new Date().toISOString();
@@ -32,7 +33,13 @@ export const load: PageServerLoad = async ({ locals }) => {
 						};
 					})
 			}));
-			groups.push({ cohort: { id: cohort.id, name: cohort.name }, guide: seat.guide, course: { id: courseId, title: course.title[locals.locale] ?? course.title.en }, weeks });
+			// The course's library: חיבורים members published and chose to show here, from every cohort (phase 12).
+			const library = (await db.collection('works').where('courseId', '==', courseId).get()).docs
+				.map((d) => d.data() as Work)
+				.filter((w) => w.on && w.library)
+				.sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? ''))
+				.map((w) => ({ link: w.link, title: w.title, author: w.authorName, chapters: w.chapters.length }));
+			groups.push({ cohort: { id: cohort.id, name: cohort.name }, guide: seat.guide, member: seat.me?.role === 'member', course: { id: courseId, title: course.title[locals.locale] ?? course.title.en }, weeks, library });
 		}
 	}
 	return { groups };

@@ -20,8 +20,10 @@ lessons:                       # one line per lesson, in order
   - { n: 2, week: 1, title: בניין המלים, ship: תוכנה ש... }
 ```
 
-- **Two lessons a week** is the usual pace. 3 to 8 weeks.
-- Each lesson's `ship` is the one thing a member makes and shows: a page, a program, a written list, a recording. Something a partner can open and check.
+- **Two lessons a week** is the usual pace. 3 to 8 weeks, the last week ending with the publishing lesson.
+- Each lesson's `ship` is the one thing a member makes and shows: a page, a program, a written piece (an insight, a source sheet, an explanation of a passage, a translation), a recording. Something a partner can open and check.
+- Every `ship` becomes a chapter of the member's own **חיבור**, their knowledge product (owner, 2026-12-21; `atlas/VISION_CHECK.md`). Write each one so it can stand as a chapter: titled, complete, in the member's own words or code.
+- **The last lesson is the publishing lesson.** Its `ship` is the member's חיבור: they gather their shipped pieces in Me → החיבור שלי, give it a title and an opening, and publish it on the web and as a printed book. The lesson teaches how to write an opening and how to order chapters, from the course's own material.
 - A value with a comma goes in quotes: `title: 'אחת, שתיים'`.
 - `status` and `sources` per lesson are for the writer: `ready` (only needs our format), `adapt` (a source exists), `write` (no source yet).
 

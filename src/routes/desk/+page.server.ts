@@ -26,6 +26,7 @@ import { nextLevel, tallyPath, type Tally } from '#lib/domain/points.ts';
 import { goneQuiet } from '#lib/domain/today.ts';
 import type { Card } from '#lib/domain/types.ts';
 import { Refused } from '#lib/domain/types.ts';
+import type { Work } from '#lib/domain/work.ts';
 
 /** The cohorts this person may guide: all of them for the owner. */
 async function guided(locals: App.Locals): Promise<Cohort[]> {
@@ -58,7 +59,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		cohorts: cohorts.map(({ id, name }) => ({ id, name })),
 		courses: locals.actor.owner ? (await docs<Course>('courses')).map(({ id, title }) => ({ id, title })) : []
 	};
-	if (!cohort) return { ...base, cohort: null, waiting: [] as { key: string; title: string; crewId: string; owner: string; since: string; state: 'questions' | 'live' | 'hear' | 'recording' }[], members: [], others: [], invites: [], applications: [], lessons: [], printable: [] as { id: string; title: string; lessons: { id: string; n: number; title: string }[] }[], live: [], ended: [], rounds: [], nextRound: null, reports: [], canMakeRecordings: false, quiet: [] as { userId: string; name: string; last: string | null }[] };
+	if (!cohort) return { ...base, cohort: null, waiting: [] as { key: string; title: string; crewId: string; owner: string; since: string; state: 'questions' | 'live' | 'hear' | 'recording' }[], members: [], others: [], invites: [], applications: [], lessons: [], printable: [] as { id: string; title: string; lessons: { id: string; n: number; title: string }[] }[], works: [] as { link: string; title: string; author: string; on: boolean; chapters: number }[], live: [], ended: [], rounds: [], nextRound: null, reports: [], canMakeRecordings: false, quiet: [] as { userId: string; name: string; last: string | null }[] };
 
 	const [members, privates, invites, applications, live, taken, rounds, reports, explaining, tallyDoc] = await Promise.all([
 		docs<Member>(`cohorts/${cohort.id}/members`),
@@ -130,6 +131,11 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		others,
 		applications: applications.docs.map((d) => d.data() as Application).sort((a, b) => a.at.localeCompare(b.at)),
 		// Lessons that have a page, for planning a live session.
+		// Each member's חיבור in this cohort, published or still a draft (phase 12).
+		works: (await db.collection('works').where('cohortId', '==', cohort.id).get()).docs
+			.map((d) => d.data() as Work)
+			.sort((a, b) => Number(b.on) - Number(a.on) || a.authorName.localeCompare(b.authorName))
+			.map((w) => ({ link: w.link, title: w.title, author: w.authorName, on: w.on, chapters: w.chapters.length })),
 		// What can be printed: each course's book, and each published lesson as a handout.
 		printable: taken.flatMap((c) => (c ? [{ id: c.id, title: c.title[locals.locale] ?? c.title.he, lessons: c.lessons.filter((l) => l.id).sort((a, b) => a.n - b.n).map((l) => ({ id: l.id!, n: l.n, title: l.title })) }] : [])),
 		lessons: taken.flatMap((c) => (c ? c.lessons.filter((l) => l.id).map((l) => ({ courseId: c.id, lessonId: l.id!, title: `${c.title[locals.locale]} · ${l.week}.${l.n} ${l.title}` })) : [])),

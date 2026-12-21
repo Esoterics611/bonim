@@ -41,9 +41,9 @@ What we do assume, because it is true of people in general: some have hours a da
 | Step | What happens | Where |
 |---|---|---|
 | Learn | Read the page with a partner, then meet live on the same page | Learn, Hall |
-| Build | One card, one branch, one small change that works | Build |
-| Show | Open a pull request. A partner reads it and asks | Build |
-| Explain | Answer about your own lines, live or in 90 seconds of sound | Build |
+| Build | One card: one small change that works, or one piece of writing that holds (an insight, a source sheet, an explanation of a passage) | Build |
+| Show | Open a pull request, or hand in the piece written here. A partner reads it and asks | Build |
+| Explain | Answer about your own lines or passages, live or in 90 seconds of sound | Build |
 
 Then it is live, and the crew's goal moves.
 
@@ -59,11 +59,16 @@ Then it is live, and the crew's goal moves.
 
 Guides see the same five places with more in them, plus the **Guide desk**: people, calendar, what needs an answer, who has gone quiet. There is no separate admin site.
 
+## The model (owner, 2026-12-21)
+
+A research and teaching network: a seminar on a text (the page), study in pairs, original work every week, a partner's review, a defence without help, publication (the record) and a library that grows (kept questions and kept work). Starting with Torah and Chassidus, then every field. The words stay ours: never a school or a university. See `VISION_CHECK.md`.
+
 ## First courses
 
-1. **Build with AI**, 4 weeks
-2. **Playwright automation**, 6 weeks
-3. **Blockchain basics**, 4 weeks, test networks only
-4. Later, from the owner's books: investment banking, derivatives law, history and philosophy, managing a team
+1. **Torah and Chassidus**, starting with **חכמת הצירוף** (half text, half code). Work is written here or in code.
+2. **Build with AI**, 4 weeks
+3. **Playwright automation**, 6 weeks
+4. **Blockchain basics**, 4 weeks, test networks only
+5. Later, from the owner's books: investment banking, derivatives law, history and philosophy, managing a team
 
-**Cohort 1 takes course 1, then course 2.** Blockchain opens when its lessons are written. Later, members can propose and lead courses of their own. Keep the model ready for that, and do not build it yet.
+Which course cohort 1 takes is the owner's. Blockchain opens when its lessons are written. Later, members can propose and lead courses of their own. Keep the model ready for that, and do not build it yet.

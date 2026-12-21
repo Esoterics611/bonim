@@ -41,6 +41,13 @@
 	</PlaceHeader>
 	{#if data.record}
 		<RecordBody record={data.record} />
+		<section class="work-link" aria-labelledby="work-title">
+			<div>
+				<h2 id="work-title">{t('work.title')}</h2>
+				<p class="hint">{t('me.workHint')}</p>
+			</div>
+			<Button tone="main" href="/me/work">{t('me.workOpen')}</Button>
+		</section>
 		{#if total}
 			<section class="mix" aria-labelledby="mix-title">
 				<h2 id="mix-title">{t('me.pointsFrom')}</h2>
@@ -245,6 +252,28 @@
 {/if}
 
 <style>
+	.work-link {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		margin: 8px 20px 0;
+		padding: 16px;
+		border: var(--line) solid var(--ink);
+		border-radius: var(--r-card);
+	}
+	.work-link h2 {
+		margin: 0;
+	}
+	.work-link .hint {
+		margin: 4px 0 0;
+	}
+	@media (min-width: 760px) {
+		.work-link {
+			margin-inline: 30px;
+		}
+	}
 	.mix,
 	.share {
 		padding: 20px 20px 4px;

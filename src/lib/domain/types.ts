@@ -474,6 +474,10 @@ export interface Card {
   /** Deadline after Pause periods are added. Computed, never typed. */
   effectiveDueAt?: string;
   pr?: PullRequest;
+  /** Written work, here instead of a pull request (phase 12): Markdown, handed in when done. */
+  piece?: { md: string; at: string; handedIn?: string };
+  /** The piece as HTML, drawn by the server for the board. Computed, never stored. */
+  pieceHtml?: string;
   aiUse?: 'none' | 'helped' | 'wrote_most';
   explanation?: Explanation;
   /** The reader's short form, and whether the card's owner found it useful. */

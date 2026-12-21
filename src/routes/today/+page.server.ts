@@ -13,6 +13,7 @@ import { act, isFailed } from '#lib/server/actions.ts';
 import { newId } from '#lib/server/commands.ts';
 import { pushKey } from '#lib/server/push.ts';
 import { attendancePath, wallTime } from '#lib/domain/live.ts';
+import { workPath } from '#lib/domain/work.ts';
 
 const DAY = 86_400_000;
 
@@ -44,8 +45,10 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const titles = new Map<string, string>();
 	const open: LessonLike[] = [];
 	const thisWeek: LessonLike[] = [];
+	let weeks = 0;
 	for (const id of cohort.courseIds) {
 		const course = (await db.doc(`courses/${id}`).get()).data() as Course | undefined;
+		weeks = Math.max(weeks, course?.weeks ?? 0);
 		for (const l of course?.lessons ?? []) {
 			if (!l.id) continue;
 			const key = lessonKey(id, l.id);
@@ -60,6 +63,11 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const partners = pair?.memberIds.filter((u) => u !== uid) ?? [];
 	const live = sessions.filter((s) => s.state === 'live' || Date.parse(s.startsAt) + s.minutes * 60_000 > Date.parse(now));
 	const { step, then } = nextStep({ me: uid, now, away, sessions: live, cards: crewCards, partners, lessons: open });
+	// The course's last phase (phase 12): in its last week, or once it ended, the one step is my חיבור,
+	// unless something more pressing waits (a session, a card sent back, a reader).
+	const lastPhase = cohort.status === 'finished' || (weeks > 0 && week >= weeks);
+	const shippedMine = crewCards.filter((x) => x.ownerId === uid && x.stage === 'shipped').length;
+	const publish = lastPhase && shippedMine > 0 && ['rest', 'page', 'take', 'build'].includes(step.kind) && !(await db.doc(workPath(c, uid)).get()).get('on');
 
 	// Names for the sentence: a partner, a reader.
 	const names = new Map<string, string>();
@@ -123,7 +131,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		seat: { cohortId: c, cohortName: cohort.name, many: seats.length > 1, guide: seat.guide },
 		seats: seats.map((s) => ({ id: s.cohort.id, name: s.cohort.name })),
 		greeting: { name: locals.user.name, part: hour < 5 ? 'night' : hour < 12 ? 'morning' : hour < 17 ? 'noon' : hour < 21 ? 'evening' : 'night', week, today: localDate(now, cohort.timeZone), timeZone: cohort.timeZone },
-		step: await view(step),
+		step: publish ? { kind: 'publish' as const, href: `/me/work?c=${c}`, n: shippedMine } : await view(step),
 		then: then ? await view(then) : null,
 		week: steps.map((s) => ({ ...s, reader: s.reader ? (names.get(s.reader) ?? '') : '' })),
 		light: cameBackLately(pauses, now),

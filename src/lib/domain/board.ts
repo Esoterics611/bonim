@@ -15,7 +15,7 @@ import { zonedToUtc } from './live.ts';
 import { isGuide, lessonKey, lessonOpensOn } from './page.ts';
 import { isCalendarDate } from './commands.ts';
 
-export const BOARD_LIMITS = { title: 120, why: 600, goal: 160, line: 300, target: 50, sprintDays: 42, review: 400, question: 300, questions: 3, note: 300, audioBytes: 3_000_000 };
+export const BOARD_LIMITS = { title: 120, why: 600, goal: 160, line: 300, target: 50, sprintDays: 42, review: 400, question: 300, questions: 3, note: 300, audioBytes: 3_000_000, piece: 20_000 };
 /** The actor GitHub's events run as. */
 export const SYSTEM = 'system';
 
@@ -65,6 +65,8 @@ export type BoardCommand =
 	| { type: 'editCard'; cohortId: string; key: string; title: string; why: string; lessonId?: string; dueOn?: string; reviewerId?: string }
 	| { type: 'moveCard'; cohortId: string; key: string; to: Stage }
 	| { type: 'linkPullRequest'; cohortId: string; key: string; url: string }
+	/** Written work, here instead of GitHub (phase 12). Handing it in moves the card to Show. */
+	| { type: 'writePiece'; cohortId: string; key: string; md: string; handIn: boolean }
 	| { type: 'planSprint'; cohortId: string; crewId: string; goal: string; endsOn: string; target: number }
 	| { type: 'writeSprintLine'; cohortId: string; crewId: string; n: number; helped: string; change: string }
 	| { type: 'closeSprint'; cohortId: string; crewId: string; n: number; returned: string[] }
@@ -90,7 +92,7 @@ export type GithubCommand =
 	| { type: 'githubChecks'; cohortId: string; crewId: string; key: string; number: number; checks: PullRequest['checks'] }
 	| { type: 'githubIssue'; cohortId: string; crewId: string; title: string; number: number; url: string };
 
-export const BOARD_TYPES = new Set<string>(['addCard', 'addLessonCards', 'editCard', 'moveCard', 'linkPullRequest', 'planSprint', 'writeSprintLine', 'closeSprint', 'setCrewRepo', 'writeReview', 'markReview', 'setQuestions', 'askMore', 'notYet', 'scoreCard', 'setLevel']);
+export const BOARD_TYPES = new Set<string>(['addCard', 'addLessonCards', 'editCard', 'moveCard', 'linkPullRequest', 'writePiece', 'planSprint', 'writeSprintLine', 'closeSprint', 'setCrewRepo', 'writeReview', 'markReview', 'setQuestions', 'askMore', 'notYet', 'scoreCard', 'setLevel']);
 /** Commands only the server sends. */
 export const SERVER_TYPES = new Set<string>(['recordAnswer']);
 export const GITHUB_TYPES = new Set<string>(['githubBranch', 'githubPullRequest', 'githubApproved', 'githubChecks', 'githubIssue']);
@@ -362,6 +364,19 @@ export function applyBoard(state: Docs, actor: Actor, cmd: BoardCommand, now: st
 			return { docs: write(next), events: [ev('pr_linked', { cardKey: card.key, crewId: crew.id, n: pull.number })] };
 		}
 
+		case 'writePiece': {
+			if (!owner) throw new Refused('refused.notYourCard');
+			if (card.stage === 'shipped') throw new Refused('refused.shippedIsDone');
+			// Once the reader approved, the words they read stay as they were.
+			if (card.stage === 'explain') throw new Refused('refused.pieceLocked');
+			const md = cmd.md.trim();
+			if (cmd.handIn && !md) throw new Refused('refused.pieceEmpty');
+			const handedIn = cmd.handIn ? now : card.piece?.handedIn;
+			const next: Card = { ...card, piece: { md, at: now, ...(handedIn ? { handedIn } : {}) } };
+			if (cmd.handIn && rank(card.stage) < rank('show')) return moved(next, 'show');
+			return { docs: write(next), events: [] };
+		}
+
 		case 'moveCard': {
 			const to = cmd.to;
 			if (to === card.stage) return nothing;
@@ -387,7 +402,7 @@ export function applyBoard(state: Docs, actor: Actor, cmd: BoardCommand, now: st
 				}
 				case 'show': {
 					if (!owner && !guide) throw new Refused('refused.notYourCard');
-					if (card.pr?.state !== 'open') throw new Refused('refused.showNeedsPull');
+					if (card.pr?.state !== 'open' && !card.piece?.handedIn) throw new Refused('refused.showNeedsPull');
 					return moved(card, 'show');
 				}
 				case 'explain': {
@@ -565,6 +580,8 @@ export function parseBoard(c: Record<string, unknown>, bad: () => never): BoardC
 			return { type: 'moveCard', cohortId, key: key(c.key), to: STAGES.includes(c.to as Stage) ? (c.to as Stage) : bad() };
 		case 'linkPullRequest':
 			return { type: 'linkPullRequest', cohortId, key: key(c.key), url: str(c.url, 300) };
+		case 'writePiece':
+			return { type: 'writePiece', cohortId, key: key(c.key), md: str(c.md ?? '', BOARD_LIMITS.piece), handIn: c.handIn === true };
 		case 'planSprint':
 			return { type: 'planSprint', cohortId, crewId: id(c.crewId), goal: str(c.goal, 400), endsOn: str(c.endsOn, 10), target: Number.isInteger(c.target) ? (c.target as number) : bad() };
 		case 'writeSprintLine':

@@ -251,6 +251,20 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 2026-12-21 | Deleting a person's data is done by hand from the runbook | A delete across every collection is easy to get wrong; with 12 people, by hand is safer for now |
 | 2026-12-21 | The data copy leaves out push device addresses | An address is a key to send to that phone |
 
+## Chosen in phase 12 (2026-12-21)
+
+| Date | Choice | Why |
+|---|---|---|
+| 2026-12-21 | A card ships as code (a pull request) or as a piece written in the app; the loop after "show" is the same | Owner: "a research teaching university, starting with Chassidus and Torah"; that work is writing, and it could not ship before (`VISION_CHECK.md`) |
+| 2026-12-21 | The member's knowledge product is called **חיבור** | The old word for a written work of Torah, and plain Hebrew for any composition; not a school word |
+| 2026-12-21 | One חיבור per member per cohort, at `works/{cohort}_{uid}`, public at `/w/<random link>` | A fixed place to save; a link nobody can guess; off is 404 |
+| 2026-12-21 | Chapters are only the member's own shipped cards | Every chapter was read by someone else and defended without help, as the book's last line says |
+| 2026-12-21 | For written work two marks read differently: "מחזיק" (holds) and "מבוסס על מקורות" (grounded in sources) | The same four marks and points, in words that fit writing |
+| 2026-12-21 | A draft is seen only by its writer; once handed in, the crew, reader and guide read it; once approved, it is locked | The reader's approval is of the words they read |
+| 2026-12-21 | The library is the member's choice when publishing (on by default) | It is their work; publishing it already makes it public |
+| 2026-12-21 | The book is A5 from the browser's print, the same page as the web | One page for both, no PDF tooling |
+| 2026-12-21 | The server logs unhandled errors instead of exiting | One visitor's failed read must not stop staging for everyone |
+
 ## Assumed by the kit, until the owner says otherwise
 
 | # | Assumption | Change it by |

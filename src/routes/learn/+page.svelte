@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Button from '#lib/ui/Button.svelte';
 	import PlaceTitle from '#lib/app/PlaceTitle.svelte';
 	import { locale, t } from '#lib/app/i18n.ts';
 	import Chip from '#lib/ui/Chip.svelte';
@@ -50,6 +51,23 @@
 					{/each}
 				</ol>
 			{/each}
+			<!-- The course ends in each member's own חיבור (phase 12). -->
+			<div class="finale">
+				<span class="n" aria-hidden="true">✦</span>
+				<div class="words">
+					<b>{t('learn.finale')}</b>
+					<span class="ship">{t('learn.finaleSub')}</span>
+				</div>
+				{#if g.member}<Button href="/me/work?c={g.cohort.id}">{t('me.workOpen')}</Button>{/if}
+			</div>
+			{#if g.library.length}
+				<h3>{t('learn.library')}</h3>
+				<ul class="library">
+					{#each g.library as w (w.link)}
+						<li><a href="/w/{w.link}"><b dir="auto">{w.title}</b><span>{w.author} · {t('learn.chapters', { n: w.chapters })}</span></a></li>
+					{/each}
+				</ul>
+			{/if}
 		</section>
 	{/each}
 {/if}
@@ -144,5 +162,44 @@
 		.course {
 			padding-inline: 30px;
 		}
+	}
+	.finale {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin-block-start: 14px;
+		padding: 14px;
+		background: var(--guide);
+		color: var(--on-guide);
+		border-radius: var(--r-card);
+	}
+	.finale .words {
+		flex: 1;
+		display: grid;
+	}
+	.finale .ship {
+		color: inherit;
+		opacity: 0.85;
+	}
+	.library {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.library a {
+		display: grid;
+		padding: 10px 0;
+		border-block-end: 1px solid var(--rule);
+		color: inherit;
+		text-decoration: none;
+		min-block-size: var(--tap);
+	}
+	.library b {
+		font-family: var(--font-page);
+		font-size: 19px;
+	}
+	.library span {
+		color: var(--muted);
+		font-size: 15px;
 	}
 </style>

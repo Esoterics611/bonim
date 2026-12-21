@@ -232,11 +232,29 @@ function demoBoard(cohort: Cohort): Record<string, object> {
 		card(5, 'גלגל שמסובב את האותיות', 'building', 5, { ownerId: uidOf('Alex'), branch: 'BON-5-wheel' }),
 		card(6, 'הסבר קצר בדף על החוק של 22', 'building', 26, { ownerId: uidOf('Noam'), notYet: { why: 'ההסבר נכון, אבל חסרה דוגמה עם אות סופית. הוסיפו אחת ונסו שוב.', by: uidOf('Ronnie'), at: ago(26) } }),
 		card(7, 'הדפסה של הטבלה בדף אחד', 'next', 30),
-		card(8, 'לשאול שני אנשים מה חסר בדף', 'next', 30)
+		card(8, 'לשאול שני אנשים מה חסר בדף', 'next', 30),
+		// Written work, no GitHub (phase 12): a shipped insight, and one handed in for its reader.
+		card(11, 'למה 231 ולא 462', 'shipped', 40, {
+			ownerId: uidOf('Noam'),
+			reviewerId: uidOf('Alex'),
+			lessonId: 'chochmat-hatzeruf/the-231-gates',
+			piece: {
+				md: 'הספר אומר: "רל״א שערים". אבל אם כל אות נפגשת עם כל אחת מ־21 האחרות, יוצא 22 כפול 21, כלומר 462.\n\n> "ואין בטובה למעלה מענג, ואין ברעה למטה מנגע."\n\nהקושיה נפתרת כשרואים ש**שער** אינו כיוון. אל ול״א הם אותו שער: אותן שתי אותיות, נקראות פעם מכאן ופעם משם. ענג ונגע הם אותו שער, ובו הדבר והפכו.\n\nמכאן חידוש קטן: הספר לא סופר מה כתוב, אלא מה אפשר לקרוא. כל שער מחזיק את שני הכיוונים, ולכן 462 חלקי 2 הם 231.',
+				at: ago(60),
+				handedIn: ago(60)
+			},
+			review: { by: uidOf('Alex'), works: 'הקושיה ברורה והתירוץ עומד', question: 'האם יש שער שבו שני הכיוונים שווים?', suggestion: 'להביא את הדוגמה של ענג ונגע כבר בפתיחה', at: ago(55) },
+			score: score(4, 4, 3, 3, 'חידוש אמיתי. בפעם הבאה: מקור נוסף מחוץ לספר.')
+		}),
+		card(12, 'שער אחד, שני כיוונים: ענג ונגע', 'show', 6, {
+			ownerId: uidOf('Eden'),
+			reviewerId: uidOf('Noam'),
+			piece: { md: 'ענג ונגע הם אותן שלוש אותיות. בשער אחד יש גם הטוב שבשיאו וגם הרע שבשפלו.\n\nמה שמכריע הוא הכיוון: מאיפה מתחילים לקרוא.', at: ago(6), handedIn: ago(6) }
+		})
 	];
 	const goal = 'עשרה אנשים משתמשים בדף השערים';
 	const sprint: Sprint = { crewId: 'aleph', n: 1, goal, endsOn: day(9), target: 6, startedAt: ago(24 * 5), by: uidOf('Noam'), lines: {} };
-	cohort.nextCardNumber = 11;
+	cohort.nextCardNumber = 13;
 	cohort.crews = cohort.crews.map((c) =>
 		c.id === 'aleph'
 			? { ...c, repo: 'bonim-demo/aleph', sprint: { n: 1, goal, endsOn: sprint.endsOn, target: 6, startedAt: sprint.startedAt }, building: { [uidOf('Alex')]: 'BON-5', [uidOf('Noam')]: 'BON-6' } }
@@ -246,12 +264,13 @@ function demoBoard(cohort: Cohort): Record<string, object> {
 	for (const c of cards) docs[`cohorts/${DEMO_COHORT}/cards/${c.key}`] = c;
 	// Their points, as scoring paid them: 10 for explaining and 20 for shipping, each.
 	const users: Record<string, object> = {};
-	for (const [key, who] of [['BON-1', 'Noam'], ['BON-2', 'Alex']] as const) {
+	for (const [key, who] of [['BON-1', 'Noam'], ['BON-2', 'Alex'], ['BON-11', 'Noam']] as const) {
 		for (const [kind, points] of [['explaining', 10], ['shipping', 20]] as const) {
 			const id = `${kind}_card_${key}`;
 			docs[`cohorts/${DEMO_COHORT}/points/${id}`] = { id, userId: uidOf(who), kind, points, cause: { type: 'card', id: key }, at: ago(48), about: key };
 		}
-		users[uidOf(who)] = { total: 30, lines: 2, shipped: 1, useful: 0, helpingWeeks: {} };
+		const was = users[uidOf(who)] as { total: number; lines: number; shipped: number } | undefined;
+		users[uidOf(who)] = { total: (was?.total ?? 0) + 30, lines: (was?.lines ?? 0) + 2, shipped: (was?.shipped ?? 0) + 1, useful: 0, helpingWeeks: {} };
 	}
 	docs[`cohorts/${DEMO_COHORT}/tally/all`] = { users };
 	const ev = (id: string, actorId: string, type: string, refs: object, h: number) => (docs[`cohorts/${DEMO_COHORT}/events/${id}`] = { id, actorId, type, refs: { crewId: 'aleph', ...refs }, at: ago(h) });
