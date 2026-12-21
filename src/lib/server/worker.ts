@@ -16,7 +16,7 @@ import { promisify } from 'node:util';
 import { randomBytes } from 'node:crypto';
 import type { Firestore } from 'firebase-admin/firestore';
 import type { Storage } from 'firebase-admin/storage';
-import { claimRecording, partName, planPieces, recordingFailed, recordingFolder, recordingMade } from '#lib/domain/recording.ts';
+import { claimRecording, partName, planPieces, recordingFailed, recordingFolder, recordingMade, renewClaim } from '#lib/domain/recording.ts';
 import type { LiveSession, Piece, Recording } from '#lib/domain/types.ts';
 
 type Bucket = ReturnType<Storage['bucket']>;
@@ -49,18 +49,32 @@ export async function work(o: WorkerOptions): Promise<{ made: number; failed: nu
 		}
 		const cohortId = path.split('/')[1];
 		const liveId = doc.id;
+		const folder = recordingFolder(cohortId, liveId);
+		const { version } = claimed;
 		const dir = await mkdtemp(join(tmpdir(), 'bonim-rec-'));
+		// The guide cut, attached or deleted meanwhile: what this run made is nobody's. Its files go,
+		// unless another run made this same version and it is the one in use.
+		const changed = async () => {
+			const current = ((await o.db.doc(path).get()).data() as LiveSession | undefined)?.recording;
+			if (current?.version !== version) await o.bucket.deleteFiles({ prefix: `${folder}/v${version}/` }).catch(() => undefined);
+			log(`${path}: changed while it was being made; left for the next run`);
+		};
 		try {
-			const result = await make(o.bucket, recordingFolder(cohortId, liveId), claimed, dir, () => change(o.db, path, (rec) => claimRecording(rec, id, now(), CLAIM_SECONDS)), log);
+			const renew = () => change(o.db, path, (rec) => renewClaim(rec, id, version, now(), CLAIM_SECONDS));
+			const result = await make(o.bucket, folder, claimed, dir, renew, log);
 			const done = await change(o.db, path, (rec) => recordingMade(rec, id, result));
 			if (done) {
 				made++;
 				log(`${path}: ready, ${Math.round(done.seconds)} s in ${done.pieces.length} pieces`);
-			} else log(`${path}: changed while it was being made; left for the next run`);
+			} else await changed();
 		} catch (e) {
+			if (e instanceof Changed) {
+				await changed();
+				continue;
+			}
 			failed++;
 			const message = e instanceof Error ? e.message.split('\n').filter(Boolean).slice(-2).join(' ') : String(e);
-			await change(o.db, path, (rec) => recordingFailed(rec, id, message));
+			await change(o.db, path, (rec) => recordingFailed(rec, id, version, message));
 			log(`${path}: failed: ${message}`);
 		} finally {
 			await rm(dir, { recursive: true, force: true });
@@ -79,7 +93,10 @@ async function change(db: Firestore, path: string, f: (rec: Recording) => Record
 	});
 }
 
-async function make(bucket: Bucket, folder: string, rec: Recording, dir: string, renew: () => Promise<unknown>, log: (l: string) => void) {
+/** The recording is no longer the one this run claimed. */
+class Changed extends Error {}
+
+async function make(bucket: Bucket, folder: string, rec: Recording, dir: string, renew: () => Promise<Recording | null>, log: (l: string) => void) {
 	const version = rec.version;
 	const lengths: Record<string, number> = {};
 	const sources: Record<string, { file: string; video: boolean; audio: boolean }> = {};
@@ -142,7 +159,7 @@ async function make(bucket: Bucket, folder: string, rec: Recording, dir: string,
 		await ffmpeg([...input, '-vn', '-ac', '1', '-ar', '48000', '-af', `apad,atrim=0:${p.seconds}`, '-c:a', 'pcm_s16le', wav]);
 		sounds.push(wav);
 		pieces.push({ ...p, ...(video ? { video } : {}) });
-		await renew();
+		if (!(await renew())) throw new Changed();
 	}
 
 	const list = join(dir, 'sounds.txt');

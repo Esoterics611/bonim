@@ -100,8 +100,14 @@ export class LiveRoom {
 		else localStorage.removeItem(`bonim.recording.${this.live.id}`);
 	}
 
+	/** Another guide's browser records this session: one recorder per session. */
+	get recordedByOther() {
+		const by = this.live?.recording?.by;
+		return !!by && by !== this.me;
+	}
+
 	async startRecording() {
-		if (!this.recorder || !this.#room) return;
+		if (!this.recorder || !this.#room || this.recordedByOther) return;
 		this.#wantRecording = true;
 		await this.recorder.start(this.#room);
 	}
@@ -224,7 +230,7 @@ export class LiveRoom {
 		if (this.soundOnly) this.setSoundOnly(true);
 		refresh();
 		// Back after a reload, a crash or a lost connection: the recording goes on in a new segment.
-		if (this.recorder && this.live?.state === 'live' && (this.#wantRecording || this.live.recording?.on)) await this.startRecording();
+		if (this.recorder && this.live?.state === 'live' && (this.#wantRecording || this.live.recording?.on) && !this.recordedByOther) await this.startRecording();
 	}
 
 	async #enable(on: () => Promise<unknown>): Promise<boolean> {

@@ -122,7 +122,9 @@
 				{#if live.state === 'planned'}
 					<Button tone="now" onclick={goLive}>{t('live.goLive')}</Button>
 				{:else}
-					{#if !rec?.supported}
+					{#if room.recordedByOther}
+						<!-- Another guide records it: the badge says so. -->
+					{:else if !rec?.supported}
 						<Button disabled>{t('live.recordNeeds')}</Button>
 					{:else if rec.on}
 						<Button tone="outline" onclick={() => room.stopRecording()}>{t('live.stopRecording')}</Button>

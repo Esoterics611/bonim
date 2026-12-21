@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { deleteApp, initializeApp, type App } from 'firebase-admin/app';
-import { getFirestore, type Firestore } from 'firebase-admin/firestore';
+import { FieldValue, getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { partName, recordingFolder } from '#lib/domain/recording.ts';
@@ -125,6 +125,21 @@ describe('the worker', () => {
 			['s1', 4.2, 0]
 		]);
 		expect(rec.sound).toBe('v2/sound.m4a');
+	});
+
+	it('a recording deleted while it is being made stays deleted, and what was made goes', async () => {
+		const l1 = await read('l1');
+		await db.doc('cohorts/c1/live/l1').set({ ...l1, recording: { ...l1.recording!, state: 'processing', version: 3, cuts: [], pieces: [], seconds: 0 } });
+		// The guide deletes it once the worker has measured the first segment.
+		let deleting: Promise<unknown> | undefined;
+		const log = (line: string) => {
+			if (!deleting && line.includes('s0:')) deleting = db.doc('cohorts/c1/live/l1').update({ recording: FieldValue.delete(), recordingVersion: 3 });
+		};
+		expect(await work({ db, bucket, log })).toEqual({ made: 0, failed: 0 });
+		await deleting;
+		expect((await read('l1')).recording).toBeUndefined();
+		const [left] = await bucket.getFiles({ prefix: `${recordingFolder('c1', 'l1')}/v3/` });
+		expect(left).toEqual([]);
 	});
 
 	it('shows a failure to the guide when parts are missing or are not a recording', async () => {

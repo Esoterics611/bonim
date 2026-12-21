@@ -87,6 +87,7 @@ export const he: Record<Key, string> = {
 	'refused.badTimeZone': 'אזור הזמן הזה לא מוכר. צריך שם כמו Asia/Jerusalem.',
 	'refused.badCardPrefix': 'צריך 2 עד 5 אותיות גדולות באנגלית, כמו BON.',
 	'refused.notGuide': 'רק מי שמנחה את המחזור הזה יכול לעשות את זה.',
+	'refused.notRecorder': 'מנחה אחר מקליט את המפגש הזה.',
 	'refused.noCohort': 'המחזור הזה כבר לא קיים.',
 	'refused.badDays': 'צריך לבחור בין 1 ל-{max} ימים.',
 	'refused.badEmail': 'זו לא נראית כתובת מייל.',

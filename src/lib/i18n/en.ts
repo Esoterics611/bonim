@@ -87,6 +87,7 @@ export const en = {
 	'refused.badTimeZone': 'That time zone is not known. Use a name like Asia/Jerusalem.',
 	'refused.badCardPrefix': 'Use 2 to 5 capital letters, like BON.',
 	'refused.notGuide': 'Only a guide of this cohort can do this.',
+	'refused.notRecorder': 'Another guide is recording this session.',
 	'refused.noCohort': 'That cohort is not there any more.',
 	'refused.badDays': 'Choose 1 to {max} days.',
 	'refused.badEmail': 'That does not look like an email address.',

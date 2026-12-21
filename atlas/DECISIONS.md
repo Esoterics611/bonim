@@ -130,6 +130,9 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 2026-12-21 | A cut is typed in replay time at the desk and turned into session time on the server | The guide reads times off the player |
 | 2026-12-21 | The place in a replay is remembered on the device, not in the database | No write for every few seconds of listening; the next device starts from a paragraph anyway |
 | 2026-12-21 | Which paragraph is playing is found on the replay's clock, so a paragraph made "now" in a gap or after the last part plays from where the sound resumes | Taps never land on the paragraph before |
+| 2026-12-21 | One guide's browser records a session (`recording.by`); another guide in the room is refused, and their page does not offer Record | Two recorders would pick the same segment names and write over each other's parts |
+| 2026-12-21 | A member under 18 is never in the recording mix until phase 9b asks the parent too | `IN_YOUR_CORNER.md`: every switch starts off, and nothing without both yeses. The member's own yes is kept for then |
+| 2026-12-21 | "Heard to the end" is taken from the member's browser, checked only for who, which session and the 7 days | Proving that sound was played would need writes outside commands for every listen; a cohort of about 12 does not need it |
 | 2026-12-21 | `BODY_SIZE_LIMIT` is 17M wherever the built server runs (Render, the browser tests; `npm run dev` has no limit) | adapter-node refuses bodies over 512 KB by default: a 10-second part, and a question picture, are larger |
 
 ## Assumed by the kit, until the owner says otherwise

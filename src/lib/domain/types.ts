@@ -281,6 +281,8 @@ export interface LiveSession {
   /** Who was given the floor, in seconds from the start: questions asked aloud, for the jump list. */
   floors?: { userId: string; at: number }[];
   recording?: Recording;
+  /** The last recording's version, kept after it is deleted: versions never repeat. */
+  recordingVersion?: number;
 }
 
 /**
@@ -291,6 +293,8 @@ export interface LiveSession {
 export interface Recording {
   state: 'recording' | 'processing' | 'ready' | 'failed';
   source: 'browser' | 'attached';
+  /** The guide whose browser records it. Only theirs adds segments and parts. */
+  by?: string;
   /** The recorder is running now. Everyone in the room sees "Live, recording" while it is. */
   on: boolean;
   /** One per continuous stretch: a recorder cannot swap its picture, so each share starts one. */

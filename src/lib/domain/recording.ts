@@ -4,7 +4,7 @@
 // Pure: `now` is passed in.
 
 import { Refused } from './types.ts';
-import type { Attendance, LiveSession, Member, Piece, Question, Recording, Segment } from './types.ts';
+import type { Attendance, LiveSession, Member, Piece, Question, Recording, Segment, User } from './types.ts';
 import type { Actor, Docs, Result } from './commands.ts';
 import { ID } from './doors.ts';
 import { attendancePath, livePath } from './live.ts';
@@ -51,14 +51,20 @@ const r3 = (x: number) => Math.round(x * 1000) / 1000;
 // ── The mix ─────────────────────────────────────────────────────────
 
 /** Whose voice goes into the recording: the guide, and members who said yes. Nobody else. */
+/**
+ * Whether a person's voice may go in the mix. Under 18 it needs the parent's yes as well as the
+ * member's (IN_YOUR_CORNER.md); until phase 9b asks the parent, it is never recorded.
+ */
+export const voiceRecordable = (u: Pick<User, 'voiceMayBeRecorded' | 'ageBand'>) => u.voiceMayBeRecorded === true && u.ageBand === 'adult';
+
 export const inMix = (uid: string, guideId: string, voices: Record<string, boolean>) => uid === guideId || voices[uid] === true;
 
 /** Whether the server takes a part: a browser segment still open, or an attached file after the session. */
-export function mayUploadPart(live: LiveSession, segmentId: string): boolean {
+export function mayUploadPart(live: LiveSession, segmentId: string, uid: string): boolean {
 	if (ATTACHED_SEGMENT.test(segmentId)) return live.state === 'ended';
 	if (!BROWSER_SEGMENT.test(segmentId)) return false;
 	const rec = live.recording;
-	return !!rec && rec.source === 'browser' && rec.segments.some((s) => s.id === segmentId && s.parts === undefined);
+	return !!rec && rec.source === 'browser' && rec.by === uid && rec.segments.some((s) => s.id === segmentId && s.parts === undefined);
 }
 
 /** The recorder is off and every segment is in: over to the worker. */
@@ -175,6 +181,12 @@ function stillMine(rec: Recording, by: string) {
 	return rec.state === 'processing' && rec.claim?.by === by;
 }
 
+/** A worker keeps its claim while it works: only its own, on the version it is making. */
+export function renewClaim(rec: Recording, by: string, version: number, now: string, seconds: number): Recording | null {
+	if (!stillMine(rec, by) || rec.version !== version) return null;
+	return { ...rec, claim: { by, until: new Date(Date.parse(now) + seconds * 1000).toISOString() } };
+}
+
 /** What the worker made. Nothing, if the guide cut, attached or deleted meanwhile. */
 export function recordingMade(rec: Recording, by: string, made: { version: number; lengths: Record<string, number>; pieces: Piece[]; sound: string }): Recording | null {
 	if (!stillMine(rec, by) || rec.version !== made.version) return null;
@@ -189,8 +201,8 @@ export function recordingMade(rec: Recording, by: string, made: { version: numbe
 	};
 }
 
-export function recordingFailed(rec: Recording, by: string, message: string): Recording | null {
-	if (!stillMine(rec, by)) return null;
+export function recordingFailed(rec: Recording, by: string, version: number, message: string): Recording | null {
+	if (!stillMine(rec, by) || rec.version !== version) return null;
 	const { claim: _c, ...rest } = rec;
 	return { ...rest, state: 'failed', error: message.slice(0, 500) };
 }
@@ -224,19 +236,25 @@ export function applyRecording(state: Docs, actor: Actor, cmd: RecordingCommand,
 		if (!rec) throw new Refused('refused.noRecording');
 		return rec;
 	};
+	// One guide's browser records a session: two recorders would write over each other's parts.
+	const recorder = () => {
+		if (rec?.by && rec.by !== actor.uid) throw new Refused('refused.notRecorder');
+	};
 
 	switch (cmd.type) {
 		case 'startSegment': {
 			if (live.state !== 'live' || !live.startedAt) throw new Refused('refused.liveNotStarted');
 			if (rec?.source === 'attached') throw new Refused('refused.attached');
+			recorder();
 			if (rec?.segments.some((s) => s.id === cmd.segmentId)) return nothing;
 			const start = Math.max(0, Math.round((Date.parse(now) - Date.parse(live.startedAt) - cmd.agoMs) / 100) / 10);
-			const before = rec ?? { state: 'recording' as const, source: 'browser' as const, on: true, segments: [], cuts: [], version: 1, pieces: [], seconds: 0 };
+			const before = rec ?? { state: 'recording' as const, source: 'browser' as const, by: actor.uid, on: true, segments: [], cuts: [], version: (live.recordingVersion ?? 0) + 1, pieces: [], seconds: 0 };
 			return write({ ...before, state: 'recording', on: true, segments: [...before.segments, { id: cmd.segmentId, start, picture: cmd.picture, type: cmd.mime }] });
 		}
 		case 'finishSegment': {
 			const r = has();
 			if (live.state === 'planned') throw new Refused('refused.liveNotStarted');
+			recorder();
 			if (!r.segments.some((s) => s.id === cmd.segmentId)) throw new Refused('refused.noSegment');
 			const segments = r.segments.map((s) => (s.id === cmd.segmentId && s.parts === undefined ? { ...s, parts: cmd.parts } : s));
 			return write(settle({ ...r, segments, on: cmd.last ? false : r.on }, live.state === 'ended'));
@@ -249,7 +267,7 @@ export function applyRecording(state: Docs, actor: Actor, cmd: RecordingCommand,
 				on: false,
 				segments: [{ id: cmd.segmentId, start: cmd.start, picture: cmd.mime.startsWith('audio/') ? 'none' : 'camera', type: cmd.mime, parts: cmd.parts }],
 				cuts: [],
-				version: (rec?.version ?? 0) + 1,
+				version: Math.max(rec?.version ?? 0, live.recordingVersion ?? 0) + 1,
 				pieces: [],
 				seconds: 0
 			});
@@ -290,10 +308,11 @@ export function applyRecording(state: Docs, actor: Actor, cmd: RecordingCommand,
 			// The original is hidden at once: nothing plays until the new files are made.
 			return write({ ...rest, state: 'processing', version: r.version + 1, cuts, pieces: [], seconds: 0 });
 		}
-		case 'deleteRecording':
+		case 'deleteRecording': {
 			ended();
-			has();
-			return write(undefined);
+			const { recording: _r, ...rest } = live;
+			return { docs: { [path]: { ...rest, recordingVersion: has().version } }, events: [] };
+		}
 	}
 }
 

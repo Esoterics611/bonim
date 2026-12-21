@@ -27,7 +27,7 @@ export const POST: RequestHandler = async ({ request, url, locals }) => {
 		db.doc(livePath(cohortId, liveId)).get()
 	]);
 	if (!isGuide(me.data() as Member | undefined, locals.actor)) error(403, { message: 'Guides only.' });
-	if (!live.exists || !mayUploadPart(live.data() as LiveSession, segment)) error(409, { message: 'Not taking parts for that.' });
+	if (!live.exists || !mayUploadPart(live.data() as LiveSession, segment, locals.actor.uid)) error(409, { message: 'Not taking parts for that.' });
 
 	// The length must be said first, so nothing larger is ever read.
 	const size = Number(request.headers.get('content-length'));

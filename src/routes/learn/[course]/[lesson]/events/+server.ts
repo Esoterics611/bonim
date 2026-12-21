@@ -14,6 +14,7 @@ import type { ReplayView } from '#lib/app/lesson/types.ts';
 import { db } from '#lib/server/firebase.ts';
 import { pageNoteView, readLesson, seatFor, seatsOf } from '#lib/server/lessons.ts';
 import { pickReplay } from '#lib/server/recordings.ts';
+import { voiceRecordable } from '#lib/domain/recording.ts';
 
 export const GET: RequestHandler = async ({ params, url, locals, request }) => {
 	if (!locals.actor) error(401, { message: 'Sign in first.' });
@@ -93,7 +94,7 @@ export const GET: RequestHandler = async ({ params, url, locals, request }) => {
 							.collection('users')
 							.where('cohortIds', 'array-contains', cohortId)
 							.onSnapshot((s) => {
-								voices = Object.fromEntries(s.docs.map((d) => [d.id, (d.data() as User).voiceMayBeRecorded === true]));
+								voices = Object.fromEntries(s.docs.map((d) => [d.id, voiceRecordable(d.data() as User)]));
 								sendLive();
 							}, fail)
 					: () => {}

@@ -130,6 +130,8 @@
 - **Fixed on the way:** the lesson page hid the layout's `me`, so the voice box always started unticked and your own name was missing in the question form; the server refused uploads over 512 KB (`BODY_SIZE_LIMIT`), which would also have refused question pictures; a page kept for offline by script was not found offline; ending a session right after a segment began lost that segment.
 - **Tests:** domain (`recording.test.ts`, 35), server links and ranges (6), the worker against the emulators with real ffmpeg (5), and Playwright (`live.spec.ts`): the recorder with three people, a crash and a camera change, the mix measured; a member replaying five paragraphs, following, jump list, speed, picture, offline, caught up; the desk cutting, attaching, lining up and deleting. At 390 and 1440 px, English and Hebrew. In all: 221 unit, 40 emulator, 149 screens.
 
+- The `rules-auditor` looked at the new ways in (part uploads, file links, the file route, the voices in the event stream, the commands, the worker). The session restarted before it wrote its report; from its notes, five things, four fixed with tests: a worker still making a recording that the guide deleted (or deleted and attached again) could bring the deleted one back, and its files stayed in Storage (a worker now renews only its own claim on its own version, stops when overtaken and removes what it made; versions never repeat after a delete); a second guide in the room could record the same session and write over the parts (one guide's browser records a session; others are refused); a member under 18 could put their own voice in the mix without a parent's yes (never, until phase 9b asks the parent). The fifth: "heard to the end" is the member's browser's word (see `DECISIONS.md`). In all now: 225 unit, 41 emulator, 149 screens.
+
 ## Phase 5: what does not work yet
 
 - **Not run:** a real 30-minute session with two screen shares and a crash. The automatic test records about a minute, with a crash and a camera change. Screen share is not recorded by the automatic test (a fake screen cannot be chosen).
@@ -137,6 +139,9 @@
 - Only Chromium is tested. The recorder is offered only in Chrome and Edge on a computer.
 - Speakers instead of headphones: members' voices then reach the guide's microphone, whatever they chose. The guide is told; nothing can stop it.
 - Paused days are not counted out of the 7 days for caught up (pause is phase 9).
+- "Heard to the end" is what the member's browser says. Nothing on the server checks that the sound was played.
+- Only the guide who started recording a session can record it. If that guide's computer dies for good, the rest of the session is not recorded; attach a recording from another device at the desk.
+- The auditor's written report was lost to a restart. Run the `rules-auditor` once more on phase 5 at the start of the next session.
 - The worker on Cloud Run is not deployed (Blaze). Until then the owner runs `npm run worker` on the laptop, against staging.
 - A 30-minute session with the camera makes about 600 MB of parts on the way up (2.5 Mbit/s); on a slow connection the parts arrive after the session. Not measured.
 

@@ -12,6 +12,8 @@ import {
 	playTimes,
 	recordingFailed,
 	recordingMade,
+	renewClaim,
+	voiceRecordable,
 	toPlay,
 	toSession
 } from './recording.ts';
@@ -55,6 +57,7 @@ const live = (over: Partial<LiveSession> = {}): LiveSession => ({
 const rec = (over: Partial<Recording> = {}): Recording => ({
 	state: 'recording',
 	source: 'browser',
+	by: 'u-guide',
 	on: true,
 	segments: [],
 	cuts: [],
@@ -125,12 +128,28 @@ describe('the recorder in the guide’s browser', () => {
 
 	it('takes parts only for a segment it knows and has not finished', () => {
 		const l = live({ recording: rec({ segments: [seg('s0', 0, { parts: 3 }), seg('s1', 30)] }) });
-		expect(mayUploadPart(l, 's1')).toBe(true);
-		expect(mayUploadPart(l, 's0')).toBe(false);
-		expect(mayUploadPart(l, 's2')).toBe(false);
-		expect(mayUploadPart(live(), 's0')).toBe(false);
-		expect(mayUploadPart(live({ state: 'ended', endedAt: at(9) }), 'a1')).toBe(true);
-		expect(mayUploadPart(live(), 'a1')).toBe(false);
+		expect(mayUploadPart(l, 's1', 'u-guide')).toBe(true);
+		expect(mayUploadPart(l, 's0', 'u-guide')).toBe(false);
+		expect(mayUploadPart(l, 's2', 'u-guide')).toBe(false);
+		expect(mayUploadPart(live(), 's0', 'u-guide')).toBe(false);
+		expect(mayUploadPart(live({ state: 'ended', endedAt: at(9) }), 'a1', 'u-guide')).toBe(true);
+		expect(mayUploadPart(live(), 'a1', 'u-guide')).toBe(false);
+	});
+});
+
+describe('one guide records a session', () => {
+	const co: Actor = { uid: 'u-co', owner: false };
+	const extra = { 'cohorts/c1/members/u-co': member('u-co', 'guide') };
+	const start = (segmentId: string) => ({ type: 'startSegment', segmentId, agoMs: 0, picture: 'camera', mime: 'video/webm' });
+
+	it('another guide in the room can neither add segments nor send parts', () => {
+		const first = after(run(world(live(), extra), guide, start('s0'), at(5)));
+		expect(first.by).toBe('u-guide');
+		const l = live({ recording: first });
+		expect(refusal(() => run(world(l, extra), co, start('s1'), at(9)))).toBe('refused.notRecorder');
+		expect(refusal(() => run(world(l, extra), co, { type: 'finishSegment', segmentId: 's0', parts: 1, last: true }, at(9)))).toBe('refused.notRecorder');
+		expect(mayUploadPart(l, 's0', 'u-co')).toBe(false);
+		expect(mayUploadPart(l, 's0', 'u-guide')).toBe(true);
 	});
 });
 
@@ -187,13 +206,32 @@ describe('the worker', () => {
 
 	it('a failure is shown to the guide, who can try again', () => {
 		const claimed = claimRecording(waiting, 'w1', at(0), 600)!;
-		const failed = recordingFailed(claimed, 'w1', 'ffmpeg: no sound');
+		const failed = recordingFailed(claimed, 'w1', 1, 'ffmpeg: no sound');
 		expect(failed).toMatchObject({ state: 'failed', error: 'ffmpeg: no sound' });
 		const l = live({ state: 'ended', endedAt: at(600), recording: failed! });
 		const again = after(run(world(l), guide, { type: 'processRecording' }, at(700)));
 		expect(again.state).toBe('processing');
 		expect('error' in again).toBe(false);
 		expect(refusal(() => run(world(l), eden, { type: 'processRecording' }, at(700)))).toBe('refused.notGuide');
+	});
+
+	it('renews only its own claim, on the version it is making', () => {
+		const claimed = claimRecording(waiting, 'w1', at(0), 600)!;
+		expect(renewClaim(claimed, 'w1', 1, at(100), 600)?.claim).toEqual({ by: 'w1', until: at(700) });
+		const { claim: _c, ...cut } = { ...claimed, version: 2 };
+		expect(renewClaim(cut, 'w1', 1, at(100), 600)).toBeNull();
+		expect(renewClaim(claimRecording(waiting, 'w2', at(0), 600)!, 'w1', 1, at(100), 600)).toBeNull();
+	});
+
+	it('a deleted recording never comes back: the next one has a new version, and an old run’s result is not taken', () => {
+		const l = live({ state: 'ended', endedAt: at(100), recording: rec({ state: 'ready', on: false, version: 2 }) });
+		const gone = run(world(l), guide, { type: 'deleteRecording' }, at(200)).docs[livePath('c1', 'l1')] as LiveSession;
+		expect(gone.recording).toBeUndefined();
+		const next = after(run(world(gone), guide, { type: 'attachRecording', segmentId: 'a1', parts: 1, mime: 'video/mp4', start: 0 }, at(300)));
+		expect(next.version).toBe(3);
+		const taken = { ...next, claim: { by: 'w1', until: at(900) } };
+		expect(recordingMade(taken, 'w1', { version: 2, lengths: {}, pieces: [], sound: 'v2/sound.m4a' })).toBeNull();
+		expect(recordingFailed(taken, 'w1', 2, 'stopped')).toBeNull();
 	});
 
 	it('a guide whose browser never came back can make it from what arrived', () => {
@@ -385,6 +423,12 @@ describe('caught up', () => {
 });
 
 describe('voice in recordings', () => {
+	it('a member under 18 is never recorded on their own yes: the parent’s yes comes with phase 9b', () => {
+		expect(voiceRecordable({ voiceMayBeRecorded: true, ageBand: 'adult' })).toBe(true);
+		expect(voiceRecordable({ voiceMayBeRecorded: false, ageBand: 'adult' })).toBe(false);
+		expect(voiceRecordable({ voiceMayBeRecorded: true, ageBand: 'under18' })).toBe(false);
+	});
+
 	it('each person changes their own, in the room', () => {
 		const user = { id: 'u-eden', voiceMayBeRecorded: true };
 		const r = applyCommand({ 'users/u-eden': user }, eden, parseCommand({ type: 'setVoice', voiceMayBeRecorded: false }), at(0), () => 'x');
