@@ -24,11 +24,12 @@
 	.field {
 		display: flex;
 		flex-direction: column;
-		gap: 4px;
+		gap: 6px;
 		max-width: 28rem;
 	}
 	label {
 		font-weight: 600;
+		font-size: 15px;
 	}
 	.hint {
 		margin: 0;
@@ -36,26 +37,16 @@
 		font-size: 14px;
 	}
 	input {
-		min-height: var(--tap);
-		box-sizing: border-box;
-		padding: 0 12px;
-		font: inherit;
-		font-size: 16px; /* 16px stops phones zooming in on focus */
-		color: var(--ink);
-		background: var(--paper);
-		border: var(--line) solid var(--ink);
-		border-radius: var(--r-btn);
+		min-height: 48px;
 	}
 	input[aria-invalid='true'] {
 		border-color: var(--live);
-		border-width: 2px;
+		box-shadow: 0 0 0 3px var(--live-weak);
 	}
 	.error {
 		margin: 0;
 		font-size: 14px;
 		font-weight: 600;
-		color: var(--ink);
-		border-inline-start: 4px solid var(--live);
-		padding-inline-start: 8px;
+		color: var(--live);
 	}
 </style>

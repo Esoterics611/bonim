@@ -122,7 +122,7 @@
 		display: inline-flex;
 		align-items: center;
 		padding: 0 14px;
-		border: var(--line) solid var(--ink);
+		border: 1px solid var(--rule-strong);
 		border-radius: var(--r-btn);
 		font-size: 15px;
 		cursor: pointer;

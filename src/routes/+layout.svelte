@@ -1,6 +1,7 @@
 <script lang="ts">
 	import './layout.css';
 	import type { LayoutProps } from './$types';
+	import { onNavigate } from '$app/navigation';
 	import { brand } from '#lib/config/brand.ts';
 	import { dirOf } from '#lib/i18n/index.ts';
 	import DemoBar from '#lib/app/DemoBar.svelte';
@@ -10,6 +11,17 @@
 	import Toasts from '#lib/ui/Toasts.svelte';
 
 	let { data, children }: LayoutProps = $props();
+
+	// Moving to another place cross-fades (layout.css). Staying on the page (a form, a filter) does not.
+	onNavigate((nav) => {
+		if (!document.startViewTransition || nav.from?.url.pathname === nav.to?.url.pathname) return;
+		return new Promise((resolve) => {
+			document.startViewTransition(async () => {
+				resolve();
+				await nav.complete;
+			});
+		});
+	});
 
 	// The server sets lang and dir in the first byte. This keeps them right
 	// when the language changes without a full page load.

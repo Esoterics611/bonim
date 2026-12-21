@@ -46,10 +46,9 @@
 	<section class="facts" aria-labelledby="facts-title">
 		<h2 id="facts-title">{t('front.what')}</h2>
 		<ul>
-			<li>{t('front.fact.small')}</li>
-			<li>{t('front.fact.live')}</li>
-			<li>{t('front.fact.record')}</li>
-			<li>{t('front.fact.phone')}</li>
+			{#each ['small', 'live', 'record', 'phone'] as const as f (f)}
+				<li><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>{t(`front.fact.${f}`)}</li>
+			{/each}
 		</ul>
 		<Button tone="main" href="/apply" wide>{t('front.apply')}</Button>
 	</section>
@@ -66,21 +65,43 @@
 		margin-inline: auto;
 	}
 	.hero {
+		position: relative;
+		overflow: hidden;
+		isolation: isolate;
+		margin: 10px 10px 0;
 		background: var(--guide);
 		color: var(--on-guide);
-		padding: 28px 20px 26px;
+		padding: 26px 22px 26px;
+		border-radius: var(--r-hero);
+	}
+	.hero::after {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		inset-block-start: -120px;
+		inset-inline-end: -100px;
+		inline-size: 320px;
+		block-size: 320px;
+		border-radius: 50%;
+		background: radial-gradient(closest-side, rgb(255 255 255 / 0.5), transparent);
 	}
 	.mark {
-		margin: 0 0 18px;
+		display: inline-block;
+		margin: 0 0 28px;
+		padding: 6px 12px;
+		border-radius: 12px;
+		background: var(--on-guide);
+		color: var(--guide);
 		font-family: var(--font-page);
-		font-size: 22px;
-		font-weight: 700;
+		font-size: 19px;
+		font-weight: 900;
+		line-height: 1.1;
 	}
 	h1 {
 		font-family: var(--font-page);
 		font-size: 40px;
-		line-height: 1.08;
-		margin: 0 0 12px;
+		line-height: 1.06;
+		margin: 0 0 14px;
 	}
 	.sub {
 		font-size: 18px;
@@ -93,12 +114,21 @@
 		flex-wrap: wrap;
 		gap: 10px;
 	}
+	.go :global(.btn) {
+		min-height: 52px;
+		flex: 1 1 10rem;
+	}
+	.go :global(.btn.edge) {
+		background: rgb(255 255 255 / 0.7);
+		border-color: transparent;
+		box-shadow: none;
+	}
 	section {
-		padding: 26px 20px 4px;
+		padding: 32px var(--gutter) 4px;
 	}
 	h2 {
-		font-size: 23px;
-		margin: 0 0 12px;
+		font-size: var(--t-2xl);
+		margin: 0 0 14px;
 	}
 	ol,
 	ul {
@@ -106,11 +136,17 @@
 		margin: 0;
 		padding: 0;
 	}
+	.how ol {
+		display: grid;
+		gap: 10px;
+	}
 	.how li {
 		display: flex;
 		gap: 14px;
-		padding: 12px 0;
-		border-top: 1px solid var(--rule);
+		padding: 16px;
+		background: var(--paper);
+		border-radius: var(--r-card);
+		box-shadow: var(--sh-1);
 	}
 	.n {
 		flex: none;
@@ -137,9 +173,10 @@
 		color: var(--muted);
 	}
 	article {
-		border: var(--line) solid var(--ink);
-		border-radius: var(--r-card);
-		padding: 20px;
+		background: var(--paper);
+		border-radius: var(--r-hero);
+		box-shadow: var(--sh-2);
+		padding: 24px 22px;
 		font-family: var(--font-page);
 		font-size: 19px;
 		line-height: 1.6;
@@ -162,9 +199,22 @@
 		font-family: var(--font-page);
 	}
 	.facts li {
-		padding: 10px 0;
-		border-top: 1px solid var(--rule);
+		display: flex;
+		align-items: flex-start;
+		gap: 12px;
+		padding: 12px 0;
 		font-size: 17px;
+	}
+	.facts li + li {
+		border-top: 1px solid var(--rule);
+	}
+	.facts svg {
+		flex: none;
+		margin-block-start: 4px;
+		padding: 3px;
+		border-radius: 50%;
+		background: var(--guide);
+		color: var(--on-guide);
 	}
 	.facts ul {
 		margin-block-end: 18px;
@@ -172,7 +222,7 @@
 	footer {
 		display: flex;
 		gap: 20px;
-		padding: 30px 20px 40px;
+		padding: 30px var(--gutter) 40px;
 	}
 	footer a {
 		color: var(--muted);
@@ -182,16 +232,18 @@
 	}
 	@media (min-width: 760px) {
 		.hero {
-			padding: 48px 30px 40px;
-			margin-block-start: 20px;
-			border-radius: var(--r-card);
+			padding: 48px 40px 44px;
+			margin: 24px var(--gutter) 0;
 		}
 		h1 {
-			font-size: 54px;
+			font-size: 56px;
 		}
-		section,
-		footer {
-			padding-inline: 30px;
+		.go :global(.btn) {
+			flex: 0 1 auto;
+			min-inline-size: 12rem;
+		}
+		.how ol {
+			grid-template-columns: 1fr 1fr;
 		}
 	}
 </style>

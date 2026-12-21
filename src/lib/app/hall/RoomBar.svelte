@@ -66,7 +66,7 @@
 		z-index: 20;
 		background: var(--paper);
 		color: var(--ink);
-		border: var(--line) solid var(--ink);
+		border: 1px solid var(--rule-strong);
 		border-radius: var(--r-card);
 		padding: 10px 12px;
 		display: flex;

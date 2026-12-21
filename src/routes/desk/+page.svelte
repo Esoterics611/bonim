@@ -564,10 +564,11 @@
 		display: flex;
 		gap: 6px;
 		overflow-x: auto;
-		margin-inline: -20px;
-		padding: 8px 20px;
-		background: var(--paper);
-		border-block-end: 1px solid var(--rule);
+		margin: 12px calc(-1 * var(--gutter)) 0;
+		padding: 8px var(--gutter);
+		background: color-mix(in srgb, var(--ground) 88%, transparent);
+		backdrop-filter: blur(14px);
+		-webkit-backdrop-filter: blur(14px);
 		scrollbar-width: none;
 	}
 	.sections a {
@@ -575,21 +576,20 @@
 		display: inline-flex;
 		align-items: center;
 		min-height: 36px;
-		padding: 0 12px;
-		border: 1px solid var(--rule);
+		padding: 0 14px;
+		background: var(--paper);
+		box-shadow: var(--sh-1);
 		border-radius: 999px;
 		color: var(--ink);
 		text-decoration: none;
-		font-size: 15px;
+		font-size: 14px;
 	}
 	.block {
 		scroll-margin-top: 64px;
 	}
 	.now .block {
-		background: var(--ground);
-		border: 0;
-		border-radius: var(--r-card);
-		padding: 12px 16px;
+		background: var(--guide-weak);
+		box-shadow: none;
 	}
 	.who {
 		display: flex;
@@ -622,10 +622,11 @@
 	.print-links a {
 		display: inline-flex;
 		align-items: center;
-		min-block-size: var(--tap);
-		padding-inline: 12px;
-		border: var(--line) solid var(--ink);
-		border-radius: var(--r-btn);
+		min-block-size: 40px;
+		padding-inline: 14px;
+		border: 1px solid var(--rule-strong);
+		background: var(--paper);
+		border-radius: var(--r-pill);
 		color: inherit;
 		text-decoration: none;
 		font-size: 15px;
@@ -642,10 +643,12 @@
 		align-items: center;
 		min-height: var(--tap);
 		padding: 0 16px;
-		border: var(--line) solid var(--ink);
+		border: 1px solid var(--rule-strong);
+		background: var(--paper);
 		border-radius: var(--r-btn);
 		font-weight: 600;
 		list-style: none;
+		cursor: pointer;
 	}
 	details.edit > summary {
 		min-height: 36px;
@@ -673,10 +676,17 @@
 			inset-block-start: 16px;
 		}
 	}
+	/* Each part of the desk is a card. */
 	.block {
-		border-top: 1px solid var(--rule);
-		padding-top: 6px;
-		margin-top: 18px;
+		margin-top: 12px;
+		padding: 16px 18px 18px;
+		background: var(--paper);
+		border-radius: var(--r-card);
+		box-shadow: var(--sh-1);
+	}
+	.block :global(h2) {
+		font-size: var(--t-xl);
+		margin: 0 0 6px;
 	}
 	summary {
 		cursor: pointer;
@@ -743,42 +753,16 @@
 		min-height: var(--tap);
 		font-weight: 400;
 	}
-	select {
-		font: inherit;
-		min-height: var(--tap);
-		padding: 0 10px;
-		border: var(--line) solid var(--ink);
-		font-size: 16px;
-		border-radius: var(--r-btn);
-		background: var(--paper);
-		color: var(--ink);
-	}
 	.link {
 		background: var(--guide-weak);
-		padding: 12px;
+		padding: 14px 16px;
 		border-radius: var(--r-card);
 		display: flex;
 		flex-direction: column;
 		gap: 8px;
 	}
 	.link input {
-		font: inherit;
-		font-size: 16px;
-		border: var(--line) solid var(--ink);
-		border-radius: var(--r-btn);
-		background: var(--paper);
-		min-height: var(--tap);
-		padding: 0 10px;
 		width: 100%;
-	}
-	textarea {
-		font: inherit;
-		font-size: 16px;
-		padding: 8px 10px;
-		border: var(--line) solid var(--ink);
-		border-radius: var(--r-btn);
-		background: var(--paper);
-		color: var(--ink);
 	}
 	.words {
 		margin: 0;

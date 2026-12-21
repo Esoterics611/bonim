@@ -35,21 +35,33 @@
 <style>
 	.state {
 		display: flex;
-		gap: 12px;
+		gap: 14px;
 		align-items: flex-start;
-		padding: 18px 20px;
-		max-width: 36rem;
+		margin: 8px var(--gutter);
+		padding: 22px 20px;
+		max-width: 38rem;
+		box-sizing: border-box;
+		background: var(--paper);
+		border-radius: var(--r-card);
+		box-shadow: var(--sh-1);
+	}
+	.loading,
+	.working {
+		background: transparent;
+		box-shadow: none;
+		padding-inline: 0;
 	}
 	h2 {
-		font-size: 23px;
-		line-height: 1.18;
+		font-size: var(--t-xl);
+		line-height: 1.2;
 		margin-block-end: 6px;
 	}
 	p {
 		margin: 0;
 		font-family: var(--font-page);
-		font-size: 19px;
-		line-height: 1.48;
+		font-size: 18px;
+		line-height: 1.5;
+		color: var(--ink-soft);
 	}
 	.loading p,
 	.working p {
@@ -58,12 +70,14 @@
 		color: var(--muted);
 	}
 	.failed {
-		border-inline-start: 4px solid var(--live);
-		background: var(--ground);
-		border-radius: var(--r-card);
+		background: var(--live-weak);
+		box-shadow: inset 4px 0 0 var(--live);
+	}
+	:global([dir='rtl']) .failed {
+		box-shadow: inset -4px 0 0 var(--live);
 	}
 	.action {
-		margin-block-start: 14px;
+		margin-block-start: 16px;
 	}
 	.dots {
 		flex: none;
@@ -71,18 +85,13 @@
 		height: 18px;
 		margin-block-start: 2px;
 		border-radius: 50%;
-		border: 3px solid var(--rule);
+		border: 2.5px solid var(--rule);
 		border-block-start-color: var(--ink);
-		animation: spin 0.9s linear infinite;
+		animation: spin 0.8s linear infinite;
 	}
 	@keyframes spin {
 		to {
 			transform: rotate(360deg);
-		}
-	}
-	@media (min-width: 760px) {
-		.state {
-			padding-inline: 30px;
 		}
 	}
 </style>

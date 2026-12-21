@@ -35,6 +35,7 @@
 
 <PlaceTitle title={t('nav.me')} />
 
+<div class="page">
 {#if data.me}
 	<PlaceHeader eyebrow={data.points[0] ? `${t(`level.${data.points[0].level}`)}, ${data.points[0].cohortName}` : t('me.eyebrow')} title={data.me.name}>
 		{#snippet end()}<Avatar name={data.me!.name} size={60} />{/snippet}
@@ -42,7 +43,8 @@
 	{#if data.record}
 		<RecordBody record={data.record} />
 		<section class="work-link" aria-labelledby="work-title">
-			<div>
+			<span class="star" aria-hidden="true">✦</span>
+			<div class="ww">
 				<h2 id="work-title">{t('work.title')}</h2>
 				<p class="hint">{t('me.workHint')}</p>
 			</div>
@@ -250,18 +252,47 @@
 		<Button href="/apply">{t('apply.title')}</Button>
 	</section>
 {/if}
+</div>
 
 <style>
+	.page {
+		max-inline-size: 46rem;
+		margin-inline: auto;
+	}
+	/* Every part of Me is a white card on the ground. */
+	.work-link,
+	.mix,
+	.share,
+	.panel,
+	.language {
+		box-sizing: border-box;
+		max-inline-size: none;
+		margin: 12px 10px 0;
+		padding: 18px 18px 16px;
+		background: var(--paper);
+		border-radius: var(--r-card);
+		box-shadow: var(--sh-1);
+	}
 	.work-link {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
-		margin: 8px 20px 0;
-		padding: 16px;
-		border: var(--line) solid var(--ink);
-		border-radius: var(--r-card);
+		gap: 12px 14px;
+		background: var(--guide-weak);
+		box-shadow: none;
+	}
+	.star {
+		flex: none;
+		display: grid;
+		place-items: center;
+		inline-size: 40px;
+		block-size: 40px;
+		border-radius: 50%;
+		background: var(--ink);
+		color: var(--guide);
+	}
+	.ww {
+		flex: 1 1 14rem;
 	}
 	.work-link h2 {
 		margin: 0;
@@ -269,22 +300,16 @@
 	.work-link .hint {
 		margin: 4px 0 0;
 	}
-	@media (min-width: 760px) {
-		.work-link {
-			margin-inline: 30px;
-		}
-	}
-	.mix,
-	.share {
-		padding: 20px 20px 4px;
-	}
 	.bar {
 		display: flex;
-		block-size: 44px;
-		border: var(--line) solid var(--ink);
-		border-radius: var(--r-btn);
+		gap: 3px;
+		block-size: 14px;
+		border-radius: var(--r-pill);
 		overflow: hidden;
-		margin: 10px 0 14px;
+		margin: 14px 0 14px;
+	}
+	.bar span {
+		border-radius: 3px;
 	}
 	.legend {
 		list-style: none;
@@ -292,16 +317,15 @@
 		padding: 0;
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		gap: 10px;
-		font-size: 17px;
+		gap: 8px 12px;
+		font-size: 15px;
 	}
 	.legend i {
 		display: inline-block;
-		inline-size: 20px;
-		block-size: 20px;
-		border: var(--line) solid var(--ink);
-		border-radius: 4px;
-		vertical-align: -4px;
+		inline-size: 12px;
+		block-size: 12px;
+		border-radius: 50%;
+		vertical-align: -1px;
 		margin-inline-end: 8px;
 	}
 	.k-shipping {
@@ -314,16 +338,16 @@
 		background: var(--guide);
 	}
 	.k-showing_up {
-		background: var(--paper);
+		background: var(--rule-strong);
 	}
 	.share summary {
 		justify-content: center;
 		background: var(--ink);
 		color: var(--paper);
 		border-radius: var(--r-btn);
-		font-weight: 700;
-		font-size: 18px;
-		min-block-size: 52px;
+		font-weight: 600;
+		font-size: 16px;
+		min-block-size: 48px;
 		list-style: none;
 	}
 	.share summary::-webkit-details-marker {
@@ -343,11 +367,16 @@
 	.field {
 		display: flex;
 		align-items: center;
-		border: var(--line) solid var(--ink);
+		border: 1px solid var(--rule-strong);
 		border-radius: var(--r-btn);
-		min-block-size: var(--tap);
-		padding-inline: 12px;
+		min-block-size: 48px;
+		padding-inline: 14px;
 		overflow: hidden;
+		background: var(--paper);
+	}
+	.field:focus-within {
+		border-color: var(--member);
+		box-shadow: 0 0 0 4px var(--member-weak);
 	}
 	.pre {
 		color: var(--muted);
@@ -361,7 +390,9 @@
 		background: transparent;
 		color: inherit;
 		padding: 10px 0;
-		outline-offset: 4px;
+		box-shadow: none;
+		min-block-size: 0;
+		outline: none;
 	}
 	.open {
 		margin: 0 0 12px;
@@ -379,18 +410,20 @@
 		min-block-size: var(--tap);
 	}
 	@media (min-width: 760px) {
+		.work-link,
 		.mix,
-		.share {
-			padding-inline: 30px;
+		.share,
+		.panel,
+		.language {
+			margin: 16px var(--gutter) 0;
+			padding: 22px 24px 20px;
 		}
 	}
-	.language {
-		padding: 8px 20px 20px;
-		max-width: 36rem;
-	}
-	h2 {
-		font-size: 23px;
-		line-height: 1.18;
+	h2,
+	.panel h2 {
+		font-size: var(--t-xl);
+		line-height: 1.2;
+		margin: 0 0 6px;
 	}
 	.hint {
 		margin: 6px 0 12px;
@@ -431,29 +464,33 @@
 		align-items: center;
 		gap: 8px;
 		min-height: var(--tap);
-		padding-inline: 12px;
-		border: var(--line) solid var(--ink);
-		border-radius: var(--r-btn);
+		padding-inline: 12px 14px;
+		border: 1px solid var(--rule-strong);
+		border-radius: var(--r-pill);
+		cursor: pointer;
+		transition:
+			background var(--fast) var(--ease),
+			border-color var(--fast) var(--ease);
+	}
+	.hour:has(input:checked) {
+		background: var(--guide-weak);
+		border-color: var(--guide);
 	}
 	.hour input {
-		inline-size: 20px;
-		block-size: 20px;
+		inline-size: 18px;
+		block-size: 18px;
 		margin: 0;
 		accent-color: var(--ink);
 	}
 	.refused {
-		border-inline-start: 4px solid var(--live);
-		padding-inline-start: 8px;
-	}
-	@media (min-width: 760px) {
-		.language {
-			padding-inline: 30px;
-		}
+		color: var(--live);
+		font-weight: 600;
 	}
 	.points .big {
-		font-size: 22px;
-		font-weight: 700;
-		margin: 4px 0 8px;
+		font-family: var(--font-page);
+		font-size: var(--t-2xl);
+		font-weight: 900;
+		margin: 6px 0 8px;
 	}
 	.needs,
 	.lines {
@@ -475,5 +512,10 @@
 		display: flex;
 		align-items: center;
 		cursor: pointer;
+		font-weight: 600;
+	}
+	.account {
+		background: transparent;
+		box-shadow: none;
 	}
 </style>

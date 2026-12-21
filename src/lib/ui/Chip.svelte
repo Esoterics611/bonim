@@ -20,10 +20,10 @@
 		align-items: center;
 		gap: 6px;
 		padding: 3px 10px;
-		font-size: 14px;
-		font-weight: 700;
-		line-height: 1.3;
-		border-radius: 999px;
+		font-size: 13px;
+		font-weight: 600;
+		line-height: 1.35;
+		border-radius: var(--r-pill);
 		white-space: nowrap;
 	}
 	.live {
@@ -31,26 +31,31 @@
 		color: var(--on-live);
 	}
 	.dot {
-		width: 8px;
-		height: 8px;
+		width: 7px;
+		height: 7px;
 		border-radius: 50%;
 		background: currentColor;
+		animation: pulse 1.6s ease-in-out infinite;
+	}
+	@keyframes pulse {
+		50% {
+			opacity: 0.35;
+		}
 	}
 	.guide {
 		background: var(--guide);
 		color: var(--on-guide);
 	}
 	.member {
-		background: var(--member);
-		color: var(--on-member);
+		background: var(--member-weak);
+		color: var(--member);
 	}
 	.done {
 		background: var(--ink);
 		color: var(--paper);
 	}
 	.plain {
-		background: var(--ground);
-		color: var(--ink);
-		border: 1px solid var(--rule);
+		background: var(--sunk);
+		color: var(--ink-soft);
 	}
 </style>

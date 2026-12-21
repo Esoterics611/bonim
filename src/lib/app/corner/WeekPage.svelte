@@ -131,7 +131,7 @@
 		min-width: 0;
 		min-height: var(--tap);
 		padding: 0 10px;
-		border: var(--line) solid var(--ink);
+		border: 1px solid var(--rule-strong);
 		border-radius: var(--r-btn);
 		font: inherit;
 		background: var(--paper);

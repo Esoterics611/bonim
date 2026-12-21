@@ -54,6 +54,7 @@
 
 <PlaceTitle title={t('nav.today')} />
 
+<div class="page">
 {#if !data.seat}
 	<header class="hero">
 		<p class="eyebrow">{t('today.eyebrow')}</p>
@@ -177,7 +178,7 @@
 											{:else}{w.done ? t('week.explained') : t('week.explainHint')}{/if}
 										</small>
 									</span>
-									{#if w.done}<span class="tick" aria-label={t('week.done')}>✓</span>{/if}
+									{#if w.done}<span class="tick" role="img" aria-label={t('week.done')}><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>{/if}
 								</li>
 							{/each}
 						</ol>
@@ -224,12 +225,34 @@
 		</form>
 	</Sheet>
 {/if}
+</div>
 
 <style>
+	.page {
+		max-inline-size: 64rem;
+		margin-inline: auto;
+	}
+	/* Now: a yellow card on the ground, the one thing to do in black. */
 	.hero {
-		padding: 22px 20px 24px;
+		position: relative;
+		overflow: hidden;
+		margin: 10px 10px 0;
+		padding: 22px 20px 20px;
 		background: var(--guide);
 		color: var(--on-guide);
+		border-radius: var(--r-hero);
+		isolation: isolate;
+	}
+	.hero::after {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		inset-block-start: -90px;
+		inset-inline-end: -70px;
+		inline-size: 240px;
+		block-size: 240px;
+		border-radius: 50%;
+		background: radial-gradient(closest-side, rgb(255 255 255 / 0.45), transparent);
 	}
 	.top {
 		display: flex;
@@ -239,54 +262,75 @@
 	}
 	.eyebrow {
 		margin: 0;
-		font-size: 15px;
+		font-size: 14px;
+		font-weight: 500;
+		opacity: 0.8;
 	}
 	h1 {
 		margin: 2px 0 0;
 		font-family: var(--font-page);
-		font-size: 34px;
+		font-size: var(--t-3xl);
 		line-height: 1.05;
 	}
 	.pause {
-		min-height: var(--tap);
-		padding: 8px 18px;
-		border: var(--line) solid var(--ink);
-		border-radius: var(--r-btn);
-		background: var(--paper);
-		color: var(--ink);
-		font: 600 16px var(--font-ui);
+		min-height: 40px;
+		padding: 6px 16px;
+		border: 0;
+		border-radius: var(--r-pill);
+		background: rgb(255 255 255 / 0.7);
+		color: var(--on-guide);
+		font: 600 15px var(--font-ui);
 		white-space: nowrap;
+		cursor: pointer;
+		transition: background var(--fast) var(--ease);
+	}
+	.pause:hover {
+		background: #ffffff;
 	}
 	.say {
-		margin: 18px 0 0;
+		margin: 16px 0 0;
 		font-family: var(--font-page);
 		font-weight: 700;
-		font-size: 27px;
-		line-height: 1.2;
+		font-size: var(--t-2xl);
+		line-height: 1.22;
 		max-inline-size: 30ch;
+		text-wrap: balance;
 	}
 	.go {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 10px;
-		margin-block-start: 18px;
+		margin-block-start: 20px;
+	}
+	.go :global(.btn) {
+		min-height: 52px;
+	}
+	.go :global(.btn.edge) {
+		background: rgb(255 255 255 / 0.7);
+		border-color: transparent;
+		box-shadow: none;
 	}
 	.go :global(.btn.main) {
 		flex: 1 1 12rem;
 	}
 	.error {
-		margin: 12px 20px 0;
+		margin: 12px var(--gutter) 0;
 		color: var(--live);
 	}
 	.cols {
 		display: grid;
-		gap: 4px;
+		gap: 0;
 	}
+	/* Each part of the day is a white card on the ground. */
 	.block {
-		padding: 18px 20px 6px;
+		margin: 12px 10px 0;
+		padding: 18px 16px 8px;
+		background: var(--paper);
+		border-radius: var(--r-card);
+		box-shadow: var(--sh-1);
 	}
 	h2 {
-		font-size: 20px;
+		font-size: var(--t-xl);
 		margin: 0 0 8px;
 	}
 	.row {
@@ -309,8 +353,18 @@
 		display: flex;
 		align-items: center;
 		gap: 14px;
-		padding-block: 14px;
+		padding: 12px 8px;
+		margin-inline: -8px;
 		border-block-start: 1px solid var(--rule);
+	}
+	.week li:first-child,
+	.week li.now,
+	.week li.now + li {
+		border-block-start-color: transparent;
+	}
+	.week li.now {
+		background: var(--guide-weak);
+		border-radius: 14px;
 	}
 	.n {
 		flex: none;
@@ -322,16 +376,17 @@
 		background: var(--ink);
 		color: var(--paper);
 		font-weight: 600;
+		font-size: 15px;
 	}
 	.week li:not(.done):not(.now) .n {
 		background: var(--paper);
-		color: var(--ink);
-		border: var(--line) solid var(--rule);
+		color: var(--muted);
+		box-shadow: inset 0 0 0 1.5px var(--rule-strong);
 	}
 	.week li.now .n {
 		background: var(--guide);
 		color: var(--on-guide);
-		border: var(--line) solid var(--ink);
+		box-shadow: inset 0 0 0 1.5px var(--on-guide);
 	}
 	.what {
 		flex: 1;
@@ -342,28 +397,37 @@
 	}
 	.what strong {
 		font-size: 17px;
+		font-weight: 600;
 	}
 	small {
 		color: var(--muted);
 		font-size: 15px;
 	}
 	.tick {
-		font-size: 20px;
+		flex: none;
+		display: grid;
+		place-items: center;
+		inline-size: 26px;
+		block-size: 26px;
+		border-radius: 50%;
+		background: var(--sunk);
+		color: var(--ink);
 	}
 	.goal {
-		margin: 18px 20px;
-		padding: 18px 20px;
+		margin: 12px 10px 0;
+		padding: 18px 18px 16px;
 		border-radius: var(--r-card);
 		background: var(--member-weak);
+		color: var(--ink);
 	}
 	.goal h2 {
 		margin: 0;
 		font-size: 18px;
 	}
 	.bar {
-		block-size: 12px;
+		block-size: 10px;
 		margin-block: 12px;
-		border-radius: 6px;
+		border-radius: var(--r-pill);
 		background: var(--paper);
 		overflow: hidden;
 	}
@@ -382,6 +446,10 @@
 		padding-block: 12px;
 		border-block-start: 1px solid var(--rule);
 		color: inherit;
+		text-decoration: none;
+	}
+	.notices ul li a:hover {
+		text-decoration: underline;
 	}
 	.link {
 		background: none;
@@ -392,9 +460,11 @@
 		font: inherit;
 	}
 	.paused {
+		margin: 12px 10px 0;
 		padding: 22px 20px 24px;
 		background: var(--ink);
 		color: var(--paper);
+		border-radius: var(--r-hero);
 	}
 	.paused h2 {
 		font-family: var(--font-page);
@@ -455,13 +525,7 @@
 		display: grid;
 		gap: 6px;
 	}
-	.field input {
-		min-height: var(--tap);
-		padding: 0 10px;
-		border: var(--line) solid var(--ink);
-		border-radius: var(--r-btn);
-		font: inherit;
-	}
+
 	fieldset {
 		border: 0;
 		padding: 0;
@@ -473,33 +537,41 @@
 	}
 	@media (min-width: 760px) {
 		.hero {
-			margin: 18px 30px 0;
-			padding: 26px 30px 28px;
-			border-radius: var(--r-card);
+			margin: 28px var(--gutter) 0;
+			padding: 30px 32px 30px;
+		}
+		.hero::after {
+			inline-size: 420px;
+			block-size: 420px;
+			inset-block-start: -160px;
 		}
 		h1 {
-			font-size: 44px;
+			font-size: var(--t-4xl);
 		}
 		.say {
-			font-size: 34px;
+			font-size: var(--t-3xl);
 		}
 		.go :global(.btn.main) {
 			flex: 0 1 auto;
 			min-inline-size: 14rem;
 		}
 		.paused {
-			margin: 12px 30px 0;
-			border-radius: var(--r-card);
-			padding: 24px 30px;
+			margin: 16px var(--gutter) 0;
+			padding: 24px 32px;
 		}
 		.cols {
 			grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-			gap: 24px;
-			padding-inline: 10px;
-			max-inline-size: 1180px;
+			gap: 16px;
+			padding-inline: var(--gutter);
+			align-items: start;
+		}
+		.block,
+		.goal {
+			margin: 16px 0 0;
+			padding: 22px 24px 12px;
 		}
 		.goal {
-			margin-inline: 20px;
+			padding-block-end: 20px;
 		}
 	}
 </style>

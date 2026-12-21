@@ -123,7 +123,7 @@
 	.field textarea,
 	.field select {
 		font: 400 18px/1.5 var(--font-page);
-		border: var(--line) solid var(--ink);
+		border: 1px solid var(--rule-strong);
 		border-radius: var(--r-btn);
 		padding: 10px 12px;
 		background: var(--paper);
@@ -177,7 +177,7 @@
 	.rest button {
 		min-inline-size: var(--tap);
 		min-block-size: var(--tap);
-		border: var(--line) solid var(--ink);
+		border: 1px solid var(--rule-strong);
 		border-radius: var(--r-btn);
 		background: var(--paper);
 		color: var(--ink);

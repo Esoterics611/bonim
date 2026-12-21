@@ -4,7 +4,7 @@ Reference images and exact HTML for the screens are in `design/`. Match them. Wh
 
 ## The idea
 
-A printed page in a busy workshop. White paper, black ink, one yellow and one blue that always mean the same thing:
+A printed page in a busy workshop. White paper laid on a warm table, black ink, one yellow and one blue that always mean the same thing:
 
 - **Yellow is the guide and "now".** The live paragraph, guide's notes, the main thing to do.
 - **Blue is the members.** Questions, partners, crew progress.
@@ -15,25 +15,43 @@ Colour is never the only signal. A word always goes with it.
 
 ## Tokens
 
+The live values are in `src/routes/layout.css` (design pass, 2026-12-21). In short:
+
 ```css
 :root{
-  --ink:#16150F; --paper:#FFFFFF; --ground:#F6F5EF; --rule:#DDDACB; --muted:#5C594D;
-  --guide:#FFCE1F; --guide-weak:#FFF3C2;
-  --member:#2437D6; --member-weak:#E6E9FF;
-  --live:#C7251B;
+  --ink:#16150F; --ink-soft:#3A382F; --paper:#FFFFFF; --ground:#F4F2EA; --sunk:#EBE8DC;
+  --rule:#E3DFD0; --rule-strong:#CBC6B1; --muted:#5F5C50;
+  --guide:#FFCE1F; --guide-weak:#FFF3C4; --guide-deep:#7A5C00;
+  --member:#2437D6; --member-weak:#E7EAFF;
+  --live:#C7251B; --live-weak:#FDE8E6;
   --font-page:'Frank Ruhl Libre',serif;      /* lesson text and titles, Hebrew and Latin */
   --font-ui:'Rubik',system-ui,sans-serif;    /* everything else, Hebrew and Latin */
-  --r-card:12px; --r-btn:10px; --line:1.5px;
+  /* type 13 14 16 18 21 26 32 42 · space 4 8 12 16 20 24 32 48 · --gutter 16 (phone) / 32 (computer) */
+  --r-sm:8px; --r-btn:12px; --r-card:18px; --r-hero:24px; --r-pill:999px; --line:1px;
+  --sh-1 (resting card) · --sh-2 (lifted, hover) · --sh-3 (sheets, toasts, menus)
+  --fast:120ms; --mid:220ms; --slow:360ms; --ease-out:cubic-bezier(.16,1,.3,1);
 }
 ```
 
-Night version: `--paper:#1B1A14; --ink:#F4F1E4; --ground:#24221A; --rule:#3B382C; --muted:#B5B09C; --member:#8F9BFF; --member-weak:#23284F; --guide-weak:#3A3210`. Text on yellow stays `#16150F` in both. Check every pair for 4.5:1.
+Night version: in `layout.css`; text on yellow stays `#16150F` in both. Check every pair for 4.5:1.
+
+## The look (design pass, 2026-12-21)
+
+- **Ground and surfaces.** The page background is the warm ground. What you read and press sits on white surfaces with a soft shadow and round corners (cards 18 px, heroes 24 px). No black outlines: hairlines (`--rule`) and shadows separate things.
+- **Now is a yellow card.** The one thing to do (Today, the front page, Me's record) is a yellow card with round corners and one black button.
+- **Lists are grouped cards.** Rows inside a white card, a hairline between rows; the whole row is the link, with a chevron when it goes somewhere.
+- **The lesson is a white page.** On a phone it is a sheet with round top corners; on a computer a centred page (44rem), or the middle of the three columns. Note and question tabs are tinted pills, quiet until opened.
+- **Places.** Phone: a frosted bar, the place you are in a yellow pill. Computer: the yellow rail, the place you are in a white pill.
+- **Sheets** rise from the bottom with a handle and a round close button; on a computer they float at the far side.
+- **Toasts** are dark, with a mark; three at most, and many points at once become one toast.
+- **Motion.** Moving between places cross-fades (view transitions); buttons press in; sheets and toasts rise. All off when the device asks for less motion.
+- **Class names.** Never name a class after a Tailwind utility (`outline`, `hidden`, `contents`, `block`, `table`, `grid`): Tailwind styles it too. The outlined button's class is `edge`.
 
 Host the two fonts with the app. Do not load them from another site.
 
 ## Type
 
-Page text 19 to 21 px, line height about 1.48, 45 to 70 characters a line. Titles in the page font at weight 900. Interface 15 px. Nothing under 13 px. Sentence case.
+Page text 19 to 20 px, line height 1.6, 45 to 70 characters a line. Titles in the page font at weight 900, balanced. Interface 16 px (fields 16 px so phones do not zoom). Small labels 13 to 14 px, nothing under 12.5. Sentence case.
 
 ## Layout
 
@@ -70,7 +88,7 @@ Bonim is a network. Use these in copy and in the names we choose in code. The ri
 
 ## Motion
 
-Only to show where something went: the page gliding to the guide's paragraph, a card moving a column. Off when the device asks for less motion.
+To show where something went and that a press was felt: the page gliding to the guide's paragraph, a card moving a column, a cross-fade between places, a sheet rising. Short (120 to 360 ms). Off when the device asks for less motion.
 
 ## Every screen has four states
 

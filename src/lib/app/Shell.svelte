@@ -78,7 +78,7 @@
 		flex: 1;
 		min-width: 0;
 		/* Room for the bottom bar on a phone */
-		padding-block-end: calc(var(--bar) + max(18px, env(safe-area-inset-bottom)));
+		padding-block-end: calc(var(--bar) + max(12px, env(safe-area-inset-bottom)) + 16px);
 	}
 	main.seated {
 		padding-block-end: calc(var(--bar) + 200px);
@@ -87,7 +87,7 @@
 		outline: none;
 	}
 
-	/* Phone: the bar at the bottom */
+	/* Phone: the bar at the bottom, frosted, the place you are in a yellow pill. */
 	.rail-nav {
 		display: none;
 	}
@@ -97,9 +97,12 @@
 		inset-block-end: 0;
 		z-index: 10;
 		display: flex;
-		background: var(--paper);
-		border-block-start: 1px solid var(--rule);
-		padding: 0 8px max(18px, env(safe-area-inset-bottom));
+		background: color-mix(in srgb, var(--paper) 86%, transparent);
+		backdrop-filter: saturate(1.6) blur(18px);
+		-webkit-backdrop-filter: saturate(1.6) blur(18px);
+		box-shadow: 0 -1px 0 var(--rule);
+		padding: 6px 6px max(10px, env(safe-area-inset-bottom));
+		view-transition-name: bar-nav;
 	}
 	a.bar {
 		flex: 1;
@@ -108,15 +111,31 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		gap: 3px;
-		color: var(--ink);
+		gap: 4px;
+		color: var(--muted);
 		text-decoration: none;
-		font-size: 13px;
-		border-block-start: 4px solid transparent;
+		font-size: 12.5px;
+		font-weight: 500;
+		transition: color var(--fast) var(--ease);
+	}
+	a.bar :global(svg) {
+		box-sizing: content-box;
+		padding: 4px 18px;
+		border-radius: var(--r-pill);
+		transition:
+			background var(--mid) var(--ease-out),
+			transform var(--fast) var(--ease);
+	}
+	a.bar:active :global(svg) {
+		transform: scale(0.92);
 	}
 	a.bar[aria-current='page'] {
-		font-weight: 600;
-		border-block-start-color: var(--ink);
+		color: var(--ink);
+		font-weight: 700;
+	}
+	a.bar[aria-current='page'] :global(svg) {
+		background: var(--guide);
+		color: var(--on-guide);
 	}
 
 	/* Computer: the yellow rail */
@@ -125,7 +144,7 @@
 			display: none;
 		}
 		main {
-			padding-block-end: 28px;
+			padding-block-end: 40px;
 		}
 		.rail-nav {
 			flex: none;
@@ -136,38 +155,53 @@
 			display: flex;
 			flex-direction: column;
 			align-items: center;
-			gap: 6px;
-			padding: 18px 0;
+			gap: 4px;
+			padding: 20px 0;
 			box-sizing: border-box;
 			background: var(--guide);
 			color: var(--on-guide);
+			view-transition-name: rail-nav;
 		}
 		.mark {
+			display: grid;
+			place-items: center;
+			min-width: 52px;
+			height: 44px;
+			padding: 0 10px;
+			box-sizing: border-box;
+			border-radius: 14px;
+			background: var(--on-guide);
+			color: var(--guide);
 			font-family: var(--font-page);
 			font-weight: 900;
-			font-size: 25px;
+			font-size: 19px;
 			line-height: 1;
-			margin-block-end: 20px;
+			margin-block-end: 22px;
 		}
 		a.rail {
-			width: 72px;
-			height: 66px;
+			width: 76px;
+			height: 68px;
 			display: flex;
 			flex-direction: column;
 			align-items: center;
 			justify-content: center;
-			gap: 4px;
+			gap: 5px;
 			color: var(--on-guide);
 			text-decoration: none;
 			font-size: 13px;
-			border-radius: var(--r-btn);
+			font-weight: 500;
+			border-radius: 16px;
+			transition:
+				background var(--fast) var(--ease),
+				box-shadow var(--fast) var(--ease);
 		}
 		a.rail:hover {
-			background: color-mix(in srgb, #ffffff 45%, transparent);
+			background: rgb(255 255 255 / 0.4);
 		}
 		a.rail[aria-current='page'] {
 			background: #ffffff;
-			font-weight: 600;
+			font-weight: 700;
+			box-shadow: 0 1px 2px rgb(22 21 15 / 0.08), 0 4px 12px -2px rgb(22 21 15 / 0.12);
 		}
 		a.rail:focus-visible {
 			outline-color: var(--on-guide);

@@ -308,7 +308,7 @@
 		font-weight: 400;
 		min-block-size: var(--tap);
 		padding: 8px 12px;
-		border: 1.5px solid var(--ink);
+		border: 1px solid var(--rule-strong);
 		border-radius: var(--r-btn);
 		background: var(--paper);
 		color: var(--ink);
@@ -390,7 +390,7 @@
 		min-block-size: var(--tap);
 		display: grid;
 		place-items: center;
-		border: 1.5px solid var(--ink);
+		border: 1px solid var(--rule-strong);
 		border-radius: var(--r-btn);
 		font-weight: 700;
 		cursor: pointer;

@@ -60,7 +60,11 @@
 		const mine = b?.myPoints ?? [];
 		if (!mine.length) return;
 		const seen = localStorage.getItem('bonim.pointsSeen') ?? '';
-		for (const l of mine.filter((x) => x.at > seen).reverse()) toast(t(l.points > 0 ? 'points.notice' : 'points.noticeLess', { n: Math.abs(l.points), why: t(`points.kind.${l.kind}`), about: l.about ?? '' }), 'done', 7000);
+		const fresh = mine.filter((x) => x.at > seen);
+		if (fresh.length === 1) {
+			const l = fresh[0];
+			toast(t(l.points > 0 ? 'points.notice' : 'points.noticeLess', { n: Math.abs(l.points), why: t(`points.kind.${l.kind}`), about: l.about ?? '' }), 'done', 7000);
+		} else if (fresh.length > 1) toast(t('points.noticeMany', { n: fresh.reduce((a, l) => a + l.points, 0), count: fresh.length }), 'done', 7000);
 		localStorage.setItem('bonim.pointsSeen', mine[0].at);
 	});
 
@@ -304,7 +308,7 @@
 		<div class="tabs" role="tablist" aria-label={t('build.stages')}>
 			{#each STAGES as s (s)}
 				<button role="tab" aria-selected={shown === s} aria-controls="stage-{s}" onclick={() => showStage(s)}>
-					{t(`build.stage.${s}`)} <span class="count">{byStage[s].length}</span>
+					<span class="count num">{byStage[s].length}</span><span class="lab">{t(`build.stage.${s}`)}</span>
 				</button>
 			{/each}
 		</div>
@@ -330,7 +334,7 @@
 						if (c) moveTo(c, s);
 					}}
 				>
-					<h2 id="h-{s}">{t(`build.stage.${s}`)}</h2>
+					<h2 id="h-{s}">{t(`build.stage.${s}`)} <span class="n num">{byStage[s].length}</span></h2>
 					<p class="sub">{t(`build.stageSub.${s}`)}</p>
 					{#each byStage[s] as c (c.key)}
 						<button
@@ -345,7 +349,7 @@
 							onkeydown={(e) => onKey(e, c)}
 							aria-describedby="move-hint"
 						>
-							<span class="key">{c.key}{#if late(c)} · <span class="late">{t('build.late')}</span>{/if}</span>
+							<span class="key"><span dir="ltr" class="num">{c.key}</span>{#if late(c)} · <span class="late">{t('build.late')}</span>{/if}</span>
 							<span class="title" dir="auto">{c.title}</span>
 							<span class="foot">
 								{#if c.ownerId && c.stage !== 'next'}<Avatar name={nameOf(c.ownerId) || '?'} size={30} tone="plain" />{#if b?.people.find((p) => p.uid === c.ownerId)?.away}<span class="away">{t('chip.away')}</span>{/if}{/if}
@@ -539,17 +543,19 @@
 	.switch {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 8px;
-		padding: 12px 20px 0;
+		gap: 6px;
+		padding: 14px var(--gutter) 0;
 	}
 	.switch a {
-		min-height: var(--tap);
+		min-height: 38px;
 		display: inline-flex;
 		align-items: center;
 		padding-inline: 14px;
-		border: 1px solid var(--ink);
-		border-radius: 999px;
+		background: var(--paper);
+		box-shadow: var(--sh-1);
+		border-radius: var(--r-pill);
 		color: inherit;
+		font-size: 15px;
 		text-decoration: none;
 	}
 	.switch a[aria-current='page'] {
@@ -562,17 +568,20 @@
 		gap: 16px 32px;
 		align-items: flex-end;
 		justify-content: space-between;
-		padding: 20px 20px 8px;
+		padding: 26px var(--gutter) 10px;
 	}
 	.eyebrow {
 		margin: 0 0 4px;
-		font-size: 16px;
+		font-size: 14px;
+		font-weight: 500;
+		color: var(--muted);
 	}
 	h1 {
 		font-family: var(--font-page);
-		font-size: clamp(30px, 5vw, 52px);
+		font-size: clamp(28px, 4.4vw, 42px);
 		line-height: 1.08;
 		margin: 0;
+		max-inline-size: 22ch;
 	}
 	.side {
 		display: flex;
@@ -581,19 +590,23 @@
 		align-items: center;
 	}
 	.goal {
+		flex: 1 1 220px;
 		min-inline-size: 220px;
+		padding: 12px 14px;
+		background: var(--member-weak);
+		border-radius: 14px;
 	}
 	.goal-words {
 		display: flex;
 		justify-content: space-between;
 		gap: 12px;
 		margin-bottom: 8px;
-		font-size: 16px;
+		font-size: 15px;
 	}
 	.bar {
-		block-size: 20px;
+		block-size: 8px;
 		border-radius: 999px;
-		background: var(--member-weak);
+		background: var(--paper);
 		overflow: hidden;
 	}
 	.bar span {
@@ -613,76 +626,119 @@
 		margin-top: 16px;
 	}
 	.said {
-		margin: 0 20px;
-		padding: 10px 14px;
+		margin: 8px var(--gutter) 0;
+		padding: 12px 16px;
 		background: var(--guide-weak);
-		border-radius: var(--r-card);
+		border-radius: 14px;
 	}
-
 	/* Stages: one at a time on a phone, all five on a computer. */
+	/* The five stages as one strip: how many in each, the one you see in black. */
 	.tabs {
 		display: flex;
 		gap: 4px;
-		overflow-x: auto;
-		padding: 8px 20px;
-		scrollbar-width: none;
+		margin: 12px var(--gutter) 4px;
+		padding: 4px;
+		background: var(--sunk);
+		border-radius: 16px;
 	}
 	.tabs button {
-		min-height: var(--tap);
-		flex: none;
-		padding-inline: 12px;
-		border: 1px solid var(--rule);
-		border-radius: 999px;
-		background: var(--paper);
-		color: var(--ink);
+		flex: 1 1 0;
+		min-width: 0;
+		min-height: 52px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 0;
+		padding: 4px 2px;
+		border: 0;
+		border-radius: 12px;
+		background: transparent;
+		color: var(--ink-soft);
 		font: inherit;
-		font-size: 15px;
+		cursor: pointer;
+		transition:
+			background var(--fast) var(--ease),
+			color var(--fast) var(--ease);
 	}
 	.tabs button[aria-selected='true'] {
-		background: var(--ink);
-		color: var(--paper);
-		border-color: var(--ink);
+		background: var(--paper);
+		color: var(--ink);
+		box-shadow: var(--sh-1);
 	}
 	.count {
-		opacity: 0.7;
+		font-size: 18px;
+		font-weight: 700;
+		line-height: 1.2;
+	}
+	.lab {
+		font-size: 12.5px;
+		line-height: 1.2;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		max-inline-size: 100%;
 	}
 	.columns {
 		display: grid;
 		grid-auto-flow: column;
-		grid-auto-columns: calc(100% - 40px);
+		grid-auto-columns: calc(100% - 2 * var(--gutter));
 		gap: 16px;
-		padding: 4px 20px 16px;
+		padding: 8px var(--gutter) 16px;
 		overflow-x: auto;
 		scroll-snap-type: x mandatory;
-		scroll-padding-inline: 20px;
+		scroll-padding-inline: var(--gutter);
 		overscroll-behavior-x: contain;
+		scrollbar-width: none;
 	}
 	.column {
 		scroll-snap-align: start;
-		border-top: 4px solid var(--ink);
-		padding-top: 10px;
 		display: flex;
 		flex-direction: column;
-		gap: 12px;
+		gap: 10px;
 		min-block-size: 200px;
-		border-radius: 2px;
+		border-radius: var(--r-card);
+		transition: background var(--fast) var(--ease);
 	}
 	.column.over {
 		background: var(--guide-weak);
 	}
 	.column h2 {
-		margin: 0;
-		font-size: 20px;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin: 6px 2px 0;
+		font-family: var(--font-ui);
+		font-size: 16px;
+		font-weight: 700;
+	}
+	.column h2 .n {
+		display: inline-grid;
+		place-items: center;
+		min-inline-size: 24px;
+		block-size: 22px;
+		padding-inline: 6px;
+		box-sizing: border-box;
+		border-radius: var(--r-pill);
+		background: var(--paper);
+		box-shadow: var(--sh-1);
+		font-size: 12.5px;
+		font-weight: 600;
 	}
 	.sub {
-		margin: -10px 0 0;
+		margin: -6px 2px 4px;
 		color: var(--muted);
-		font-size: 15px;
+		font-size: 14px;
+		line-height: 1.4;
 	}
 	.none {
-		color: var(--muted);
-		font-size: 15px;
 		margin: 0;
+		padding: 18px 12px;
+		color: var(--muted);
+		font-size: 14px;
+		text-align: center;
+		border: 1.5px dashed var(--rule-strong);
+		border-radius: 14px;
 	}
 	@media (min-width: 1000px) {
 		.tabs {
@@ -691,65 +747,98 @@
 		.columns {
 			grid-auto-flow: row;
 			grid-template-columns: repeat(5, minmax(0, 1fr));
+			gap: 12px;
 			overflow: visible;
-			padding-inline: 20px;
+			padding-block-start: 16px;
+		}
+		/* Lanes on a computer */
+		.column {
+			padding: 10px 10px 12px;
+			background: var(--sunk);
+		}
+		.column h2 .n {
+			box-shadow: none;
 		}
 	}
-
 	.card {
 		display: flex;
 		flex-direction: column;
-		gap: 10px;
+		gap: 8px;
 		text-align: start;
-		padding: 16px 18px;
-		border: 1.5px solid var(--ink);
-		border-radius: var(--r-card);
+		padding: 14px 16px;
+		border: 0;
+		border-radius: 14px;
 		background: var(--paper);
 		color: var(--ink);
 		font: inherit;
 		cursor: pointer;
 		min-block-size: var(--tap);
+		box-shadow: var(--sh-1);
+		transition:
+			box-shadow var(--fast) var(--ease),
+			transform var(--fast) var(--ease);
+	}
+	@media (hover: hover) {
+		.card:hover {
+			box-shadow: var(--sh-2);
+			transform: translateY(-1px);
+		}
+	}
+	.card:active {
+		transform: scale(0.99);
 	}
 	.card:focus-visible {
-		outline: 3px solid var(--member);
+		outline: 2px solid var(--member);
 		outline-offset: 2px;
 	}
 	.card.explain {
 		background: var(--guide);
 		color: var(--on-guide);
-		border-color: var(--guide);
 	}
 	.card.shipped {
 		background: var(--ink);
 		color: var(--paper);
-		border-color: var(--ink);
 	}
 	.card.mine:not(.explain):not(.shipped) {
-		box-shadow: inset 4px 0 0 var(--member);
+		box-shadow: inset 3px 0 0 var(--member), var(--sh-1);
+	}
+	:global([dir='rtl']) .card.mine:not(.explain):not(.shipped) {
+		box-shadow: inset -3px 0 0 var(--member), var(--sh-1);
 	}
 	.key {
-		font-size: 15px;
+		font-size: 13px;
+		font-weight: 600;
+		letter-spacing: 0.02em;
+		opacity: 0.7;
 	}
 	.late {
 		font-weight: 700;
+		color: var(--live);
+		opacity: 1;
+	}
+	.card.explain .late,
+	.card.shipped .late {
+		color: inherit;
 	}
 	.title {
-		font-weight: 700;
-		font-size: 19px;
-		line-height: 1.3;
+		font-weight: 600;
+		font-size: 17px;
+		line-height: 1.35;
 	}
 	.foot {
 		display: flex;
 		align-items: center;
 		gap: 6px;
-		font-size: 16px;
+		font-size: 14px;
+		opacity: 0.85;
 	}
-
 	.events {
-		margin: 8px 20px 0;
+		margin: 8px var(--gutter) 0;
 		padding: 14px 18px;
-		background: var(--ground);
+		background: var(--paper);
+		box-shadow: var(--sh-1);
 		border-radius: var(--r-card);
+		font-size: 15px;
 	}
 	.events ul {
 		list-style: none;
@@ -768,11 +857,10 @@
 		flex: none;
 	}
 	.repo {
-		margin: 12px 20px 24px;
+		margin: 12px var(--gutter) 24px;
 		color: var(--muted);
 		font-size: 15px;
 	}
-
 	.sheet h3 {
 		margin: 0 0 8px;
 		font-size: 22px;
@@ -814,14 +902,7 @@
 	.field textarea,
 	.field select,
 	.field input {
-		font: inherit;
 		font-weight: 400;
-		min-block-size: var(--tap);
-		padding: 8px 12px;
-		border: 1.5px solid var(--ink);
-		border-radius: var(--r-btn);
-		background: var(--paper);
-		color: var(--ink);
 	}
 	.check {
 		display: flex;
@@ -889,11 +970,10 @@
 		font-size: 13px;
 	}
 	.piece {
-		border-inline-start: 4px solid var(--guide);
-		background: var(--ground);
-		padding: 12px 14px;
+		background: var(--guide-weak);
+		padding: 14px 16px;
 		margin-block: 12px;
-		border-radius: 0 var(--r-card) var(--r-card) 0;
+		border-radius: 16px;
 	}
 	.piece h4 {
 		margin: 0 0 6px;
@@ -920,9 +1000,9 @@
 		color: var(--muted);
 	}
 	.write {
-		border: var(--line) solid var(--ink);
-		border-radius: var(--r-card);
-		padding: 4px 12px 12px;
+		background: var(--ground);
+		border-radius: 16px;
+		padding: 4px 14px 14px;
 	}
 	.write summary {
 		min-block-size: var(--tap);
@@ -934,11 +1014,7 @@
 	.write textarea {
 		inline-size: 100%;
 		font: 18px/1.6 var(--font-page);
-		border: var(--line) solid var(--rule);
-		border-radius: var(--r-btn);
-		padding: 10px;
-		background: var(--paper);
-		color: var(--ink);
+		padding: 12px 14px;
 		resize: vertical;
 	}
 	.write .hint {

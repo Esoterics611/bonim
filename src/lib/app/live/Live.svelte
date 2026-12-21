@@ -328,7 +328,7 @@
 		z-index: 40;
 		background: var(--guide);
 		color: var(--on-guide);
-		border: var(--line) solid var(--ink);
+		border: 1px solid var(--rule-strong);
 		box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
 	}
 	.before {
@@ -339,7 +339,19 @@
 		background: var(--member-weak);
 		border-radius: var(--r-card);
 		padding: 12px 16px;
-		margin-block: 0 16px;
+		margin: 0 10px 16px;
+	}
+	@media (min-width: 760px) {
+		.before {
+			max-inline-size: 44rem;
+			margin-inline: auto;
+		}
+	}
+	@media (min-width: 1180px) {
+		.before {
+			max-inline-size: none;
+			margin-inline: var(--gutter);
+		}
 	}
 	.before p {
 		flex: 1 1 220px;
@@ -538,7 +550,7 @@
 		min-height: 62px;
 		min-width: var(--tap);
 		border-radius: 13px;
-		border: var(--line) solid var(--ink);
+		border: 1px solid var(--rule-strong);
 		background: var(--paper);
 		color: var(--ink);
 		display: flex;
@@ -600,7 +612,7 @@
 		display: flex;
 		align-items: center;
 		gap: 6px;
-		border: var(--line) solid var(--ink);
+		border: 1px solid var(--rule-strong);
 		border-radius: var(--r-card);
 		padding-inline: 6px;
 		margin-block-start: 12px;

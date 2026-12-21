@@ -207,7 +207,7 @@
 		inline-size: 64px;
 		block-size: 36px;
 		border-radius: 999px;
-		border: var(--line) solid var(--ink);
+		border: 1px solid var(--rule-strong);
 		background: var(--paper);
 		position: relative;
 		cursor: pointer;
@@ -258,7 +258,7 @@
 	.link input {
 		font: inherit;
 		padding: 8px 10px;
-		border: var(--line) solid var(--ink);
+		border: 1px solid var(--rule-strong);
 		border-radius: var(--r-btn);
 		background: var(--paper);
 		color: var(--ink);

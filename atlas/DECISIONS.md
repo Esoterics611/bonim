@@ -281,6 +281,17 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 10 | An 18-and-over cohort may open before the under-18 part is finished | `prompts/09b-in-your-corner.md` |
 | 11 | Sizes for planning only: about 12 people in 3 crews | Cohort settings |
 
+## Design pass (2026-12-21)
+
+| # | Choice | Why |
+|---|---|---|
+| 1 | The page background is the warm ground; content sits on white cards with soft shadows; black outlines are gone | The owner found the look flat and heavy. Layers make the main thing obvious without more colour; yellow, blue, black and red keep their meanings |
+| 2 | The lesson stays a white page (a sheet on a phone, a centred page on a computer) | Reading is best on white; the ground marks what is around it |
+| 3 | Moving between places cross-fades with the View Transitions API, from `onNavigate` | Native, cheap, and off with reduced motion. Staying on the same page (forms, filters) does not fade |
+| 4 | No class is named after a Tailwind utility; the outlined button's class is `edge` | Tailwind styles any class it knows (`outline`, `hidden`, `contents`), which caused a hidden chat line and stray outlines |
+| 5 | At most three toasts; many new points become one toast | Four toasts covered the board |
+| 6 | `design/*.png` stay the structure; the finish follows `DESIGN.md` "The look" | The owner asked for a modern finish after the designs were drawn |
+
 ## Open
 
 | # | Question | Who |

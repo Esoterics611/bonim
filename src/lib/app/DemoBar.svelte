@@ -33,25 +33,29 @@
 </aside>
 
 <style>
+	/* Small and quiet: part of the demo, not of the app. */
 	.demo {
 		display: flex;
 		align-items: center;
 		gap: 10px;
-		padding: 4px 12px;
-		background: var(--ink);
-		color: var(--paper);
+		padding: 6px var(--gutter);
+		background: var(--sunk);
+		color: var(--ink-soft);
 		font-size: 13px;
 		position: relative;
 		z-index: 20;
+		box-shadow: inset 0 -1px 0 var(--rule);
+		view-transition-name: demo-bar;
 	}
 	.badge {
 		flex: none;
 		font-weight: 700;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
-		border: 1.5px solid currentColor;
-		border-radius: 4px;
-		padding: 0 6px;
+		letter-spacing: 0.04em;
+		background: var(--guide);
+		color: var(--on-guide);
+		border-radius: var(--r-pill);
+		padding: 2px 9px;
+		font-size: 12px;
 	}
 	.who {
 		display: flex;
@@ -63,23 +67,15 @@
 	label {
 		flex: none;
 	}
-	/* Small and dark: part of the demo bar, not of the app. */
 	select {
-		min-height: 36px;
+		min-height: 34px;
 		min-width: 0;
 		flex: 0 1 auto;
 		max-width: 16rem;
-		font: inherit;
+		padding: 0 12px;
 		font-size: 14px;
-		color: #fff;
-		background: transparent;
-		border: 1px solid #6b6858;
-		border-radius: 999px;
-		padding-inline: 10px;
-	}
-	select option {
-		color: var(--ink);
-		background: var(--paper);
+		border-radius: var(--r-pill);
+		box-shadow: none;
 	}
 	button {
 		min-height: var(--tap);

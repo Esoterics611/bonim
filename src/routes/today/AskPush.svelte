@@ -89,7 +89,7 @@
 	.ask {
 		margin: 18px 20px;
 		padding: 18px 20px;
-		border: var(--line) solid var(--ink);
+		border: 1px solid var(--rule-strong);
 		border-radius: var(--r-card);
 	}
 	h2 {

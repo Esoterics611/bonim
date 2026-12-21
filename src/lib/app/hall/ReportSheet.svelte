@@ -47,7 +47,7 @@
 	textarea {
 		font: inherit;
 		font-size: 16px;
-		border: var(--line) solid var(--ink);
+		border: 1px solid var(--rule-strong);
 		border-radius: var(--r-btn);
 		padding: 10px;
 		background: var(--paper);

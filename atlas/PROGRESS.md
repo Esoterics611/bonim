@@ -1,6 +1,6 @@
 # Progress
 
-**Open phase:** the design pass (owner, 2026-12-21: "it should look good"), after phase 12 (written work and each member's חיבור, built 2026-12-21; `VISION_CHECK.md`). Phase 11's screens built 2026-12-21; the rest is the owner's (below). Phases 7, 8, 9, 9b's part for everyone and 10 built 2026-12-21; the under-18 part is post-MVP (owner, 2026-12-21; `SCOPE.md`). **Gate 2** (cohort 1 opens) is the owner's to run; the checklist is in `atlas/GATE_2.md`. The owner is trying **Gate 1** with friends on staging at the same time (owner, 2026-12-21: keep building while it runs; what it finds is fixed first).
+**Open phase:** none being built. The design pass (owner, 2026-12-21: "it should look good") is done (below); next is what the owner finds on staging. Before it: phase 12 (written work and each member's חיבור, built 2026-12-21; `VISION_CHECK.md`). Phase 11's screens built 2026-12-21; the rest is the owner's (below). Phases 7, 8, 9, 9b's part for everyone and 10 built 2026-12-21; the under-18 part is post-MVP (owner, 2026-12-21; `SCOPE.md`). **Gate 2** (cohort 1 opens) is the owner's to run; the checklist is in `atlas/GATE_2.md`. The owner is trying **Gate 1** with friends on staging at the same time (owner, 2026-12-21: keep building while it runs; what it finds is fixed first).
 
 **Start here:** `atlas/WORKFLOWS.md`: how to add a course, and every workflow from the owner's, a guide's and a member's side, with what works and what is missing.
 
@@ -22,6 +22,7 @@
 | **Gate 2: cohort 1 opens** | | |
 | 10 Print and record | built 2026-12-21 | The book of a course from the desk (cover, contents, notes and kept questions by their paragraph, ship box, writing lines, page numbers), a lesson as a two-sided handout, a named copy for each member; the record on Me and at `/r/<address>`, off until turned on, scores only if chosen, never points; a file to keep. Not yet held on paper by the owner |
 | 12 Written work and the חיבור | built 2026-12-21 | A card ships as a piece written here, no GitHub: read, approved, defended, scored. Each member gathers their shipped cards into their own חיבור: published on the web, printed as an A5 book, downloaded; shown in the course's library. Every course ends with the publishing lesson |
+| Design pass | done 2026-12-21 | A warm ground with white cards and soft shadows, no black outlines; Today's and the front page's yellow hero cards; Learn rows as whole links; the lesson as a white page with quiet note and question pills; Build as a board of lanes with a stage strip on the phone; the Hall, Me and the desk as cards; chat as bubbles with a pinned box; a frosted bottom bar; sheets with a handle; toasts at most three; cross-fades between places. `DESIGN.md` "The look". Checked on 390 and 1440 screenshots, not on a real phone |
 | 11 Launch | screens built 2026-12-21 | The public page with a real lesson's opening, privacy and terms drafts, a second cohort from the desk (kept questions carry over), a copy of my data, error lines without personal data, `RUNBOOK.md`. Owner's: name and domain, load test, video decision, alerts, lawyer, screen-reader session, outside security review |
 
 ## Phase 1: what works
@@ -174,6 +175,14 @@
 - Unread counts are kept on each device, not across devices.
 - **The demo site cannot hold the hall:** its browser would need to reach the Firestore emulator inside the container, and the container has no LiveKit or Storage. Try the hall on the laptop (`TRY_IT_LOCALLY.md`) or on staging.
 - **Before `UNDER_18_OPEN` is turned on** (from the audit; not needed for adult cohorts): a guide's clearance is not checked by the rules or the room check yet; the hall hours apply to rooms, not to talk; the two-minute close lives in the server's memory, so a restart loses it; an owner who is demoted keeps the owner claim until their sign-in is revoked.
+
+## Design pass: what changed (2026-12-21)
+
+- Tokens in `layout.css`: 16 px interface, a type and space scale, warm ground, white surfaces, three shadows, round corners, motion times. Fields share one look (Tailwind's reset no longer squares them).
+- Shared parts: Button (soft outlined, pressed feel; the outlined class is `edge`, see below), Chip (tonal), Input, PlaceHeader (yellow card), State (card), Sheet (handle, round close, rises), Toasts (three at most, a mark), Avatar (no outline), the demo bar (light), the bottom bar (frosted, yellow pill) and the rail (white pill).
+- Screens: Today, Learn, the lesson page (phone, 760 and 1180+), Build (lanes, stage strip, cards), the Hall, chat (bubbles, pinned box, icon buttons), Me and the record band, the desk (cards, frosted section bar), the front page, the live banner.
+- Bugs found on the way: a hidden chat message's "hidden" line never showed (the class `hidden` is Tailwind's `display:none`); the outlined button carried Tailwind's `outline` (a stray 1 px outline), and so did the course outline box at the desk. Build no longer stacks four points toasts over the board: many points at once are one toast.
+- Not done: a real phone; night mode checked only by reading the tokens; the corner pages, `/me/work`, `/w/` and the desk's Courses inherit the tokens but were not restyled one by one.
 
 ## Phase 12: what works (2026-12-21)
 

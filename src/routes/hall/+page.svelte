@@ -110,6 +110,7 @@
 
 <PlaceTitle title={t('hall.title')} />
 
+<div class="page">
 {#if !h}
 	<PlaceHeader eyebrow={t('hall.eyebrow')} title={t('hall.title')} />
 	<State kind="empty" text={t('hall.empty')} />
@@ -154,7 +155,7 @@
 					</li>
 				{/each}
 				<li>
-					<button type="button" class="table" data-table="new" onclick={startSomething}>
+					<button type="button" class="table new" data-table="new" onclick={startSomething}>
 						<b>{t('hall.emptyTable')}</b>
 						<span class="who"></span>
 						<span>{t('hall.startSomething')}</span>
@@ -182,7 +183,7 @@
 
 		<section aria-labelledby="talk-title">
 			<h2 id="talk-title">{t('hall.talk')}</h2>
-			<ul class="talk">
+			<ul class="talk surface">
 				{#each h.channels.map((ch) => ({ ch, p: preview(ch) })) as { ch, p } (ch)}
 					<li>
 						<a href={href(ch)} data-channel={ch}>
@@ -199,24 +200,36 @@
 		</section>
 	</div>
 {/if}
+</div>
 
 <style>
+	.page {
+		max-inline-size: 64rem;
+		margin-inline: auto;
+	}
 	h2 {
 		font-family: var(--font-ui);
-		font-size: 17px;
-		margin: 18px 0 10px;
+		font-size: 14px;
+		font-weight: 600;
+		color: var(--muted);
+		margin: 22px 4px 10px;
 	}
 	.pad {
-		padding-inline: 20px;
+		padding-inline: var(--gutter);
 	}
 	.hint {
 		color: var(--muted);
 		margin: 0;
 	}
 	.partner {
+		margin: 4px 10px 0;
 		background: var(--member);
 		color: var(--on-member);
-		padding: 16px 20px 18px;
+		padding: 20px 20px 18px;
+		border-radius: var(--r-hero);
+	}
+	.partner h2 {
+		color: inherit;
 	}
 	.partner h2 {
 		font-family: var(--font-page);
@@ -231,12 +244,13 @@
 	.sit {
 		margin-top: 13px;
 		width: 100%;
-		min-height: var(--tap);
+		min-height: 48px;
 		border: 0;
 		border-radius: var(--r-btn);
 		padding: 0 18px;
 		background: var(--paper);
 		color: var(--ink);
+		box-shadow: 0 4px 12px -4px rgb(0 0 0 / 0.3);
 		font: inherit;
 		font-weight: 600;
 		display: inline-flex;
@@ -250,7 +264,7 @@
 		cursor: default;
 	}
 	.body {
-		padding: 0 20px 20px;
+		padding: 0 var(--gutter) 20px;
 		display: grid;
 		gap: 4px;
 	}
@@ -265,18 +279,37 @@
 	.table {
 		inline-size: 100%;
 		text-align: start;
-		border: var(--line) solid var(--ink);
-		border-radius: 14px;
+		border: 0;
+		border-radius: var(--r-card);
 		background: var(--paper);
 		color: var(--ink);
-		padding: 13px 14px;
-		min-height: 112px;
+		padding: 14px 14px 12px;
+		min-height: 118px;
 		display: flex;
 		flex-direction: column;
 		gap: 9px;
 		font: inherit;
-		font-size: 14px;
+		font-size: 13.5px;
 		cursor: pointer;
+		box-shadow: var(--sh-1);
+		transition:
+			box-shadow var(--fast) var(--ease),
+			transform var(--fast) var(--ease);
+	}
+	@media (hover: hover) {
+		.table:hover {
+			box-shadow: var(--sh-2);
+			transform: translateY(-1px);
+		}
+	}
+	.table.new {
+		background: transparent;
+		box-shadow: none;
+		border: 1.5px dashed var(--rule-strong);
+		color: var(--muted);
+	}
+	.table.new b {
+		color: var(--ink);
 	}
 	.table b {
 		font-size: 16px;
@@ -287,8 +320,7 @@
 		color: var(--on-guide);
 	}
 	.table.here {
-		outline: 3px solid var(--member);
-		outline-offset: 2px;
+		box-shadow: 0 0 0 2.5px var(--member), var(--sh-2);
 	}
 	.who {
 		display: flex;
@@ -312,30 +344,28 @@
 		gap: 4px;
 		font-weight: 600;
 	}
-	select {
-		font: inherit;
-		font-size: 16px;
-		min-height: var(--tap);
-		padding: 0 10px;
-		border: var(--line) solid var(--ink);
-		border-radius: var(--r-btn);
-		background: var(--paper);
-		color: var(--ink);
-	}
+
 	.talk {
 		list-style: none;
 		margin: 0;
-		padding: 0;
+		padding: 4px;
+	}
+	.talk li + li {
+		box-shadow: 0 -1px 0 var(--rule);
 	}
 	.talk a {
 		display: flex;
 		gap: 12px;
 		align-items: center;
-		padding: 12px 0;
-		border-top: 1px solid var(--rule);
+		padding: 12px;
+		border-radius: 14px;
 		text-decoration: none;
 		color: inherit;
 		min-height: var(--tap);
+		transition: background var(--fast) var(--ease);
+	}
+	.talk a:hover {
+		background: var(--ground);
 	}
 	.words {
 		flex: 1;
@@ -356,21 +386,22 @@
 	.badge {
 		background: var(--member);
 		color: var(--on-member);
-		border-radius: 11px;
+		border-radius: var(--r-pill);
 		padding: 2px 9px;
 		font-size: 13px;
 		font-weight: 600;
 	}
 	@media (min-width: 760px) {
-		.partner,
-		.pad {
-			padding-inline: 30px;
+		.partner {
+			margin: 8px var(--gutter) 0;
+			padding: 24px 28px 22px;
+		}
+		.sit {
+			width: auto;
 		}
 		.body {
-			padding-inline: 30px;
 			grid-template-columns: 1fr 1fr;
-			gap: 30px;
-			max-width: 64rem;
+			gap: 32px;
 		}
 		.tables {
 			grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
@@ -379,15 +410,16 @@
 	.cohorts {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 8px;
-		padding: 8px 20px 0;
+		gap: 6px;
+		padding: 0 var(--gutter) 8px;
 	}
 	.cohorts a {
-		min-height: var(--tap);
+		min-height: 38px;
 		display: inline-flex;
 		align-items: center;
 		padding-inline: 14px;
-		border: 1px solid var(--ink);
+		background: var(--paper);
+		box-shadow: var(--sh-1);
 		border-radius: 999px;
 		color: inherit;
 		text-decoration: none;

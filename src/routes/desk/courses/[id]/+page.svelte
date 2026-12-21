@@ -126,7 +126,7 @@
 		</section>
 	{/if}
 
-	<details class="outline" open={!!outlineForm}>
+	<details class="plan" open={!!outlineForm}>
 		<summary><h2>{t('courses.outline')}</h2></summary>
 		<p class="hint">{t('courses.outlineHint')}</p>
 		<form method="POST" action="?/outline" class="stack">
@@ -278,12 +278,12 @@
 		padding: 10px;
 		font-size: 14px;
 	}
-	.outline summary {
+	.plan summary {
 		cursor: pointer;
 		min-height: var(--tap);
 		margin-top: 18px;
 	}
-	.outline summary h2 {
+	.plan summary h2 {
 		display: inline;
 	}
 </style>

@@ -40,26 +40,37 @@
 
 <style>
 	.band {
+		margin: 4px 10px 0;
 		background: var(--guide);
 		color: var(--on-guide);
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
 		gap: 12px;
-		padding: 18px 20px;
+		padding: 20px 18px;
+		border-radius: var(--r-hero);
 	}
 	.band p {
 		margin: 0;
-		font-size: 15px;
-		line-height: 1.25;
+		font-size: 14px;
+		line-height: 1.3;
+	}
+	.band p + p {
+		padding-inline-start: 12px;
+		border-inline-start: 1px solid rgb(22 21 15 / 0.15);
 	}
 	.band b {
 		display: block;
 		font-family: var(--font-page);
-		font-size: 44px;
+		font-size: 40px;
 		line-height: 1.05;
+		font-variant-numeric: tabular-nums;
 	}
 	.shipped {
-		padding: 20px 20px 4px;
+		margin: 12px 10px 0;
+		padding: 18px 18px 6px;
+		background: var(--paper);
+		border-radius: var(--r-card);
+		box-shadow: var(--sh-1);
 	}
 	h2 {
 		font-size: 21px;
@@ -74,6 +85,8 @@
 		display: flex;
 		gap: 14px;
 		padding: 14px 0;
+	}
+	li + li {
 		border-top: 1px solid var(--rule);
 	}
 	svg {
@@ -104,7 +117,8 @@
 	@media (min-width: 760px) {
 		.band,
 		.shipped {
-			padding-inline: 30px;
+			margin-inline: var(--gutter);
+			padding-inline: 24px;
 		}
 	}
 </style>

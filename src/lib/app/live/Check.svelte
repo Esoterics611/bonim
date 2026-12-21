@@ -161,7 +161,7 @@
 	select {
 		min-height: var(--tap);
 		font: inherit;
-		border: var(--line) solid var(--ink);
+		border: 1px solid var(--rule-strong);
 		border-radius: var(--r-btn);
 		background: var(--paper);
 		color: var(--ink);

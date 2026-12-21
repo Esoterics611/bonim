@@ -233,6 +233,7 @@ export const he = {
 	'points.kind.showing_up': 'הגעה למפגש',
 	'points.notice': '+{n} נקודות: {why} {about}',
 	'points.noticeLess': '−{n} נקודות: תיקון של {why} {about}',
+	'points.noticeMany': '+{n} נקודות מ־{count} דברים חדשים. הפירוט בעמוד שלי.',
 	'level.apprentice': 'מתחילים',
 	'level.builder': 'בונים',
 	'level.reviewer': 'קוראים',

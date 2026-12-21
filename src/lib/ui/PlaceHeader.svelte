@@ -23,24 +23,33 @@
 		display: flex;
 		align-items: flex-end;
 		gap: 12px;
-		padding: 26px 20px 14px;
+		padding: 28px var(--gutter) 16px;
 	}
+	/* About now: a yellow card on the ground. */
 	header.guide {
+		margin: 10px 10px 4px;
+		padding: 26px 18px 20px;
 		background: var(--guide);
 		color: var(--on-guide);
+		border-radius: var(--r-hero);
 	}
 	.words {
 		flex: 1;
 		min-width: 0;
 	}
 	.eyebrow {
-		margin: 0;
+		margin: 0 0 4px;
 		font-size: 14px;
+		font-weight: 500;
+		color: var(--muted);
+	}
+	.guide .eyebrow {
+		color: inherit;
+		opacity: 0.8;
 	}
 	h1 {
-		margin-block-start: 1px;
-		font-size: 31px;
-		line-height: 1.06;
+		font-size: var(--t-3xl);
+		line-height: 1.05;
 		overflow-wrap: anywhere;
 	}
 	.end {
@@ -48,17 +57,14 @@
 	}
 	@media (min-width: 760px) {
 		header {
-			padding: 24px 30px 14px;
+			padding: 40px var(--gutter) 18px;
 		}
-		/* Next to the yellow rail, a yellow band would merge with it: make it a card. */
 		header.guide {
-			margin: 18px 30px 0;
-			padding: 20px 24px 18px;
-			border-radius: var(--r-card);
+			margin: 24px var(--gutter) 4px;
+			padding: 28px 28px 24px;
 		}
 		h1 {
-			font-size: 38px;
-			line-height: 1.05;
+			font-size: var(--t-4xl);
 		}
 	}
 </style>

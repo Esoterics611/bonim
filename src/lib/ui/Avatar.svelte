@@ -23,21 +23,21 @@
 		align-items: center;
 		justify-content: center;
 		border-radius: 50%;
-		border: var(--line) solid var(--ink);
+		border: 0;
 		box-sizing: border-box;
+		box-shadow: 0 0 0 2px var(--paper);
 		font-weight: 600;
 	}
 	.guide {
 		background: var(--guide);
 		color: var(--on-guide);
-		border-color: var(--on-guide);
 	}
 	.member {
 		background: var(--member);
 		color: var(--on-member);
 	}
 	.plain {
-		background: var(--paper);
+		background: var(--sunk);
 		color: var(--ink);
 	}
 </style>

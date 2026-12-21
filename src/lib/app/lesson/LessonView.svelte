@@ -427,7 +427,7 @@
 
 <style>
 	.head {
-		padding: 26px 20px 14px;
+		padding: 26px var(--gutter) 18px;
 		display: flex;
 		align-items: flex-end;
 		justify-content: space-between;
@@ -435,23 +435,24 @@
 		flex-wrap: wrap;
 	}
 	.eyebrow {
-		margin: 0;
+		margin: 0 0 4px;
 		font-size: 14px;
+		font-weight: 500;
 		color: var(--muted);
 	}
 	h1 {
-		margin-block-start: 1px;
 		font-family: var(--font-page);
 		font-weight: 900;
-		font-size: 31px;
+		font-size: var(--t-3xl);
 		line-height: 1.06;
 		overflow-wrap: anywhere;
 	}
 	.notice {
-		margin: 0 20px 12px;
-		padding: 10px 14px;
-		background: var(--ground);
-		border-radius: var(--r-card);
+		margin: 0 var(--gutter) 12px;
+		padding: 12px 16px;
+		background: var(--paper);
+		box-shadow: var(--sh-1);
+		border-radius: 14px;
 		font-size: 15px;
 	}
 	.closed-guide {
@@ -461,10 +462,13 @@
 		gap: 10px;
 		background: var(--guide-weak);
 	}
-
 	/* ── Phone first: the text only ───────────────────────────── */
+	/* The text is a white page laid on the ground. */
 	.lesson {
-		padding: 4px 20px 40px;
+		padding: 26px 20px 40px;
+		background: var(--paper);
+		border-radius: var(--r-hero) var(--r-hero) 0 0;
+		box-shadow: 0 -1px 0 var(--rule), 0 -8px 24px -12px rgb(22 21 15 / 0.12);
 	}
 	.wide-only {
 		display: none;
@@ -472,10 +476,11 @@
 	.text {
 		display: flex;
 		flex-direction: column;
-		gap: 14px;
+		gap: 16px;
 	}
 	.block {
 		scroll-margin-block-start: 16px;
+		transition: background var(--mid) var(--ease);
 	}
 	.block:focus {
 		outline: none;
@@ -484,10 +489,10 @@
 		margin: 0;
 		font-family: var(--font-page);
 		font-size: 19px;
-		line-height: 1.47;
+		line-height: 1.6;
 	}
 	.md :global(p + p) {
-		margin-block-start: 10px;
+		margin-block-start: 12px;
 	}
 	.md :global(ul),
 	.md :global(ol) {
@@ -495,7 +500,7 @@
 		padding-inline-start: 1.3em;
 		font-family: var(--font-page);
 		font-size: 19px;
-		line-height: 1.47;
+		line-height: 1.6;
 	}
 	.md :global(code) {
 		font-family: ui-monospace, Menlo, Consolas, monospace;
@@ -508,8 +513,8 @@
 	.md :global(pre) {
 		margin: 0;
 		background: #16150f;
-		color: #ffffff;
-		border-radius: 8px;
+		color: #f4f1e4;
+		border-radius: 14px;
 		padding: 14px 16px;
 		font-size: 14.5px;
 		line-height: 1.6;
@@ -543,20 +548,33 @@
 		padding: 0 5px;
 	}
 	.kicker {
-		margin: 0 0 4px;
-		font-size: 13px;
-		font-weight: 600;
+		display: inline-block;
+		margin: 0 0 8px;
+		padding: 2px 10px;
+		font-size: 12.5px;
+		font-weight: 700;
+		letter-spacing: 0.02em;
+		border-radius: var(--r-pill);
+		background: var(--sunk);
+		color: var(--ink-soft);
+	}
+	.kind-show .kicker,
+	.kind-ship .kicker {
+		background: var(--guide);
+		color: var(--on-guide);
 	}
 	.kind-show {
 		background: var(--guide-weak);
-		margin-inline: -20px;
-		padding: 12px 20px;
+		margin-inline: -10px;
+		padding: 14px 10px;
+		border-radius: 16px;
 	}
 	/* "Now": the paragraph the guide is on (design/Main.png). */
 	.block.playing {
 		background: var(--guide-weak);
-		margin-inline: -20px;
-		padding: 12px 20px;
+		margin-inline: -10px;
+		padding: 12px 10px;
+		border-radius: 16px;
 		scroll-margin-block: 140px 120px;
 	}
 	.from {
@@ -583,8 +601,8 @@
 		gap: 6px;
 		min-height: var(--tap);
 		padding: 0 14px;
-		border: var(--line) solid var(--ink);
-		border-radius: var(--r-btn);
+		border: 1px solid var(--rule-strong);
+		border-radius: var(--r-pill);
 		background: var(--paper);
 		color: var(--ink);
 		font: inherit;
@@ -597,8 +615,10 @@
 	.block.now {
 		background: var(--guide);
 		color: var(--on-guide);
-		margin-inline: -20px;
-		padding: 12px 20px 14px;
+		margin-inline: -10px;
+		padding: 12px 10px 14px;
+		border-radius: 16px;
+		box-shadow: 0 8px 24px -10px rgb(122 92 0 / 0.5);
 		scroll-margin-block: 280px 120px;
 	}
 	.now-label {
@@ -621,33 +641,55 @@
 		line-height: 1.3;
 	}
 	.kind-discuss {
-		border-inline-start: 4px solid var(--ink);
+		border-inline-start: 3px solid var(--guide);
 		padding-inline-start: 14px;
 	}
 	.kind-ship {
 		background: var(--ink);
 		color: var(--paper);
 		border-radius: var(--r-card);
-		padding: 14px 16px;
+		padding: 18px;
 	}
-
 	.tabs {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 8px;
 		margin-block-start: 8px;
 	}
+	/* Quiet until you want them: tinted pills under the paragraph. */
 	.tab {
 		position: relative;
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
 		min-width: var(--tap);
-		height: 32px;
+		height: 30px;
 		padding: 0 12px;
 		border: 0;
-		border-radius: 16px;
+		border-radius: var(--r-pill);
 		font: inherit;
-		font-size: 14px;
+		font-size: 13.5px;
 		font-weight: 600;
 		cursor: pointer;
+		transition:
+			background var(--fast) var(--ease),
+			color var(--fast) var(--ease);
+	}
+	.tab::before {
+		content: '';
+		inline-size: 7px;
+		block-size: 7px;
+		border-radius: 50%;
+		background: currentColor;
+	}
+	.tab.ask::before {
+		content: '+';
+		inline-size: auto;
+		block-size: auto;
+		background: none;
+		font-size: 16px;
+		font-weight: 500;
+		line-height: 1;
 	}
 	/* 32 px drawn, 44 px to touch */
 	.tab::after {
@@ -656,52 +698,87 @@
 		inset: -6px -2px;
 	}
 	.tab.note {
+		background: var(--guide-weak);
+		color: var(--guide-deep);
+	}
+	.tab.note::before {
 		background: var(--guide);
-		color: var(--on-guide);
 	}
 	.tab.question {
-		background: var(--member);
-		color: var(--on-member);
+		background: var(--member-weak);
+		color: var(--member);
 	}
 	.tab.ask {
 		background: transparent;
 		color: var(--muted);
-		border: 1px solid var(--rule);
-		font-weight: 400;
+		font-weight: 500;
+		padding-inline: 8px;
 	}
-	.tab[aria-expanded='true'] {
-		outline: 2px solid var(--ink);
-		outline-offset: 2px;
+	.tab.ask:hover {
+		background: var(--ground);
+		color: var(--ink);
+	}
+	.tab.note[aria-expanded='true'] {
+		background: var(--guide);
+		color: var(--on-guide);
+	}
+	.tab.note[aria-expanded='true']::before {
+		background: var(--on-guide);
+	}
+	.tab.question[aria-expanded='true'] {
+		background: var(--member);
+		color: var(--on-member);
+	}
+	.tab.ask[aria-expanded='true'] {
+		background: var(--sunk);
+		color: var(--ink);
 	}
 	.kind-ship .tab.ask {
-		color: var(--paper);
-		border-color: var(--muted);
+		color: #d9d5c4;
+	}
+	.kind-ship .tab.ask:hover {
+		background: rgb(255 255 255 / 0.12);
+		color: #ffffff;
 	}
 	.panel {
 		margin-block-start: 12px;
 		color: var(--ink);
 	}
+	.panel {
+		animation: open var(--mid) var(--ease-out);
+	}
+	@keyframes open {
+		from {
+			opacity: 0;
+			transform: translateY(-4px);
+		}
+	}
 	.panel.notes {
 		background: var(--guide-weak);
-		margin-inline: -20px;
-		padding: 4px 20px;
+		border-radius: 16px;
+		padding: 4px 14px;
 	}
 	.panel.questions {
-		border: var(--line) solid var(--member);
-		border-radius: var(--r-card);
+		border-radius: 16px;
 		padding: 4px 14px 12px;
 		background: var(--paper);
+		box-shadow: 0 0 0 1px var(--member-weak), var(--sh-2);
 	}
-
 	.explain {
-		margin-block-start: 18px;
-		padding-block-start: 14px;
-		border-block-start: 3px solid var(--ink);
+		margin-block-start: 22px;
+		padding: 18px 18px 20px;
+		background: var(--ground);
+		border-radius: var(--r-card);
 	}
 	.explain h2 {
-		font-size: 15px;
+		font-family: var(--font-ui);
+		font-size: 14px;
 		font-weight: 700;
-		margin-block: 10px 6px;
+		color: var(--muted);
+		margin-block: 4px 6px;
+	}
+	.explain ul + h2 {
+		margin-block-start: 16px;
 	}
 	.explain ul,
 	.home {
@@ -720,32 +797,34 @@
 	.md :global(ol) {
 		list-style: decimal;
 	}
-
 	/* ── Computer: guide, text, members ──────────────────────────── */
 	@media (min-width: 760px) {
 		.head {
-			padding: 22px 30px 14px;
+			padding: 40px var(--gutter) 22px;
+			max-inline-size: 44rem;
+			margin-inline: auto;
 		}
 		h1 {
-			font-size: 38px;
+			font-size: var(--t-4xl);
 			line-height: 1.05;
 		}
 		.lesson {
-			padding-inline: 30px;
+			max-inline-size: 44rem;
+			margin-inline: auto;
+			padding: 36px 40px 48px;
+			border-radius: var(--r-hero);
+			box-shadow: var(--sh-2);
 		}
 		.notice {
-			margin-inline: 30px;
-		}
-		.text {
-			max-width: 40rem;
+			max-inline-size: 44rem;
+			margin-inline: auto;
 		}
 	}
-
 	@media (min-width: 1180px) {
 		.head {
-			border-block-end: 3px solid var(--ink);
-			margin-inline: 30px;
-			padding-inline: 0;
+			max-inline-size: none;
+			margin-inline: 0;
+			padding-inline: var(--gutter);
 		}
 		.wide-only {
 			display: revert;
@@ -755,13 +834,31 @@
 		}
 		.lesson {
 			display: grid;
-			grid-template-columns: 232px minmax(0, 1fr) minmax(0, 1fr) 232px;
-			column-gap: 26px;
+			grid-template-columns: 240px minmax(0, 1fr) minmax(0, 1fr) 240px;
+			column-gap: 28px;
 			align-items: start;
+			max-inline-size: none;
+			margin-inline: 0;
+			padding: 0 var(--gutter) 40px;
+			background: none;
+			box-shadow: none;
+			border-radius: 0;
 		}
 		.band {
-			padding: 14px 0 12px;
+			margin-block-end: 20px;
+			padding: 14px 18px 12px;
 			font-size: 14.5px;
+			background: var(--paper);
+			border-radius: var(--r-card);
+			box-shadow: var(--sh-1);
+		}
+		.guide-band {
+			background: var(--guide-weak);
+			box-shadow: none;
+		}
+		/* No opening note: the members' band sits over the text. */
+		.lesson:not(:has(.guide-band)) .members-band {
+			grid-column: 2 / 4;
 		}
 		.guide-band {
 			grid-column: 1 / 3;
@@ -774,9 +871,10 @@
 			font-family: var(--font-ui);
 			line-height: 1.3;
 			margin: 0 0 8px;
-			padding: 3px 10px;
-			font-size: 14px;
+			padding: 3px 12px;
+			font-size: 13px;
 			font-weight: 700;
+			border-radius: var(--r-pill);
 		}
 		.guide-label {
 			background: var(--guide);
@@ -790,10 +888,11 @@
 			grid-column: 2 / 4;
 			grid-row: 2;
 			max-width: none;
-			border: 1px solid var(--ink);
-			border-block-end: 0;
-			padding: 22px 26px 40px;
-			gap: 15px;
+			background: var(--paper);
+			border-radius: var(--r-hero);
+			box-shadow: var(--sh-2);
+			padding: 32px 36px 40px;
+			gap: 16px;
 		}
 		.md :global(p),
 		.md :global(ul),
@@ -801,17 +900,17 @@
 		.home,
 		.explain ul {
 			font-size: 20px;
-			line-height: 1.48;
+			line-height: 1.6;
 		}
 		.block.now,
 		.block.playing {
-			margin-inline: -26px;
-			padding-inline: 26px;
+			margin-inline: -16px;
+			padding-inline: 16px;
 			scroll-margin-block: 120px;
 		}
 		.kind-show {
-			margin-inline: -26px;
-			padding: 13px 26px 15px;
+			margin-inline: -16px;
+			padding: 14px 16px 16px;
 		}
 		.col {
 			grid-row: 2;
@@ -824,7 +923,14 @@
 			grid-column: 4;
 		}
 		.group {
-			border-block-start: 1px solid var(--rule);
+			padding: 2px 14px 6px;
+			background: var(--paper);
+			border-radius: 16px;
+			box-shadow: var(--sh-1);
+		}
+		.guide-col .group {
+			background: var(--guide-weak);
+			box-shadow: none;
 		}
 		.placed .col .group {
 			position: absolute;
@@ -867,10 +973,10 @@
 			position: relative;
 			inset-block-start: -2px;
 			min-height: 32px;
-			padding: 0 10px;
-			border: var(--line) solid var(--member);
-			border-radius: 8px;
-			background: var(--paper);
+			padding: 0 12px;
+			border: 0;
+			border-radius: var(--r-pill);
+			background: var(--member-weak);
 			color: var(--member);
 			font: inherit;
 			font-size: 13px;
