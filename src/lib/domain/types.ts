@@ -464,6 +464,10 @@ export interface Card {
   pr?: PullRequest;
   aiUse?: 'none' | 'helped' | 'wrote_most';
   explanation?: Explanation;
+  /** The reader's short form, and whether the card's owner found it useful. */
+  review?: Review;
+  /** The last "not yet", in the examiner's words. */
+  notYet?: { why: string; by: string; at: string };
   score?: Score;
   createdAt: string;
   movedAt: string;
@@ -481,11 +485,22 @@ export interface PullRequest {
 export interface Explanation {
   questions: { text: string; file?: string; lines?: string }[];
   mode: 'live' | 'recorded';
+  /** Recorded answers, by question number: 90 seconds in one go each. */
+  answers?: Record<string, { audioPath: string; at: string }>;
   audioPath?: string;
   tries: number;
   passed?: boolean;
   by?: string;
   at?: string;
+}
+
+export interface Review {
+  by: string;
+  works: string;
+  question: string;
+  suggestion: string;
+  at: string;
+  useful?: boolean;
 }
 
 /** Each 1 to 4. See POINTS_AND_SCORES.md. */
@@ -511,6 +526,8 @@ export interface PointLine {
   cause: { type: 'card' | 'review' | 'question' | 'session'; id: string };
   at: string;
   reversedBy?: string;
+  /** What it was for, in a few words: a card key, a session's lesson. */
+  about?: string;
 }
 
 /** cohorts/{id}/presence/{uid}. A beat every 30 seconds. None for 60 seconds means gone. */

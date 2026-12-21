@@ -7,14 +7,15 @@
 // GitHub's events arrive late, twice, or out of order: they only ever move a card forward.
 
 import { Refused, STAGES } from './types.ts';
-import type { Cohort, Course, Crew, Card, Event, Member, PullRequest, Sprint, Stage } from './types.ts';
+import type { Cohort, Course, Crew, Card, Event, Level, Mark, Member, PullRequest, Sprint, Stage } from './types.ts';
+import { award, awardNeeds, LEVEL_ORDER, MARKS, nextLevel, tallyPath, type Tally } from './points.ts';
 import type { Actor, Docs, Result } from './commands.ts';
 import { ID } from './doors.ts';
 import { zonedToUtc } from './live.ts';
 import { isGuide, lessonKey, lessonOpensOn } from './page.ts';
 import { isCalendarDate } from './commands.ts';
 
-export const BOARD_LIMITS = { title: 120, why: 600, goal: 160, line: 300, target: 50, sprintDays: 42 };
+export const BOARD_LIMITS = { title: 120, why: 600, goal: 160, line: 300, target: 50, sprintDays: 42, review: 400, question: 300, questions: 3, note: 300, audioBytes: 3_000_000 };
 /** The actor GitHub's events run as. */
 export const SYSTEM = 'system';
 
@@ -68,8 +69,19 @@ export type BoardCommand =
 	| { type: 'writeSprintLine'; cohortId: string; crewId: string; n: number; helped: string; change: string }
 	| { type: 'closeSprint'; cohortId: string; crewId: string; n: number; returned: string[] }
 	| { type: 'setCrewRepo'; cohortId: string; crewId: string; repo: string }
+	| { type: 'writeReview'; cohortId: string; key: string; works: string; question: string; suggestion: string }
+	| { type: 'markReview'; cohortId: string; key: string; useful: boolean }
+	| { type: 'setQuestions'; cohortId: string; key: string; mode: 'live' | 'recorded'; questions: Question[] }
+	| { type: 'askMore'; cohortId: string; key: string; question: Question }
+	| { type: 'notYet'; cohortId: string; key: string; why: string }
+	| { type: 'scoreCard'; cohortId: string; key: string; works: Mark; clear: Mark; tested: Mark; explained: Mark; note: string }
+	| { type: 'setLevel'; cohortId: string; userId: string; level: Level }
+	/** From the server only, after the answer's sound is stored: never parsed from a browser. */
+	| { type: 'recordAnswer'; cohortId: string; key: string; q: number; audioPath: string }
 	/** From GitHub's webhooks, through the server only: never parsed from a browser. */
 	| GithubCommand;
+
+type Question = { text: string; file?: string; lines?: string };
 
 export type GithubCommand =
 	| { type: 'githubBranch'; cohortId: string; crewId: string; key: string; branch: string; ownerId?: string }
@@ -78,7 +90,9 @@ export type GithubCommand =
 	| { type: 'githubChecks'; cohortId: string; crewId: string; key: string; number: number; checks: PullRequest['checks'] }
 	| { type: 'githubIssue'; cohortId: string; crewId: string; title: string; number: number; url: string };
 
-export const BOARD_TYPES = new Set<string>(['addCard', 'addLessonCards', 'editCard', 'moveCard', 'linkPullRequest', 'planSprint', 'writeSprintLine', 'closeSprint', 'setCrewRepo']);
+export const BOARD_TYPES = new Set<string>(['addCard', 'addLessonCards', 'editCard', 'moveCard', 'linkPullRequest', 'planSprint', 'writeSprintLine', 'closeSprint', 'setCrewRepo', 'writeReview', 'markReview', 'setQuestions', 'askMore', 'notYet', 'scoreCard', 'setLevel']);
+/** Commands only the server sends. */
+export const SERVER_TYPES = new Set<string>(['recordAnswer']);
 export const GITHUB_TYPES = new Set<string>(['githubBranch', 'githubPullRequest', 'githubApproved', 'githubChecks', 'githubIssue']);
 
 export function boardNeeds(cmd: BoardCommand, actor: Actor): string[] {
@@ -97,6 +111,17 @@ export function boardNeeds(cmd: BoardCommand, actor: Actor): string[] {
 			return [...base, sprintPath(cmd.cohortId, cmd.crewId, cmd.n), ...[...new Set(cmd.returned)].map((k) => cardPath(cmd.cohortId, k))];
 		case 'editCard':
 			return [...base, cardPath(cmd.cohortId, cmd.key), ...(cmd.reviewerId ? [memberPath(cmd.cohortId, cmd.reviewerId)] : [])];
+		case 'markReview':
+			return [...base, cardPath(cmd.cohortId, cmd.key), ...awardNeeds(cmd.cohortId, { kind: 'helping', cause: { type: 'review', id: cmd.key }, userId: '' })];
+		case 'scoreCard':
+			return [
+				...base,
+				cardPath(cmd.cohortId, cmd.key),
+				...awardNeeds(cmd.cohortId, { kind: 'explaining', cause: { type: 'card', id: cmd.key }, userId: '' }),
+				...awardNeeds(cmd.cohortId, { kind: 'shipping', cause: { type: 'card', id: cmd.key }, userId: '' }).slice(0, 1)
+			];
+		case 'setLevel':
+			return [...base, memberPath(cmd.cohortId, cmd.userId), tallyPath(cmd.cohortId)];
 		default:
 			return [...base, cardPath(cmd.cohortId, cmd.key)];
 	}
@@ -244,6 +269,23 @@ export function applyBoard(state: Docs, actor: Actor, cmd: BoardCommand, now: st
 			return { docs, events: [ev('sprint_closed', { crewId: crew.id, n: crew.sprint.n })] };
 		}
 
+		case 'setLevel': {
+			if (!guide) throw new Refused('refused.notGuide');
+			const path = memberPath(cohort.id, cmd.userId);
+			const m = state[path] as Member | null;
+			if (!m?.active || m.role !== 'member') throw new Refused('refused.notFound');
+			const tally = state[tallyPath(cohort.id)] as Tally | null;
+			const want = LEVEL_ORDER.indexOf(cmd.level);
+			const at = LEVEL_ORDER.indexOf(m.level);
+			// Down is a guide's choice. Up is one step, when everything but the guide's yes is there.
+			if (want > at) {
+				const step = nextLevel(m.level, tally?.users[m.userId]);
+				if (step.next !== cmd.level || !step.open) throw new Refused('refused.levelNotOpen');
+			}
+			if (want === at) return nothing;
+			return { docs: { [path]: { ...m, level: cmd.level } }, events: [ev('level_set', { userId: m.userId })] };
+		}
+
 		case 'githubIssue': {
 			if (!system) throw new Refused('refused.badInput');
 			const crew = crewOf(cmd.crewId);
@@ -263,6 +305,12 @@ export function applyBoard(state: Docs, actor: Actor, cmd: BoardCommand, now: st
 	const crew = crewOf(card.crewId);
 	if (system && 'crewId' in cmd && cmd.crewId !== crew.id) return nothing;
 	const owner = card.ownerId === actor.uid;
+	/** A guide, or a member at Reviewer level or above, for a card that is not theirs. */
+	const examine = () => {
+		if (owner && !guide) throw new Refused('refused.notOwnExplain');
+		if (guide) return;
+		if (!me?.active || LEVEL_ORDER.indexOf(me.level) < LEVEL_ORDER.indexOf('reviewer')) throw new Refused('refused.notGuide');
+	};
 	const write = (c: Card, cr: Crew = crew): Result['docs'] => {
 		const docs: Result['docs'] = { [path]: c };
 		if (cr !== crew) docs[cohortPath(cohort.id)] = withCrew(cr);
@@ -350,11 +398,92 @@ export function applyBoard(state: Docs, actor: Actor, cmd: BoardCommand, now: st
 				}
 				case 'shipped': {
 					if (card.stage !== 'explain') throw new Refused('refused.shippedFromExplain');
-					if (!guide) throw new Refused('refused.notGuide');
-					return moved(card, 'shipped');
+					// Shipping is scoring: the explanation passes and the card is scored (scoreCard).
+					throw new Refused('refused.shipByScore');
 				}
 			}
 			throw new Refused('refused.badInput');
+		}
+
+		// ── Reading, explaining, scoring ──
+
+		case 'writeReview': {
+			if (card.stage !== 'show' && card.stage !== 'explain') throw new Refused('refused.reviewInShow');
+			if (owner) throw new Refused('refused.readerIsOwner');
+			if (!(guide || (card.reviewerId ? card.reviewerId === actor.uid : me?.active))) throw new Refused('refused.readerApproves');
+			if (card.review?.useful !== undefined) throw new Refused('refused.reviewMarked');
+			const t = (x: string) => x.trim().slice(0, BOARD_LIMITS.review);
+			const review = { by: actor.uid, works: t(cmd.works), question: t(cmd.question), suggestion: t(cmd.suggestion), at: now };
+			if (!review.works && !review.question && !review.suggestion) throw new Refused('refused.badInput');
+			return { docs: write({ ...card, review, ...(card.reviewerId ? {} : { reviewerId: actor.uid }) }), events: [ev('review_written', { cardKey: card.key, crewId: crew.id })] };
+		}
+
+		case 'markReview': {
+			if (!owner && !guide) throw new Refused('refused.notYourCard');
+			if (!card.review) throw new Refused('refused.notFound');
+			if (card.review.useful !== undefined) throw new Refused('refused.reviewMarked');
+			let docs = write({ ...card, review: { ...card.review, useful: cmd.useful } });
+			if (cmd.useful) docs = award(state, docs, cohort.id, { kind: 'helping', cause: { type: 'review', id: card.key }, userId: card.review.by, timeZone: cohort.timeZone, about: card.key }, now);
+			return { docs, events: [] };
+		}
+
+		case 'setQuestions':
+		case 'askMore': {
+			examine();
+			if (card.stage !== 'explain') throw new Refused('refused.notInExplain');
+			const clean = (q: Question): Question => {
+				const text = q.text.trim().slice(0, BOARD_LIMITS.question);
+				if (!text) throw new Refused('refused.badInput');
+				return { text, ...(q.file?.trim() ? { file: q.file.trim().slice(0, 200) } : {}), ...(q.lines?.trim() ? { lines: q.lines.trim().slice(0, 20) } : {}) };
+			};
+			const before = card.explanation;
+			if (cmd.type === 'setQuestions') {
+				if (!cmd.questions.length || cmd.questions.length > BOARD_LIMITS.questions) throw new Refused('refused.questions', { max: BOARD_LIMITS.questions });
+				if (before?.answers && Object.keys(before.answers).length) throw new Refused('refused.answered');
+				const explanation = { questions: cmd.questions.map(clean), mode: cmd.mode, tries: before?.tries ?? 0, by: actor.uid, at: now };
+				return { docs: write({ ...card, explanation }), events: [ev('questions_set', { cardKey: card.key, crewId: crew.id })] };
+			}
+			if (!before?.questions.length) throw new Refused('refused.noQuestions');
+			if (before.questions.length >= BOARD_LIMITS.questions + 1) throw new Refused('refused.questions', { max: BOARD_LIMITS.questions + 1 });
+			const explanation = { ...before, questions: [...before.questions, clean(cmd.question)], tries: before.tries + 1 };
+			return { docs: write({ ...card, explanation }), events: [ev('question_more', { cardKey: card.key, crewId: crew.id })] };
+		}
+
+		case 'recordAnswer': {
+			if (!owner) throw new Refused('refused.notYourCard');
+			const ex = card.explanation;
+			if (card.stage !== 'explain' || !ex || ex.mode !== 'recorded' || !ex.questions[cmd.q]) throw new Refused('refused.notInExplain');
+			if (ex.answers?.[cmd.q]) throw new Refused('refused.oneGo');
+			const explanation = { ...ex, answers: { ...ex.answers, [cmd.q]: { audioPath: cmd.audioPath, at: now } } };
+			return { docs: write({ ...card, explanation }), events: [ev('answer_recorded', { cardKey: card.key, crewId: crew.id, n: cmd.q + 1 })] };
+		}
+
+		case 'notYet': {
+			examine();
+			if (card.stage !== 'explain') throw new Refused('refused.notInExplain');
+			const { explanation: ex, ...rest } = card;
+			const next: Card = { ...rest, notYet: { why: cmd.why.trim().slice(0, BOARD_LIMITS.note), by: actor.uid, at: now }, ...(ex ? { explanation: { questions: [], mode: ex.mode, tries: ex.tries + 1 } } : {}) };
+			const r = moved(next, 'building');
+			return { docs: r.docs, events: r.events.map((e) => ({ ...e, event: { ...e.event, type: 'not_yet' } })) };
+		}
+
+		case 'scoreCard': {
+			examine();
+			if (card.stage !== 'explain') throw new Refused('refused.notInExplain');
+			if (!card.explanation?.questions.length) throw new Refused('refused.noQuestions');
+			if (!card.ownerId) throw new Refused('refused.notFound');
+			const marks = [cmd.works, cmd.clear, cmd.tested, cmd.explained];
+			if (!marks.every((m) => MARKS.includes(m))) throw new Refused('refused.badInput');
+			const note = cmd.note.trim().slice(0, BOARD_LIMITS.note);
+			if (!note) throw new Refused('refused.scoreNote');
+			// Below 2 on Explained is "not yet", in those words.
+			if (cmd.explained < 2) throw new Refused('refused.explainedLow');
+			const score = { works: cmd.works, clear: cmd.clear, tested: cmd.tested, explained: cmd.explained, note, by: actor.uid, at: now };
+			const shipped = { ...card, score, explanation: { ...card.explanation, passed: true, by: actor.uid, at: now }, stage: 'shipped' as Stage, movedAt: now };
+			let docs = write(shipped, buildingAfter(shipped, 'shipped'));
+			docs = award(state, docs, cohort.id, { kind: 'explaining', cause: { type: 'card', id: card.key }, userId: card.ownerId, about: card.key }, now);
+			docs = award(state, docs, cohort.id, { kind: 'shipping', cause: { type: 'card', id: card.key }, userId: card.ownerId, about: card.key }, now);
+			return { docs, events: [ev('card_moved', { cardKey: card.key, crewId: crew.id, stage: 'shipped' })] };
 		}
 
 		// ── From GitHub: forward only, and the same event twice changes nothing ──
@@ -419,6 +548,11 @@ export function parseBoard(c: Record<string, unknown>, bad: () => never): BoardC
 		const s = opt(v, 260);
 		return s === undefined ? undefined : /^[a-z0-9-]{1,64}\/[A-Za-z0-9-]{1,128}$/.test(s) ? s : bad();
 	};
+	const question = (v: unknown): Question => {
+		if (!v || typeof v !== 'object') bad();
+		const q = v as Record<string, unknown>;
+		return { text: str(q.text, 1000), file: opt(q.file, 300), lines: opt(q.lines, 40) };
+	};
 	const cohortId = id(c.cohortId);
 	switch (c.type) {
 		case 'addCard':
@@ -442,6 +576,25 @@ export function parseBoard(c: Record<string, unknown>, bad: () => never): BoardC
 		}
 		case 'setCrewRepo':
 			return { type: 'setCrewRepo', cohortId, crewId: id(c.crewId), repo: str(c.repo ?? '', 160) };
+		case 'writeReview':
+			return { type: 'writeReview', cohortId, key: key(c.key), works: str(c.works ?? '', 1000), question: str(c.question ?? '', 1000), suggestion: str(c.suggestion ?? '', 1000) };
+		case 'markReview':
+			return typeof c.useful === 'boolean' ? { type: 'markReview', cohortId, key: key(c.key), useful: c.useful } : bad();
+		case 'setQuestions': {
+			const qs = c.questions;
+			if (!Array.isArray(qs) || qs.length > 10) bad();
+			return { type: 'setQuestions', cohortId, key: key(c.key), mode: c.mode === 'live' ? 'live' : c.mode === 'recorded' ? 'recorded' : bad(), questions: (qs as unknown[]).map(question) };
+		}
+		case 'askMore':
+			return { type: 'askMore', cohortId, key: key(c.key), question: question(c.question) };
+		case 'notYet':
+			return { type: 'notYet', cohortId, key: key(c.key), why: str(c.why ?? '', 1000) };
+		case 'scoreCard': {
+			const m = (v: unknown) => (MARKS.includes(v as Mark) ? (v as Mark) : bad());
+			return { type: 'scoreCard', cohortId, key: key(c.key), works: m(c.works), clear: m(c.clear), tested: m(c.tested), explained: m(c.explained), note: str(c.note ?? '', 1000) };
+		}
+		case 'setLevel':
+			return LEVEL_ORDER.includes(c.level as Level) ? { type: 'setLevel', cohortId, userId: id(c.userId), level: c.level as Level } : bad();
 	}
 	return null;
 }

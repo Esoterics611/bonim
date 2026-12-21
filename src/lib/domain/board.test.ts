@@ -44,6 +44,7 @@ function store() {
 
 const add = (title = 'Basket keeps items'): Command => ({ type: 'addCard', cohortId: C, crewId: 'aleph', title, why: '' });
 const move = (key: string, to: Card['stage']): Command => ({ type: 'moveCard', cohortId: C, key, to });
+const score = (key: string, explained: 1 | 2 | 3 | 4 = 3): Command => ({ type: 'scoreCard', cohortId: C, key, works: 3, clear: 3, tested: 2, explained, note: 'Clear; test the empty basket.' });
 const pr = (n = 5, state: 'open' | 'merged' | 'closed' = 'open') => ({ number: n, url: `https://github.com/o/r/pull/${n}`, lines: 40, state });
 
 describe('the board', () => {
@@ -78,8 +79,9 @@ describe('the board', () => {
 		expect(s.refusal('noam', move('BON-1', 'explain'))).toBe('refused.readerApproves');
 		expect(s.refusal('noam', move('BON-1', 'shipped'))).toBe('refused.shippedFromExplain');
 		s.run('eden', move('BON-1', 'explain'));
-		expect(s.refusal('eden', move('BON-1', 'shipped'))).toBe('refused.notGuide');
-		s.run('gal', move('BON-1', 'shipped'));
+		expect(s.refusal('gal', move('BON-1', 'shipped'))).toBe('refused.shipByScore');
+		s.run('gal', { type: 'setQuestions', cohortId: C, key: 'BON-1', mode: 'live', questions: [{ text: 'Why here?' }] });
+		s.run('gal', score('BON-1'));
 		expect(s.refusal('gal', move('BON-1', 'building'))).toBe('refused.shippedIsDone');
 		// Out of Building when it moved on: noam can take another.
 		s.run('noam', add());
@@ -147,6 +149,67 @@ describe('the board', () => {
 		expect(s.db[`cohorts/${C}/sprints/aleph_1`]).toMatchObject({ returned: ['BON-1'], lines: { eden: { helped: 'Pairing' } } });
 		s.run('noam', { type: 'planSprint', cohortId: C, crewId: 'aleph', goal: 'Next', endsOn: '2027-01-19', target: 3 });
 		expect((s.db[`cohorts/${C}`] as Cohort).crews[0].sprint?.n).toBe(2);
+	});
+});
+
+describe('reading, explaining, scoring', () => {
+	/** BON-1 of noam, read by eden, in Explain. */
+	function inExplain() {
+		const s = store();
+		s.run('noam', add());
+		s.run('noam', move('BON-1', 'building'));
+		s.run('noam', { type: 'linkPullRequest', cohortId: C, key: 'BON-1', url: 'https://github.com/o/r/pull/5' });
+		s.run('eden', { type: 'writeReview', cohortId: C, key: 'BON-1', works: 'The basket keeps items', question: 'What if empty?', suggestion: '' });
+		s.run('eden', move('BON-1', 'explain'));
+		return s;
+	}
+	const tally = (s: ReturnType<typeof store>) => (s.db[`cohorts/${C}/tally/all`] as { users: Record<string, { total: number }> } | undefined)?.users ?? {};
+
+	it('lets only the owner mark the review useful, once, and pays the reader', () => {
+		const s = inExplain();
+		expect(s.card('BON-1').reviewerId).toBe('eden');
+		expect(s.refusal('eden', { type: 'markReview', cohortId: C, key: 'BON-1', useful: true })).toBe('refused.notYourCard');
+		s.run('noam', { type: 'markReview', cohortId: C, key: 'BON-1', useful: true });
+		expect(s.refusal('noam', { type: 'markReview', cohortId: C, key: 'BON-1', useful: false })).toBe('refused.reviewMarked');
+		expect(tally(s).eden.total).toBe(8);
+	});
+
+	it('records one answer per question, in one go, by the owner only', () => {
+		const s = inExplain();
+		s.run('gal', { type: 'setQuestions', cohortId: C, key: 'BON-1', mode: 'recorded', questions: [{ text: 'Why a map?', file: 'basket.ts', lines: '12-30' }] });
+		const answer: Command = { type: 'recordAnswer', cohortId: C, key: 'BON-1', q: 0, audioPath: 'a.webm' };
+		expect(s.refusal('eden', answer)).toBe('refused.notYourCard');
+		s.run('noam', answer);
+		expect(s.refusal('noam', answer)).toBe('refused.oneGo');
+	});
+
+	it('ships on the score, pays 30 once, and never lets the owner score', () => {
+		const s = inExplain();
+		s.run('gal', { type: 'setQuestions', cohortId: C, key: 'BON-1', mode: 'live', questions: [{ text: 'Why?' }] });
+		expect(s.refusal('noam', score('BON-1'))).toBe('refused.notOwnExplain');
+		expect(s.refusal('eden', score('BON-1'))).toBe('refused.notGuide');
+		expect(s.refusal('gal', score('BON-1', 1))).toBe('refused.explainedLow');
+		s.run('gal', score('BON-1'));
+		expect(s.card('BON-1')).toMatchObject({ stage: 'shipped', score: { works: 3, explained: 3 }, explanation: { passed: true } });
+		expect(tally(s).noam.total).toBe(30);
+		expect(s.refusal('gal', score('BON-1'))).toBe('refused.notInExplain');
+	});
+
+	it('sends it back with "not yet", keeping the try', () => {
+		const s = inExplain();
+		s.run('gal', { type: 'setQuestions', cohortId: C, key: 'BON-1', mode: 'live', questions: [{ text: 'Why?' }] });
+		s.run('gal', { type: 'notYet', cohortId: C, key: 'BON-1', why: 'Say why the map, not what it is.' });
+		expect(s.card('BON-1')).toMatchObject({ stage: 'building', notYet: { why: 'Say why the map, not what it is.' }, explanation: { tries: 1, questions: [] } });
+	});
+
+	it('raises a level only when what it needs is there', () => {
+		const s = store();
+		expect(s.refusal('gal', { type: 'setLevel', cohortId: C, userId: 'noam', level: 'builder' })).toBe('refused.levelNotOpen');
+		s.db[`cohorts/${C}/tally/all`] = { users: { noam: { total: 110, lines: 5, shipped: 1, useful: 0, helpingWeeks: {} } } };
+		expect(s.refusal('noam', { type: 'setLevel', cohortId: C, userId: 'noam', level: 'builder' })).toBe('refused.notGuide');
+		s.run('gal', { type: 'setLevel', cohortId: C, userId: 'noam', level: 'builder' });
+		expect((s.db[`cohorts/${C}/members/noam`] as Member).level).toBe('builder');
+		expect(s.refusal('gal', { type: 'setLevel', cohortId: C, userId: 'noam', level: 'lead' })).toBe('refused.levelNotOpen');
 	});
 });
 

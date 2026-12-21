@@ -17,7 +17,7 @@ import { applyLive, LIVE_TYPES, liveNeeds, parseLive, type LiveCommand } from '.
 import { applyRecording, parseRecording, RECORDING_TYPES, recordingNeeds, type RecordingCommand } from './recording.ts';
 import { applyHall, HALL_TYPES, hallNeeds, parseHall, type HallCommand } from './hall.ts';
 import { applyAuthoring, AUTHORING_TYPES, authoringNeeds, type AuthoringCommand } from './authoring.ts';
-import { applyBoard, BOARD_TYPES, boardNeeds, GITHUB_TYPES, parseBoard, type BoardCommand } from './board.ts';
+import { applyBoard, BOARD_TYPES, boardNeeds, GITHUB_TYPES, parseBoard, SERVER_TYPES, type BoardCommand } from './board.ts';
 
 export type Command =
 	| {
@@ -172,7 +172,7 @@ const isPage = (cmd: Command): cmd is PageCommand => PAGE_TYPES.has(cmd.type);
 const isLive = (cmd: Command): cmd is LiveCommand => LIVE_TYPES.has(cmd.type);
 const isHall = (cmd: Command): cmd is HallCommand => HALL_TYPES.has(cmd.type);
 const isRecording = (cmd: Command): cmd is RecordingCommand => RECORDING_TYPES.has(cmd.type);
-const isBoard = (cmd: Command): cmd is BoardCommand => BOARD_TYPES.has(cmd.type) || GITHUB_TYPES.has(cmd.type);
+const isBoard = (cmd: Command): cmd is BoardCommand => BOARD_TYPES.has(cmd.type) || GITHUB_TYPES.has(cmd.type) || SERVER_TYPES.has(cmd.type);
 const isAuthoring = (cmd: Command): cmd is AuthoringCommand => AUTHORING_TYPES.has(cmd.type);
 
 function event(id: string, actor: Actor, type: string, at: string, refs: Event['refs'] = {}): Event {

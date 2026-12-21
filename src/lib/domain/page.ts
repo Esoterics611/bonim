@@ -2,6 +2,7 @@
 // on the page, opening a lesson early, and where a member is reading.
 // Pure, like the rest of the domain: `now` and `newId` are passed in.
 
+import { award, awardNeeds, pointId, reverse } from './points.ts';
 import { Refused } from './types.ts';
 import type { Cohort, KeptQuestion, Lesson, Member, PageNote, Question, Reading } from './types.ts';
 import type { Actor, Docs, Result } from './commands.ts';
@@ -64,6 +65,7 @@ export function pageNeeds(cmd: PageCommand, actor: Actor): string[] {
 		case 'setResolved':
 			return [me, questionPath(cmd.cohortId, cmd.questionId)];
 		case 'keepQuestion':
+			return [cohortPath(cmd.cohortId), me, questionPath(cmd.cohortId, cmd.questionId), keptPath(cmd.courseId, cmd.cohortId, cmd.questionId), ...awardNeeds(cmd.cohortId, keptPays(cmd.questionId))];
 		case 'setNameInPrint':
 			return [cohortPath(cmd.cohortId), me, questionPath(cmd.cohortId, cmd.questionId), keptPath(cmd.courseId, cmd.cohortId, cmd.questionId)];
 		case 'savePageNote':
@@ -84,7 +86,7 @@ export function applyPage(state: Docs, actor: Actor, cmd: PageCommand, now: stri
 		case 'setResolved':
 			return setResolved(state, actor, cmd);
 		case 'keepQuestion':
-			return keepQuestion(state, actor, cmd);
+			return keepQuestion(state, actor, cmd, now);
 		case 'setNameInPrint':
 			return setNameInPrint(state, actor, cmd);
 		case 'savePageNote':
@@ -202,14 +204,20 @@ function withKept(cohort: Cohort, q: Question): Result['docs'] {
 	};
 }
 
-function keepQuestion(state: Docs, actor: Actor, cmd: Of<'keepQuestion'>): Result {
+function keepQuestion(state: Docs, actor: Actor, cmd: Of<'keepQuestion'>, now: string): Result {
 	mustGuide(state, actor, cmd.cohortId);
 	const cohort = read<Cohort>(state, cohortPath(cmd.cohortId));
 	if (!cohort) throw new Refused('refused.noCohort');
 	const q = mustQuestion(state, cmd.cohortId, cmd.questionId, cmd.courseId);
 	if (q.kept === cmd.kept) return none;
-	return { docs: withKept(cohort, { ...q, kept: cmd.kept }), events: [] };
+	const docs = withKept(cohort, { ...q, kept: cmd.kept });
+	// Kept for the next cohort: 8 points to its author for helping. Unkept: the line is corrected.
+	const line = keptPays(q.id, q.authorId);
+	const paid = cmd.kept ? award(state, docs, cohort.id, { ...line, about: q.body.slice(0, 60) }, now) : reverse(state, docs, cohort.id, pointId(line.kind, line.cause), 'unkept', now);
+	return { docs: paid, events: [] };
 }
+
+const keptPays = (questionId: string, userId = '') => ({ kind: 'helping' as const, cause: { type: 'question' as const, id: questionId }, userId });
 
 function setNameInPrint(state: Docs, actor: Actor, cmd: Of<'setNameInPrint'>): Result {
 	mustBelong(state, actor, cmd.cohortId);

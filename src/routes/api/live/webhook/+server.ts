@@ -6,6 +6,8 @@
 import { text } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { attend, attendancePath, liveGrant, livePath, type Grant } from '#lib/domain/live.ts';
+import { award, awardNeeds } from '#lib/domain/points.ts';
+import { showingUp } from '#lib/domain/recording.ts';
 import { lessonDocPath } from '#lib/domain/page.ts';
 import { Refused, type Attendance, type Cohort, type Lesson, type LiveSession, type Member } from '#lib/domain/types.ts';
 import { auth, db } from '#lib/server/firebase.ts';
@@ -66,9 +68,15 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	const ref = db.doc(attendancePath(cohortId, liveId, uid));
+	// Coming in is attending: 5 points for showing up, the same line catching up would pay.
+	const paths = what === 'joined' ? awardNeeds(cohortId, showingUp(liveId, uid)) : [];
 	await db.runTransaction(async (tx) => {
-		const now = ((await tx.get(ref)).data() as Attendance | undefined) ?? { userId: uid, liveSeconds: 0 };
+		const [a, ...rest] = await tx.getAll(ref, ...paths.map((p) => db.doc(p)));
+		const now = (a.data() as Attendance | undefined) ?? { userId: uid, liveSeconds: 0 };
 		tx.set(ref, attend(now, what, at));
+		if (!paths.length) return;
+		const state = Object.fromEntries(paths.map((p, i) => [p, rest[i].exists ? rest[i].data() : null]));
+		for (const [p, doc] of Object.entries(award(state, {}, cohortId, showingUp(liveId, uid), at))) if (doc) tx.set(db.doc(p), doc);
 	});
 	return text('ok');
 };

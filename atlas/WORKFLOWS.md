@@ -146,3 +146,36 @@ A crew plans two weeks, each member takes one card at a time, works in GitHub, a
 | B-M10 | An issue opened in the crew's repository becomes a card in Next | GitHub | Built, tried with the saved delivery |
 | B-M11 | See what happened lately: the line of recent events under the board; from a card, open its pull request, and from the pull request, its card | Build, GitHub | **Works 2026-12-21**. The card links to its pull request; the pull request names its card by key |
 | B-M12 | End of the sprint: each unfinished card is kept or returned to Next; each member writes one line on what helped and one on what to change. Then plan the next | Build → End the sprint | **Works 2026-12-21** |
+
+---
+
+# Phase 8: explain, scores, points
+
+Written before building (2026-12-21). Work counts when its owner can explain it; taking part is seen and fair. Everything happens on the card (Build), on a phone in under a minute where it is a guide's job.
+
+## From the guide's side (or a member at Reviewer level, for others' cards)
+
+| # | What | Where | State |
+|---|---|---|---|
+| E-G1 | See what waits for me, oldest first: cards in Explain with no questions yet, answers recorded and waiting to be heard | Desk → ממתין לי | |
+| E-G2 | Pick up to three places in the change and write a question for each. The app suggests places from the pull request (lines the member added, longest function first, never lock or generated files); or type the file and lines by hand. Choose live or recorded | The card, in Explain | |
+| E-G3 | Hear the recorded answers on the card (live: ask in the session) | The card | |
+| E-G4 | Decide: pass and score, one more question, or "not yet" back to Building | The card | |
+| E-G5 | Score four lines 1 to 4 with one written line, in under a minute on a phone. Below 2 on Explained is "not yet". Scoring ships the card | The card → עובר, ציון | |
+| E-G6 | Keep a member's question for the next cohort: their 8 points for helping | The lesson page (keep) | |
+| E-G7 | Raise someone's level when they have what it needs, with the guide's yes | Desk → People | |
+| E-G8 | Export the scores to a spreadsheet file | Desk → ייצוא ציונים | |
+
+## From a member's side
+
+| # | What | Where | State |
+|---|---|---|---|
+| E-M1 | As the reader of a card in Show: a short form (what works, one question, one suggestion), then approve | The card | |
+| E-M2 | As the card's owner: read the reader's form and mark it useful or not. Useful gives the reader 8 points (up to 5 a week) | The card | |
+| E-M3 | My card is in Explain: see the questions; record each answer, 90 seconds in one go (recorded), or answer in the live session (live). Say how AI was used | The card | |
+| E-M4 | See the result: passed and scored (with the written line), one more question, or "not yet" | The card, the board | |
+| E-M5 | Points arrive as lines with a small notice saying what they were for: shipping 20, explaining 10, helping 8, showing up 5 (attending or catching up, the same) | The board, Me | |
+| E-M6 | Open my total and see every line and where it came from. Others see only my level | Me → נקודות | |
+| E-M7 | My level: what the next one needs, what I have, and why it is not open yet | Me | |
+
+**Not in this phase:** demo day scoring for the final project (needs the final weeks; logged in `PROGRESS.md`).
