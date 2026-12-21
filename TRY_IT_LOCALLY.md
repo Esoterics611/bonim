@@ -133,6 +133,55 @@ Windows was not tested by the person who wrote this guide; the app was built and
 
 ## 1. Install the tools (once, about 15 minutes)
 
+### Ubuntu, including Ubuntu on Windows (WSL): exact commands
+
+Run these in the Ubuntu terminal, one at a time. Commands with `sudo` ask for your Ubuntu password.
+
+```bash
+sudo apt update && sudo apt install -y git curl wget gpg gh
+```
+
+```bash
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+```
+
+Close the terminal and open it again, then:
+
+```bash
+nvm install 24
+```
+
+```bash
+wget -qO - https://packages.adoptium.net/artifactory/api/gpg/key/public | gpg --dearmor | sudo tee /etc/apt/trusted.gpg.d/adoptium.gpg > /dev/null
+```
+
+```bash
+echo "deb https://packages.adoptium.net/artifactory/deb $(awk -F= '/^VERSION_CODENAME/{print$2}' /etc/os-release) main" | sudo tee /etc/apt/sources.list.d/adoptium.list
+```
+
+```bash
+sudo apt update && sudo apt install -y temurin-25-jre
+```
+
+```bash
+curl -sSL https://get.livekit.io | bash
+```
+
+Sign in to GitHub (the repository is private), then clone it into your home folder:
+
+```bash
+gh auth login
+```
+
+```bash
+cd ~ && gh repo clone Esoterics611/bonim
+```
+
+The app is now in `~/bonim`, which is `/home/<your Ubuntu user>/bonim`. Continue at section 2 from `cd bonim`.
+
+On Windows, open **http://localhost:5173** in Chrome or Edge on Windows; it reaches the app inside Ubuntu. Voice through WSL has not been tested. If tables or live sessions don't connect, everything else still works.
+
+
 | Tool | Why | Mac | Linux |
 |---|---|---|---|
 | **Node 24.12 or newer** | Runs the app | `brew install node@24`, or from nodejs.org | `nvm install 24`, or from nodejs.org |
