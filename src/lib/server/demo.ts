@@ -192,6 +192,22 @@ function demoPage(): Record<string, object> {
 		answers: [{ guide: true, body: 'Each even row joins the two letters on its fold. Find which row each copy belongs to.' }],
 		at: AT
 	} satisfies KeptQuestion;
+	// Kept without a name (the asker did not agree), with a long answer: the printed page must hold it.
+	docs['courses/chochmat-hatzeruf/kept/earlier_demo-k2'] = {
+		id: 'earlier_demo-k2',
+		cohortId: 'earlier',
+		cohortName: 'Cohort 0',
+		lessonId: 'the-231-gates',
+		blockId: 'every-pair',
+		body: 'למה דווקא 231 ולא 462? הרי אפשר לקרוא כל זוג משני הצדדים.',
+		answers: [
+			{
+				guide: true,
+				body: 'כי הספר סופר שערים ולא כיוונים. אל ול"א הם שער אחד: אותן שתי אותיות, נקראות פעם מכאן ופעם משם. אם הייתם סופרים כל כיוון לחוד, הייתם מקבלים 22 כפול 21, כלומר 462, וכל שער היה נספר פעמיים. נסו לכתוב את זה בקוד: לולאה כפולה שעוברת על כל זוג, ובדיקה שמדלגת על זוג שכבר ראיתם הפוך. ספרו כמה זוגות נשארו. אחר כך מחקו את הבדיקה וספרו שוב. ההפרש הוא בדיוק מה שהספר חוסך: הוא שומר כל שער פעם אחת. https://example.org/a-very-long-address-that-should-wrap-inside-the-narrow-column-without-breaking-anything'
+			}
+		],
+		at: AT
+	} satisfies KeptQuestion;
 	return docs;
 }
 

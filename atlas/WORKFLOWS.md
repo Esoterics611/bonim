@@ -191,6 +191,7 @@ Every command a guide or the owner needs works from the app. What used to need a
 | `npm run worker` (make recordings) | The server makes them itself, every 30 seconds and at once after "make from what arrived", "cut" or "line up" at Desk → הקלטות. It needs ffmpeg where the server runs; if it has none, the desk says so next to "בהכנה" | **Works 2026-12-21** on the laptop. Staging on Render's free plan has no ffmpeg and no Storage yet: run the worker there, or move to Cloud Run (`DEPLOY.md`) |
 | `npm run webhook:replay` (GitHub's sample events) | Desk → צוותים → לשלוח אירועים לדוגמה מ-GitHub. Laptop and demo only: on staging, GitHub sends the real ones | **Works 2026-12-21**: BON-7 moves to Explain, and an issue becomes a new card in Next |
 | `npm run course:publish`, `course:check` | Desk → קורסים: check and publish a pasted lesson; קורסים בקוד → פרסום מהקוד for a course in the repo | Works (before Gate 1) |
+| `npm run print` (phase 10 asked for it) | Desk → להדפיס: the book, a lesson's דף, and either with a name for each member. The browser prints it or saves the PDF. No script was written: the button does all of it, and a script would need a signed-in browser of its own | **Works 2026-12-21** |
 | `npm run owner:grant` | **No button, on purpose.** It makes the first owner, before anyone can sign in as one, and an owner can do everything. A button that makes owners would be the most dangerous button in the app | Script, once per project |
 
 ---
@@ -257,3 +258,31 @@ Written before building (2026-12-21). Anyone can invite someone to see what they
 | C-U5 | Demo night invitations (needs demo day, logged in phase 8) | | Post-MVP |
 
 **Not in this phase:** mixed ages, a parents' chat, payment by parents, ID checks, the weekly email (`SCOPE.md`: no email sent by the app).
+
+---
+
+# Phase 10: print and record
+
+Written before building (2026-12-21). The course becomes pages the cohort holds; a member's work becomes a page they can show. Designs: `design/Print.png` (the book's spread), `design/Record.png` (the record on Me). Under 18 (`public_record` consent, first name only) is post-MVP with the rest of phase 9b part B.
+
+## From the guide's side (and the owner's)
+
+| # | What | Where | State |
+|---|---|---|---|
+| P-G1 | Open the book of a course for this cohort: a cover, the contents, then each lesson with the text in the middle, guide notes on one side and kept questions on the other, next to their paragraph; the ship box and writing lines at the end of each lesson; page numbers at the foot | Desk → להדפיס → הספר | **Works 2026-12-21**: Ronnie opened חכמת הצירוף from the desk: cover, contents, five lessons in 26 A4 pages; notes and kept questions sit by their paragraph; course, lesson and page number on top |
+| P-G2 | Print it, or save it as a PDF, with one button. A4, Hebrew opens from the right | The book page → להדפיס | **Works 2026-12-21**: one yellow button calls the browser's print; saving as PDF is the browser's. Proofed as PDFs (Chromium): fonts, margins (wider on the binding side), headings kept with the next paragraph, a long answer wraps in its column and the page holds |
+| P-G3 | One lesson as a handout, on two sides of one sheet | Desk → להדפיס → a lesson's דף | **Works 2026-12-21**: the text alone in two columns: lesson 1 of חכמת הצירוף on two sides, lesson 1 of בונים עם AI on one. An English lesson prints left to right |
+| P-G4 | Copies for the members: one copy each, with the member's name at the foot of every page. The page says honestly that a name discourages sharing and does not prevent it | Desk → להדפיס → עותקים עם שמות | **Works 2026-12-21**: 12 members, one copy each, "העותק של …" at the foot of every page and on the cover. A browser cannot restart page numbers per copy, so copies carry the lesson on top and no page number |
+| P-G5 | Only questions a guide kept are printed, and a member's name only if they agreed | The book | **Works 2026-12-21**: only kept questions (from every cohort); Dana's name where she agreed, "שאלה." where the asker did not |
+
+## From a member's side
+
+| # | What | Where | State |
+|---|---|---|---|
+| R-M1 | My record: what I shipped, reviews I gave, the average of my scores, and where my points came from | Me (as in `design/Record.png`) | **Works 2026-12-21**: as in `design/Record.png`: the yellow band (shipped, reviews given, average), what shipped, and the points bar with its four colours |
+| R-M2 | Share my record: choose an address, choose whether scores show, turn it on. The address is `/r/<address>` | Me → לשתף את הרשומה | **Works 2026-12-21**: Noam chose noam-levi and opened it; Eden asking for the same address was told it is taken |
+| R-M3 | Anyone with the address sees: my name, the course and its dates, each thing shipped with its link, what it does and who read it; scores only if I chose. Never points, never a school word | `/r/<address>`, no sign-in | **Works 2026-12-21**: signed out, /r/noam-levi showed the name, both courses with dates, BON-1 with its link and "נקרא ואושר בידי Alex"; scores only after Noam turned them on; no points anywhere |
+| R-M4 | Turn it off: the address answers "not found" (within a minute at most) | Me → לשנות את הרשומה המשותפת → לסגור | **Works 2026-12-21**: closed, the address answered 404 at once (the page is never cached) |
+| R-M5 | Download my record as a file I keep | Me → להוריד את הרשומה כקובץ | **Works 2026-12-21**: one HTML file that opens anywhere without a network |
+
+**Not in this phase:** the booklet for folding (logged in `PROGRESS.md` Later), English print, a record under 18 (post-MVP), a contents list with page numbers (browsers cannot number contents yet; it lists lessons by week).

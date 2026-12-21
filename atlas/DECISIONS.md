@@ -226,6 +226,21 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 2026-12-21 | Supporters see work shipped in the last seven days, and never names of other members ("someone in the crew read it") | "It never includes other members' work or full names" |
 | 2026-12-21 | "Try it" links to the pull request | A card has no address for the running work yet; add one if supporters cannot find the work |
 
+## Chosen in phase 10 (2026-12-21)
+
+| Date | Choice | Why |
+|---|---|---|
+| 2026-12-21 | Print is a page of the app, printed or saved as PDF by the browser; no `npm run print` script | "Everything from the screen": the desk's button does all a script would, on any stage, with the guide's own sign-in |
+| 2026-12-21 | Page tops and feet with CSS `@page` boxes, one named page per lesson and copy | No PDF library on the server; Chrome and Edge 131+ draw them |
+| 2026-12-21 | A named copy has no page numbers | Browsers cannot restart the count for each copy; numbers running 27, 28… in Noam's copy would mislead |
+| 2026-12-21 | The handout is the text alone in two columns; notes and kept questions are in the book | "One lesson on two sides of one sheet": with the margins it took five pages |
+| 2026-12-21 | Kept questions from every cohort, this one included | The book is what stays; the lesson page shows this cohort's questions live instead |
+| 2026-12-21 | Record addresses are latin letters, digits and hyphens, 3 to 30, claimed in `records/{address}` by the server | It goes in a link people type; one owner per address, freed when the member moves |
+| 2026-12-21 | The record page is never cached, and off, moved or unknown all answer the same 404 | "Not found within a minute" becomes at once, and the address says nothing about why |
+| 2026-12-21 | The reader on a public record is named by first name only | They did not choose to be on someone else's public page |
+| 2026-12-21 | A review given counts the reader's form sent or a pull request approved | Either is reading someone's work |
+| 2026-12-21 | The record file is one HTML page, not a PDF | It opens anywhere, keeps its links, and needs nothing on the server |
+
 ## Assumed by the kit, until the owner says otherwise
 
 | # | Assumption | Change it by |

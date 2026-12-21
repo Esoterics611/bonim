@@ -91,7 +91,7 @@
 
 	{#if data.cohort}
 		<nav class="sections" aria-label={t('desk.sections')}>
-			{#each [['waiting', t('desk.waiting')], ['quiet', t('desk.quiet')], ['people', t('desk.peopleShort')], ['invite', t('desk.invite')], ['live', t('live.planned')], ['recordings', t('desk.recordings')], ['crews', t('desk.crews')], ['partners', t('desk.partners')], ['reports', t('desk.reports')], ['applications', t('desk.applications')]] as [id, label] (id)}
+			{#each [['waiting', t('desk.waiting')], ['quiet', t('desk.quiet')], ['people', t('desk.peopleShort')], ['invite', t('desk.invite')], ['live', t('live.planned')], ['recordings', t('desk.recordings')], ['crews', t('desk.crews')], ['partners', t('desk.partners')], ['print', t('desk.print')], ['reports', t('desk.reports')], ['applications', t('desk.applications')]] as [id, label] (id)}
 				<a href="#s-{id}">{label}</a>
 			{/each}
 		</nav>
@@ -507,6 +507,31 @@
 				</form>
 			{/if}
 		</section>
+
+		<section class="block" id="s-print" aria-labelledby="print-title">
+			<h2 id="print-title">{t('desk.print')}</h2>
+			<p class="hint">{t('desk.printHint')}</p>
+			{#each data.printable as c (c.id)}
+				<h3>{c.title}</h3>
+				<p class="row">
+					<Button href="/print/{c.id}?c={cid}" tone="main">{t('desk.printBook')}</Button>
+					<Button href="/print/{c.id}?c={cid}&copies=all">{t('desk.printCopies')}</Button>
+				</p>
+				<ul class="list">
+					{#each c.lessons as l (l.id)}
+						<li class="spread">
+							<span>{l.n}. {l.title}</span>
+							<span class="print-links">
+								<a href="/print/{c.id}?c={cid}&lesson={l.id}">{t('desk.printHandout')}</a>
+								<a href="/print/{c.id}?c={cid}&lesson={l.id}&copies=all">{t('desk.printHandoutCopies')}</a>
+							</span>
+						</li>
+					{:else}
+						<li class="hint">{t('print.noLessons')}</li>
+					{/each}
+				</ul>
+			{/each}
+		</section>
 		</div>
 		</div>
 	{/if}
@@ -573,6 +598,22 @@
 	}
 	.chip.ok {
 		background: var(--member-weak);
+	}
+	.print-links {
+		display: flex;
+		gap: 8px;
+		flex: none;
+	}
+	.print-links a {
+		display: inline-flex;
+		align-items: center;
+		min-block-size: var(--tap);
+		padding-inline: 12px;
+		border: var(--line) solid var(--ink);
+		border-radius: var(--r-btn);
+		color: inherit;
+		text-decoration: none;
+		font-size: 15px;
 	}
 	.list li.spread {
 		flex-direction: row;

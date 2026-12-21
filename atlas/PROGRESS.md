@@ -1,6 +1,6 @@
 # Progress
 
-**Open phase:** 10 (print and record). Phases 7, 8, 9 and 9b's part for everyone built 2026-12-21; the under-18 part is post-MVP (owner, 2026-12-21; `SCOPE.md`). **Gate 2** (cohort 1 opens) is the owner's to run; the checklist is in `atlas/GATE_2.md`. The owner is trying **Gate 1** with friends on staging at the same time (owner, 2026-12-21: keep building while it runs; what it finds is fixed first).
+**Open phase:** 11 (launch). Phases 7, 8, 9, 9b's part for everyone and 10 built 2026-12-21; the under-18 part is post-MVP (owner, 2026-12-21; `SCOPE.md`). **Gate 2** (cohort 1 opens) is the owner's to run; the checklist is in `atlas/GATE_2.md`. The owner is trying **Gate 1** with friends on staging at the same time (owner, 2026-12-21: keep building while it runs; what it finds is fixed first).
 
 **Start here:** `atlas/WORKFLOWS.md`: how to add a course, and every workflow from the owner's, a guide's and a member's side, with what works and what is missing.
 
@@ -20,7 +20,7 @@
 | 9 Today and pause | built 2026-12-21 | One thing to do and one button, the week's four steps, the crew goal; Pause in one tap (backdated up to 14 days, cards handed over), the quiet list, "I am back" with a lighter week; deadlines moved by pauses; notices in the app and on the phone's screen; the desk's "gone quiet" and "what you missed". Also: every guide action from the screen, and the design review (`DESIGN_REVIEW.md`). Not yet on a real phone |
 | 9b In your corner | built 2026-12-21 (for everyone) | A member invites up to three people, chooses what each gets, and sees exactly what they see; the week page with "ask this at home" and try it; end at once. **Under 18 (consent, parents, clearance, rooms) is post-MVP** (owner, 2026-12-21) |
 | **Gate 2: cohort 1 opens** | | |
-| 10 Print and record | | |
+| 10 Print and record | built 2026-12-21 | The book of a course from the desk (cover, contents, notes and kept questions by their paragraph, ship box, writing lines, page numbers), a lesson as a two-sided handout, a named copy for each member; the record on Me and at `/r/<address>`, off until turned on, scores only if chosen, never points; a file to keep. Not yet held on paper by the owner |
 | 11 Launch | | |
 
 ## Phase 1: what works
@@ -173,6 +173,26 @@
 - Unread counts are kept on each device, not across devices.
 - **The demo site cannot hold the hall:** its browser would need to reach the Firestore emulator inside the container, and the container has no LiveKit or Storage. Try the hall on the laptop (`TRY_IT_LOCALLY.md`) or on staging.
 - **Before `UNDER_18_OPEN` is turned on** (from the audit; not needed for adult cohorts): a guide's clearance is not checked by the rules or the room check yet; the hall hours apply to rooms, not to talk; the two-minute close lives in the server's memory, so a restart loses it; an owner who is demoted keeps the owner claim until their sign-in is revoked.
+
+## Phase 10: what works (2026-12-21)
+
+- **Print, from the desk** (Desk → להדפיס): for each course, "הספר" (the book), "ספר עם שם לכל אחד", and for each published lesson "דף" and "דף עם שמות". The page has one button, להדפיס; the browser prints or saves the PDF.
+- The book: A4, Hebrew from the right, a wider margin on the binding side; a cover, the contents (lessons by week), then each lesson on its own pages: guide notes on one side, kept questions on the other, each by its paragraph; the ship box in yellow and writing lines under each "explain" question; course, lesson and page number on top.
+- Only kept questions, from every cohort; the asker's name only if they agreed. A long answer wraps in its column.
+- A handout: one lesson, text only, two columns, on two sides of one sheet (lesson 1 of each demo course fits).
+- Named copies: "העותק של …" at the foot of every page and on the cover, and the page says honestly that a name discourages passing it on and does not prevent it.
+- **The record** (Me): the yellow band (things shipped, reviews given, average score), what shipped, and where my points came from, as in `design/Record.png`.
+- Share it: an address (latin letters, digits, hyphens), scores on or off, open or closed. `/r/<address>` shows the name, the courses and dates, each thing shipped with its link, what it is for and who read it (first name). Never points. Closed or never made: 404, the same for each, at once.
+- Download: one HTML file of the record that opens without a network.
+
+## Phase 10: what does not work yet
+
+- **The owner has not held a printed lesson** (the phase's "done when"). Print lesson 1 from the desk and write on it.
+- The booklet for folding (A5 pages imposed on A4): not built. Print two pages per sheet from the browser in the meantime.
+- Page numbers restart in no browser, so a named copy has none; the lesson's name on top says where one is. The contents lists lessons by week, not page numbers.
+- English books: the print is Hebrew; an English lesson inside it prints left to right.
+- Under 18 (a record only with `public_record`, first name only): post-MVP with the rest of phase 9b part B.
+- Printing from Safari or Firefox was not tried: the page tops and feet (`@page` boxes) need Chrome or Edge 131 or later. In others the book prints without them.
 
 ## Phase 9b: what works (2026-12-21)
 
@@ -330,6 +350,7 @@ Later: a LiveKit Cloud project (phase 4), a paid LiveKit plan (Gate 1). Make `va
 
 - Playwright walks of the new screens (the board, explaining and scoring, Me's points, Today, Pause, notices). The old specs in `e2e/` are not maintained.
 - A rules-auditor pass over the GitHub webhook and the board's commands once the real App is connected.
+- The booklet for folding (phase 10).
 
 ## Known problems
 

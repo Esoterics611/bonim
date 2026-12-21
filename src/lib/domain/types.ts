@@ -32,6 +32,8 @@ export interface User {
   corner?: string[];
   /** People whose messages they do not see, and who are never their partner. */
   blocked?: string[];
+  /** The record page at /r/<address>: off until they turn it on. Scores only if they want. */
+  record?: { address: string; on: boolean; scores: boolean; at: string };
   createdAt: string;
 }
 

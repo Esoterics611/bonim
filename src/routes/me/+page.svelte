@@ -11,8 +11,13 @@
 	import Button from '#lib/ui/Button.svelte';
 	import PlaceHeader from '#lib/ui/PlaceHeader.svelte';
 	import State from '#lib/ui/State.svelte';
+	import RecordBody from '#lib/app/record/RecordBody.svelte';
+	import { page } from '$app/state';
+
+	const MIX = ['shipping', 'helping', 'explaining', 'showing_up'] as const;
 
 	let { data, form }: PageProps = $props();
+	const total = $derived(Object.values(data.mix).reduce((a, b) => a + Math.max(0, b), 0));
 	let saving = $state(false);
 	let githubBusy = $state(false);
 	let githubProblem = $state<string | null>(null);
@@ -31,10 +36,52 @@
 <PlaceTitle title={t('nav.me')} />
 
 {#if data.me}
-	<PlaceHeader eyebrow={t('me.eyebrow')} title={data.me.name}>
-		{#snippet end()}<Avatar name={data.me!.name} size={52} />{/snippet}
+	<PlaceHeader eyebrow={data.points[0] ? `${t(`level.${data.points[0].level}`)}, ${data.points[0].cohortName}` : t('me.eyebrow')} title={data.me.name}>
+		{#snippet end()}<Avatar name={data.me!.name} size={60} />{/snippet}
 	</PlaceHeader>
-	{#if !data.points.some((p) => p.lines.length)}<State kind="empty" text={t('me.empty')} />{/if}
+	{#if data.record}
+		<RecordBody record={data.record} />
+		{#if total}
+			<section class="mix" aria-labelledby="mix-title">
+				<h2 id="mix-title">{t('me.pointsFrom')}</h2>
+				<div class="bar" aria-hidden="true">
+					{#each MIX as k (k)}{#if data.mix[k] > 0}<span class="k-{k}" style:inline-size="{(data.mix[k] / total) * 100}%"></span>{/if}{/each}
+				</div>
+				<ul class="legend">
+					{#each MIX as k (k)}<li><i class="k-{k}"></i>{t(`points.kind.${k}`)}, {data.mix[k]}</li>{/each}
+				</ul>
+			</section>
+		{/if}
+		{#if data.adult}
+			<section class="share" id="share" aria-label={t('me.share')}>
+				{#if data.share?.on}
+					<p class="open">{t('me.recordIsOpen')} <a href="/r/{data.share.address}" dir="ltr">{page.url.host}/r/{data.share.address}</a></p>
+				{/if}
+				<details open={!!form && ('recordSaved' in form || ('key' in form && String(form.key).startsWith('refused.record')))}>
+					<summary>{data.share?.on ? t('me.shareChange') : t('me.share')}</summary>
+					<p class="hint">{t('me.shareHint')}</p>
+					<form method="POST" action="?/record" {@attach fromAction(enhance, () => () => async ({ update }) => update({ reset: false }))}>
+						<input type="hidden" name="requestId" value={data.requestId} />
+						<label class="address">
+							<span>{t('me.address')}</span>
+							<span class="field" dir="ltr"><span class="pre">{page.url.host}/r/</span><input name="address" value={data.share?.address ?? ''} required minlength="3" maxlength="30" pattern="[a-z0-9][a-z0-9\-]+[a-z0-9]" autocapitalize="off" spellcheck="false" /></span>
+							<span class="hint">{t('me.addressHint')}</span>
+						</label>
+						<label class="hour"><input type="checkbox" name="scores" checked={data.share?.scores ?? false} />{t('me.showScores')}</label>
+						<div class="choices">
+							<Button tone="main" type="submit" name="on" value="true">{data.share?.on ? t('me.recordSave') : t('me.recordOn')}</Button>
+							{#if data.share?.on}<Button type="submit" name="on" value="false">{t('me.recordOff')}</Button>{/if}
+						</div>
+						{#if form && 'recordSaved' in form}<p class="said" role="status">{data.share?.on ? t('me.recordSaved') : t('me.recordClosed')}</p>{/if}
+						{#if form && 'key' in form && String(form.key).startsWith('refused.record')}<p class="said refused" role="alert">{form.error}</p>{/if}
+					</form>
+				</details>
+				<p><a class="download" href="/me/record" download>{t('me.download')}</a></p>
+			</section>
+		{/if}
+	{:else if !data.points.some((p) => p.lines.length)}
+		<State kind="empty" text={t('me.empty')} />
+	{/if}
 
 	{#each data.points as p (p.cohortId)}
 		<section class="panel points" aria-labelledby="points-{p.cohortId}">
@@ -197,6 +244,116 @@
 {/if}
 
 <style>
+	.mix,
+	.share {
+		padding: 20px 20px 4px;
+	}
+	.bar {
+		display: flex;
+		block-size: 44px;
+		border: var(--line) solid var(--ink);
+		border-radius: var(--r-btn);
+		overflow: hidden;
+		margin: 10px 0 14px;
+	}
+	.legend {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 10px;
+		font-size: 17px;
+	}
+	.legend i {
+		display: inline-block;
+		inline-size: 20px;
+		block-size: 20px;
+		border: var(--line) solid var(--ink);
+		border-radius: 4px;
+		vertical-align: -4px;
+		margin-inline-end: 8px;
+	}
+	.k-shipping {
+		background: var(--ink);
+	}
+	.k-helping {
+		background: var(--member);
+	}
+	.k-explaining {
+		background: var(--guide);
+	}
+	.k-showing_up {
+		background: var(--paper);
+	}
+	.share summary {
+		justify-content: center;
+		background: var(--ink);
+		color: var(--paper);
+		border-radius: var(--r-btn);
+		font-weight: 700;
+		font-size: 18px;
+		min-block-size: 52px;
+		list-style: none;
+	}
+	.share summary::-webkit-details-marker {
+		display: none;
+	}
+	.share details[open] summary {
+		margin-block-end: 8px;
+	}
+	.share form {
+		display: grid;
+		gap: 12px;
+	}
+	.address {
+		display: grid;
+		gap: 4px;
+	}
+	.field {
+		display: flex;
+		align-items: center;
+		border: var(--line) solid var(--ink);
+		border-radius: var(--r-btn);
+		min-block-size: var(--tap);
+		padding-inline: 12px;
+		overflow: hidden;
+	}
+	.pre {
+		color: var(--muted);
+		white-space: nowrap;
+	}
+	.field input {
+		flex: 1;
+		min-inline-size: 0;
+		border: 0;
+		font: inherit;
+		background: transparent;
+		color: inherit;
+		padding: 10px 0;
+		outline-offset: 4px;
+	}
+	.open {
+		margin: 0 0 12px;
+		font-weight: 600;
+	}
+	.open a,
+	.download {
+		color: var(--member);
+		font-weight: 400;
+		word-break: break-all;
+	}
+	.download {
+		display: inline-flex;
+		align-items: center;
+		min-block-size: var(--tap);
+	}
+	@media (min-width: 760px) {
+		.mix,
+		.share {
+			padding-inline: 30px;
+		}
+	}
 	.language {
 		padding: 8px 20px 20px;
 		max-width: 36rem;

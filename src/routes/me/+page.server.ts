@@ -10,6 +10,7 @@ import { webConfig } from '#lib/server/web-config.ts';
 import { act, isFailed } from '#lib/server/actions.ts';
 import type { Member, PointLine, Report } from '#lib/domain/types.ts';
 import { nextLevel, tallyPath, type Tally } from '#lib/domain/points.ts';
+import { recordView } from '#lib/server/record.ts';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	let guides = locals.actor?.owner ?? false;
@@ -43,8 +44,16 @@ export const load: PageServerLoad = async ({ locals }) => {
 				})
 			).then((x) => x.filter((p) => p !== null))
 		: [];
+	// My record (design/Record.png): with my own scores. The public page shows them only if I choose.
+	const record = locals.user && points.length ? await recordView(db, locals.user, true, locals.locale) : null;
+	const mix = { shipping: 0, helping: 0, explaining: 0, showing_up: 0 };
+	for (const p of points) for (const l of p.lines) mix[l.kind] += l.points;
 	return {
 		points,
+		record,
+		mix,
+		share: locals.user?.record ?? null,
+		adult: locals.user?.ageBand === 'adult',
 		// A new id each time the form is drawn: sending the same form twice changes nothing twice.
 		requestId: newId(),
 		guides,
@@ -84,6 +93,15 @@ export const actions: Actions = {
 			parseCommand({ type: 'setNoticePrefs', off: NOTICE_KINDS.filter((k) => !on.has(k)), quietDays: form.getAll('quietDays').map(Number) })
 		);
 		return isFailed(ran) ? ran : { noticesSaved: true };
+	},
+	// The record page: an address, scores or not, on or off. Off makes the address answer "not found".
+	record: async ({ request, locals }) => {
+		const form = await request.formData();
+		const was = locals.user?.record?.address;
+		const ran = await act(locals, form, () =>
+			parseCommand({ type: 'setRecord', address: String(form.get('address') ?? ''), on: form.get('on') === 'true', scores: form.get('scores') === 'on', ...(was ? { was } : {}) })
+		);
+		return isFailed(ran) ? ran : { recordSaved: true };
 	},
 	language: async ({ request, locals }) => {
 		if (!locals.actor) return fail(401, { error: translate(locals.locale, 'refused.signIn') });
