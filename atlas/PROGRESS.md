@@ -247,3 +247,7 @@ Later: the free GitHub organization (phase 7), a LiveKit Cloud project (phase 4)
 - `.gitignore` once hid `src/routes/build/` behind the rule for the build output, so CI showed a 404 for Build. Output folders are now ignored only at the root.
 
 ## Releases
+
+| Date | Where | What | Checked |
+|---|---|---|---|
+| 2026-12-21 | staging and demo (push to `main`, 4092466) | Before Gate 1: Hebrew only, Courses at the desk, Today, more than one cohort, add people already in the network, lessons in portions | Type check, 281 unit and 59 emulator tests, CI green. On staging as a visitor: Today, sign-in and Learn in Hebrew, no script errors. Not signed in on staging (no account here). The Chochmat HaTzeruf lessons on staging are as last published: republish them with `npm run course:publish -- chochmat-hatzeruf` (staging key) to get the portions |
