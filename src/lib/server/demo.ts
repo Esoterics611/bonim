@@ -6,7 +6,7 @@ import type { Auth } from 'firebase-admin/auth';
 import type { Firestore } from 'firebase-admin/firestore';
 import { applyCommand, type Actor } from '#lib/domain/commands.ts';
 import { lessonPath, readCourseDir } from './courses.ts';
-import type { Cohort, KeptQuestion, Locale, Member, PageNote, Question, User } from '#lib/domain/types.ts';
+import type { Card, Cohort, KeptQuestion, Locale, Member, PageNote, Question, Sprint, User } from '#lib/domain/types.ts';
 
 export const DEMO_COHORT = 'demo-cohort';
 /** The first real course, then the sample from phase 1. */
@@ -41,6 +41,8 @@ const user = (p: DemoPerson): User => ({
 	id: p.uid,
 	name: p.name,
 	email: `${p.name.toLowerCase()}@example.com`,
+	// So the replayed webhooks (scripts/webhooks) can tell who pushed.
+	githubLogin: `${p.name.toLowerCase()}-demo`,
 	locale: p.locale,
 	agreedAt: AT,
 	voiceMayBeRecorded: true,
@@ -83,6 +85,7 @@ export async function seedDemo(db: Firestore, auth: Auth): Promise<'seeded' | 'a
 	cohort.crews = CREWS.map((c) => ({ id: c.id, name: c.name, memberIds: c.members.map(uidOf) }));
 	// The cohort starts later; the guide has opened the first lesson of each course early.
 	cohort.opened = courses.map(({ course }) => `${course.id}/${course.lessons[0].id}`);
+	const board = demoBoard(cohort);
 	for (const [path, doc] of Object.entries(made.docs)) batch.set(db.doc(path), doc!);
 	for (const { cohortId, event } of made.events) batch.set(db.doc(`cohorts/${cohortId}/events/${event.id}`), event);
 
@@ -95,6 +98,7 @@ export async function seedDemo(db: Firestore, auth: Auth): Promise<'seeded' | 'a
 		}
 	}
 	for (const [path, doc] of Object.entries(demoPage())) batch.set(db.doc(path), doc);
+	for (const [path, doc] of Object.entries(board)) batch.set(db.doc(path), doc);
 	await batch.commit();
 	return 'seeded';
 }
@@ -154,5 +158,44 @@ function demoPage(): Record<string, object> {
 		answers: [{ guide: true, body: 'Each even row joins the two letters on its fold. Find which row each copy belongs to.' }],
 		at: AT
 	} satisfies KeptQuestion;
+	return docs;
+}
+
+/**
+ * Crew Aleph's board, as in design/Board.png: a sprint on now, cards in every stage, and the
+ * repository `bonim-demo/aleph`, so `npm run webhook:replay` can move a card with nobody touching it.
+ */
+function demoBoard(cohort: Cohort): Record<string, object> {
+	const now = Date.now();
+	const ago = (h: number) => new Date(now - h * 3_600_000).toISOString();
+	const day = (d: number) => new Date(now + d * 86_400_000).toISOString().slice(0, 10);
+	const pr = (n: number, state: 'open' | 'merged', approvedBy?: string) => ({ number: n, url: `https://github.com/bonim-demo/aleph/pull/${n}`, lines: 40 + n * 13, state, checks: 'passed' as const, ...(approvedBy ? { approvedBy } : {}) });
+	const card = (n: number, title: string, stage: Card['stage'], hours: number, more: Partial<Card> = {}): Card => ({
+		key: `BON-${n}`, crewId: 'aleph', title, why: '', stage, createdAt: ago(hours + 24), movedAt: ago(hours), ...more
+	});
+	const cards = [
+		card(1, 'דף שמציג את 22 האותיות', 'shipped', 70, { ownerId: uidOf('Noam'), pr: pr(1, 'merged', uidOf('Alex')), lessonId: 'chochmat-hatzeruf/the-231-gates' }),
+		card(2, 'תוכנה שמחשבת את 231 הצירופים', 'shipped', 50, { ownerId: uidOf('Alex'), pr: pr(2, 'merged', uidOf('Noam')) }),
+		card(3, 'טופס שבודק אם צירוף נמצא בטבלה', 'explain', 3, { ownerId: uidOf('Eden'), reviewerId: uidOf('Yael'), pr: pr(4, 'open', uidOf('Yael')) }),
+		card(4, 'חיפוש צירוף לפי שתי אותיות', 'show', 20, { ownerId: uidOf('Yael'), reviewerId: uidOf('Eden'), pr: pr(5, 'open') }),
+		card(5, 'גלגל שמסובב את האותיות', 'building', 5, { ownerId: uidOf('Alex'), branch: 'BON-5-wheel' }),
+		card(6, 'הסבר קצר בדף על החוק של 22', 'building', 26, { ownerId: uidOf('Noam') }),
+		card(7, 'הדפסה של הטבלה בדף אחד', 'next', 30),
+		card(8, 'לשאול שני אנשים מה חסר בדף', 'next', 30)
+	];
+	const goal = 'עשרה אנשים משתמשים בדף השערים';
+	const sprint: Sprint = { crewId: 'aleph', n: 1, goal, endsOn: day(9), target: 6, startedAt: ago(24 * 5), by: uidOf('Noam'), lines: {} };
+	cohort.nextCardNumber = 9;
+	cohort.crews = cohort.crews.map((c) =>
+		c.id === 'aleph'
+			? { ...c, repo: 'bonim-demo/aleph', sprint: { n: 1, goal, endsOn: sprint.endsOn, target: 6, startedAt: sprint.startedAt }, building: { [uidOf('Alex')]: 'BON-5', [uidOf('Noam')]: 'BON-6' } }
+			: c
+	);
+	const docs: Record<string, object> = { [`cohorts/${DEMO_COHORT}/sprints/aleph_1`]: sprint };
+	for (const c of cards) docs[`cohorts/${DEMO_COHORT}/cards/${c.key}`] = c;
+	const ev = (id: string, actorId: string, type: string, refs: object, h: number) => (docs[`cohorts/${DEMO_COHORT}/events/${id}`] = { id, actorId, type, refs: { crewId: 'aleph', ...refs }, at: ago(h) });
+	ev('demo-b1', uidOf('Yael'), 'card_moved', { cardKey: 'BON-3', stage: 'explain' }, 3);
+	ev('demo-b2', 'system', 'card_moved', { cardKey: 'BON-5', stage: 'building' }, 5);
+	ev('demo-b3', uidOf('Yael'), 'pr_linked', { cardKey: 'BON-4', n: 5 }, 20);
 	return docs;
 }

@@ -76,6 +76,25 @@ After the push that added `bonim-demo` to `render.yaml`: Render → **Blueprints
 
 The course listing is already published (`npm run course:publish -- build-with-ai`, 2026-12-20).
 
+### 5. The board and GitHub (phase 7; 20 minutes, when the first crew starts building)
+
+The board works without any of this: members paste their pull request link on the card, and the reader presses "read and approved". This step makes it move by itself.
+
+1. **An organization for the members' work** (free): https://github.com/account/organizations/new. Call it what you like, e.g. `bonim-crews`.
+2. **The crew template**: make a public repository in it called `crew-template`, copy in everything under `templates/crew/` of this repo (README, `CLAUDE.md`, `.github/`), then **Settings → Template repository** ✓.
+3. **The GitHub App**: organization **Settings → Developer settings → GitHub Apps → New GitHub App**.
+   - Homepage: the staging address. **Webhook URL**: `https://bonim-staging.onrender.com/api/github`. **Webhook secret**: a long random string (keep it for step 5).
+   - **Repository permissions**: Administration *read and write* (to make repositories and invite), Contents *read*, Pull requests *read*, Issues *read*, Checks *read*, Metadata *read*. Nothing else.
+   - **Subscribe to events**: Create, Push, Pull request, Pull request review, Check suite, Issues.
+   - Where can it be installed: *Only on this account*. **Create**.
+4. On the App's page: note the **App ID**, **Generate a private key** (a `.pem` file downloads), then **Install App** → your organization → *All repositories*.
+5. Render → `bonim-staging` → **Environment**: add `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY` (the whole `.pem`; newlines may be written as `\n`), `GITHUB_WEBHOOK_SECRET`, `GITHUB_ORG` (e.g. `bonim-crews`) and `GITHUB_TEMPLATE` (e.g. `bonim-crews/crew-template`). Save: Render restarts the site.
+6. Desk → Crews → each crew → **ליצור מאגר מהתבנית**. Members who connected GitHub are invited. Or type an existing repository's name and **לקשר מאגר**: then add the webhook on that repository yourself (Settings → Webhooks, the same URL and secret, content type JSON, the events above).
+
+Check: on the App's page, **Advanced → Recent Deliveries** shows each delivery and our answer (200, or 401 for a bad secret).
+
+The branch protection rules of GitHub are not used: our board decides whether a card shipped.
+
 ## Limits while there is no card (Spark plan)
 
 - Firebase sends **five sign-in emails a day**. Test with GitHub sign-in, or with few people.

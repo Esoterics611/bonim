@@ -26,6 +26,7 @@ Add a row when something is settled. Never rewrite an old row. Add a new one tha
 | 2026-12-21 | **Hebrew only, for now.** The app offers Hebrew alone; `he.ts` is the source of every string and `en.ts` may lag. Lessons are written in Hebrew; an English copy is optional. Replaces assumption 6. |
 | 2026-12-21 | **Courses are made with AI, in one fixed shape.** A lesson is an opening, 3 to 6 portions (each ending with a question to discuss in pairs), one ship and one explain (`courses/STRUCTURE.md`). The owner makes and publishes courses at the desk; the repo path stays for lessons with pictures. |
 | 2026-12-21 | **Functionality over tests.** No new Playwright tests; CI runs types, unit and emulator tests only. The `e2e/` specs stay in the repo, unmaintained. |
+| 2026-12-21 | **Workflows first, and keep building while Gate 1 is tried.** Each phase starts by writing its workflows in `WORKFLOWS.md` and is built to match them. Phases 7 and on go ahead while the owner tests Gate 1 with friends; what they report is fixed first. Playwright is logged for later |
 
 ## Chosen at kickoff
 
@@ -171,6 +172,19 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 2026-12-21 | Every desk form keeps the cohort in its address (`?c=…&/action`); making a cohort moves the desk to it | With two cohorts, forms sent the owner back to the first, and invites went to the wrong cohort |
 | 2026-12-21 | Courses in the repo are published from the desk (פרסום מהקוד) through `saveCourse` and `publishLesson`, with the server's own key; one request id per step, so a second press does nothing twice | No key on anyone's computer; the same commands and id rules as the desk |
 | 2026-12-21 | Laptop stage only: the Demo bar lists everyone who joined, and "a new person" (a fresh account with nothing) to try invites without email | Testing joining locally took email links from the emulator |
+
+## Chosen in phase 7 (2026-12-21)
+
+| Date | Choice | Why |
+|---|---|---|
+| 2026-12-21 | Who has which card in Building lives on the crew in the cohort document (`crew.building`) | A move checks "one each" in the one read it already makes, inside the transaction |
+| 2026-12-21 | GitHub's events run as the actor `system`, with the delivery id as the request id; `/api/command` refuses a person whose id is `system` | One writer for everything; a second delivery is a no-op by the same rule as a second press |
+| 2026-12-21 | Events from GitHub only move a card forward, and a merged pull request never goes back to open | Deliveries can arrive late or out of order |
+| 2026-12-21 | Without the GitHub App the same moves are made by hand: the pull request link on the card, and the reader's "read and approved" | The board must work before the owner sets up the App, and if GitHub is down |
+| 2026-12-21 | With no reader chosen, any member but the card's owner may approve | Partners are announced every two weeks; a card should not wait for a pairing |
+| 2026-12-21 | Cards from a lesson: one per member of the crew, owned by them, due on the last day of the lesson's week, once per crew and lesson | Each member ships the lesson's ship; a second press would double the board |
+| 2026-12-21 | Until phase 8, a guide moves Explain → Shipped by hand | Explaining and scores are phase 8 |
+| 2026-12-21 | The board looks again every 20 seconds while it is in view, instead of a live connection | Small, and enough for a crew of four; the Firestore rules stay closed |
 
 ## Assumed by the kit, until the owner says otherwise
 

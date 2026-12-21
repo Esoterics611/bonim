@@ -109,3 +109,40 @@ Everything resets when the app restarts.
 ## Not for Gate 1
 
 The Board (Build), explain and scores, points, pause, In your corner, print: phases 7 to 10. Build stays empty until phase 7. That is expected.
+
+---
+
+# Phase 7: the board (בנייה)
+
+Written before building (owner's rule, 2026-12-21). The state column is filled in as each one works in the running app.
+
+A crew plans two weeks, each member takes one card at a time, works in GitHub, and the board follows by itself. Without the GitHub App (until the owner sets it up), the same moves are made by hand on the card: paste the pull request link, and the partner presses "read and approved".
+
+## From the guide's side (and the owner's)
+
+| # | What | Where | State |
+|---|---|---|---|
+| B-G1 | Give a crew its repository: link one that exists (`org/name`), or, with the GitHub App, make it from the crew template and invite the crew | Desk → Crews → the crew (לקשר מאגר / ליצור מאגר מהתבנית) | Linking works. Making one needs the GitHub App (`DEPLOY.md` step 5): written, not yet run against GitHub |
+| B-G2 | Give the week's work: from a lesson's ship, one card for each member of a crew (or every crew), owned by them, due at the end of that lesson's week | Build → כרטיס חדש → מתוך שיעור, לכל הצוות | **Works 2026-12-21**. A second press for the same crew and lesson is refused |
+| B-G3 | See any crew's board: switch crews at the top | Build, or Desk → Crews → ללוח | **Works 2026-12-21** |
+| B-G4 | Move any card, with the same rules. Send a card back to Building ("not yet"). Move Explain → Shipped (until phase 8 runs explaining) | Build → the card | **Works 2026-12-21** |
+| B-G5 | Close a crew's sprint when it ends, if the crew has not | Build → סיום הספרינט | **Works 2026-12-21** |
+| B-G6 | Try the whole GitHub path on the laptop, with nobody on GitHub: `npm run webhook:replay` | Laptop | **Works 2026-12-21**: BON-7 goes Next → Building → Show → Explain, merged; an issue becomes a card; twice or late changes nothing; `--forged` gets 401 |
+
+## From a member's side
+
+| # | What | Where | State |
+|---|---|---|---|
+| B-M1 | Open Build: my crew, the sprint's goal and end, how many shipped of the target, the five stages. On a phone one stage at a time, swiped or picked from the tabs; on a computer all five | Build | **Works 2026-12-21**. Phone: tabs and swipe, one stage at a time |
+| B-M2 | Plan the sprint on one screen: a goal in one sentence, an end date (two weeks by default), a target number of cards to ship. Any member of the crew | Build → Plan the sprint | **Works 2026-12-21** |
+| B-M3 | Make a card by hand: what, why, the lesson it belongs to, a due date. It goes to Next | Build → New card | **Works 2026-12-21**. Picking a lesson offers its ship as the title |
+| B-M4 | Take a card from Next: it is mine and goes to Building. With a card already in Building, the board says which one to finish or give back first | The card → Take it | **Works 2026-12-21** |
+| B-M5 | Work on GitHub: a branch named `BON-14-…` moves the card to Building; a pull request naming BON-14 moves it to Show; the partner's approval moves it to Explain. Merging and closing show on the card | GitHub | Built. Tried on the laptop with saved deliveries (`npm run webhook:replay`); not yet with the real App |
+| B-M5b | The same by hand, without the GitHub App: paste the pull request link → Show. The reader presses "read and approved" → Explain | The card | **Works 2026-12-21** |
+| B-M6 | My partner is the reader of my card by default; I can choose another member of the cohort | The card → Reader | **Works 2026-12-21**. With no reader chosen, any member but the owner may approve |
+| B-M7 | A move that is not allowed says why, in one line (one card each in Building; Show needs an open pull request; Shipped only from Explain) | Anywhere on the board | **Works 2026-12-21** |
+| B-M8 | Move a card on a computer by dragging, or by keyboard (focus the card, Alt + arrow) | Build, computer | Built (drag, and Alt + arrow on a focused card). Not tried by hand with a mouse |
+| B-M9 | Give a card back to Next, for someone else to take | The card | **Works 2026-12-21** |
+| B-M10 | An issue opened in the crew's repository becomes a card in Next | GitHub | Built, tried with the saved delivery |
+| B-M11 | See what happened lately: the line of recent events under the board; from a card, open its pull request, and from the pull request, its card | Build, GitHub | **Works 2026-12-21**. The card links to its pull request; the pull request names its card by key |
+| B-M12 | End of the sprint: each unfinished card is kept or returned to Next; each member writes one line on what helped and one on what to change. Then plan the next | Build → End the sprint | **Works 2026-12-21** |

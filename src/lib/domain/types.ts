@@ -87,6 +87,8 @@ export interface Cohort {
   hallHours?: { from: string; to: string };
   /** Lessons the guide opened before their day, as `${courseId}/${lessonId}`. */
   opened?: string[];
+  /** Cards made from a lesson's ship, as `${crewId}/${courseId}/${lessonId}`, so it is done once. */
+  lessonCards?: string[];
 }
 
 export interface Crew {
@@ -94,7 +96,26 @@ export interface Crew {
   name: string;
   memberIds: string[];
   repo?: string; // "org/name"
-  sprint?: { n: number; goal: string; endsOn: string; target: number };
+  /** The sprint on now, or the last one when `closedAt` is set. The whole record is in cohorts/{id}/sprints. */
+  sprint?: { n: number; goal: string; endsOn: string; target: number; startedAt: string; closedAt?: string };
+  /** Who has which card in Building: one card each. Kept here so a move can check it in one read. */
+  building?: Record<string, string>;
+}
+
+/** cohorts/{id}/sprints/{crewId}_{n}. Planned on one screen; closed with one line each. */
+export interface Sprint {
+  crewId: string;
+  n: number;
+  goal: string;
+  endsOn: string; // YYYY-MM-DD, in the cohort's time zone
+  target: number; // cards to ship
+  startedAt: string;
+  by: string;
+  closedAt?: string;
+  /** Unfinished cards returned to Next when it closed. The rest were kept. */
+  returned?: string[];
+  /** One line each: what helped, what to change. */
+  lines: Record<string, { helped: string; change: string; at: string }>;
 }
 
 /** cohorts/{id}/members/{uid}. What the cohort may see. */
@@ -431,8 +452,13 @@ export interface Card {
   ownerId?: string;
   /** The partner who reads the pull request. Their approval moves the card to Explain. */
   reviewerId?: string;
+  /** `${courseId}/${lessonId}` */
   lessonId?: string;
   dueAt?: string;
+  /** The branch GitHub told us about. */
+  branch?: string;
+  /** The issue it was made from. */
+  issue?: { number: number; url: string };
   /** Deadline after Pause periods are added. Computed, never typed. */
   effectiveDueAt?: string;
   pr?: PullRequest;
@@ -563,7 +589,7 @@ export interface Event {
   id: string;
   actorId: string; // a user id, or "system"
   type: string;
-  refs: { cardKey?: string; lessonId?: string; sessionId?: string; userId?: string };
+  refs: { cardKey?: string; lessonId?: string; sessionId?: string; userId?: string; crewId?: string; stage?: Stage; n?: number };
   at: string;
 }
 

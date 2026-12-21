@@ -3,7 +3,7 @@
 // Every change is a Command through the one writer. Removing someone also ends
 // every session they have, so they are out at once, everywhere.
 
-import { error, redirect } from '@sveltejs/kit';
+import { error, fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
 import { parseCommand, type Command } from '#lib/domain/commands.ts';
 import { inviteProblem } from '#lib/domain/doors.ts';
@@ -19,6 +19,8 @@ import { newId } from '#lib/server/commands.ts';
 import { afterCommand } from '#lib/server/livekit.ts';
 import { afterRecordingCommand } from '#lib/server/recordings.ts';
 import { auth, bucket, db } from '#lib/server/firebase.ts';
+import { githubAppReady, makeCrewRepo, repoName } from '#lib/server/github-app.ts';
+import { Refused } from '#lib/domain/types.ts';
 
 /** The cohorts this person may guide: all of them for the owner. */
 async function guided(locals: App.Locals): Promise<Cohort[]> {
@@ -45,6 +47,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const base = {
 		requestId: newId(),
 		owner: locals.actor.owner,
+		githubApp: githubAppReady(),
 		cohorts: cohorts.map(({ id, name }) => ({ id, name })),
 		courses: locals.actor.owner ? (await docs<Course>('courses')).map(({ id, title }) => ({ id, title })) : []
 	};
@@ -178,6 +181,23 @@ export const actions: Actions = {
 	paid: (e) =>
 		desk(e, (f) => ({ type: 'setPaid', cohortId: cohortId(f), userId: s(f, 'userId'), paid: f.get('paid') === 'yes' })),
 	crew: (e) => desk(e, (f) => ({ type: 'createCrew', cohortId: cohortId(f), name: s(f, 'name') })),
+	// A crew's repository: linked by name, or made from the crew template by the GitHub App.
+	repo: async (e) => {
+		const f = await e.request.clone().formData();
+		let made: { repo: string; notInvited: string[] } | null = null;
+		if (f.get('make') === 'yes') {
+			try {
+				made = await newCrewRepo(e.locals, cohortId(f), s(f, 'crewId'));
+			} catch (err) {
+				const key = err instanceof Refused ? err.key : 'desk.repoFailed';
+				if (!(err instanceof Refused)) console.error(err);
+				return fail(err instanceof Refused ? 403 : 502, { error: translate(e.locals.locale, key), key });
+			}
+		}
+		const notInvited = made?.notInvited ?? [];
+		const r = await desk(e, (g) => ({ type: 'setCrewRepo', cohortId: cohortId(g), crewId: s(g, 'crewId'), repo: made?.repo ?? s(g, 'repo') }));
+		return 'done' in r ? { ...r, notInvited } : r;
+	},
 	plan: (e) =>
 		desk(e, (f) => {
 			const [courseId, lessonId] = s(f, 'lesson').split('/');
@@ -253,3 +273,18 @@ export const actions: Actions = {
 			{ code: true }
 		)
 };
+
+/** Make a crew's repository with the GitHub App, for a guide of that cohort. */
+async function newCrewRepo(locals: App.Locals, cohortId: string, crewId: string) {
+	if (!githubAppReady() || !locals.actor || !ID.test(cohortId)) throw new Refused('refused.badInput');
+	const [c, m] = await db.getAll(db.doc(`cohorts/${cohortId}`), db.doc(`cohorts/${cohortId}/members/${locals.actor.uid}`));
+	const cohort = c.data() as Cohort | undefined;
+	const me = m.data() as Member | undefined;
+	if (!cohort || !(locals.actor.owner || (me?.active && me.role !== 'member'))) throw new Refused('refused.notGuide');
+	const crew = cohort.crews.find((x) => x.id === crewId);
+	if (!crew) throw new Refused('refused.notFound');
+	if (crew.repo) return { repo: crew.repo, notInvited: [] };
+	const users = crew.memberIds.length ? await db.getAll(...crew.memberIds.map((id) => db.doc(`users/${id}`))) : [];
+	const logins = users.map((u) => (u.data() as User | undefined)?.githubLogin).filter((l): l is string => !!l);
+	return makeCrewRepo(repoName(cohort.name, crew.name), logins);
+}

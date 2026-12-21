@@ -21,7 +21,8 @@
 		"owner:grant": "node scripts/owner-grant.ts",
 		"course:check": "node scripts/course-check.ts",
 		"course:publish": "node scripts/course-publish.ts",
-		"worker": "node scripts/worker.ts"
+		"worker": "node scripts/worker.ts",
+		"webhook:replay": "node scripts/webhook-replay.ts"
 	},
 	"devDependencies": {
 		"@firebase/rules-unit-testing": "^6.0.0",

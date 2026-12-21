@@ -6,6 +6,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { parseCommand } from '#lib/domain/commands.ts';
+import { SYSTEM } from '#lib/domain/board.ts';
 import { Refused } from '#lib/domain/types.ts';
 import { translate } from '#lib/i18n/index.ts';
 import { REQUEST_ID, runCommand } from '#lib/server/commands.ts';
@@ -21,6 +22,8 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		return refuse(415, 'refused.badInput');
 	}
 	if (!locals.actor) return refuse(401, 'refused.signIn');
+	// GitHub's events act as "system" (src/routes/api/github): no person may.
+	if (locals.actor.uid === SYSTEM) return refuse(403, 'refused.badInput');
 
 	let body: { requestId?: unknown; command?: unknown };
 	try {

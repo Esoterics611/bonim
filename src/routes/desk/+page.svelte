@@ -44,6 +44,7 @@
 <div class="panel desk">
 	{#if data.owner}<div class="acts top"><Button href="/desk/courses">{t('desk.courses')}</Button></div>{/if}
 	{#if form?.error}<p class="said refused" role="alert">{form.error}</p>{/if}
+	{#if form && 'notInvited' in form && form.notInvited?.length}<p class="said" role="status">{t('desk.repoNotInvited', { names: form.notInvited.join(', ') })}</p>{/if}
 	{#if form?.link}
 		<div class="link" role="status">
 			<p>{t('desk.linkReady')}</p>
@@ -314,7 +315,23 @@
 			<h2 id="crews-title">{t('desk.crews')}</h2>
 			{#if data.cohort.crews.length}
 				<ul class="list">
-					{#each data.cohort.crews as c (c.id)}<li><strong>{c.name}</strong> · {t('desk.crewSize', { n: c.memberIds.length })}</li>{/each}
+					{#each data.cohort.crews as c (c.id)}
+						<li class="crew">
+							<div><strong>{c.name}</strong> · {t('desk.crewSize', { n: c.memberIds.length })} · <a href="/build?c={cid}&crew={c.id}">{t('desk.toBoard')}</a></div>
+							{#if c.repo}
+								<div class="hint">{t('desk.repo')}: <a href="https://github.com/{c.repo}" rel="noopener" target="_blank" dir="ltr">{c.repo}</a></div>
+							{:else}
+								<form class="row" method="POST" action={act('repo')} {@attach send}>
+									<input type="hidden" name="requestId" value={data.requestId} />
+									<input type="hidden" name="cohortId" value={cid} />
+									<input type="hidden" name="crewId" value={c.id} />
+									<Input id="repo-{c.id}" name="repo" label={t('desk.repoName')} placeholder="org/name" maxlength={140} />
+									<Button type="submit">{t('desk.repoLink')}</Button>
+									{#if data.githubApp}<Button type="submit" tone="main" name="make" value="yes">{t('desk.repoMake')}</Button>{/if}
+								</form>
+							{/if}
+						</li>
+					{/each}
 				</ul>
 			{/if}
 			<form class="row" method="POST" action={act('crew')} {@attach send}>
