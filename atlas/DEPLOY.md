@@ -9,6 +9,40 @@ Two sites, both on Render's free plan, both deployed by Render itself on every p
 
 Both sleep after 15 minutes with no visitors. The first visit after that takes about a minute. Open staging a few minutes before anyone joins.
 
+## Day to day
+
+**The mock site (demo)** needs nothing: https://bonim-demo.onrender.com. Every push to `main` rebuilds it (about 10 minutes). It sleeps after 15 minutes with no visitors, and waking it starts again from the made-up cohort: open it two minutes before a demo, and expect what you made to be gone after a quiet break. No sound or video in live sessions there (no LiveKit in the container).
+
+**Deploy:** a change reaches staging and the demo when it is on `main`. A Claude session can fast-forward `main` when you ask it to deploy.
+
+**Publish a course from the repo to staging**, on your own computer, in the `bonim` folder, with `main` pulled:
+
+1. The key, once: Render → `bonim-staging` → **Environment** → **Secret Files** → `firebase-admin.json` → copy its contents into a new file `staging-service-account.json` in the `bonim` folder. Git ignores that name. Never paste it into a chat or commit it.
+2. Windows Command Prompt:
+
+   ```bat
+   set FIREBASE_PROJECT_ID=bonim-staging
+   set GOOGLE_APPLICATION_CREDENTIALS=staging-service-account.json
+   npm run course:publish -- chochmat-hatzeruf
+   ```
+
+   Mac or Linux:
+
+   ```bash
+   FIREBASE_PROJECT_ID=bonim-staging GOOGLE_APPLICATION_CREDENTIALS=staging-service-account.json npm run course:publish -- chochmat-hatzeruf
+   ```
+
+   The same two settings work for `npm run owner:grant -- <your email>` (after you sign in on staging once).
+
+A course made at the desk (Courses) needs none of this: it is published on staging the moment you press פרסום.
+
+**Firestore rules and indexes**, after a release that changes `firestore.rules` or `firestore.indexes.json`:
+
+```bash
+npx firebase login
+npx firebase deploy --only firestore:rules,firestore:indexes --project staging
+```
+
 ## Once, by hand
 
 ### 1. Sign-in on the Firebase project (5 minutes)
