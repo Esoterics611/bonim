@@ -166,6 +166,8 @@ export const he = {
 	'demo.nobody': 'אף אחד',
 	'demo.switch': 'החלפה',
 	'demo.crew': 'צוות {name}',
+	'demo.joined': '{name}, הצטרפו בהזמנה',
+	'demo.newPerson': 'אדם חדש, בלי חשבון (לנסות קישור הזמנה)',
 
 	// The four states
 	'state.loading': 'טוען',
@@ -181,6 +183,9 @@ export const he = {
 
 	// The course workshop at the desk (owner only). Hebrew only: en.ts falls back to these.
 	'desk.courses': 'קורסים',
+	'hall.cohorts': 'המחזורים שלך',
+	'desk.addOther': 'להוסיף מישהו שכבר ברשת',
+	'desk.addNow': 'הוספה למחזור',
 	'courses.title': 'קורסים',
 	'courses.eyebrow': 'קורס',
 	'courses.backToDesk': 'חזרה לדלפק',

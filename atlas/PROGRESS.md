@@ -188,6 +188,8 @@ The owner asked for a QA pass along the workflows, tools to make courses with AI
 
 - **Found while walking it:** a lesson pasted before the page's script started was wiped when it did; fixed (the boxes keep what was typed, and are filled by the server). Hebrew paragraphs in the paste box ran left to right; each line now takes its own direction.
 
+- **Second pass, more than one cohort** (the owner asked whether adding a member works): joining a second cohort by invite worked, but with two cohorts every desk form sent the owner back to the first one, so the next invite went to the wrong cohort; making a cohort did not move the desk to it; the Hall had no way to reach the second cohort; Today repeated a lesson without saying which cohort. All fixed. Added: Desk → People → add someone already in the network (owner); the Demo bar's "a new person" and everyone who joined. Lessons 2 to 5 of Chochmat HaTzeruf now have portions and questions to discuss, like lesson 1.
+
 **Not tested:** a lesson made by a real AI from a real source (the walk used lesson 1's file); copying to the clipboard on iPhone Safari; the desk Courses page by anyone but me.
 
 ## For the owner to do by hand

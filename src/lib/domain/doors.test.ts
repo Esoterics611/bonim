@@ -362,3 +362,20 @@ describe('applications', () => {
 		expect(refusal(() => run(s, noam, decline))).toBe('refused.notGuide');
 	});
 });
+
+describe('addMember: the owner adds someone already in the network', () => {
+	const add = { type: 'addMember', cohortId: 'c1', userId: 'u-dana' } as const;
+	const dana = joinedUser('u-dana', 'Dana');
+
+	it('adds an adult who agreed to the rules, as a member', () => {
+		const r = run(state({ 'users/u-dana': { ...dana, cohortIds: ['c0'] }, 'cohorts/c1/members/u-dana': null, 'cohorts/c1/private/u-dana': null }), owner, add);
+		expect(r.docs['cohorts/c1/members/u-dana']).toMatchObject({ role: 'member', active: true, name: 'Dana' });
+		expect((r.docs['users/u-dana'] as User).cohortIds).toEqual(['c0', 'c1']);
+	});
+
+	it('is for the owner only, and never for someone who has not agreed', () => {
+		const s = state({ 'users/u-dana': dana, 'cohorts/c1/members/u-dana': null, 'cohorts/c1/private/u-dana': null });
+		expect(refusal(() => run(s, guide, add))).toBe('refused.notOwner');
+		expect(refusal(() => run({ ...s, 'users/u-dana': { ...dana, agreedAt: '' } }, owner, add))).toBe('join.mustAgree');
+	});
+});

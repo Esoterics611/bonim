@@ -26,7 +26,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 				if (!l.id || !isLessonOpen(cohort, id, { id: l.id, week: l.week }, now)) continue;
 				const key = lessonKey(id, l.id);
 				if (reading?.done[key]) continue;
-				toRead.push({ href: `/learn/${id}/${l.id}${q}`, title: l.title, course: course.title[locals.locale] ?? course.title.he, resume: !!reading?.place[key] });
+				const courseName = course.title[locals.locale] ?? course.title.he;
+				toRead.push({ href: `/learn/${id}/${l.id}${q}`, title: l.title, course: many ? `${courseName} · ${cohort.name}` : courseName, resume: !!reading?.place[key] });
 			}
 		}
 		// The next session that has not ended: a live one first, then the soonest planned.
@@ -36,7 +37,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 			if (!live && Date.parse(s.startsAt) + s.minutes * 60_000 < Date.parse(now)) continue;
 			if (next && (next.live || (!live && next.startsAt <= s.startsAt))) continue;
 			const title = courses.get(s.courseId)?.lessons.find((l) => l.id === s.lessonId)?.title ?? '';
-			next = { href: `/learn/${s.courseId}/${s.lessonId}${q}`, title, startsAt: s.startsAt, live };
+			next = { href: `/learn/${s.courseId}/${s.lessonId}${q}`, title: many ? `${title} · ${cohort.name}` : title, startsAt: s.startsAt, live };
 		}
 	}
 	return { signedIn: !!locals.actor, toRead: toRead.slice(0, 5), next };

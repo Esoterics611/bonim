@@ -113,6 +113,13 @@
 	<State kind="empty" text={t('hall.empty')} />
 {:else}
 	<PlaceHeader eyebrow={h.cohort.hallHours ? t('hall.hours', h.cohort.hallHours) : h.cohort.name} title={t('hall.title')} />
+	{#if data.hall!.cohorts.length > 1}
+		<nav class="cohorts" aria-label={t('hall.cohorts')}>
+			{#each data.hall!.cohorts as c (c.id)}
+				<a href="/hall?c={c.id}" aria-current={c.id === h.cohort.id ? 'page' : undefined} dir="auto">{c.name}</a>
+			{/each}
+		</nav>
+	{/if}
 
 	{#if h.pair}
 		<section class="partner" aria-labelledby="partner-title" data-partner>
@@ -366,5 +373,25 @@
 		.tables {
 			grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
 		}
+	}
+	.cohorts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		padding: 8px 20px 0;
+	}
+	.cohorts a {
+		min-height: var(--tap);
+		display: inline-flex;
+		align-items: center;
+		padding-inline: 14px;
+		border: 1px solid var(--ink);
+		border-radius: 999px;
+		color: inherit;
+		text-decoration: none;
+	}
+	.cohorts a[aria-current='page'] {
+		background: var(--ink);
+		color: var(--paper);
 	}
 </style>

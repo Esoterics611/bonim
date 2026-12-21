@@ -20,6 +20,8 @@ One letter alone builds nothing. The book says so plainly: א is a foundation, a
 Start on paper with three letters. Let everyone find the six orders of אבג by hand before you say the number. Most people find five and miss one. Ask them how they would know they had them all.
 :::
 
+## How many houses {#p-count}
+
 The book then gives the counts. Three letters build 6 houses. Four build 24. Five build 120, six build 720, seven build 5040. It also says how to get each count from the one before. {#counts}
 
 Take four letters. Each of the four can stand at the head in turn. After it come the other three, and three letters build 6 houses. So four letters build 4 × 6 = 24. Five letters build 5 × 24 = 120. Each count is the number of letters times the count before. {#the-step}
@@ -29,6 +31,12 @@ Write the step on the board as a ladder: 1, 2, 6, 24, 120, 720, 5040. Point out 
 :::
 
 When a letter repeats, there are fewer different houses. The four letters of יהוה build 24 orders, but its two ה can change places and nothing changes. So every word stands twice, and there are only 12 different ones. {#repeated}
+
+::: discuss {#d-count}
+Take a four-letter word in which one letter repeats, like אבבג. How many different houses does it have? Each of you works it out a different way, then compare the ways.
+:::
+
+## The order of the wheel {#p-wheel}
 
 The book also fixes the order in which to list the houses. We will call it the order of the wheel. Each letter heads in turn, in the word's own order. After the letter just set, the letters left follow in the order they stand round the word's circle, starting from the one after it. The same rule then holds at every place. {#the-wheel}
 
@@ -45,6 +53,12 @@ Two things follow from the rule. The first house of each row turns the circle by
 ::: show {#wheel-by-hand}
 Write the 24 houses of אבגד on the shared screen, row by row, saying the rule out loud at each step: who heads, who is left, who comes next round the circle. Stop at the end and read the first and the last house together.
 :::
+
+::: discuss {#d-wheel}
+Each of you writes the six houses of גדה in the order of the wheel, alone, without looking at the other. Compare. Where do they differ, and who is right by the rule?
+:::
+
+## Checking it in code {#p-code}
 
 Now let the program build the houses. It does exactly what the rule says: set each letter at the head, then build the rest from the circle read on from the next letter. {#program-intro}
 
@@ -80,7 +94,17 @@ The printed book has a slip. In its list of 120 houses on page עג, one house, 
 This is the reason the course writes programs at all. The program does not replace reading the book. It is a second reader that never gets tired, and it catches what the eye skips.
 :::
 
+::: discuss {#d-code}
+The printed book got one house in 120 wrong, and a reader cannot see it. What else is hard to check by eye and easy to check with a program? Each of you suggests one example.
+:::
+
+## Far from the book {#p-beyond}
+
 The same idea is everywhere in computing. Listing every order of a set is called generating permutations, and a program that sets the head and then builds the rest is the textbook way to do it. The number of orders, n × (n − 1) × … × 1, is written n! and called n factorial. {#beyond}
+
+::: discuss {#d-beyond}
+Find a situation where someone has to go through every order of a few things. How many orders are there, and from what number is it too many to go through one by one?
+:::
 
 ::: ship {#ship}
 Add `houses` to your repository from lesson 1. Make it print the 24 houses of a four-letter word you choose, and the count of different houses. Write one sentence in your README on how you checked the order by hand. Put the link and your word on your card.

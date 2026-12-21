@@ -14,11 +14,19 @@ sources:
 
 Lesson 4 closed the alphabet into a circle of numbers. Now the book turns to a single word and gives nine ways of turning it into a number. Each way gives a different number, and each number leads to other words with that number. Then the manuscript breaks off: "עד כאן מכתב היד", here the manuscript ends. {#nine-ways}
 
+## The ranks {#p-ranks}
+
 First the book sets out the ranks. Every unit stands for its ten and its hundred: א with י and ק, ב with כ and ר, and so on. With the return from lesson 4, the thousands come back to the units, so each group closes on itself. These groups are the letters that are one number in different ranks. {#ranks}
 
 ::: guide {on=ranks}
 Write the nine groups on the board in a column: איק בכר גלש דמת הנך וסם זען חפף טצץ. Ask what the five final letters are doing there. They are the hundreds from 500 to 900, as the book wrote them in lesson 4.
 :::
+
+::: discuss {#d-ranks}
+Explain to each other, in your own words, why a group like א י ק closes once you add the return from the fourth lesson.
+:::
+
+## The ways {#p-ways}
 
 The ways are short to state. The plain number adds the letters as they stand. The orders multiply the number by how many orders the word has. The names add up the letters' own names: אלף, בית, גימל. The numbers add up the numbers' names, אחד, שנים, שלשה. The added counts the number, plus its letters, plus its words. {#first-five}
 
@@ -30,6 +38,12 @@ Do the preceding for חיים by hand, slowly, before the program does it. It is
 
 ![One word, many numbers: חיים through the book's reckonings](img/reckon.svg) {#figure}
 
+::: discuss {#d-ways}
+Which of the ways seems most arbitrary to you, and which most natural? Each of you picks one and defends it.
+:::
+
+## The book's own example: אחד {#p-achad}
+
 Take the book's own example, אחד. Plain, it is 13. With its three letters and its one word it is 17. By the preceding it is 47. Squared, it is 81. By the names of its letters, אלף חת דלת, it is 953. Five ways, five numbers, and the book reads a word in each of them. 17 is the number of וה"ו, the first Name drawn from the three verses. 47 is אהיה and יהוה together. 81 is כסא, a throne. And 953 is שמע ישראל, 951, with its two words. {#achad}
 
 ::: show {#achad-live}
@@ -37,6 +51,12 @@ Work through אחד on the shared screen, one reckoning at a time. Write the num
 :::
 
 What are the numbers for? The book says it plainly. First combine the word as far as it bears, by parts if it is too heavy, as in lesson 3. Then reckon the whole, "ולעשות ממנו מה שתצטרך", and make of it what you need. Every word becomes a set of numbers, and every number opens the words that share it. The reckonings are tools of search, as the combinations were. {#what-for}
+
+::: discuss {#d-achad}
+Work out the word אחד together in two ways, by hand, and get the book's numbers. Where is it easiest to go wrong?
+:::
+
+## Checking it in code {#p-code}
 
 Here is the program for five of the ways. Each is a line or two. The return from lesson 4 is used in all of them. {#program-intro}
 
@@ -88,9 +108,19 @@ Every number is one the book gives. אחד as 13, 953, 17, 47 and 81. חיים a
 The names of letters can be spelled more than one way: ו as וו or as ואו. The book uses different spellings in different places, and the numbers change with them. Have the crews write down which spelling their program uses, and why.
 :::
 
+::: discuss {#d-code}
+Run the program on a word you chose. In which way does its number equal the number of another word you know?
+:::
+
+## What is left {#p-end}
+
 A reckoning that does not depend on the order of the letters gives the same number for every house of a word. Most of the book's reckonings are like that, which is why lesson 2's houses and this lesson's numbers fit together. In computing, running one key through several hash functions at once is the idea behind a Bloom filter. {#beyond}
 
 This is the end of what survives, and the end of the course. The crews' last piece of work brings the five lessons together on one page. {#the-end}
+
+::: discuss {#d-end}
+Look back over the five lessons. What from the book would you show someone at home in five minutes, and how?
+:::
 
 ::: ship {#ship}
 Your crew's page, live: type a word and it shows the word's houses, its numbers by at least four reckonings, and the words in your crew's list that share each number. It draws the 231 gates. Every table on it is checked by a program in your repository. Put the link on your card, with one word the page taught you something about.

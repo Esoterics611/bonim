@@ -14,6 +14,8 @@ sources:
 
 The book's second way is reckoning: working with the numbers of letters instead of their order. Its first part does for numbers what the 231 gates did for letters. It sets the whole alphabet as one circle of numbers, closed so that the count, at its end, comes back to א. {#second-way}
 
+## The return {#p-return}
+
 Start with the problem. The letters reach 400 at ת. Larger numbers are written with several letters: 510 is תקי, 400 and 100 and 10. But what about a thousand? The book writes it with one letter, א, and gives the reason: "אלף א' בחזרת חלילה", a thousand is א by going round again. {#the-problem}
 
 This is the rule of every reckoning in the book, and we will call it the return. When a number reaches the thousands, the thousands turn back into units and are added. 5040, the houses of seven letters, is five thousand and forty, so it returns to 5 + 40 = 45. Every number lands on a number from 1 to 999, a number the alphabet can write. {#the-return}
@@ -23,6 +25,12 @@ Do three on the board by hand before anyone codes: 1000 to 1, 5040 to 45, 5400 t
 :::
 
 People who know arithmetic will recognise it. Since 1000 is 999 + 1, the return gives the remainder after dividing by 999, except that it writes 999 where the remainder would be 0. The book reaches it by writing numbers out, not by dividing. {#modulo}
+
+::: discuss {#d-return}
+No calculator: what does the return give for 2026? And for 1000? Each of you works it out alone, then explain your way to each other.
+:::
+
+## Ten {#p-ten}
 
 Next the book looks at ten. The units that face each other on the circle of nine make ten: א with ט, ב with ח, ג with ז, ד with ו, and ה with itself. Fill each pair with a ten in the middle and you get twenty: איט, ביח. Fill again and you get thirty, and so up to the hundreds and to the thousand, which is א again. {#pairs-of-ten}
 
@@ -34,6 +42,12 @@ Ask why three parts give 36. Lay ten dots in a row. A way in three parts is a ch
 
 For every stretch of two or three letters, אב, אבג, and on round to שת and שתא, the book gives three things: its number, its orders, and the number of all its orders together. The third is the first times the count of orders, because each letter stands in each place equally often. אבג is 6, it has 6 orders, together 36. גדה is 12, together 72. {#stretches}
 
+::: discuss {#d-ten}
+Why are there exactly 9 ways to write ten in two parts? One of you explains, the other tries to find a tenth way.
+:::
+
+## The three chariots {#p-chariots}
+
 Last come the three chariots. The book sets each rank of letters round a circle: four pairs facing each other and one letter in the middle, the mover. In the units the pairs are אט בח גז דו, each making 10, and ה is in the middle. In the tens the pairs make 100 and נ is in the middle. In the hundreds they make 1000, which returns to א. {#chariots}
 
 ![The three chariots: four pairs round the mover, in the units, the tens and the hundreds](img/chariots.svg) {#figure}
@@ -43,6 +57,12 @@ Each mover is half of what its pairs make: ה is half of ten, נ half of a hundr
 ::: show {#chariot-draw}
 Draw the units chariot on the shared screen: nine letters round a circle, the four pairs joined across, ה in the middle. Add the pairs aloud, then the whole: 45. Then draw the tens beside it and let the room predict the whole before you add it.
 :::
+
+::: discuss {#d-chariots}
+Draw the chariot of the tens together, without looking at the picture. What is its mover, and why is it exactly half?
+:::
+
+## Checking it in code {#p-code}
 
 Here is the program. It returns numbers, counts the ways of ten, finds the number of all the orders, and adds the first two chariots. {#program-intro}
 
@@ -90,7 +110,17 @@ Every line is a number the book gives: the thousand as א, 5040 as 45, the 45 wa
 Ask someone to change `back` so it divides by 999 instead of looping, and run it on 999 and 1998. They will find the one place the two differ, and why the book never writes 0.
 :::
 
+::: discuss {#d-code}
+Which number in the output surprised you? Check it by hand, and say what that check proves and what it does not.
+:::
+
+## Far from the book {#p-beyond}
+
 The return is what mathematicians call working modulo a number, here 999. Clocks work modulo 12, and the check digit on a bank card is a remainder too. The book closes the alphabet into a circle of numbers, as lesson 1 closed it into a circle of letters. {#beyond}
+
+::: discuss {#d-beyond}
+A clock counts in a circle of 12. Find another place where numbers come round in a circle, and say what number closes it.
+:::
 
 ::: ship {#ship}
 A small calculator in your repository: give it a number and it returns it the book's way and writes it in letters, with ת for 400 and repeated for more. Check it against three numbers from this lesson and say which in your README. Put the link and the letters for 5040 on your card.

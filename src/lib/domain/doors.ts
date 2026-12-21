@@ -44,6 +44,8 @@ export type DoorsCommand =
 	| { type: 'setGithubLogin'; githubLogin: string }
 	| { type: 'setUpOwner'; name: string; email: string; locale: Locale }
 	| { type: 'removeMember'; cohortId: string; userId: string }
+	/** The owner adds someone already in the network (they joined another cohort and agreed to the rules). Desk only. */
+	| { type: 'addMember'; cohortId: string; userId: string }
 	| { type: 'setPaid'; cohortId: string; userId: string; paid: boolean }
 	| { type: 'createCrew'; cohortId: string; name: string }
 	| { type: 'assignCrew'; cohortId: string; userId: string; crewId: string | null }
@@ -83,6 +85,8 @@ export function doorsNeeds(cmd: DoorsCommand, actor: Actor): string[] {
 			];
 		case 'removeMember':
 			return [at(cmd.cohortId), memberPath(cmd.cohortId, actor.uid), memberPath(cmd.cohortId, cmd.userId)];
+		case 'addMember':
+			return [at(cmd.cohortId), `users/${cmd.userId}`, memberPath(cmd.cohortId, cmd.userId), privatePath(cmd.cohortId, cmd.userId)];
 		case 'setPaid':
 			return [memberPath(cmd.cohortId, actor.uid), privatePath(cmd.cohortId, cmd.userId)];
 		case 'createCrew':
@@ -109,6 +113,8 @@ export function applyDoors(state: Docs, actor: Actor, cmd: DoorsCommand, now: st
 			return joinCohort(state, actor, cmd, now, newId);
 		case 'removeMember':
 			return removeMember(state, actor, cmd, now, newId);
+		case 'addMember':
+			return addMember(state, actor, cmd, now, newId);
 		case 'setPaid':
 			return setPaid(state, actor, cmd);
 		case 'createCrew':
@@ -316,6 +322,28 @@ function removeMember(state: Docs, actor: Actor, cmd: Of<'removeMember'>, now: s
 	};
 }
 
+function addMember(state: Docs, actor: Actor, cmd: Of<'addMember'>, now: string, newId: () => string): Result {
+	if (!actor.owner) throw new Refused('refused.notOwner');
+	const cohort = read<Cohort>(state, at(cmd.cohortId));
+	const user = read<User>(state, `users/${cmd.userId}`);
+	if (!cohort || !user) throw new Refused('refused.notFound');
+	// The same doors as an invite: an adult cohort, an adult who has agreed to the network rules.
+	if (cohort.ages !== 'adult' || user.ageBand !== 'adult') throw new Refused('join.notYet');
+	if (!user.agreedAt) throw new Refused('join.mustAgree');
+	const was = read<Member>(state, memberPath(cmd.cohortId, cmd.userId));
+	if (was?.active) return { docs: {}, events: [] };
+	const member: Member = { ...(was ?? { userId: user.id, role: 'member', level: 'apprentice', away: false }), name: user.name, active: true } as Member;
+	const own = read<MemberPrivate>(state, privatePath(cmd.cohortId, cmd.userId)) ?? { userId: user.id, paid: false, pauses: [] };
+	return {
+		docs: {
+			[`users/${cmd.userId}`]: { ...user, cohortIds: [...new Set([...(user.cohortIds ?? []), cmd.cohortId])] },
+			[memberPath(cmd.cohortId, cmd.userId)]: member,
+			[privatePath(cmd.cohortId, cmd.userId)]: own
+		},
+		events: [{ cohortId: cmd.cohortId, event: event(newId(), actor, 'member_joined', now, { userId: cmd.userId }) }]
+	};
+}
+
 function setPaid(state: Docs, actor: Actor, cmd: Of<'setPaid'>): Result {
 	mustGuide(state, actor, cmd.cohortId);
 	const own = read<MemberPrivate>(state, privatePath(cmd.cohortId, cmd.userId));
@@ -454,6 +482,8 @@ export function parseDoors(c: Record<string, unknown>, bad: () => never): DoorsC
 		}
 		case 'removeMember':
 			return { type: 'removeMember', cohortId: id(c.cohortId), userId: id(c.userId) };
+		case 'addMember':
+			return { type: 'addMember', cohortId: id(c.cohortId), userId: id(c.userId) };
 		case 'setPaid':
 			return { type: 'setPaid', cohortId: id(c.cohortId), userId: id(c.userId), paid: bool(c.paid) };
 		case 'createCrew':

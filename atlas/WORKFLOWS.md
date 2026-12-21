@@ -22,10 +22,12 @@ The shape every lesson follows is in `courses/STRUCTURE.md`. The prompts are exp
 |---|---|---|---|
 | O1 | Set up staging once: Firebase sign-in, LiveKit, secrets, rules deployed. Then `npm run owner:grant -- <your email>` | `PROGRESS.md`, "For the owner to do by hand" | By hand |
 | O2 | Make a course with AI: outline, then lessons, check, publish | Desk → קורסים | **Built 2026-12-21** |
-| O3 | Make a cohort: name, courses, start date | Desk → Make a cohort | Works |
+| O3 | Make a cohort: name, course, start date. The desk moves to the new cohort | Desk → מחזור חדש | Works. **Fixed 2026-12-21:** the desk stayed on another cohort, so the next invite went to the wrong one |
+| O3b | With more than one cohort, every desk form stays on the cohort you are looking at | Desk, the cohort buttons at the top | **Fixed 2026-12-21:** every form sent you back to the first cohort |
 | O4 | Add a course to a cohort that already exists | Desk → קורסים → the course → הוספה למחזור | **Built 2026-12-21** |
 | O5 | Make crews, move people | Desk → People, Crews | Works |
 | O6 | Invite people: a link for one person or for many | Desk → Invite | Works. You send the link yourself (WhatsApp, email) |
+| O6b | Add someone already in the network (they joined another cohort) | Desk → People → להוסיף מישהו שכבר ברשת | **Built 2026-12-21.** Owner only. Adults who agreed to the network rules |
 | O7 | Accept or decline applications from `/apply` | Desk → Applications | Works |
 | O8 | Mark paid, by hand | Desk → People | Works |
 | O9 | Plan a live session for a lesson, in Jerusalem time | Desk → Live sessions | Works. Members now see it on Today |
@@ -50,13 +52,13 @@ You invite them with "Joins as: Guide" (owner only). They join like a member, an
 | # | What | Where | State |
 |---|---|---|---|
 | M1 | Join from the link: sign in, name, the network rules, 18 or over, voice in recordings, GitHub now or later | `/join/...` | Works. The language question is gone |
-| M2 | Land on Today: the next live session, and the lessons to read | Today | **Built 2026-12-21.** Before, it said "Nothing is planned yet" even with a lesson open: a dead end |
+| M2 | Land on Today: the next live session, and the lessons to read, with the cohort's name when you are in more than one | Today | **Built 2026-12-21.** Before, it said "Nothing is planned yet" even with a lesson open: a dead end |
 | M3 | See the courses, weeks and lessons, open or when they open | לומדים | Works. Fixed: it crashed for the owner. Titles are in Hebrew now |
-| M4 | Read portion by portion. At the end of each portion, a question to discuss in pairs | The lesson page | **Built 2026-12-21** (`## title` and `::: discuss`). Lesson 1 of Chochmat HaTzeruf has it; lessons 2 to 5 do not yet |
+| M4 | Read portion by portion. At the end of each portion, a question to discuss in pairs | The lesson page | **Built 2026-12-21** (`## title` and `::: discuss`). All five lessons of Chochmat HaTzeruf have it |
 | M5 | Ask a question on any paragraph, read answers, keep a question, write your own note | The lesson page | Works |
 | M6 | Come back where you stopped, mark the lesson read | The lesson page, Today | Works |
 | M7 | Join the live session: 15 minutes early, test sound, follow the guide's paragraph, raise a hand | Today → the lesson page | Built in phase 4. Not yet tried on real phones |
-| M8 | Tables and pair rooms, talk in pair, crew and cohort channels | אולם | Built in phase 6. Not yet tried by real people |
+| M8 | Tables and pair rooms, talk in pair, crew and cohort channels | אולם | Built in phase 6. Not yet tried by real people. **Built 2026-12-21:** a switcher when you are in more than one cohort |
 | M9 | Replay: tap a paragraph, hear that moment | The lesson page | Built in phase 5 |
 
 ---
@@ -82,12 +84,24 @@ You invite them with "Joins as: Guide" (owner only). They join like a member, an
 
 ---
 
+## Trying it all on the laptop (`npm run dev`)
+
+The black Demo bar at the top signs you in as anyone, with no password:
+
+- **Ronnie** is the owner: the desk and Courses.
+- The 12 made-up members (Eden, Noam…) are in "Demo cohort".
+- **אדם חדש** signs you in as a brand-new person with no account details yet. Open an invite link right after, and you go through joining exactly as a newcomer does. No email needed.
+- Everyone who joined since the app started is listed too ("…, הצטרפו בהזמנה"), so you can switch back to them.
+
+A quick full run: be Ronnie → Desk → מחזור חדש (start date today) → Invite → copy the link → Demo bar: אדם חדש → open the link → join → Today shows lesson 1. Or skip the link: as Ronnie, Desk → People → להוסיף מישהו שכבר ברשת → Eden, then switch to Eden.
+
+Everything resets when the app restarts.
+
 ## Still missing for Gate 1
 
 | What | Why it matters | For now |
 |---|---|---|
 | Pictures in a lesson made at the desk | Lessons from the AI have none, but some subjects need a drawing | Publish that lesson from the repo (`courses/<id>/lessons/img`, `npm run course:publish`) |
-| Lessons 2 to 5 of Chochmat HaTzeruf in portions | Same shape as lesson 1 | Paste each at the desk with the fix prompt, or ask Claude Code |
 | Real phones, real people: joining, live sound, tables | Nothing replaces it | Gate 1 itself (`GATE_1.md`) |
 | A save without publishing | A lesson can only be checked or published | Publish lessons of a week that has not started: members cannot open them yet |
 

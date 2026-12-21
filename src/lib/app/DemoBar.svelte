@@ -5,11 +5,11 @@
 	import { page } from '$app/state';
 	import { t } from './i18n.ts';
 
-	type Person = { uid: string; name: string; role: 'owner' | 'member'; crew?: string };
+	type Person = { uid: string; name: string; role: 'owner' | 'member' | 'joined'; crew?: string };
 	let { people, current }: { people: Person[]; current: string | null } = $props();
 
 	const label = (p: Person) =>
-		`${p.name}, ${p.role === 'owner' ? t('role.guide') : t('demo.crew', { name: p.crew ?? '' })}`;
+		p.role === 'owner' ? `${p.name}, ${t('role.guide')}` : p.role === 'joined' ? t('demo.joined', { name: p.name }) : `${p.name}, ${t('demo.crew', { name: p.crew ?? '' })}`;
 </script>
 
 <aside class="demo" aria-label={t('demo.label')}>
@@ -26,6 +26,7 @@
 			{#each people as p (p.uid)}
 				<option value={p.uid} selected={p.uid === current}>{label(p)}</option>
 			{/each}
+			<option value="new">{t('demo.newPerson')}</option>
 		</select>
 		<noscript><button type="submit">{t('demo.switch')}</button></noscript>
 	</form>

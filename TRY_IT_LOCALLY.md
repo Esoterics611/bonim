@@ -265,7 +265,7 @@ Each walkthrough says who to be, where to click, and what you should see. They f
 
 ### Start here: make a course and bring someone in, about 15 minutes
 
-Be **Ronnie**. Follow "Bottom line: how you add a course" in `atlas/WORKFLOWS.md`: Desk → קורסים → copy the planning prompt → paste an outline → create → write lesson 1 → check → publish → add to "Demo cohort". Then "Adding a member, step by step" in the same file: make an invite link at the desk and open it in a private window. On the laptop, the sign-in email is not sent: walkthrough B, step 4, says where to find the sign-in link. A lesson you publish opens on the cohort's start date (10 January in the demo): press "Open now" on the lesson page to open it early.
+Be **Ronnie**. Follow "Bottom line: how you add a course" in `atlas/WORKFLOWS.md`: Desk → קורסים → copy the planning prompt → paste an outline → create → write lesson 1 → check → publish → add to "Demo cohort". Then "Adding a member, step by step" in the same file: make an invite link at the desk, choose **אדם חדש** in the Demo bar (a brand-new person, no email needed), and open the link. Or add someone already in the network from Desk → People. A lesson you publish opens on the cohort's start date (10 January in the demo): press "Open now" on the lesson page to open it early.
 
 ### A. Look around (phase 1), about 3 minutes
 

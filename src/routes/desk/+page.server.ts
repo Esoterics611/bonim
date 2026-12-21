@@ -48,7 +48,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		cohorts: cohorts.map(({ id, name }) => ({ id, name })),
 		courses: locals.actor.owner ? (await docs<Course>('courses')).map(({ id, title }) => ({ id, title })) : []
 	};
-	if (!cohort) return { ...base, cohort: null, members: [], invites: [], applications: [], lessons: [], live: [], ended: [], rounds: [], nextRound: null, reports: [] };
+	if (!cohort) return { ...base, cohort: null, members: [], others: [], invites: [], applications: [], lessons: [], live: [], ended: [], rounds: [], nextRound: null, reports: [] };
 
 	const [members, privates, invites, applications, live, taken, rounds, reports] = await Promise.all([
 		docs<Member>(`cohorts/${cohort.id}/members`),
@@ -61,6 +61,11 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		docs<Report>(`cohorts/${cohort.id}/reports`)
 	]);
 	rounds.sort((a, b) => b.n - a.n);
+	// The owner can add someone already in the network: an adult who agreed to the rules in another cohort.
+	const inHere = new Set(members.filter((m) => m.active).map((m) => m.userId));
+	const others = locals.actor.owner
+		? (await docs<User>('users')).filter((u) => !inHere.has(u.id) && u.ageBand === 'adult' && u.agreedAt).map((u) => ({ id: u.id, name: u.name })).sort((a, b) => a.name.localeCompare(b.name))
+		: [];
 	const announced = rounds.find((r) => r.state === 'announced');
 	const paid = new Set(privates.filter((p) => p.paid).map((p) => p.userId));
 	return {
@@ -74,6 +79,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			.map((d) => d.data() as Invite)
 			.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 			.map((i) => ({ ...i, state: inviteProblem(i, now) ?? 'invite.open' })),
+		others,
 		applications: applications.docs.map((d) => d.data() as Application).sort((a, b) => a.at.localeCompare(b.at)),
 		// Lessons that have a page, for planning a live session.
 		lessons: taken.flatMap((c) => (c ? c.lessons.filter((l) => l.id).map((l) => ({ courseId: c.id, lessonId: l.id!, title: `${c.title[locals.locale]} · ${l.week}.${l.n} ${l.title}` })) : [])),
@@ -124,7 +130,9 @@ async function desk(
 	if (isFailed(ran)) return ran;
 	if (command && options.after && !ran.repeated) await options.after(command);
 	// The code is shown once, here, and never stored.
-	return { done: true, link: makesInvite && !ran.repeated ? inviteLink(event.url.origin, code) : null };
+	// A new cohort: the desk moves to it, so the next invite goes there.
+	const made = (command as Command | null)?.type === 'createCohort' ? ran.paths.map((p) => /^cohorts\/([^/]+)$/.exec(p)?.[1]).find(Boolean) : undefined;
+	return { done: true, link: makesInvite && !ran.repeated ? inviteLink(event.url.origin, code) : null, made: made ?? null };
 }
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? '');
@@ -132,15 +140,18 @@ const ID = /^[A-Za-z0-9-]{1,128}$/;
 const cohortId = (f: FormData) => s(f, 'cohortId');
 
 export const actions: Actions = {
-	cohort: (e) =>
-		desk(e, (f) => ({
+	cohort: async (e) => {
+		const r = await desk(e, (f) => ({
 			type: 'createCohort',
 			name: s(f, 'name'),
 			courseIds: [s(f, 'course')],
 			startsOn: s(f, 'startsOn'),
 			timeZone: s(f, 'timeZone') || 'Asia/Jerusalem',
 			cardPrefix: s(f, 'cardPrefix').toUpperCase()
-		})),
+		}));
+		if ('made' in r && r.made) redirect(303, `/desk?c=${r.made}`);
+		return r;
+	},
 	invite: (e) =>
 		desk(
 			e,
@@ -155,6 +166,7 @@ export const actions: Actions = {
 			{ code: true }
 		),
 	revoke: (e) => desk(e, (f) => ({ type: 'revokeInvite', cohortId: cohortId(f), inviteId: s(f, 'inviteId') })),
+	add: (e) => desk(e, (f) => ({ type: 'addMember', cohortId: cohortId(f), userId: s(f, 'userId') })),
 	remove: (e) =>
 		desk(e, (f) => ({ type: 'removeMember', cohortId: cohortId(f), userId: s(f, 'userId') }), {
 			// Every session of theirs ends now, on every device.

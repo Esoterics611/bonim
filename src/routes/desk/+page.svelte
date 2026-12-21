@@ -14,6 +14,8 @@
 	let { data, form }: PageProps = $props();
 	let copied = $state(false);
 	const cid = $derived(data.cohort?.id ?? '');
+	// Every form keeps the cohort in the address, so the desk stays on it after the form is sent.
+	const act = (name: string) => (cid ? `?c=${cid}&/${name}` : `?/${name}`);
 	const crewName = (id?: string) => data.cohort?.crews.find((c) => c.id === id)?.name ?? '';
 	// Times show in the reader's own clock once the page runs; Jerusalem's until then.
 	let here = $state(false);
@@ -89,7 +91,7 @@
 	{#if data.cohort}
 		<section class="block" aria-labelledby="invite-title">
 			<h2 id="invite-title">{t('desk.invite')}</h2>
-			<form class="stack" method="POST" action="?/invite" {@attach send}>
+			<form class="stack" method="POST" action={act('invite')} {@attach send}>
 				<input type="hidden" name="requestId" value={data.requestId} />
 				<input type="hidden" name="cohortId" value={cid} />
 				<label class="field"
@@ -116,7 +118,7 @@
 							</div>
 							{#if i.uses.length}<div class="hint">{t('desk.usedBy', { names: i.uses.map((u) => u.name).join(', ') })}</div>{/if}
 							{#if i.state === 'invite.open'}
-								<form method="POST" action="?/revoke" {@attach send}>
+								<form method="POST" action={act('revoke')} {@attach send}>
 									<input type="hidden" name="requestId" value={data.requestId} />
 									<input type="hidden" name="cohortId" value={cid} />
 									<input type="hidden" name="inviteId" value={i.id} />
@@ -131,13 +133,26 @@
 
 		<section class="block" aria-labelledby="people-title">
 			<h2 id="people-title">{t('desk.people', { n: data.members.length })}</h2>
+			{#if data.others.length}
+				<form class="row add" method="POST" action={act('add')} {@attach send}>
+					<input type="hidden" name="requestId" value={data.requestId} />
+					<input type="hidden" name="cohortId" value={cid} />
+					<label class="field"
+						><span>{t('desk.addOther')}</span>
+						<select name="userId" required>
+							{#each data.others as o (o.id)}<option value={o.id}>{o.name}</option>{/each}
+						</select>
+					</label>
+					<Button type="submit">{t('desk.addNow')}</Button>
+				</form>
+			{/if}
 			<ul class="list people">
 				{#each data.members as m (m.userId)}
 					<li data-user={m.userId}>
 						<div><strong>{m.name}</strong> · {t(`role.${m.role}`)}{m.crewId ? ` · ${crewName(m.crewId)}` : ''}</div>
 						<div class="row">
 							{#if data.cohort.crews.length}
-								<form class="row" method="POST" action="?/assign" {@attach send}>
+								<form class="row" method="POST" action={act('assign')} {@attach send}>
 									<input type="hidden" name="requestId" value={data.requestId} />
 									<input type="hidden" name="cohortId" value={cid} />
 									<input type="hidden" name="userId" value={m.userId} />
@@ -148,7 +163,7 @@
 									<Button type="submit" tone="quiet">{t('desk.move')}</Button>
 								</form>
 							{/if}
-							<form method="POST" action="?/paid" {@attach send}>
+							<form method="POST" action={act('paid')} {@attach send}>
 								<input type="hidden" name="requestId" value={data.requestId} />
 								<input type="hidden" name="cohortId" value={cid} />
 								<input type="hidden" name="userId" value={m.userId} />
@@ -160,7 +175,7 @@
 							{#if (m.role === 'member' || data.owner) && m.userId !== data.me?.uid}
 								<details class="remove">
 									<summary>{t('desk.remove')}</summary>
-									<form method="POST" action="?/remove" {@attach send}>
+									<form method="POST" action={act('remove')} {@attach send}>
 										<input type="hidden" name="requestId" value={data.requestId} />
 										<input type="hidden" name="cohortId" value={cid} />
 										<input type="hidden" name="userId" value={m.userId} />
@@ -187,7 +202,7 @@
 								<small>({t('live.inJerusalem', { time: l.startsLocal.replace('T', ' ') })})</small>
 							</span>
 							{#if l.state === 'planned'}
-								<form method="POST" action="?/cancelLive" {@attach send}>
+								<form method="POST" action={act('cancelLive')} {@attach send}>
 									<input type="hidden" name="requestId" value={data.requestId} />
 									<input type="hidden" name="cohortId" value={cid} />
 									<input type="hidden" name="liveId" value={l.id} />
@@ -204,7 +219,7 @@
 			{/if}
 			{#if data.lessons.length}
 				<h3>{t('live.plan')}</h3>
-				<form class="stack" method="POST" action="?/plan" {@attach send}>
+				<form class="stack" method="POST" action={act('plan')} {@attach send}>
 					<input type="hidden" name="requestId" value={data.requestId} />
 					<input type="hidden" name="cohortId" value={cid} />
 					<label class="field"
@@ -240,14 +255,14 @@
 							{#if r}
 								<div class="acts">
 									{#if r.state === 'failed' || r.state === 'recording'}
-										<form method="POST" action="?/processRecording" {@attach send}>
+										<form method="POST" action={act('processRecording')} {@attach send}>
 											<input type="hidden" name="requestId" value={data.requestId} />
 											<input type="hidden" name="cohortId" value={cid} />
 											<input type="hidden" name="liveId" value={l.id} />
 											<Button type="submit" tone="main">{r.state === 'failed' ? t('desk.recRetry') : t('desk.recFromArrived')}</Button>
 										</form>
 									{/if}
-									<form method="POST" action="?/deleteRecording" {@attach send} onsubmit={(e) => !confirm(t('desk.recDeleteSure')) && e.preventDefault()}>
+									<form method="POST" action={act('deleteRecording')} {@attach send} onsubmit={(e) => !confirm(t('desk.recDeleteSure')) && e.preventDefault()}>
 										<input type="hidden" name="requestId" value={data.requestId} />
 										<input type="hidden" name="cohortId" value={cid} />
 										<input type="hidden" name="liveId" value={l.id} />
@@ -258,7 +273,7 @@
 							{#if r?.state === 'ready'}
 								<details>
 									<summary>{t('desk.recCut')}</summary>
-									<form class="stack cut" method="POST" action="?/cutRecording" {@attach send}>
+									<form class="stack cut" method="POST" action={act('cutRecording')} {@attach send}>
 										<input type="hidden" name="requestId" value={data.requestId} />
 										<input type="hidden" name="cohortId" value={cid} />
 										<input type="hidden" name="liveId" value={l.id} />
@@ -274,7 +289,7 @@
 							{#if r?.state === 'ready' && r.source === 'attached'}
 								<details>
 									<summary>{t('desk.recLineUp')}</summary>
-									<form class="stack" method="POST" action="?/alignRecording" {@attach send}>
+									<form class="stack" method="POST" action={act('alignRecording')} {@attach send}>
 										<input type="hidden" name="requestId" value={data.requestId} />
 										<input type="hidden" name="cohortId" value={cid} />
 										<input type="hidden" name="liveId" value={l.id} />
@@ -302,7 +317,7 @@
 					{#each data.cohort.crews as c (c.id)}<li><strong>{c.name}</strong> · {t('desk.crewSize', { n: c.memberIds.length })}</li>{/each}
 				</ul>
 			{/if}
-			<form class="row" method="POST" action="?/crew" {@attach send}>
+			<form class="row" method="POST" action={act('crew')} {@attach send}>
 				<input type="hidden" name="requestId" value={data.requestId} />
 				<input type="hidden" name="cohortId" value={cid} />
 				<Input id="crew-name" name="name" label={t('desk.crewName')} required maxlength={40} />
@@ -322,7 +337,7 @@
 						{#if r.state === 'answered'}
 							<p class="hint">{t('desk.reportAnswered', { name: nameOf(r.answeredBy ?? '') })}: {r.answer}</p>
 						{:else}
-							<form class="row" method="POST" action="?/answerReport" {@attach send}>
+							<form class="row" method="POST" action={act('answerReport')} {@attach send}>
 								<input type="hidden" name="requestId" value={data.requestId} />
 								<input type="hidden" name="cohortId" value={cid} />
 								<input type="hidden" name="reportId" value={r.id} />
@@ -344,7 +359,7 @@
 					{#each r.groups as g, i (i)}<li>{g.memberIds.map(nameOf).join(' · ')}</li>{/each}
 				</ol>
 				{#if r.state === 'draft'}
-					<form class="row" method="POST" action="?/swapPartners" {@attach send}>
+					<form class="row" method="POST" action={act('swapPartners')} {@attach send}>
 						<input type="hidden" name="requestId" value={data.requestId} />
 						<input type="hidden" name="cohortId" value={cid} />
 						<input type="hidden" name="n" value={r.n} />
@@ -358,7 +373,7 @@
 						{/each}
 						<Button type="submit">{t('desk.swap')}</Button>
 					</form>
-					<form class="row" method="POST" action="?/announcePairs" {@attach send}>
+					<form class="row" method="POST" action={act('announcePairs')} {@attach send}>
 						<input type="hidden" name="requestId" value={data.requestId} />
 						<input type="hidden" name="cohortId" value={cid} />
 						<input type="hidden" name="n" value={r.n} />
@@ -369,7 +384,7 @@
 			{#if pairable < 2}
 				<p class="hint">{t('desk.fewForPairs')}</p>
 			{:else if data.nextRound}
-				<form class="row" method="POST" action="?/pairs" {@attach send}>
+				<form class="row" method="POST" action={act('pairs')} {@attach send}>
 					<input type="hidden" name="requestId" value={data.requestId} />
 					<input type="hidden" name="cohortId" value={cid} />
 					<input type="hidden" name="n" value={draft?.n ?? data.nextRound.n} />
@@ -387,7 +402,7 @@
 						<div><strong>{a.name}</strong> · {a.contact}</div>
 						{#if a.link}<div><a href={a.link} rel="noopener noreferrer nofollow" target="_blank">{a.link}</a></div>{/if}
 						{#if a.words}<p class="words">{a.words}</p>{/if}
-						<form class="row" method="POST" action="?/decide" {@attach send}>
+						<form class="row" method="POST" action={act('decide')} {@attach send}>
 							<input type="hidden" name="requestId" value={data.requestId} />
 							<input type="hidden" name="cohortId" value={cid} />
 							<input type="hidden" name="applicationId" value={a.id} />
