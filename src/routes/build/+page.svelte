@@ -55,16 +55,16 @@
 		return true;
 	}
 
-	// New point lines since this browser last looked: say what each was for, once.
+	// New point lines since this browser last looked: say what it was for, once; many at once are one toast.
 	$effect(() => {
 		const mine = b?.myPoints ?? [];
 		if (!mine.length) return;
 		const seen = localStorage.getItem('bonim.pointsSeen') ?? '';
-		const fresh = mine.filter((x) => x.at > seen);
-		if (fresh.length === 1) {
-			const l = fresh[0];
+		const news = mine.filter((x) => x.at > seen);
+		if (news.length === 1) {
+			const l = news[0];
 			toast(t(l.points > 0 ? 'points.notice' : 'points.noticeLess', { n: Math.abs(l.points), why: t(`points.kind.${l.kind}`), about: l.about ?? '' }), 'done', 7000);
-		} else if (fresh.length > 1) toast(t('points.noticeMany', { n: fresh.reduce((a, l) => a + l.points, 0), count: fresh.length }), 'done', 7000);
+		} else if (news.length > 1) toast(t('points.noticeMany', { n: news.reduce((a, l) => a + l.points, 0), count: news.length }), 'done', 7000);
 		localStorage.setItem('bonim.pointsSeen', mine[0].at);
 	});
 
@@ -80,8 +80,11 @@
 	const byStage = $derived(Object.fromEntries(STAGES.map((s) => [s, (b?.cards ?? []).filter((c) => c.stage === s)])) as Record<Stage, Card[]>);
 	let shown: Stage = $state('next');
 	let columns: HTMLElement | undefined = $state();
+	// A tapped stage wins over the swipe watcher while its column glides in.
+	let tappedAt = 0;
 	function showStage(s: Stage) {
 		shown = s;
+		tappedAt = Date.now();
 		columns?.querySelector(`#stage-${s}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
 	}
 	// A swipe moves the tabs with it.
@@ -89,6 +92,7 @@
 		if (!columns) return;
 		const seen = new IntersectionObserver(
 			(entries) => {
+				if (Date.now() - tappedAt < 1000) return;
 				for (const e of entries) if (e.isIntersecting && e.intersectionRatio > 0.6) shown = (e.target as HTMLElement).dataset.stage as Stage;
 			},
 			{ root: columns, threshold: [0.6] }
