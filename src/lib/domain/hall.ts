@@ -113,6 +113,11 @@ export function makePairs(people: PairPerson[], history: string[][][], o: { seed
 const DAY = 86_400_000;
 const day = (date: string, add: number) => new Date(Date.parse(`${date}T00:00:00Z`) + add * DAY).toISOString().slice(0, 10);
 
+/** The guide changes a draft before announcing it: a and b trade places. */
+export function swapIn(groups: string[][], a: string, b: string): string[][] {
+	return groups.map((g) => g.map((id) => (id === a ? b : id === b ? a : id)));
+}
+
 /** Round n of partners: two weeks, counted from the cohort's first day. */
 export function pairRound(startsOn: string, n: number): { n: number; from: string; to: string } {
 	const from = day(startsOn, (n - 1) * 14);
@@ -199,7 +204,6 @@ export const fileType = (name: string) => {
 
 export type HallCommand =
 	| { type: 'planPairs'; cohortId: string; n: number; groups: string[][] }
-	| { type: 'swapPartners'; cohortId: string; n: number; a: string; b: string }
 	| { type: 'announcePairs'; cohortId: string; n: number }
 	| { type: 'setHours'; hours: Hours[] }
 	| { type: 'block'; userId: string }
@@ -211,7 +215,7 @@ export type HallCommand =
 	| { type: 'closeOfficeHours'; cohortId: string }
 	| { type: 'sendToTables'; cohortId: string; liveId: string; on: boolean };
 
-export const HALL_TYPES = new Set<string>(['planPairs', 'swapPartners', 'announcePairs', 'setHours', 'block', 'unblock', 'report', 'answerReport', 'hideMessage', 'openOfficeHours', 'closeOfficeHours', 'sendToTables']);
+export const HALL_TYPES = new Set<string>(['planPairs', 'announcePairs', 'setHours', 'block', 'unblock', 'report', 'answerReport', 'hideMessage', 'openOfficeHours', 'closeOfficeHours', 'sendToTables']);
 export const HALL_LIMITS = { why: 1000, answer: 2000, officeHours: 12 * 3600 * 1000, rounds: 100, group: 4 };
 
 /** Channels of a cohort: everyone, a crew, a pair, and each member with the guides. */
@@ -221,6 +225,7 @@ const cohortPath = (c: string) => `cohorts/${c}`;
 const memberPath = (c: string, uid: string) => `cohorts/${c}/members/${uid}`;
 const roundPath = (c: string, n: number) => `cohorts/${c}/rounds/r${n}`;
 const messagePath = (c: string, channel: string, id: string) => `cohorts/${c}/channels/${channel}/messages/${id}`;
+const hiddenPath = (c: string, channel: string, id: string) => `cohorts/${c}/hidden/${channel}_${id}`;
 const officePath = (c: string, uid: string) => `cohorts/${c}/tables/office-${uid}`;
 
 function reportTarget(cmd: Extract<HallCommand, { type: 'report' }>): string | null {
@@ -234,12 +239,15 @@ function reportTarget(cmd: Extract<HallCommand, { type: 'report' }>): string | n
 }
 
 export function hallNeeds(cmd: HallCommand, actor: Actor): string[] {
-	if (cmd.type === 'setHours' || cmd.type === 'block' || cmd.type === 'unblock') return [`users/${actor.uid}`];
+	if (cmd.type === 'setHours' || cmd.type === 'unblock') return [`users/${actor.uid}`];
+	if (cmd.type === 'block') return [`users/${actor.uid}`, `users/${cmd.userId}`];
 	const base = [cohortPath(cmd.cohortId), memberPath(cmd.cohortId, actor.uid)];
 	switch (cmd.type) {
 		case 'planPairs':
-			return [...base, roundPath(cmd.cohortId, cmd.n), ...[...new Set(cmd.groups.flat())].filter((id) => id !== actor.uid).map((id) => memberPath(cmd.cohortId, id))];
-		case 'swapPartners':
+		{
+			const people = [...new Set(cmd.groups.flat())].filter((id) => id !== actor.uid);
+			return [...base, roundPath(cmd.cohortId, cmd.n), ...people.map((id) => memberPath(cmd.cohortId, id)), ...people.map((id) => `users/${id}`)];
+		}
 		case 'announcePairs':
 			return [...base, roundPath(cmd.cohortId, cmd.n)];
 		case 'report': {
@@ -249,7 +257,7 @@ export function hallNeeds(cmd: HallCommand, actor: Actor): string[] {
 		case 'answerReport':
 			return [...base, `cohorts/${cmd.cohortId}/reports/${cmd.reportId}`];
 		case 'hideMessage':
-			return [...base, messagePath(cmd.cohortId, cmd.channelId, cmd.messageId), `cohorts/${cmd.cohortId}/hidden/${cmd.messageId}`];
+			return [...base, messagePath(cmd.cohortId, cmd.channelId, cmd.messageId), hiddenPath(cmd.cohortId, cmd.channelId, cmd.messageId)];
 		case 'openOfficeHours':
 		case 'closeOfficeHours':
 			return [...base, officePath(cmd.cohortId, actor.uid)];
@@ -266,6 +274,9 @@ export function applyHall(state: Docs, actor: Actor, cmd: HallCommand, now: stri
 		if (!user) throw new Refused('refused.noUser');
 		if (cmd.type === 'setHours') return { docs: { [path]: { ...user, hours: HOURS.filter((h) => cmd.hours.includes(h)) } }, events: [] };
 		if (cmd.userId === actor.uid) throw new Refused('refused.badInput');
+		// Only someone you share a cohort with: a block is not a way to learn who has an account.
+		const other = cmd.type === 'block' ? (state[`users/${cmd.userId}`] as User | null) : null;
+		if (cmd.type === 'block' && !other?.cohortIds?.some((c) => user.cohortIds?.includes(c))) throw new Refused('refused.notFound');
 		const blocked = (user.blocked ?? []).filter((id) => id !== cmd.userId);
 		return { docs: { [path]: { ...user, blocked: cmd.type === 'block' ? [...blocked, cmd.userId] : blocked } }, events: [] };
 	}
@@ -292,21 +303,14 @@ export function applyHall(state: Docs, actor: Actor, cmd: HallCommand, now: stri
 			for (const id of everyone) {
 				const m = id === actor.uid ? me : (state[memberPath(cmd.cohortId, id)] as Member | null);
 				if (!m?.active) throw new Refused('refused.notInCohort');
+				if (m.role !== 'member') throw new Refused('refused.onlyMembersPair');
+			}
+			const blocks = (id: string) => (state[`users/${id}`] as User | null)?.blocked ?? [];
+			for (const g of cmd.groups) {
+				if (g.some((a) => g.some((b) => blocks(a).includes(b)))) throw new Refused('refused.blockedPair');
 			}
 			const round: Round = { id: `r${cmd.n}`, ...pairRound(cohort.startsOn, cmd.n), state: 'draft', groups: cmd.groups.map((memberIds) => ({ memberIds })) };
 			return { docs: { [path]: round }, events: [] };
-		}
-		case 'swapPartners': {
-			guide();
-			const path = roundPath(cmd.cohortId, cmd.n);
-			const round = read<Round>(path);
-			if (round.state === 'announced') throw new Refused('refused.pairsAnnounced');
-			const ga = round.groups.findIndex((g) => g.memberIds.includes(cmd.a));
-			const gb = round.groups.findIndex((g) => g.memberIds.includes(cmd.b));
-			if (ga < 0 || gb < 0) throw new Refused('refused.badInput');
-			if (ga === gb) return nothing;
-			const groups = round.groups.map((g) => ({ memberIds: g.memberIds.map((id) => (id === cmd.a ? cmd.b : id === cmd.b ? cmd.a : id)) }));
-			return { docs: { [path]: { ...round, groups } }, events: [] };
 		}
 		case 'announcePairs': {
 			guide();
@@ -329,6 +333,9 @@ export function applyHall(state: Docs, actor: Actor, cmd: HallCommand, now: stri
 				const said = read<Message | Question>(target!);
 				about = said.authorId;
 				kept = said.body;
+			} else if (cmd.kind === 'room' && cmd.ref.startsWith('office-')) {
+				// Office hours are the guide's own table: a report about them never reaches them.
+				about = cmd.ref.slice('office-'.length);
 			} else if (cmd.kind === 'person') {
 				about = (target === memberPath(cmd.cohortId, actor.uid) ? me : read<Member>(target!))?.userId ?? cmd.ref;
 			}
@@ -349,9 +356,9 @@ export function applyHall(state: Docs, actor: Actor, cmd: HallCommand, now: stri
 			const message = read<Message>(path);
 			if (message.hiddenBy) return nothing;
 			const { files: _f, ...rest } = message;
-			const hidden: Hidden = { channelId: cmd.channelId, message, by: actor.uid, at: now };
+			const hidden: Hidden = { channelId: cmd.channelId, message, paths: (message.files ?? []).map((f) => f.path), by: actor.uid, at: now };
 			return {
-				docs: { [path]: { ...rest, body: '', hiddenBy: actor.uid, hiddenAt: now }, [`cohorts/${cmd.cohortId}/hidden/${cmd.messageId}`]: hidden },
+				docs: { [path]: { ...rest, body: '', hiddenBy: actor.uid, hiddenAt: now }, [hiddenPath(cmd.cohortId, cmd.channelId, cmd.messageId)]: hidden },
 				events: [{ cohortId: cmd.cohortId, event: { id: newId(), actorId: actor.uid, type: 'messageHidden', refs: { userId: message.authorId }, at: now } }]
 			};
 		}
@@ -398,8 +405,6 @@ export function parseHall(c: Record<string, unknown>, bad: () => never): HallCom
 			for (const g of groups) if (!Array.isArray(g) || g.length < 1 || g.length > HALL_LIMITS.group) bad();
 			return { type: 'planPairs', cohortId, n: n(c.n), groups: (groups as unknown[][]).map((g) => g.map(id)) };
 		}
-		case 'swapPartners':
-			return { type: 'swapPartners', cohortId, n: n(c.n), a: id(c.a), b: id(c.b) };
 		case 'announcePairs':
 			return { type: 'announcePairs', cohortId, n: n(c.n) };
 		case 'report': {

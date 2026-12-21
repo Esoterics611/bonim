@@ -189,6 +189,8 @@ export const en = {
 	'refused.notYourRoom': 'This room belongs to another crew or pair.',
 	'refused.tableClosed': 'This table has closed.',
 	'refused.notFound': 'That is not there any more.',
+	'refused.onlyMembersPair': 'Only members are partners. Guides are there for everyone.',
+	'refused.blockedPair': 'Two people where one has blocked the other cannot be partners. Change the pairs.',
 	'refused.pairsAnnounced': 'These partners are announced already. Change them in the next round.',
 	'refused.aboutYou': 'This report is about you, so another guide answers it.',
 	'refused.aloneWithOne': 'In this cohort an adult is never alone with one person under 18. Wait for a third person.',

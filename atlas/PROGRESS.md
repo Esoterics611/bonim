@@ -156,7 +156,8 @@
 - **Go to your tables**: the guide's button in a live session sends members to their crew's table; **Call everyone back** brings them out of it.
 - **Report and block**, for everyone: report a message, a question, a room or a person. The report keeps the words as they were. It reaches the guides and the owner at the desk, never the one it is about; the reporter reads the answer on Me. Block hides someone's messages and keeps you out of the same pair; undo it on Me.
 - **Under 18** (no such cohort is open): the server refuses a room token that would leave an adult alone with one member, and outside the hall hours (16:00 to 21:30 by default). When someone leaves and the room is no longer safe, everyone is told at once and the room closes two minutes later unless someone comes in. The guides' channel is shared by every guide; there is no channel between two people.
-- **Tests:** domain 31 for the hall (263 unit in all), rules 47 for phase 6 (59 emulator in all), and five short screen tests on one phone: two people at a table following each other both ways, talk with a reply, an edit, code and a paragraph link, a member kept out of another crew's channel and table, report and hide and block with the answer coming back, and a guide refused a room with one member in an under-18 cohort.
+- **Rules audit** (2026-12-21): Firestore rules held. Seven holes in the server were closed, each with a test where it is pure: someone removed from a cohort is put out of its hall rooms too; arriving in a room is checked again by the webhook, not only at the door; a report about office hours is about the guide who holds them, so it never reaches them; partners are members only and never two people where one blocked the other (a swap is checked the same way); a hidden message's record is kept per channel and cannot be written over; you can block only someone you share a cohort with; a hidden message's files are no longer served to members.
+- **Tests:** domain 32 for the hall (264 unit in all), rules 47 for phase 6 (59 emulator in all), and five short screen tests on one phone: two people at a table following each other both ways, talk with a reply, an edit, code and a paragraph link, a member kept out of another crew's channel and table, report and hide and block with the answer coming back, and a guide refused a room with one member in an under-18 cohort.
 
 ## Phase 6: what does not work yet
 
@@ -167,6 +168,7 @@
 - Links to a card: there are no card pages before phase 7. A link to our own address opens here; cards will too.
 - The hall hours end while people sit in an under-18 room: nobody is sent out until someone comes or goes.
 - Unread counts are kept on each device, not across devices.
+- **Before `UNDER_18_OPEN` is turned on** (from the audit; not needed for adult cohorts): a guide's clearance is not checked by the rules or the room check yet; the hall hours apply to rooms, not to talk; the two-minute close lives in the server's memory, so a restart loses it; an owner who is demoted keeps the owner claim until their sign-in is revoked.
 
 ## For the owner to do by hand
 

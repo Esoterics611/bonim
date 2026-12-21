@@ -65,7 +65,7 @@ export async function closeRoom(room: string): Promise<void> {
 /** What changes in LiveKit after a command: sharing allowed or taken back, the end, a removal. */
 export async function afterCommand(cmd: Command): Promise<void> {
 	if (!livekitReady) return;
-	const quiet = (p: Promise<unknown>) => p.catch(() => undefined); // not in the room: nothing to change
+	const quiet = <T,>(p: Promise<T>) => p.catch(() => undefined); // not in the room: nothing to change
 	switch (cmd.type) {
 		case 'allowShare': {
 			const sources = cmd.allowed ? ['camera', 'microphone', 'screen_share', 'screen_share_audio'] : ['camera', 'microphone'];
@@ -81,6 +81,9 @@ export async function afterCommand(cmd: Command): Promise<void> {
 			const revokeTokenTs = BigInt(Math.floor(Date.now() / 1000));
 			const open = await db.collection(`cohorts/${cmd.cohortId}/live`).where('state', '!=', 'ended').get();
 			for (const id of open.docs.map((d) => d.id)) await quiet(rooms().removeParticipant(roomName(cmd.cohortId, id), cmd.userId, { revokeTokenTs }));
+			// And out of every table and room in the hall.
+			const hall = (await quiet(rooms().listRooms())) ?? [];
+			for (const r of hall.filter((r) => r.name.startsWith(`hall_${cmd.cohortId}_`))) await quiet(rooms().removeParticipant(r.name, cmd.userId, { revokeTokenTs }));
 			return;
 		}
 	}

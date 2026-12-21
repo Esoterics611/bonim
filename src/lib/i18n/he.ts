@@ -189,6 +189,8 @@ export const he: Record<Key, string> = {
 	'refused.notYourRoom': 'החדר הזה שייך לצוות או לזוג אחר.',
 	'refused.tableClosed': 'השולחן הזה נסגר.',
 	'refused.notFound': 'זה כבר לא שם.',
+	'refused.onlyMembersPair': 'רק חברים הם שותפים. המנחים שם בשביל כולם.',
+	'refused.blockedPair': 'שני אנשים שאחד מהם חסם את השני לא יכולים להיות שותפים. כדאי לשנות את הזוגות.',
 	'refused.pairsAnnounced': 'השותפים האלה כבר הוכרזו. אפשר לשנות בסבב הבא.',
 	'refused.aboutYou': 'הדיווח הזה עוסק בך, ולכן מנחה אחר עונה עליו.',
 	'refused.aloneWithOne': 'במחזור הזה מבוגר אף פעם לא נשאר לבד עם אדם אחד מתחת לגיל 18. מחכים לאדם שלישי.',

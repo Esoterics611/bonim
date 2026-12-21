@@ -148,6 +148,9 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 2026-12-21 | Hall rooms are voice only, never recorded; lead and follow go over LiveKit's data channel | Lighter on phones; the page itself is the shared thing |
 | 2026-12-21 | Besides LiveKit's webhook, getting up or closing the page tells the server to look at who is left | The laptop stage has no webhooks; the server still decides, from LiveKit's own list |
 | 2026-12-21 | Unread counts and drafts are kept on the device | No writes for reading |
+| 2026-12-21 | A swap at the desk is sent as a new plan for the round, not its own command | One place checks partners: members only, no blocks |
+| 2026-12-21 | A hidden message's record is `hidden/{channel}_{message}` and lists its files; members get 404 for those files, guides still get them | Ids are unique per channel only; hiding should hide the files too |
+| 2026-12-21 | A block names someone you share a cohort with | Blocking is not a way to test whether an account exists |
 | 2026-12-21 | From the owner: this is a proof of concept. Unit and rules tests stay; screens get a few short smoke tests on one project | Time goes into the product, not the test suite (`CLAUDE.md`, Testing) |
 
 ## Assumed by the kit, until the owner says otherwise

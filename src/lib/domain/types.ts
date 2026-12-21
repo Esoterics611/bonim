@@ -191,10 +191,12 @@ export interface Report {
   answeredAt?: string;
 }
 
-/** cohorts/{id}/hidden/{messageId}. Guides only: what a guide hid, and who. */
+/** cohorts/{id}/hidden/{channelId}_{messageId}. Guides only: what a guide hid, and who. */
 export interface Hidden {
   channelId: string;
   message: Message;
+  /** Files of the hidden message: no longer served to members. */
+  paths: string[];
   by: string;
   at: string;
 }

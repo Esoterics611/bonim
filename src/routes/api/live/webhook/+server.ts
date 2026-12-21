@@ -7,9 +7,9 @@ import { text } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { attend, attendancePath, liveGrant, livePath, type Grant } from '#lib/domain/live.ts';
 import { lessonDocPath } from '#lib/domain/page.ts';
-import type { Attendance, Cohort, Lesson, LiveSession, Member } from '#lib/domain/types.ts';
-import { db } from '#lib/server/firebase.ts';
-import { watchRoom } from '#lib/server/hall.ts';
+import { Refused, type Attendance, type Cohort, type Lesson, type LiveSession, type Member } from '#lib/domain/types.ts';
+import { auth, db } from '#lib/server/firebase.ts';
+import { roomEntry, watchRoom } from '#lib/server/hall.ts';
 import { holdToRules, livekitReady, receiveWebhook } from '#lib/server/livekit.ts';
 
 const ROOM = /^live_([A-Za-z0-9-]{1,128})_([A-Za-z0-9-]{1,128})$/;
@@ -27,8 +27,16 @@ export const POST: RequestHandler = async ({ request }) => {
 	const hall = /^hall_([A-Za-z0-9-]{1,128})_/.exec(event.room?.name ?? '');
 	if (hall && what && event.participant?.identity) {
 		if (what === 'joined') {
-			const member = (await db.doc(`cohorts/${hall[1]}/members/${event.participant.identity}`).get()).data() as Member | undefined;
-			if (!member?.active) await holdToRules(event.room!.name, event.participant.identity, null);
+			// The same check as at the door, again on arrival: a token is not a pass to stay.
+			const uid = event.participant.identity;
+			const owner = (await auth.getUser(uid).catch(() => null))?.customClaims?.owner === true;
+			const at = new Date(Number(event.createdAt) * 1000).toISOString();
+			const room = event.room!.name.slice(`hall_${hall[1]}_`.length);
+			const allowed = await roomEntry({ uid, owner }, hall[1], room, at).then(
+				() => true,
+				(e) => !(e instanceof Refused)
+			);
+			if (!allowed) await holdToRules(event.room!.name, uid, null);
 		}
 		await watchRoom(event.room!.name);
 		return text('ok');

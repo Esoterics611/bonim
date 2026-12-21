@@ -7,7 +7,7 @@ import { error, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
 import { parseCommand, type Command } from '#lib/domain/commands.ts';
 import { inviteProblem } from '#lib/domain/doors.ts';
-import { makePairs, pairRound, roundOn } from '#lib/domain/hall.ts';
+import { makePairs, swapIn, pairRound, roundOn } from '#lib/domain/hall.ts';
 import { wallTime } from '#lib/domain/live.ts';
 import { livePath } from '#lib/domain/live.ts';
 import { readClock, toSession } from '#lib/domain/recording.ts';
@@ -209,7 +209,18 @@ export const actions: Actions = {
 		return desk(e, () => ({ type: 'planPairs', cohortId: c, n, groups }));
 	},
 	answerReport: (e) => desk(e, (f) => ({ type: 'answerReport', cohortId: cohortId(f), reportId: s(f, 'reportId'), answer: s(f, 'answer') })),
-	swapPartners: (e) => desk(e, (f) => ({ type: 'swapPartners', cohortId: cohortId(f), n: Number(s(f, 'n')), a: s(f, 'a'), b: s(f, 'b') })),
+	// A swap is a new plan for the same round, so the same checks apply (members only, no blocks).
+	swapPartners: async (e) => {
+		const f = await e.request.clone().formData();
+		const c = cohortId(f);
+		const n = Number(s(f, 'n'));
+		let groups: string[][] = [];
+		if (ID.test(c) && Number.isInteger(n) && n >= 1) {
+			const round = (await db.doc(`cohorts/${c}/rounds/r${n}`).get()).data() as Round | undefined;
+			groups = swapIn(round?.groups.map((g) => g.memberIds) ?? [], s(f, 'a'), s(f, 'b'));
+		}
+		return desk(e, () => ({ type: 'planPairs', cohortId: c, n, groups }));
+	},
 	announcePairs: (e) => desk(e, (f) => ({ type: 'announcePairs', cohortId: cohortId(f), n: Number(s(f, 'n')) })),
 	assign: (e) =>
 		desk(e, (f) => ({
