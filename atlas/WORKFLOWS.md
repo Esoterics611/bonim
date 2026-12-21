@@ -286,3 +286,35 @@ Written before building (2026-12-21). The course becomes pages the cohort holds;
 | R-M5 | Download my record as a file I keep | Me → להוריד את הרשומה כקובץ | **Works 2026-12-21**: one HTML file that opens anywhere without a network |
 
 **Not in this phase:** the booklet for folding (logged in `PROGRESS.md` Later), English print, a record under 18 (post-MVP), a contents list with page numbers (browsers cannot number contents yet; it lists lessons by week).
+
+---
+
+# Phase 11: launch (lean)
+
+Written before building (2026-12-21). The public address, ready for more than one cohort. Built now: what a stranger, the owner and a member do on a screen. Load tests, the video decision, spending alerts, the screen-reader session and the outside security review are the owner's or post-MVP (`PROGRESS.md`).
+
+## A stranger
+
+| # | What | Where | State |
+|---|---|---|---|
+| L-S1 | Open the address on a phone and understand in ten seconds what this is: one line, how it works in four steps, and a real page of a real lesson | `/` (signed out) | **Works 2026-12-21**: signed out, `/` shows one line, four steps, and the opening of lesson 1 of חכמת הצירוף (words only); no places bar. Signed in, `/` goes to Today |
+| L-S2 | Apply in three minutes from there | `/` → להגיש בקשה → `/apply` | **Works 2026-12-21**: two buttons to `/apply`; the application links the privacy notice and terms |
+| L-S3 | Read the privacy notice and the terms (drafts for a lawyer), linked from the front page and the application | `/privacy`, `/terms` | **Works 2026-12-21**: both marked as drafts for a lawyer; nothing in them claims more than the app does |
+
+## The owner
+
+| # | What | Where | State |
+|---|---|---|---|
+| L-O1 | Start a second cohort from a course beside the first, in under ten minutes: name, course, start date, card prefix; then an invite link | Desk → מחזור חדש, then Desk → הזמנה | **Works 2026-12-21**: Ronnie made "מחזור 2" (חכמת הצירוף, starts 7 Feb, prefix BET) in one form; the desk opened on it with its invite section. Well under ten minutes |
+| L-O2 | Switch the desk between cohorts | Desk → the cohort list on top | **Works 2026-12-21**: the cohort buttons on top of the desk |
+| L-O3 | Kept questions of cohort 1 appear in cohort 2's lesson page and book | The page, Desk → להדפיס | **Works 2026-12-21**: both kept questions on cohort 2's page for lesson 1, and in its book |
+| L-O4 | When something breaks, the server's log has a line with the release and the screen, without names, messages or lesson text | Render → Logs | **Works 2026-12-21** on the laptop: one JSON line per error with release, screen pattern, error kind and code frames. Not seen on Render yet. The alert itself is the owner's to set in Render (`PROGRESS.md`) |
+| L-O5 | Know what to do when things go wrong, five steps each | `atlas/RUNBOOK.md` | **Written 2026-12-21**: seven pages of five steps. Not yet run on staging (the owner's, phase 11's "done when") |
+
+## A member
+
+| # | What | Where | State |
+|---|---|---|---|
+| L-M1 | Download a copy of everything the network holds about me | Me → עותק של המידע שלי | **Works 2026-12-21**: Noam's `my-data.json`: user, notices, devices (no addresses), supports, and per cohort member, private, reading, points, cards, questions, reports, messages |
+
+**Not in this phase (post-MVP):** deleting a person's data from a button (meanwhile: the guide removes them from the cohort; the owner deletes by the runbook), the booklet, English pages, the final name and domain (owner).

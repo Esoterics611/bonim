@@ -1,6 +1,6 @@
 # Progress
 
-**Open phase:** 11 (launch). Phases 7, 8, 9, 9b's part for everyone and 10 built 2026-12-21; the under-18 part is post-MVP (owner, 2026-12-21; `SCOPE.md`). **Gate 2** (cohort 1 opens) is the owner's to run; the checklist is in `atlas/GATE_2.md`. The owner is trying **Gate 1** with friends on staging at the same time (owner, 2026-12-21: keep building while it runs; what it finds is fixed first).
+**Open phase:** 11 (launch), the screens built 2026-12-21; the rest is the owner's (below). Phases 7, 8, 9, 9b's part for everyone and 10 built 2026-12-21; the under-18 part is post-MVP (owner, 2026-12-21; `SCOPE.md`). **Gate 2** (cohort 1 opens) is the owner's to run; the checklist is in `atlas/GATE_2.md`. The owner is trying **Gate 1** with friends on staging at the same time (owner, 2026-12-21: keep building while it runs; what it finds is fixed first).
 
 **Start here:** `atlas/WORKFLOWS.md`: how to add a course, and every workflow from the owner's, a guide's and a member's side, with what works and what is missing.
 
@@ -21,7 +21,7 @@
 | 9b In your corner | built 2026-12-21 (for everyone) | A member invites up to three people, chooses what each gets, and sees exactly what they see; the week page with "ask this at home" and try it; end at once. **Under 18 (consent, parents, clearance, rooms) is post-MVP** (owner, 2026-12-21) |
 | **Gate 2: cohort 1 opens** | | |
 | 10 Print and record | built 2026-12-21 | The book of a course from the desk (cover, contents, notes and kept questions by their paragraph, ship box, writing lines, page numbers), a lesson as a two-sided handout, a named copy for each member; the record on Me and at `/r/<address>`, off until turned on, scores only if chosen, never points; a file to keep. Not yet held on paper by the owner |
-| 11 Launch | | |
+| 11 Launch | screens built 2026-12-21 | The public page with a real lesson's opening, privacy and terms drafts, a second cohort from the desk (kept questions carry over), a copy of my data, error lines without personal data, `RUNBOOK.md`. Owner's: name and domain, load test, video decision, alerts, lawyer, screen-reader session, outside security review |
 
 ## Phase 1: what works
 
@@ -173,6 +173,27 @@
 - Unread counts are kept on each device, not across devices.
 - **The demo site cannot hold the hall:** its browser would need to reach the Firestore emulator inside the container, and the container has no LiveKit or Storage. Try the hall on the laptop (`TRY_IT_LOCALLY.md`) or on staging.
 - **Before `UNDER_18_OPEN` is turned on** (from the audit; not needed for adult cohorts): a guide's clearance is not checked by the rules or the room check yet; the hall hours apply to rooms, not to talk; the two-minute close lives in the server's memory, so a restart loses it; an owner who is demoted keeps the owner claim until their sign-in is revoked.
+
+## Phase 11: what works (2026-12-21)
+
+- **The public page** at `/`: one line on what this is, the week in four steps, the opening of a real lesson (the first published Hebrew lesson, words only), what one gets, and "להגיש בקשה". Signed in, `/` goes to Today.
+- **Privacy notice and terms** at `/privacy` and `/terms`, marked as drafts for a lawyer; linked from the public page and the application.
+- **A second cohort** from Desk → מחזור חדש in one form; the desk switches between cohorts on top. Kept questions of earlier cohorts appear on the new cohort's pages and in its book.
+- **A copy of my data**: Me → עותק של המידע שלי, one JSON file.
+- **Errors**: one log line per error, from the server and from browsers (`/api/errors`), with the release, the screen's pattern, the kind of error and code frames. Never the error's message, a name or lesson text.
+- `atlas/RUNBOOK.md`: a live session will not start, a recording is missing, a member is locked out, a wrong deploy, restore, a worrying report, someone asks to delete their data.
+
+## Phase 11: what is the owner's, or post-MVP
+
+- The final name in `brand.ts` and the domain (open decision 2).
+- Load: 60 people across three live sessions with simulated participants (post-MVP: needs LiveKit load tooling and money).
+- Video: stay on LiveKit Cloud or move, with cohort 1's real numbers.
+- Alerts: Render → the service → Notifications for failed deploys and crashes; a log alert on `"error":true`. Spending alerts in Google Cloud Billing and LiveKit Cloud.
+- Limits on upload size, room count and messages exist where phases 3 to 5 set them; no new ones were added.
+- A lawyer finishes the privacy notice and terms; a fixed time to keep recordings (open decision 7).
+- Deleting a person's data from a button (post-MVP; `RUNBOOK.md` has the steps by hand).
+- An accessibility run and a person with a screen reader; a security review by a session that did not write the code.
+- Run each page of `RUNBOOK.md` once on staging.
 
 ## Phase 10: what works (2026-12-21)
 

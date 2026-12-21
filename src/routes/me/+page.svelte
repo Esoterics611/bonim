@@ -229,6 +229,7 @@
 
 	<section class="panel account">
 		<p class="corner-link"><Button tone="outline" href="/me/corner">{t('me.corner')}</Button> <span class="hint">{t('me.cornerHint')}</span></p>
+		<p class="corner-link"><a class="download" href="/me/data" download>{t('me.dataCopy')}</a> <span class="hint">{t('me.dataCopyHint')}</span></p>
 		{#if data.guides}<p><Button tone="outline" href="/desk">{t('desk.title')}</Button></p>{/if}
 		<form method="POST" action="/sign-out">
 			<Button type="submit" tone="quiet">{t('me.signOut')}</Button>

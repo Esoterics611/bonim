@@ -18,7 +18,7 @@
 
 <section class="panel apply">
 	<p>{t('apply.what')}</p>
-	<p class="hint">{t('apply.how')}</p>
+	<p class="hint">{t('apply.how')} <a href="/privacy">{t('front.privacy')}</a> · <a href="/terms">{t('front.terms')}</a></p>
 
 	{#if form?.sent}
 		<p class="said" role="status">{t('apply.thanks')}</p>

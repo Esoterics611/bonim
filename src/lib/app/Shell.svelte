@@ -16,8 +16,8 @@
 
 	let { children }: { children: Snippet } = $props();
 
-	// A supporter's pages (/corner), a public record (/r/) and pages to print are not a member's place: no places to go, no presence.
-	const corner = $derived(/^\/(corner|r|print)(\/|$)/.test(page.url.pathname));
+	// A supporter's pages (/corner), a public record (/r/), pages to print and the public pages are not a member's place: no places to go, no presence.
+	const corner = $derived(/^\/(corner|r|print|privacy|terms)(\/|$)/.test(page.url.pathname) || page.url.pathname === '/');
 
 	// Where I am, for those who see me in the hall; a lesson adds its paragraph.
 	$effect(() => {

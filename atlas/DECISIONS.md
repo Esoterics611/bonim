@@ -241,6 +241,16 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 2026-12-21 | A review given counts the reader's form sent or a pull request approved | Either is reading someone's work |
 | 2026-12-21 | The record file is one HTML page, not a PDF | It opens anywhere, keeps its links, and needs nothing on the server |
 
+## Chosen in phase 11 (2026-12-21)
+
+| Date | Choice | Why |
+|---|---|---|
+| 2026-12-21 | Phase 11 builds the screens (public page, drafts, data copy, error lines, runbook); load tests, the video move, alerts, the screen-reader session and the outside review wait | Owner, 2026-12-21: "all these extra things should be post-MVP"; most of them need the owner, money or another person |
+| 2026-12-21 | The public page shows the opening paragraphs of the first published Hebrew lesson, words only | "It shows a real page of a real lesson", readable before anything else loads |
+| 2026-12-21 | Error lines leave out the error's message | A message can hold a name, a chat line or lesson text; the screen, release and code frames are enough to find it |
+| 2026-12-21 | Deleting a person's data is done by hand from the runbook | A delete across every collection is easy to get wrong; with 12 people, by hand is safer for now |
+| 2026-12-21 | The data copy leaves out push device addresses | An address is a key to send to that phone |
+
 ## Assumed by the kit, until the owner says otherwise
 
 | # | Assumption | Change it by |
@@ -267,3 +277,4 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 4 | Second reviewer once there are more than about 24 members | Owner |
 | 5 | Who reads the Hebrew, and who checks the finance and law books | Owner |
 | 6 | Hebrew words for two places: Build is "בונים", which is also the network's name (and the course "בונים עם AI"), and Hall is "זאל", a word that belongs to one background | Owner |
+| 7 | How long recordings are kept (the privacy draft says: until the guide deletes them, a fixed time before opening to the public) | Owner |

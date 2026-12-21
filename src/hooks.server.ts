@@ -8,6 +8,7 @@ import { seedDemo } from '#lib/server/demo.ts';
 import { startMakingRecordings } from '#lib/server/maker.ts';
 import { CLEAR_KEPT_PAGES, endSession, SESSION_COOKIE, sessionFrom } from '#lib/server/session.ts';
 import { passOnAuthPage } from '#lib/server/web-config.ts';
+import { frames, logError } from '#lib/server/errors.ts';
 
 // Without a stage the server answers as production would: no demo, no dev pages.
 const stage = STAGE ?? 'production';
@@ -63,6 +64,7 @@ export const handleError: HandleServerError = (caught) => {
 	if (caught.kind === 'framework' && caught.error.status === 404) {
 		return { message: translate(locale, 'error.notFound') };
 	}
-	console.error(caught.error);
+	const e = caught.error as Error | undefined;
+	logError('server', caught.event.route.id, e?.name ?? 'Error', frames(e?.stack), 'status' in caught ? (caught.status as number) : undefined);
 	return { message: translate(locale, 'error.generic') };
 };
