@@ -196,7 +196,7 @@ The owner asked for a QA pass along the workflows, tools to make courses with AI
 
 Phase 6 (before Gate 1, about 20 minutes):
 
-0. Merge `claude/beautiful-archimedes-5bg08t` into `main`. Staging and the demo deploy from `main`, which still has phase 3 only.
+0. Done 2026-12-21: `main` has everything through this session, and staging and the demo run it.
 1. `firebase deploy --only firestore:rules --project staging` (the hall's rules: talk, pace, presence).
 2. On two phones on staging: open the hall, start a table, sit down together, take the lead and open lesson 1; the other phone should follow. Write in the cohort channel, reply, edit, send a picture.
 3. At the desk, make and announce partners. As a guide in a live session, press Go to your tables, then Call everyone back.
