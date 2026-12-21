@@ -1,10 +1,369 @@
+<!--
+	The hall (design/Hall.png): between live sessions there is somewhere to go and someone there.
+	The partner, the open tables with who sits at each, and the channels to talk in.
+	Firestore and LiveKit load after the page draws; the page reads without them.
+-->
 <script lang="ts">
+	import { goto } from '$app/navigation';
+	import type { PageProps } from './$types';
 	import PlaceTitle from '#lib/app/PlaceTitle.svelte';
-	import { t } from '#lib/app/i18n.ts';
+	import { locale, t } from '#lib/app/i18n.ts';
+	import { send } from '#lib/app/send.ts';
+	import { toast } from '#lib/app/toast.svelte.ts';
+	import { channelLabel, list, nameOf, tableLabel } from '#lib/app/hall/names.ts';
+	import { beat, Presence } from '#lib/app/hall/presence.svelte.ts';
+	import { seat } from '#lib/app/hall/seat.svelte.ts';
+	import { Channel, readUntil } from '#lib/app/hall/talk.svelte.ts';
+	import Avatar from '#lib/ui/Avatar.svelte';
+	import Button from '#lib/ui/Button.svelte';
 	import PlaceHeader from '#lib/ui/PlaceHeader.svelte';
 	import State from '#lib/ui/State.svelte';
+
+	let { data }: PageProps = $props();
+	const h = $derived(data.hall);
+	const presence = new Presence();
+	let talk = $state<Record<string, Channel>>({});
+	let read = $state<Record<string, number>>({});
+	let hours = $state('1');
+
+	$effect(() => {
+		if (!h) return;
+		const c = h.cohort.id;
+		beat.at(c, '/hall');
+		seat.moved('/hall');
+		const channels = Object.fromEntries(h.channels.map((ch) => [ch, new Channel()]));
+		talk = channels;
+		read = Object.fromEntries(h.channels.map((ch) => [ch, readUntil(c, ch)]));
+		const stops = [presence.watch(c), ...Object.entries(channels).map(([ch, x]) => x.watch(c, ch, 30))];
+		return () => stops.forEach((s) => s());
+	});
+
+	const time = (iso: string | number) => new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+	const day = (date: string) => new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
+
+	// ── The partner ─────────────────────────────────────────────────────
+	const partners = $derived(h?.pair ? h.pair.memberIds.filter((id) => id !== h.me.uid) : []);
+	const partnerNames = $derived(h ? list(partners.map((id) => nameOf(h, id))) : '');
+	const partnerLine = $derived.by(() => {
+		if (!h) return '';
+		const id = partners.find((p) => presence.of(p)) ?? partners[0];
+		const name = nameOf(h, id);
+		const p = presence.of(id);
+		if (!p) return t('hall.away', { name });
+		const lesson = h.lessons[p.where.split('#')[0].replace(/^\/learn\//, '')];
+		if (lesson) return p.para ? t('hall.onPage', { name, lesson, n: p.para }) : t('hall.onLesson', { name, lesson });
+		return p.where === '/hall' ? t('hall.inHall', { name }) : t('hall.around', { name });
+	});
+
+	async function sitWithPartner() {
+		if (!h?.pair) return;
+		const said = await seat.sit(h.cohort.id, `pair-${h.pair.id}`, partnerNames, h.me.uid);
+		if (said !== null) return void toast(said || t('room.cantSit'), 'refused');
+		// The same page open: go where a partner is reading.
+		const at = partners.map((id) => presence.of(id)).find((p) => p?.where.startsWith('/learn/'));
+		if (at) await goto(at.where);
+	}
+
+	// ── Tables ─────────────────────────────────────────────────────────
+	const at = (room: string) => presence.here.filter((p) => p.table === room);
+	const tables = $derived.by(() => {
+		if (!h) return [];
+		const crews = h.guide ? h.cohort.crews : h.cohort.crews.filter((c) => c.id === h.me.crewId);
+		const open = [...new Set(presence.here.map((p) => p.table).filter((x): x is string => !!x?.startsWith('open-')))];
+		return [
+			...crews.map((c) => ({ room: `crew-${c.id}`, mine: c.id === h.me.crewId, hint: '' })),
+			{ room: 'quiet', mine: false, hint: t('hall.quietHint') },
+			...h.offices.map((o) => ({ room: o.id, mine: false, hint: t('hall.officeUntil', { time: time(o.until) }) })),
+			...open.map((room) => ({ room, mine: false, hint: '' }))
+		].map((x) => ({ ...x, who: at(x.room) }));
+	});
+	const myOffice = $derived(h?.offices.find((o) => o.guideId === h.me.uid));
+
+	async function sit(room: string) {
+		if (!h) return;
+		const said = await seat.sit(h.cohort.id, room, tableLabel(h, room), h.me.uid);
+		if (said !== null) toast(said || t('room.cantSit'), 'refused');
+	}
+	const startSomething = () => sit(`open-${Math.random().toString(36).slice(2, 10)}`);
+
+	async function office(open: boolean) {
+		if (!h) return;
+		const r = open
+			? await send({ type: 'openOfficeHours', cohortId: h.cohort.id, until: new Date(Date.now() + Number(hours) * 3600_000).toISOString() }, t('app.offline'))
+			: await send({ type: 'closeOfficeHours', cohortId: h.cohort.id }, t('app.offline'));
+		if (!r.ok) return void toast('message' in r && r.message ? r.message : t('app.offline'), 'refused');
+		location.reload();
+	}
+
+	// ── Talk ───────────────────────────────────────────────────────────
+	function preview(ch: string) {
+		const said = (talk[ch]?.messages ?? []).filter((m) => !h!.blocked.includes(m.authorId));
+		const last = said.at(-1);
+		const unread = said.filter((m) => m.at > (read[ch] ?? 0) && m.authorId !== h!.me.uid).length;
+		const text = last ? (last.hidden ? t('talk.hidden') : last.body.replace(/\s+/g, ' ').slice(0, 80) || (last.files?.[0]?.name ?? '')) : '';
+		return { last, unread, text };
+	}
+	const href = (ch: string) => `/hall/${ch}${h && data.hall!.cohorts.length > 1 ? `?c=${h.cohort.id}` : ''}`;
 </script>
 
-<PlaceTitle title={t('nav.hall')} />
-<PlaceHeader eyebrow={t('hall.eyebrow')} title={t('hall.title')} />
-<State kind="empty" text={t('hall.empty')} />
+<PlaceTitle title={t('hall.title')} />
+
+{#if !h}
+	<PlaceHeader eyebrow={t('hall.eyebrow')} title={t('hall.title')} />
+	<State kind="empty" text={t('hall.empty')} />
+{:else}
+	<PlaceHeader eyebrow={h.cohort.hallHours ? t('hall.hours', h.cohort.hallHours) : h.cohort.name} title={t('hall.title')} />
+
+	{#if h.pair}
+		<section class="partner" aria-labelledby="partner-title" data-partner>
+			<h2 id="partner-title">{t(partners.length > 1 ? 'hall.partners' : 'hall.partner', { names: partnerNames, date: day(h.pair.to) })}</h2>
+			<p data-partner-where>{partnerLine}</p>
+			<button class="sit" type="button" onclick={sitWithPartner} disabled={seat.room === `pair-${h.pair.id}`}>
+				<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+					><circle cx="8" cy="9" r="3" /><circle cx="16" cy="9" r="3" /><path d="M3 19c.5-3.5 2.5-5 5-5s4.5 1.5 5 5M13.5 14.6c.8-.4 1.6-.6 2.5-.6 2.5 0 4.5 1.5 5 5" /></svg
+				>
+				{t('hall.sitWith', { names: partnerNames })}
+			</button>
+		</section>
+	{:else if !h.guide}
+		<p class="hint pad">{t('hall.noPartner')}</p>
+	{/if}
+
+	<div class="body">
+		<section aria-labelledby="tables-title">
+			<h2 id="tables-title">{t('hall.tables')}</h2>
+			<ul class="tables">
+				{#each tables as table (table.room)}
+					<li>
+						<button type="button" class={['table', { mine: table.mine, here: seat.room === table.room }]} data-table={table.room} onclick={() => sit(table.room)}>
+							<b>{tableLabel(h, table.room)}</b>
+							<span class="who">
+								{#each table.who.slice(0, 5) as p (p.uid)}<Avatar name={nameOf(h, p.uid)} size={30} tone="plain" />{/each}
+							</span>
+							<span>{table.hint || (table.who.length ? t('hall.peopleHere', { n: table.who.length }) : t('hall.nobody'))}</span>
+						</button>
+					</li>
+				{/each}
+				<li>
+					<button type="button" class="table" data-table="new" onclick={startSomething}>
+						<b>{t('hall.emptyTable')}</b>
+						<span class="who"></span>
+						<span>{t('hall.startSomething')}</span>
+					</button>
+				</li>
+			</ul>
+			{#if h.guide}
+				<div class="office">
+					{#if myOffice}
+						<p>{t('hall.yourOffice', { time: time(myOffice.until) })}</p>
+						<Button onclick={() => office(false)}>{t('hall.closeOffice')}</Button>
+					{:else}
+						<label class="field">
+							{t('hall.officeFor')}
+							<select bind:value={hours}>
+								<option value="1">{t('hall.oneHour')}</option>
+								<option value="2">{t('hall.twoHours')}</option>
+							</select>
+						</label>
+						<Button onclick={() => office(true)}>{t('hall.openOffice')}</Button>
+					{/if}
+				</div>
+			{/if}
+		</section>
+
+		<section aria-labelledby="talk-title">
+			<h2 id="talk-title">{t('hall.talk')}</h2>
+			<ul class="talk">
+				{#each h.channels.map((ch) => ({ ch, p: preview(ch) })) as { ch, p } (ch)}
+					<li>
+						<a href={href(ch)} data-channel={ch}>
+							<Avatar name={channelLabel(h, ch)} size={36} tone={ch.startsWith('crew-') ? 'guide' : 'plain'} />
+							<span class="words">
+								<span class="name">{channelLabel(h, ch)}</span>
+								<span class="last">{p.last ? `${nameOf(h, p.last.authorId)}: ${p.text}` : t('hall.nothingSaid')}</span>
+							</span>
+							{#if p.unread}<span class="badge" aria-label={t('hall.unread', { n: p.unread })}>{p.unread}</span>{/if}
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	</div>
+{/if}
+
+<style>
+	h2 {
+		font-size: 17px;
+		margin: 18px 0 10px;
+	}
+	.pad {
+		padding-inline: 20px;
+	}
+	.hint {
+		color: var(--muted);
+		margin: 0;
+	}
+	.partner {
+		background: var(--member);
+		color: var(--on-member);
+		padding: 16px 20px 18px;
+	}
+	.partner h2 {
+		font-family: var(--font-page);
+		font-weight: 700;
+		font-size: 23px;
+		line-height: 1.18;
+		margin: 0;
+	}
+	.partner p {
+		margin: 5px 0 0;
+	}
+	.sit {
+		margin-top: 13px;
+		width: 100%;
+		min-height: var(--tap);
+		border: 0;
+		border-radius: var(--r-btn);
+		padding: 0 18px;
+		background: var(--paper);
+		color: var(--ink);
+		font: inherit;
+		font-weight: 600;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		cursor: pointer;
+	}
+	.sit:disabled {
+		opacity: 0.7;
+		cursor: default;
+	}
+	.body {
+		padding: 0 20px 20px;
+		display: grid;
+		gap: 4px;
+	}
+	.tables {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 10px;
+	}
+	.table {
+		inline-size: 100%;
+		text-align: start;
+		border: var(--line) solid var(--ink);
+		border-radius: 14px;
+		background: var(--paper);
+		color: var(--ink);
+		padding: 13px 14px;
+		min-height: 112px;
+		display: flex;
+		flex-direction: column;
+		gap: 9px;
+		font: inherit;
+		font-size: 14px;
+		cursor: pointer;
+	}
+	.table b {
+		font-size: 16px;
+		font-weight: 600;
+	}
+	.table.mine {
+		background: var(--guide);
+		color: var(--on-guide);
+	}
+	.table.here {
+		outline: 3px solid var(--member);
+		outline-offset: 2px;
+	}
+	.who {
+		display: flex;
+		gap: 4px;
+		min-height: 30px;
+	}
+	.office {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		gap: 10px;
+		margin-top: 12px;
+	}
+	.office p {
+		margin: 0;
+		flex-basis: 100%;
+	}
+	.field {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		font-weight: 600;
+	}
+	select {
+		font: inherit;
+		font-size: 16px;
+		min-height: var(--tap);
+		padding: 0 10px;
+		border: var(--line) solid var(--ink);
+		border-radius: var(--r-btn);
+		background: var(--paper);
+		color: var(--ink);
+	}
+	.talk {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.talk a {
+		display: flex;
+		gap: 12px;
+		align-items: center;
+		padding: 12px 0;
+		border-top: 1px solid var(--rule);
+		text-decoration: none;
+		color: inherit;
+		min-height: var(--tap);
+	}
+	.words {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+	}
+	.name {
+		font-weight: 500;
+	}
+	.last {
+		font-size: 13.5px;
+		color: var(--muted);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.badge {
+		background: var(--member);
+		color: var(--on-member);
+		border-radius: 11px;
+		padding: 2px 9px;
+		font-size: 13px;
+		font-weight: 600;
+	}
+	@media (min-width: 760px) {
+		.partner,
+		.pad {
+			padding-inline: 30px;
+		}
+		.body {
+			padding-inline: 30px;
+			grid-template-columns: 1fr 1fr;
+			gap: 30px;
+			max-width: 64rem;
+		}
+		.tables {
+			grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+		}
+	}
+</style>

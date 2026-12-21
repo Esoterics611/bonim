@@ -7,9 +7,10 @@ import { error, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
 import { parseCommand, type Command } from '#lib/domain/commands.ts';
 import { inviteProblem } from '#lib/domain/doors.ts';
+import { makePairs, pairRound } from '#lib/domain/hall.ts';
 import { livePath } from '#lib/domain/live.ts';
 import { readClock, toSession } from '#lib/domain/recording.ts';
-import type { Application, Cohort, Course, Invite, LiveSession, Member, MemberPrivate } from '#lib/domain/types.ts';
+import type { Application, Cohort, Course, Invite, LiveSession, Member, MemberPrivate, Report, Round, User } from '#lib/domain/types.ts';
 import { translate } from '#lib/i18n/index.ts';
 import { act, isFailed } from '#lib/server/actions.ts';
 import { hashOf, inviteLink, newCode } from '#lib/server/codes.ts';
@@ -46,16 +47,20 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		cohorts: cohorts.map(({ id, name }) => ({ id, name })),
 		courses: locals.actor.owner ? (await docs<Course>('courses')).map(({ id, title }) => ({ id, title })) : []
 	};
-	if (!cohort) return { ...base, cohort: null, members: [], invites: [], applications: [], lessons: [], live: [], ended: [] };
+	if (!cohort) return { ...base, cohort: null, members: [], invites: [], applications: [], lessons: [], live: [], ended: [], rounds: [], nextRound: null, reports: [] };
 
-	const [members, privates, invites, applications, live, taken] = await Promise.all([
+	const [members, privates, invites, applications, live, taken, rounds, reports] = await Promise.all([
 		docs<Member>(`cohorts/${cohort.id}/members`),
 		docs<MemberPrivate>(`cohorts/${cohort.id}/private`),
 		db.collection('invites').where('cohortId', '==', cohort.id).get(),
 		db.collection('applications').where('status', '==', 'new').limit(50).get(),
 		docs<LiveSession>(`cohorts/${cohort.id}/live`),
-		Promise.all(cohort.courseIds.map(async (id) => (await db.doc(`courses/${id}`).get()).data() as Course | undefined))
+		Promise.all(cohort.courseIds.map(async (id) => (await db.doc(`courses/${id}`).get()).data() as Course | undefined)),
+		docs<Round>(`cohorts/${cohort.id}/rounds`),
+		docs<Report>(`cohorts/${cohort.id}/reports`)
 	]);
+	rounds.sort((a, b) => b.n - a.n);
+	const announced = rounds.find((r) => r.state === 'announced');
 	const paid = new Set(privates.filter((p) => p.paid).map((p) => p.userId));
 	return {
 		...base,
@@ -71,6 +76,14 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		applications: applications.docs.map((d) => d.data() as Application).sort((a, b) => a.at.localeCompare(b.at)),
 		// Lessons that have a page, for planning a live session.
 		lessons: taken.flatMap((c) => (c ? c.lessons.filter((l) => l.id).map((l) => ({ courseId: c.id, lessonId: l.id!, title: `${c.title[locals.locale]} · ${l.week}.${l.n} ${l.title}` })) : [])),
+		// The draft being changed, and the pairs members see now.
+		// Never a report about the one reading: it goes to the other guide, or the owner.
+		reports: reports
+			.filter((r) => r.about !== locals.actor!.uid)
+			.sort((a, b) => (a.state === b.state ? b.at.localeCompare(a.at) : a.state === 'open' ? -1 : 1))
+			.slice(0, 50),
+		rounds: rounds.filter((r) => r.state === 'draft' || r === announced).slice(0, 2),
+		nextRound: pairRound(cohort.startsOn, (announced?.n ?? 0) + 1),
 		live: live.filter((l) => l.state !== 'ended').sort((a, b) => a.startsAt.localeCompare(b.startsAt)),
 		// Sessions that ended, newest first, with what became of their recordings.
 		ended: live
@@ -174,6 +187,28 @@ export const actions: Actions = {
 			const at = readClock(s(f, 'at'));
 			return { type: 'alignRecording', cohortId: cohortId(f), liveId: s(f, 'liveId'), start: at === null ? NaN : -at };
 		}),
+	// The pure pairing function proposes; the guide changes it before anyone sees it.
+	pairs: async (e) => {
+		const f = await e.request.clone().formData();
+		const c = cohortId(f);
+		const n = Number(s(f, 'n'));
+		let groups: string[][] = [];
+		if (ID.test(c) && Number.isInteger(n) && n >= 1) {
+			const [members, rounds] = await Promise.all([docs<Member>(`cohorts/${c}/members`), docs<Round>(`cohorts/${c}/rounds`)]);
+			const people = members.filter((m) => m.active && m.role === 'member');
+			const users = await Promise.all(people.map(async (m) => (await db.doc(`users/${m.userId}`).get()).data() as User | undefined));
+			const blocked = users.flatMap((u) => (u?.blocked ?? []).map((b) => [u!.id, b] as [string, string]));
+			groups = makePairs(
+				people.map((m, i) => ({ id: m.userId, away: m.away, hours: users[i]?.hours ?? [] })),
+				rounds.filter((r) => r.state === 'announced' && r.n < n).map((r) => r.groups.map((g) => g.memberIds)),
+				{ seed: Date.now() % 2 ** 31, blocked }
+			);
+		}
+		return desk(e, () => ({ type: 'planPairs', cohortId: c, n, groups }));
+	},
+	answerReport: (e) => desk(e, (f) => ({ type: 'answerReport', cohortId: cohortId(f), reportId: s(f, 'reportId'), answer: s(f, 'answer') })),
+	swapPartners: (e) => desk(e, (f) => ({ type: 'swapPartners', cohortId: cohortId(f), n: Number(s(f, 'n')), a: s(f, 'a'), b: s(f, 'b') })),
+	announcePairs: (e) => desk(e, (f) => ({ type: 'announcePairs', cohortId: cohortId(f), n: Number(s(f, 'n')) })),
 	assign: (e) =>
 		desk(e, (f) => ({
 			type: 'assignCrew',

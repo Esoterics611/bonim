@@ -1,7 +1,7 @@
 // The hall: partners, rooms and talk. Pure: no Svelte, Firebase or network code; time and ids come in.
 
 import { Refused } from './types.ts';
-import type { Cohort, Hidden, Hours, LiveSession, Member, Message, Question, Report, Round, Table, User } from './types.ts';
+import type { Cohort, Hidden, Hours, LiveSession, Member, Message, Pair, Question, Report, Round, Table, User } from './types.ts';
 import type { Actor, Docs, Result } from './commands.ts';
 import { ID } from './doors.ts';
 import { livePath, wallTime } from './live.ts';
@@ -141,6 +141,54 @@ export function roomSafe(cohort: Cohort, people: InRoom[], now: string): { ok: t
 	return { ok: true };
 }
 
+/** Tables and rooms of the hall: a crew's, the quiet one, open ones anyone starts, a guide's office hours, a pair's. */
+export const TABLE = /^(quiet|open-[a-z0-9]{4,12}|crew-[A-Za-z0-9-]{1,64}|pair-[A-Za-z0-9-]{1,64}|office-[A-Za-z0-9-]{1,128})$/;
+/** The LiveKit room of a table. Live sessions' rooms start with live_, never with hall_. */
+export const hallRoomName = (cohortId: string, room: string) => `hall_${cohortId}_${room}`;
+
+export interface RoomAt {
+	cohort: Cohort;
+	me: Member | null;
+	/** For a pair room: that pair, if it is there. */
+	pair: Pair | null;
+	/** For office hours: that table, if it is open. */
+	office: Table | null;
+	/** Who is in the room now. */
+	inside: InRoom[];
+}
+
+/**
+ * Whether `actor` may enter this room now, and with a microphone. Crews and pairs are their own,
+ * and guides may come in (the door says so). The server asks this each time a token is made.
+ */
+export function hallRoom(room: string, at: RoomAt, actor: Actor, now: string): { mic: boolean } {
+	if (!TABLE.test(room)) throw new Refused('refused.badInput');
+	const guide = isGuide(at.me, actor);
+	if (!guide && !at.me?.active) throw new Refused('refused.notInCohort');
+	const [kind, ...rest] = room.split('-');
+	const id = rest.join('-');
+	if (kind === 'crew') {
+		if (!at.cohort.crews.some((c) => c.id === id)) throw new Refused('refused.notFound');
+		if (!guide && at.me?.crewId !== id) throw new Refused('refused.notYourRoom');
+	}
+	if (kind === 'pair') {
+		if (!at.pair || at.pair.id !== id) throw new Refused('refused.notFound');
+		if (!guide && !at.pair.memberIds.includes(actor.uid)) throw new Refused('refused.notYourRoom');
+	}
+	if (kind === 'office' && (!at.office || at.office.guideId !== id || !(Date.parse(at.office.until) > Date.parse(now)))) throw new Refused('refused.tableClosed');
+	const safe = roomSafe(at.cohort, [...at.inside.filter((p) => p.uid !== actor.uid), { uid: actor.uid, role: at.me?.role ?? 'owner' }], now);
+	if (!safe.ok) throw new Refused(safe.why);
+	return { mic: room !== 'quiet' };
+}
+
+/** Files sent in talk: by type and size. Pictures go through the picture pipeline instead. */
+export const FILE_MAX_BYTES = 10_000_000;
+export const FILE_TYPES = ['pdf', 'txt', 'md', 'csv', 'json', 'zip', 'py', 'js', 'ts', 'html', 'css', 'sql', 'ipynb', 'yml', 'yaml', 'sh'];
+export const fileType = (name: string) => {
+	const ext = /\.([A-Za-z0-9]{1,8})$/.exec(name)?.[1]?.toLowerCase() ?? '';
+	return FILE_TYPES.includes(ext) ? ext : null;
+};
+
 // ── Commands ─────────────────────────────────────────────────────────
 
 export type HallCommand =
@@ -239,7 +287,7 @@ export function applyHall(state: Docs, actor: Actor, cmd: HallCommand, now: stri
 				const m = id === actor.uid ? me : (state[memberPath(cmd.cohortId, id)] as Member | null);
 				if (!m?.active) throw new Refused('refused.notInCohort');
 			}
-			const round: Round = { id: `r${cmd.n}`, ...pairRound(cohort.startsOn, cmd.n), state: 'draft', groups: cmd.groups };
+			const round: Round = { id: `r${cmd.n}`, ...pairRound(cohort.startsOn, cmd.n), state: 'draft', groups: cmd.groups.map((memberIds) => ({ memberIds })) };
 			return { docs: { [path]: round }, events: [] };
 		}
 		case 'swapPartners': {
@@ -247,11 +295,11 @@ export function applyHall(state: Docs, actor: Actor, cmd: HallCommand, now: stri
 			const path = roundPath(cmd.cohortId, cmd.n);
 			const round = read<Round>(path);
 			if (round.state === 'announced') throw new Refused('refused.pairsAnnounced');
-			const ga = round.groups.findIndex((g) => g.includes(cmd.a));
-			const gb = round.groups.findIndex((g) => g.includes(cmd.b));
+			const ga = round.groups.findIndex((g) => g.memberIds.includes(cmd.a));
+			const gb = round.groups.findIndex((g) => g.memberIds.includes(cmd.b));
 			if (ga < 0 || gb < 0) throw new Refused('refused.badInput');
 			if (ga === gb) return nothing;
-			const groups = round.groups.map((g) => g.map((id) => (id === cmd.a ? cmd.b : id === cmd.b ? cmd.a : id)));
+			const groups = round.groups.map((g) => ({ memberIds: g.memberIds.map((id) => (id === cmd.a ? cmd.b : id === cmd.b ? cmd.a : id)) }));
 			return { docs: { [path]: { ...round, groups } }, events: [] };
 		}
 		case 'announcePairs': {
@@ -260,7 +308,7 @@ export function applyHall(state: Docs, actor: Actor, cmd: HallCommand, now: stri
 			const round = read<Round>(path);
 			if (round.state === 'announced') throw new Refused('refused.pairsAnnounced');
 			const docs: Result['docs'] = { [path]: { ...round, state: 'announced' } };
-			round.groups.forEach((memberIds, i) => {
+			round.groups.forEach(({ memberIds }, i) => {
 				const id = `r${round.n}-${i}`;
 				docs[`cohorts/${cmd.cohortId}/pairs/${id}`] = { id, n: round.n, memberIds, from: round.from, to: round.to };
 			});

@@ -25,6 +25,11 @@
 		await update();
 	});
 
+	const nameOf = (uid: string) => data.members.find((m) => m.userId === uid)?.name ?? uid;
+	const draft = $derived(data.rounds.find((r) => r.state === 'draft'));
+	const pairable = $derived(data.members.filter((m) => m.role === 'member').length);
+	const day = (date: string) => new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
+
 	async function copy(link: string) {
 		await navigator.clipboard.writeText(link);
 		copied = true;
@@ -302,6 +307,74 @@
 				<Input id="crew-name" name="name" label={t('desk.crewName')} required maxlength={40} />
 				<Button type="submit">{t('desk.makeCrew')}</Button>
 			</form>
+		</section>
+
+		<section class="block" aria-labelledby="reports-title">
+			<h2 id="reports-title">{t('desk.reports')}</h2>
+			{#if !data.reports.length}<p class="hint">{t('desk.noReports')}</p>{/if}
+			<ul class="list">
+				{#each data.reports as r (r.id)}
+					<li data-report={r.id}>
+						<div><strong>{t(`desk.reportKind.${r.kind}`)}</strong> · {whenHere(r.at)} · {t('desk.reportBy', { name: nameOf(r.by) })}{#if r.about} · {t('desk.reportAbout', { name: nameOf(r.about) })}{/if}</div>
+						{#if r.kept}<blockquote class="words" dir="auto">{r.kept}</blockquote>{/if}
+						{#if r.why}<p class="words" dir="auto">{r.why}</p>{/if}
+						{#if r.state === 'answered'}
+							<p class="hint">{t('desk.reportAnswered', { name: nameOf(r.answeredBy ?? '') })}: {r.answer}</p>
+						{:else}
+							<form class="row" method="POST" action="?/answerReport" {@attach send}>
+								<input type="hidden" name="requestId" value={data.requestId} />
+								<input type="hidden" name="cohortId" value={cid} />
+								<input type="hidden" name="reportId" value={r.id} />
+								<Input id="answer-{r.id}" name="answer" label={t('desk.reportAnswer')} required maxlength={2000} />
+								<Button type="submit">{t('desk.reportSend')}</Button>
+							</form>
+						{/if}
+					</li>
+				{/each}
+			</ul>
+		</section>
+
+		<section class="block" aria-labelledby="partners-title">
+			<h2 id="partners-title">{t('desk.partners')}</h2>
+			{#each data.rounds as r (r.id)}
+				<h3>{t('desk.round', { n: r.n, from: day(r.from), to: day(r.to) })}</h3>
+				<p class="hint">{t(r.state === 'draft' ? 'desk.pairsDraft' : 'desk.pairsAnnounced')}</p>
+				<ol class="list pairs" data-round={r.n}>
+					{#each r.groups as g, i (i)}<li>{g.memberIds.map(nameOf).join(' · ')}</li>{/each}
+				</ol>
+				{#if r.state === 'draft'}
+					<form class="row" method="POST" action="?/swapPartners" {@attach send}>
+						<input type="hidden" name="requestId" value={data.requestId} />
+						<input type="hidden" name="cohortId" value={cid} />
+						<input type="hidden" name="n" value={r.n} />
+						{#each ['a', 'b'] as k (k)}
+							<label class="field">
+								{t(k === 'a' ? 'desk.swapThis' : 'desk.swapWith')}
+								<select name={k} required>
+									{#each r.groups.flatMap((g) => g.memberIds) as id (id)}<option value={id}>{nameOf(id)}</option>{/each}
+								</select>
+							</label>
+						{/each}
+						<Button type="submit">{t('desk.swap')}</Button>
+					</form>
+					<form class="row" method="POST" action="?/announcePairs" {@attach send}>
+						<input type="hidden" name="requestId" value={data.requestId} />
+						<input type="hidden" name="cohortId" value={cid} />
+						<input type="hidden" name="n" value={r.n} />
+						<Button type="submit" tone="main">{t('desk.announcePairs')}</Button>
+					</form>
+				{/if}
+			{/each}
+			{#if pairable < 2}
+				<p class="hint">{t('desk.fewForPairs')}</p>
+			{:else if data.nextRound}
+				<form class="row" method="POST" action="?/pairs" {@attach send}>
+					<input type="hidden" name="requestId" value={data.requestId} />
+					<input type="hidden" name="cohortId" value={cid} />
+					<input type="hidden" name="n" value={draft?.n ?? data.nextRound.n} />
+					<Button type="submit" tone={draft ? 'quiet' : 'main'}>{draft ? t('desk.pairsAgain') : t('desk.makePairs', { from: day(data.nextRound.from), to: day(data.nextRound.to) })}</Button>
+				</form>
+			{/if}
 		</section>
 
 		<section class="block" aria-labelledby="applications-title">

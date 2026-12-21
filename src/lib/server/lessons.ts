@@ -63,6 +63,7 @@ export async function lessonPage(
 	const open = isLessonOpen(cohort, course.id, lesson, now);
 	const base = {
 		cohort: { id: cohort.id, name: cohort.name },
+		crew: cohort.crews.filter((c) => c.id === seat.me?.crewId).map(({ id, name }) => ({ id, name }))[0] ?? null,
 		course: { id: course.id, title: course.title[locale] ?? course.title.en },
 		guide,
 		lesson: { id: lesson.id, n: lesson.n, week: lesson.week, title: lesson.title, minutes: lesson.minutes, version: lesson.version, home: '', explain: [] as string[] },

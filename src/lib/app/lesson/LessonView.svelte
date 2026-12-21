@@ -18,6 +18,8 @@
 	import Replay from './Replay.svelte';
 	import { clock, type ReplayPlayer } from './replay.svelte.ts';
 	import { LiveRoom } from '../live/room.svelte.ts';
+	import { beat } from '../hall/presence.svelte.ts';
+	import { seat } from '../hall/seat.svelte.ts';
 	import { placeGroups } from './place.ts';
 	import { LessonState, provideLesson } from './state.svelte.ts';
 	import type { PageData } from './types.ts';
@@ -163,8 +165,19 @@
 		const wide = matchMedia(WIDE);
 		wide.addEventListener('change', place);
 
-		// Back to where this person was, unless the address names a paragraph.
-		if (page.place && page.place !== first && !location.hash) {
+		// A link to a question opens it: its paragraph's questions, then the question itself.
+		const asked = new URL(location.href).searchParams.get('q');
+		const question = asked ? lesson.questions.find((q) => q.id === asked) : null;
+		if (question) {
+			tabs[question.blockId] = 'questions';
+			void tick().then(() => {
+				const el = [...document.querySelectorAll<HTMLElement>(`[data-question="${CSS.escape(question.id)}"]`)].find((x) => x.offsetParent);
+				el?.scrollIntoView({ block: 'center' });
+				el?.classList.add('asked');
+			});
+		}
+		// Back to where this person was, unless the address names a paragraph or a question.
+		else if (page.place && page.place !== first && !location.hash) {
 			document.getElementById(`b-${page.place}`)?.scrollIntoView({ block: 'start' });
 		}
 
@@ -174,6 +187,10 @@
 					if (!e.isIntersecting) continue;
 					const id = (e.target as HTMLElement).dataset.block!;
 					reading = id;
+					// Where I am, for my partner and my table; the one who leads takes the others along.
+					here = { id, para: blocks.indexOf(e.target) + 1 };
+					seat.moved(location.pathname, id);
+					if (told) beat.at(page.cohort.id, `${location.pathname}#b-${id}`, here.para);
 					if (id === 'ship' || (e.target as HTMLElement).dataset.kind === 'ship') {
 						if (!reachedEnd) {
 							reachedEnd = true;
@@ -184,7 +201,16 @@
 			},
 			{ rootMargin: '0px 0px -70% 0px' }
 		);
-		root?.querySelectorAll('[data-block]').forEach((el) => seen.observe(el));
+		const blocks: Element[] = [...(root?.querySelectorAll('[data-block]') ?? [])];
+		blocks.forEach((el) => seen.observe(el));
+		// Presence loads Firestore, so it starts once the page has settled, and only for its members.
+		let here = { id: '', para: 0 };
+		let told = false;
+		const settle = setTimeout(() => {
+			if (!me || (!page.open && !page.guide)) return;
+			told = true;
+			beat.at(page.cohort.id, here.id ? `${location.pathname}#b-${here.id}` : location.pathname, here.para);
+		}, 3000);
 		const every = setInterval(() => savePlace(), 8000);
 		const hide = () => document.visibilityState === 'hidden' && savePlace();
 		document.addEventListener('visibilitychange', hide);
@@ -217,6 +243,7 @@
 			observer?.disconnect();
 			seen.disconnect();
 			clearInterval(every);
+			clearTimeout(settle);
 			savePlace();
 			wide.removeEventListener('change', place);
 			document.removeEventListener('visibilitychange', hide);
@@ -254,7 +281,7 @@
 	{/if}
 </header>
 
-<Live {room} questions={lesson.questions} />
+<Live {room} questions={lesson.questions} crew={page.crew} />
 
 {#if replayView && (page.open || page.guide)}
 	{#key replayKey}

@@ -6,7 +6,8 @@ import { translate } from '#lib/i18n/index.ts';
 import { newId, REQUEST_ID, runCommand } from '#lib/server/commands.ts';
 import { db } from '#lib/server/firebase.ts';
 import { webConfig } from '#lib/server/web-config.ts';
-import type { Member } from '#lib/domain/types.ts';
+import { act, isFailed } from '#lib/server/actions.ts';
+import type { Member, Report } from '#lib/domain/types.ts';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	let guides = locals.actor?.owner ?? false;
@@ -20,11 +21,32 @@ export const load: PageServerLoad = async ({ locals }) => {
 		requestId: newId(),
 		guides,
 		githubLogin: locals.user?.githubLogin ?? null,
+		hours: locals.user?.hours ?? [],
+		// What this person reported, and the answer: the reporter hears back.
+		reports: locals.actor
+			? (await Promise.all((locals.user?.cohortIds ?? []).map(async (c) => (await db.collection(`cohorts/${c}/reports`).where('by', '==', locals.actor!.uid).get()).docs.map((d) => d.data() as Report))))
+					.flat()
+					.sort((a, b) => b.at.localeCompare(a.at))
+					.map(({ id, kind, why, at, state, answer }) => ({ id, kind, why, at, state, answer: answer ?? '' }))
+			: [],
+		// People this person blocked, to take it back.
+		blocked: await Promise.all((locals.user?.blocked ?? []).map(async (uid) => ({ uid, name: String((await db.doc(`users/${uid}`).get()).get('name') ?? '') }))),
 		config: locals.actor ? webConfig() : null
 	};
 };
 
 export const actions: Actions = {
+	unblock: async ({ request, locals }) => {
+		const form = await request.formData();
+		const ran = await act(locals, form, () => parseCommand({ type: 'unblock', userId: String(form.get('userId') ?? '') }));
+		return isFailed(ran) ? ran : { unblocked: true };
+	},
+	// When this person can meet: the partner proposal prefers people who share hours.
+	hours: async ({ request, locals }) => {
+		const form = await request.formData();
+		const ran = await act(locals, form, () => parseCommand({ type: 'setHours', hours: form.getAll('hours').map(String) }));
+		return isFailed(ran) ? ran : { hoursSaved: true };
+	},
 	language: async ({ request, locals }) => {
 		if (!locals.actor) return fail(401, { error: translate(locals.locale, 'refused.signIn') });
 		const form = await request.formData();

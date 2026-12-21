@@ -16,8 +16,9 @@
 	import { shrinkPicture } from '../lesson/shrink.ts';
 	import Check from './Check.svelte';
 	import { show, type LiveRoom } from './room.svelte.ts';
+	import { seat } from '../hall/seat.svelte.ts';
 
-	let { room, questions }: { room: LiveRoom; questions: Question[] } = $props();
+	let { room, questions, crew = null }: { room: LiveRoom; questions: Question[]; crew?: { id: string; name: string } | null } = $props();
 
 	const live = $derived(room.live);
 	const inside = $derived(room.phase !== 'out');
@@ -66,6 +67,23 @@
 
 	const linked = (body: string) =>
 		body.split(/(https?:\/\/[^\s<>"']+)/g).map((part, i) => ({ part, link: i % 2 === 1 }));
+
+	// "Go to your tables": out of the session's room, to my crew's table. The call back brings everyone back.
+	async function toTable() {
+		if (!crew) return;
+		await room.leave();
+		const said = await seat.sit(room.cohortId, `crew-${crew.id}`, t('hall.crewTable', { name: crew.name }), room.me);
+		if (said !== null) toast(said || t('room.cantSit'), 'refused');
+	}
+	let wasTables = false;
+	$effect(() => {
+		const on = live?.state === 'live' && !!live.tables;
+		if (wasTables && !on && !room.guide && seat.room.startsWith('crew-')) {
+			void seat.getUp();
+			toast(t('live.calledBack'));
+		}
+		wasTables = on;
+	});
 
 	const rec = $derived(room.recorder);
 	/** Go live starts the recording too, where the browser can record. */
@@ -131,6 +149,7 @@
 					{:else}
 						<Button tone="outline" onclick={() => room.startRecording()} disabled={room.phase !== 'in'}>{t('live.record')}</Button>
 					{/if}
+					<Button tone="outline" onclick={() => act(room.command({ type: 'sendToTables', on: !live.tables }))} data-tables={live.tables ? 'on' : 'off'}>{live.tables ? t('live.callBack') : t('live.toTables')}</Button>
 					<Button tone="main" onclick={end}>{t('live.end')}</Button>
 				{/if}
 			</div>
@@ -177,6 +196,17 @@
 	</div>
 {:else if rec?.left && !rec.on}
 	<p class="note sending" role="status">{t('live.sending', { n: rec.left })} {t('live.unsent')}</p>
+{/if}
+
+{#if live?.state === 'live' && live.tables && !room.guide}
+	<div class="before tables" role="status" data-go-tables>
+		<p>{t('live.tablesNow')}</p>
+		{#if crew}
+			<Button tone="now" onclick={toTable} disabled={seat.room === `crew-${crew.id}`}>{t('live.goToTable', { name: crew.name })}</Button>
+		{:else}
+			<Button tone="now" href="/hall">{t('live.goToHall')}</Button>
+		{/if}
+	</div>
 {/if}
 
 {#if live && !inside}

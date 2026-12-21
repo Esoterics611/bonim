@@ -1,7 +1,7 @@
 // POST /api/live/webhook: LiveKit tells us who joined and left a room, signed with our secret.
 // Each joining is held to the rules as they are now: a token made before the end, before a
 // removal or before sharing was taken back gets nothing it may no longer have.
-// Attendance is added up from these, in a transaction per person.
+// Attendance is added up from these, in a transaction per person. Hall rooms are watched too.
 
 import { text } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
@@ -9,6 +9,7 @@ import { attend, attendancePath, liveGrant, livePath, type Grant } from '#lib/do
 import { lessonDocPath } from '#lib/domain/page.ts';
 import type { Attendance, Cohort, Lesson, LiveSession, Member } from '#lib/domain/types.ts';
 import { db } from '#lib/server/firebase.ts';
+import { watchRoom } from '#lib/server/hall.ts';
 import { holdToRules, livekitReady, receiveWebhook } from '#lib/server/livekit.ts';
 
 const ROOM = /^live_([A-Za-z0-9-]{1,128})_([A-Za-z0-9-]{1,128})$/;
@@ -22,6 +23,16 @@ export const POST: RequestHandler = async ({ request }) => {
 		return text('Not signed.', { status: 401 });
 	}
 	const what = event.event === 'participant_joined' ? 'joined' : event.event === 'participant_left' ? 'left' : null;
+	// A hall room: someone removed is out at once, and an under-18 room is watched.
+	const hall = /^hall_([A-Za-z0-9-]{1,128})_/.exec(event.room?.name ?? '');
+	if (hall && what && event.participant?.identity) {
+		if (what === 'joined') {
+			const member = (await db.doc(`cohorts/${hall[1]}/members/${event.participant.identity}`).get()).data() as Member | undefined;
+			if (!member?.active) await holdToRules(event.room!.name, event.participant.identity, null);
+		}
+		await watchRoom(event.room!.name);
+		return text('ok');
+	}
 	const room = ROOM.exec(event.room?.name ?? '');
 	const uid = event.participant?.identity;
 	if (!what || !room || !uid) return text('ok');

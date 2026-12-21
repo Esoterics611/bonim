@@ -20,6 +20,8 @@ export interface LessonNote {
 
 export interface PageData {
 	cohort: { id: string; name: string };
+	/** My crew in this cohort, for "Go to your tables". */
+	crew: { id: string; name: string } | null;
 	course: { id: string; title: string };
 	guide: boolean;
 	lesson: Pick<Lesson, 'id' | 'n' | 'week' | 'title' | 'minutes' | 'version' | 'home' | 'explain'>;

@@ -9,6 +9,7 @@
 	import Chip from '#lib/ui/Chip.svelte';
 	import type { Question } from '#lib/domain/types.ts';
 	import AskForm from './AskForm.svelte';
+	import { report } from '../hall/report.svelte.ts';
 	import { useLesson } from './state.svelte.ts';
 
 	let { blockId, prefix }: { blockId: string; prefix: string } = $props();
@@ -76,6 +77,9 @@
 							<button type="button" class="link" onclick={() => lesson.run({ type: 'setResolved', cohortId: p.cohort.id, questionId: q.id, resolved: !q.resolved })}>
 								{q.resolved ? t('page.reopen') : t('page.markAnswered')}
 							</button>
+						{/if}
+						{#if q.authorId !== lesson.me}
+							<button type="button" class="link" onclick={() => report(p.cohort.id, 'question', q.id, t('report.title'))}>{t('talk.report')}</button>
 						{/if}
 					{/if}
 				</div>
@@ -293,5 +297,10 @@
 		font-size: 15px;
 		font-weight: 600;
 		cursor: pointer;
+	}
+	.q:global(.asked) {
+		outline: 3px solid var(--member);
+		outline-offset: 4px;
+		border-radius: 4px;
 	}
 </style>

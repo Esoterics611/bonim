@@ -160,7 +160,8 @@ export interface Round {
   from: string;
   to: string;
   state: 'draft' | 'announced';
-  groups: string[][];
+  /** Firestore keeps no list inside a list, so each group is a map. */
+  groups: { memberIds: string[] }[];
 }
 
 /** cohorts/{id}/tables/{id}: a table that is there before anyone sits at it. */
@@ -548,18 +549,6 @@ export interface Clearance {
   userId: string;
   checkedBy: string;
   validUntil: string;
-}
-
-/** reports/{id}. Goes to two people, never to the person it is about. */
-export interface Report {
-  id: string;
-  byId: string;
-  about: { type: 'message' | 'question' | 'room' | 'person'; id: string };
-  body: string;
-  copy?: string; // the reported words as they were
-  toIds: string[];
-  state: 'open' | 'handled';
-  at: string;
 }
 
 /** cohorts/{id}/events/{id}. What happened, for the board's line and the guide. */

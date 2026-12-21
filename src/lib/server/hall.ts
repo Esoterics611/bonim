@@ -1,0 +1,113 @@
+// The hall, from the server: who may enter a table or a pair room, and the watch on
+// rooms of a cohort under 18, which close two minutes after they stop being safe.
+
+import { hallRoom, hallRoomName, roomSafe, type InRoom } from '#lib/domain/hall.ts';
+import { wallTime } from '#lib/domain/live.ts';
+import type { Actor } from '#lib/domain/commands.ts';
+import { Refused, type Cohort, type Course, type Member, type Pair, type Table } from '#lib/domain/types.ts';
+import { db } from './firebase.ts';
+import { closeRoom, inRoom, tellRoom } from './livekit.ts';
+import { seatsOf } from './lessons.ts';
+
+/** The roles of the people in a room. Someone who is no member is the owner. */
+async function roles(cohortId: string, ids: string[]): Promise<InRoom[]> {
+	if (!ids.length) return [];
+	const docs = await db.getAll(...ids.map((id) => db.doc(`cohorts/${cohortId}/members/${id}`)));
+	return docs.map((d, i) => ({ uid: ids[i], role: (d.data() as Member | undefined)?.role ?? 'owner' }));
+}
+
+/** Whether `actor` may enter `room` of the cohort now: the LiveKit room, whether with a voice, and their name. */
+export async function roomEntry(actor: Actor, cohortId: string, room: string, now: string) {
+	if (!/^[A-Za-z0-9-]{1,128}$/.test(cohortId)) throw new Refused('refused.badInput');
+	const [c, m] = await db.getAll(db.doc(`cohorts/${cohortId}`), db.doc(`cohorts/${cohortId}/members/${actor.uid}`));
+	const cohort = c.data() as Cohort | undefined;
+	if (!cohort) throw new Refused('refused.noCohort');
+	const me = (m.data() as Member | undefined) ?? null;
+	const get = async <T>(path: string) => ((await db.doc(path).get()).data() as T | undefined) ?? null;
+	const ok = /^[A-Za-z0-9-]{1,128}$/;
+	const pair = room.startsWith('pair-') && ok.test(room.slice(5)) ? await get<Pair>(`cohorts/${cohortId}/pairs/${room.slice(5)}`) : null;
+	const office = room.startsWith('office-') && ok.test(room) ? await get<Table>(`cohorts/${cohortId}/tables/${room}`) : null;
+	const name = hallRoomName(cohortId, room);
+	const inside = await roles(cohortId, await inRoom(name));
+	const { mic } = hallRoom(room, { cohort, me, pair, office, inside }, actor, now);
+	return { name, mic, myName: me?.name ?? '' };
+}
+
+export const CLOSE_AFTER_MS = 2 * 60_000;
+const closing = new Map<string, ReturnType<typeof setTimeout>>();
+
+/**
+ * Someone came or went. In a cohort under 18, a room that is no longer safe (one adult with one
+ * member, or past the hall's hours) tells everyone at once and closes two minutes later, unless
+ * someone came in to make it safe again. The server decides this, not the screen.
+ */
+export async function watchRoom(name: string): Promise<void> {
+	const m = /^hall_([A-Za-z0-9-]{1,128})_(.+)$/.exec(name);
+	if (!m) return;
+	const cohort = (await db.doc(`cohorts/${m[1]}`).get()).data() as Cohort | undefined;
+	if (cohort?.ages !== 'under18') return;
+	const check = async () => roomSafe(cohort, await roles(cohort.id, await inRoom(name)), new Date().toISOString());
+	const safe = await check();
+	const timer = closing.get(name);
+	if (safe.ok) {
+		if (timer) {
+			clearTimeout(timer);
+			closing.delete(name);
+			await tellRoom(name, { notice: 'safe' });
+		}
+		return;
+	}
+	if (timer) return;
+	await tellRoom(name, { notice: safe.why, closesIn: CLOSE_AFTER_MS / 1000 });
+	closing.set(
+		name,
+		setTimeout(async () => {
+			closing.delete(name);
+			if (!(await check()).ok) await closeRoom(name);
+		}, CLOSE_AFTER_MS)
+	);
+}
+
+/** What the hall page draws: the partner, the tables, the channels, for one cohort of this person. */
+export async function hallView(locals: App.Locals, cohortId: string | null) {
+	const seats = await seatsOf(db, locals.actor, locals.user);
+	const seat = seats.find((s) => s.cohort.id === cohortId) ?? seats[0] ?? null;
+	const cohorts = seats.map((s) => ({ id: s.cohort.id, name: s.cohort.name }));
+	if (!seat || !locals.actor) return null;
+	const { cohort, me, guide } = seat;
+	const uid = locals.actor.uid;
+	const now = new Date();
+	const today = wallTime(now.getTime(), cohort.timeZone).slice(0, 10);
+	const c = cohort.id;
+	const [members, pairs, tables, courses] = await Promise.all([
+		db.collection(`cohorts/${c}/members`).where('active', '==', true).get(),
+		db.collection(`cohorts/${c}/pairs`).get(),
+		db.collection(`cohorts/${c}/tables`).get(),
+		db.getAll(...cohort.courseIds.map((id) => db.doc(`courses/${id}`)))
+	]);
+	const people = members.docs.map((d) => d.data() as Member).map(({ userId, name, role, crewId, away }) => ({ uid: userId, name, role, crewId: crewId ?? '', away }));
+	const current = pairs.docs.map((d) => d.data() as Pair).filter((p) => p.from <= today && today <= p.to);
+	const mine = current.find((p) => p.memberIds.includes(uid)) ?? null;
+	const channels = guide
+		? ['cohort', ...cohort.crews.map((x) => `crew-${x.id}`), ...current.map((p) => `pair-${p.id}`), ...people.filter((p) => p.role === 'member').map((p) => `guides-${p.uid}`)]
+		: ['cohort', ...(me?.crewId ? [`crew-${me.crewId}`] : []), ...(mine ? [`pair-${mine.id}`] : []), `guides-${uid}`];
+	const lessons: Record<string, string> = {};
+	for (const d of courses) {
+		const course = d.data() as Course | undefined;
+		for (const l of course?.lessons ?? []) if (l.id) lessons[`${course!.id}/${l.id}`] = l.title;
+	}
+	return {
+		cohorts,
+		cohort: { id: c, name: cohort.name, crews: cohort.crews.map(({ id, name }) => ({ id, name })), ages: cohort.ages, hallHours: cohort.ages === 'under18' ? (cohort.hallHours ?? { from: '16:00', to: '21:30' }) : null },
+		me: { uid, name: me?.name ?? locals.user?.name ?? '', role: me?.role ?? 'owner', crewId: me?.crewId ?? '' },
+		guide,
+		people,
+		pair: mine,
+		pairs: guide ? current : [],
+		offices: tables.docs.map((d) => d.data() as Table).filter((t) => Date.parse(t.until) > now.getTime()),
+		channels,
+		blocked: locals.user?.blocked ?? [],
+		lessons
+	};
+}
+export type HallView = NonNullable<Awaited<ReturnType<typeof hallView>>>;

@@ -6,4 +6,6 @@ export interface WebConfig {
 	appId?: string;
 	/** The Auth emulator's address, on the laptop stage only. */
 	emulator?: string;
+	/** The Firestore emulator's host:port, on the laptop stage only. */
+	firestoreEmulator?: string;
 }

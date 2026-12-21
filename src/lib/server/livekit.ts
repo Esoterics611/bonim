@@ -3,7 +3,7 @@
 // The laptop stage uses `livekit-server --dev` (key devkey, secret secret); staging and
 // production use LiveKit Cloud. Moving between them changes only these settings.
 
-import { AccessToken, RoomServiceClient, TrackSource, WebhookReceiver } from 'livekit-server-sdk';
+import { AccessToken, DataPacket_Kind, RoomServiceClient, TrackSource, WebhookReceiver } from 'livekit-server-sdk';
 import { LIVEKIT_URL, STAGE } from '$app/env/private';
 import type { Command } from '#lib/domain/commands.ts';
 import { db } from './firebase.ts';
@@ -36,6 +36,30 @@ export async function roomToken(grant: Grant, name: string): Promise<string> {
 		roomAdmin: grant.admin
 	});
 	return t.toJwt();
+}
+
+/** A hall room token: a voice (none at the quiet table), the follow messages, and nothing else to publish. */
+export async function hallRoomToken(room: string, identity: string, name: string, mic: boolean): Promise<string> {
+	const t = new AccessToken(key, secret, { identity, name, ttl: `${LIVE_LIMITS.tokenMinutes}m` });
+	t.addGrant({ room, roomJoin: true, canSubscribe: true, canPublish: mic, canPublishData: true, canPublishSources: mic ? [TrackSource.MICROPHONE] : [] });
+	return t.toJwt();
+}
+
+/** Who is in a room now, by identity. Nobody, if the room is not open. */
+export async function inRoom(room: string): Promise<string[]> {
+	if (!livekitReady) return [];
+	return (await rooms().listParticipants(room).catch(() => [])).map((p) => p.identity);
+}
+
+/** A notice to everyone in the room, from the server. */
+export async function tellRoom(room: string, data: object): Promise<void> {
+	if (!livekitReady) return;
+	await rooms().sendData(room, new TextEncoder().encode(JSON.stringify(data)), DataPacket_Kind.RELIABLE, { topic: 'hall' }).catch(() => undefined);
+}
+
+export async function closeRoom(room: string): Promise<void> {
+	if (!livekitReady) return;
+	await rooms().deleteRoom(room).catch(() => undefined);
 }
 
 /** What changes in LiveKit after a command: sharing allowed or taken back, the end, a removal. */
