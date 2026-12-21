@@ -168,12 +168,14 @@
 - Links to a card: there are no card pages before phase 7. A link to our own address opens here; cards will too.
 - The hall hours end while people sit in an under-18 room: nobody is sent out until someone comes or goes.
 - Unread counts are kept on each device, not across devices.
+- **The demo site cannot hold the hall:** its browser would need to reach the Firestore emulator inside the container, and the container has no LiveKit or Storage. Try the hall on the laptop (`TRY_IT_LOCALLY.md`) or on staging.
 - **Before `UNDER_18_OPEN` is turned on** (from the audit; not needed for adult cohorts): a guide's clearance is not checked by the rules or the room check yet; the hall hours apply to rooms, not to talk; the two-minute close lives in the server's memory, so a restart loses it; an owner who is demoted keeps the owner claim until their sign-in is revoked.
 
 ## For the owner to do by hand
 
 Phase 6 (before Gate 1, about 20 minutes):
 
+0. Merge `claude/beautiful-archimedes-5bg08t` into `main`. Staging and the demo deploy from `main`, which still has phase 3 only.
 1. `firebase deploy --only firestore:rules --project staging` (the hall's rules: talk, pace, presence).
 2. On two phones on staging: open the hall, start a table, sit down together, take the lead and open lesson 1; the other phone should follow. Write in the cohort channel, reply, edit, send a picture.
 3. At the desk, make and announce partners. As a guide in a live session, press Go to your tables, then Call everyone back.
