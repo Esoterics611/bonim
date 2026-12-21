@@ -1,0 +1,244 @@
+import { describe, expect, it } from 'vitest';
+import { applyCommand, parseCommand, type Actor, type Command, type Docs } from './commands.ts';
+import { makePairs, pairRound, roomSafe, type PairPerson } from './hall.ts';
+import { Refused, type Cohort, type LiveSession, type Member, type Message, type Report, type Round, type User } from './types.ts';
+
+const people = (n: number, over: (i: number) => Partial<PairPerson> = () => ({})): PairPerson[] =>
+	Array.from({ length: n }, (_, i) => ({ id: `p${String(i + 1).padStart(2, '0')}`, away: false, hours: [], ...over(i) }));
+const key = (a: string, b: string) => [a, b].sort().join('+');
+/** Every two people who were in the same group, once for each round they were. */
+function meetings(rounds: string[][][]): string[] {
+	return rounds.flatMap((groups) => groups.flatMap((g) => g.flatMap((a, i) => g.slice(i + 1).map((b) => key(a, b)))));
+}
+const repeats = (rounds: string[][][]) => {
+	const all = meetings(rounds);
+	return all.length - new Set(all).size;
+};
+
+describe('partners', () => {
+	it('pairs everyone once, with one three when the number is odd', () => {
+		const groups = makePairs(people(7), [], { seed: 1 });
+		expect(groups.flat().sort()).toEqual(people(7).map((p) => p.id));
+		expect(groups.map((g) => g.length).sort()).toEqual([2, 2, 3]);
+	});
+
+	it('pairs 13 people over six rounds without anyone meeting the same partner twice', () => {
+		const rounds: string[][][] = [];
+		for (let n = 1; n <= 6; n++) rounds.push(makePairs(people(13), rounds, { seed: n }));
+		expect(rounds.every((r) => r.flat().length === 13)).toBe(true);
+		expect(repeats(rounds)).toBe(0);
+	});
+
+	it('prefers two people who can meet at the same hours', () => {
+		const ps = people(4, (i) => ({ hours: i % 2 ? ['morning'] : ['evening'] }));
+		const groups = makePairs(ps, [], { seed: 3 }).map((g) => g.sort());
+		expect(groups.sort()).toEqual([
+			['p01', 'p03'],
+			['p02', 'p04']
+		]);
+	});
+
+	it('a new partner matters more than the same hours', () => {
+		const ps = people(4, (i) => ({ hours: i % 2 ? ['morning'] : ['evening'] }));
+		const groups = makePairs(ps, [[['p01', 'p03'], ['p02', 'p04']]], { seed: 3 });
+		expect(repeats([[['p01', 'p03'], ['p02', 'p04']], groups])).toBe(0);
+	});
+
+	it('puts someone who paused in a three, so a partner can help them back in', () => {
+		const ps = people(6, (i) => ({ away: i === 0 }));
+		const groups = makePairs(ps, [], { seed: 4 });
+		const theirs = groups.find((g) => g.includes('p01'))!;
+		expect(theirs).toHaveLength(3);
+		// Five here make a pair and a three; the one who paused joins the pair.
+		expect(groups.map((g) => g.length).sort()).toEqual([3, 3]);
+	});
+
+	it('two people who paused are never each other’s only partner', () => {
+		const ps = people(6, (i) => ({ away: i < 2 }));
+		const groups = makePairs(ps, [], { seed: 5 });
+		for (const g of groups) expect(g.some((id) => !ps.find((p) => p.id === id)!.away)).toBe(true);
+	});
+
+	it('never pairs someone with a person they blocked', () => {
+		for (let seed = 1; seed <= 20; seed++) {
+			const groups = makePairs(people(6), [], { seed, blocked: [['p01', 'p02']] });
+			expect(groups.some((g) => g.includes('p01') && g.includes('p02'))).toBe(false);
+		}
+	});
+
+	it('gives the same answer for the same seed', () => {
+		expect(makePairs(people(9), [], { seed: 7 })).toEqual(makePairs(people(9), [], { seed: 7 }));
+	});
+
+	it('pairs last two weeks, counted from the cohort’s first day', () => {
+		expect(pairRound('2027-01-10', 1)).toEqual({ n: 1, from: '2027-01-10', to: '2027-01-23' });
+		expect(pairRound('2027-01-10', 3)).toEqual({ n: 3, from: '2027-02-07', to: '2027-02-20' });
+	});
+});
+
+// ── Commands ─────────────────────────────────────────────────────────
+
+
+const NOW = '2027-01-20T18:00:00.000Z';
+const guide: Actor = { uid: 'u-guide', owner: false };
+const eden: Actor = { uid: 'u-eden', owner: false };
+const noam: Actor = { uid: 'u-noam', owner: false };
+const cohort = (over: Partial<Cohort> = {}): Cohort => ({ id: 'c1', name: 'Cohort 1', courseIds: ['tz'], startsOn: '2027-01-10', timeZone: 'Asia/Jerusalem', cardPrefix: 'BON', nextCardNumber: 1, crews: [], status: 'running', ages: 'adult', ...over });
+const member = (userId: string, role: Member['role'] = 'member', over: Partial<Member> = {}): Member => ({ userId, name: userId.slice(2), role, level: 'apprentice', away: false, active: true, ...over });
+const user = (id: string, over: Partial<User> = {}): User => ({ id, name: id.slice(2), email: `${id}@x.test`, locale: 'en', agreedAt: NOW, voiceMayBeRecorded: true, ageBand: 'adult', cohortIds: ['c1'], createdAt: NOW, ...over });
+function world(extra: Docs = {}): Docs {
+	return {
+		'cohorts/c1': cohort(),
+		'cohorts/c1/members/u-guide': member('u-guide', 'guide'),
+		'cohorts/c1/members/u-eden': member('u-eden'),
+		'cohorts/c1/members/u-noam': member('u-noam'),
+		'cohorts/c1/members/u-maya': member('u-maya'),
+		'cohorts/c1/members/u-gone': member('u-gone', 'member', { active: false }),
+		'cohorts/c1/rounds/r1': null,
+		'users/u-eden': user('u-eden'),
+		...extra
+	};
+}
+let ids = 0;
+const run = (state: Docs, actor: Actor, cmd: Record<string, unknown>) => applyCommand(state, actor, parseCommand(cmd as Command), NOW, () => `id${++ids}`);
+const refusal = (f: () => unknown) => {
+	try {
+		f();
+	} catch (e) {
+		if (e instanceof Refused) return e.key;
+		throw e;
+	}
+	return 'allowed';
+};
+
+describe('making pairs at the desk', () => {
+	const plan = { type: 'planPairs', cohortId: 'c1', n: 1, groups: [['u-eden', 'u-noam'], ['u-maya', 'u-guide']] };
+
+	it('keeps the proposal as a draft for two weeks that the guide can change before announcing', () => {
+		const r = run(world(), guide, plan);
+		expect(r.docs['cohorts/c1/rounds/r1']).toMatchObject({ n: 1, from: '2027-01-10', to: '2027-01-23', state: 'draft', groups: plan.groups });
+		const swapped = run(world({ 'cohorts/c1/rounds/r1': r.docs['cohorts/c1/rounds/r1'] }), guide, { type: 'swapPartners', cohortId: 'c1', n: 1, a: 'u-noam', b: 'u-maya' });
+		expect((swapped.docs['cohorts/c1/rounds/r1'] as Round).groups).toEqual([['u-eden', 'u-maya'], ['u-noam', 'u-guide']]);
+	});
+
+	it('announcing writes one pair for each group, and then the pairs are fixed', () => {
+		const draft = run(world(), guide, plan).docs['cohorts/c1/rounds/r1'] as Round;
+		const r = run(world({ 'cohorts/c1/rounds/r1': draft }), guide, { type: 'announcePairs', cohortId: 'c1', n: 1 });
+		expect(r.docs['cohorts/c1/pairs/r1-0']).toEqual({ id: 'r1-0', n: 1, memberIds: ['u-eden', 'u-noam'], from: '2027-01-10', to: '2027-01-23' });
+		expect(r.docs['cohorts/c1/pairs/r1-1']).toMatchObject({ memberIds: ['u-maya', 'u-guide'] });
+		const done = world({ 'cohorts/c1/rounds/r1': r.docs['cohorts/c1/rounds/r1'] });
+		expect(refusal(() => run(done, guide, { type: 'swapPartners', cohortId: 'c1', n: 1, a: 'u-noam', b: 'u-maya' }))).toBe('refused.pairsAnnounced');
+		expect(refusal(() => run(done, guide, plan))).toBe('refused.pairsAnnounced');
+	});
+
+	it('only a guide makes pairs, only of active members, each once', () => {
+		expect(refusal(() => run(world(), eden, plan))).toBe('refused.notGuide');
+		expect(refusal(() => run(world(), guide, { ...plan, groups: [['u-eden', 'u-gone']] }))).toBe('refused.notInCohort');
+		expect(refusal(() => run(world(), guide, { ...plan, groups: [['u-eden', 'u-noam'], ['u-eden', 'u-maya']] }))).toBe('refused.badInput');
+	});
+});
+
+describe('settings for the hall', () => {
+	it('says when someone can usually meet', () => {
+		const r = run(world(), eden, { type: 'setHours', hours: ['evening', 'night'] });
+		expect((r.docs['users/u-eden'] as User).hours).toEqual(['evening', 'night']);
+		expect(() => parseCommand({ type: 'setHours', hours: ['dawn'] } as unknown as Command)).toThrow();
+	});
+
+	it('a block is kept with the person who blocks, and can be undone', () => {
+		const r = run(world(), eden, { type: 'block', userId: 'u-noam' });
+		expect((r.docs['users/u-eden'] as User).blocked).toEqual(['u-noam']);
+		const again = run(world({ 'users/u-eden': r.docs['users/u-eden'] }), eden, { type: 'unblock', userId: 'u-noam' });
+		expect((again.docs['users/u-eden'] as User).blocked).toEqual([]);
+		expect(refusal(() => run(world(), eden, { type: 'block', userId: 'u-eden' }))).toBe('refused.badInput');
+	});
+});
+
+describe('report', () => {
+	const said: Message = { id: 'm1', authorId: 'u-noam', body: 'Something unkind', at: NOW };
+	const withMessage = world({ 'cohorts/c1/channels/cohort/messages/m1': said });
+
+	it('keeps a reported message as it was, and names who it is about', () => {
+		const r = run(withMessage, eden, { type: 'report', cohortId: 'c1', kind: 'message', ref: 'cohort/m1', why: 'Not kind' });
+		const report = Object.values(r.docs)[0] as Report;
+		expect(report).toMatchObject({ by: 'u-eden', kind: 'message', ref: 'cohort/m1', about: 'u-noam', kept: 'Something unkind', why: 'Not kind', at: NOW, state: 'open' });
+	});
+
+	it('anyone in the cohort can report a person or a room; nobody can report what is not there', () => {
+		expect(Object.values(run(world(), eden, { type: 'report', cohortId: 'c1', kind: 'person', ref: 'u-noam', why: '' }).docs)[0]).toMatchObject({ about: 'u-noam' });
+		expect(Object.values(run(world(), eden, { type: 'report', cohortId: 'c1', kind: 'room', ref: 'quiet', why: 'Noise' }).docs)[0]).toMatchObject({ kind: 'room' });
+		expect(refusal(() => run(world({ 'cohorts/c1/channels/cohort/messages/m1': null }), eden, { type: 'report', cohortId: 'c1', kind: 'message', ref: 'cohort/m1', why: '' }))).toBe('refused.notFound');
+		expect(refusal(() => run(world(), { uid: 'u-out', owner: false }, { type: 'report', cohortId: 'c1', kind: 'person', ref: 'u-noam', why: '' }))).toBe('refused.notInCohort');
+	});
+
+	it('the person it is about cannot answer it; another guide or the owner can, and the reporter hears back', () => {
+		const report: Report = { id: 'rp1', by: 'u-eden', kind: 'person', ref: 'u-guide', about: 'u-guide', why: 'x', at: NOW, state: 'open' };
+		const s = world({ 'cohorts/c1/reports/rp1': report, 'cohorts/c1/members/u-guide2': member('u-guide2', 'guide') });
+		expect(refusal(() => run(s, guide, { type: 'answerReport', cohortId: 'c1', reportId: 'rp1', answer: 'Seen' }))).toBe('refused.aboutYou');
+		const r = run(s, { uid: 'u-guide2', owner: false }, { type: 'answerReport', cohortId: 'c1', reportId: 'rp1', answer: 'We spoke with them.' });
+		expect(r.docs['cohorts/c1/reports/rp1']).toMatchObject({ state: 'answered', answer: 'We spoke with them.', answeredBy: 'u-guide2', answeredAt: NOW });
+		expect(refusal(() => run(s, eden, { type: 'answerReport', cohortId: 'c1', reportId: 'rp1', answer: 'x' }))).toBe('refused.notGuide');
+	});
+});
+
+describe('a guide hides a message', () => {
+	const said: Message = { id: 'm1', authorId: 'u-noam', body: 'Off topic', at: NOW };
+	const s = world({ 'cohorts/c1/channels/crew-a/messages/m1': said, 'cohorts/c1/hidden/m1': null });
+
+	it('takes the words out of the channel, keeps them for guides, and records who did it', () => {
+		const r = run(s, guide, { type: 'hideMessage', cohortId: 'c1', channelId: 'crew-a', messageId: 'm1' });
+		expect(r.docs['cohorts/c1/channels/crew-a/messages/m1']).toEqual({ id: 'm1', authorId: 'u-noam', body: '', at: NOW, hiddenBy: 'u-guide', hiddenAt: NOW });
+		expect(r.docs['cohorts/c1/hidden/m1']).toEqual({ channelId: 'crew-a', message: said, by: 'u-guide', at: NOW });
+		expect(r.events[0].event).toMatchObject({ type: 'messageHidden', actorId: 'u-guide', refs: { userId: 'u-noam' } });
+		expect(refusal(() => run(s, eden, { type: 'hideMessage', cohortId: 'c1', channelId: 'crew-a', messageId: 'm1' }))).toBe('refused.notGuide');
+	});
+});
+
+describe('office hours and tables', () => {
+	it('a guide opens office hours until a time, and closes them', () => {
+		const r = run(world({ 'cohorts/c1/tables/office-u-guide': null }), guide, { type: 'openOfficeHours', cohortId: 'c1', until: '2027-01-20T19:30:00.000Z' });
+		expect(r.docs['cohorts/c1/tables/office-u-guide']).toEqual({ id: 'office-u-guide', kind: 'office', guideId: 'u-guide', until: '2027-01-20T19:30:00.000Z' });
+		expect(refusal(() => run(world(), guide, { type: 'openOfficeHours', cohortId: 'c1', until: '2027-01-20T17:00:00.000Z' }))).toBe('refused.badInput');
+		expect(refusal(() => run(world(), eden, { type: 'openOfficeHours', cohortId: 'c1', until: '2027-01-20T19:30:00.000Z' }))).toBe('refused.notGuide');
+		const closed = run(world({ 'cohorts/c1/tables/office-u-guide': r.docs['cohorts/c1/tables/office-u-guide'] }), guide, { type: 'closeOfficeHours', cohortId: 'c1' });
+		expect(closed.docs['cohorts/c1/tables/office-u-guide']).toBeNull();
+	});
+
+	it('“Go to your tables” from a live session, and the call back', () => {
+		const live = { id: 'l1', state: 'live', courseId: 'tz', lessonId: 'gates', guideId: 'u-guide', marks: [], hands: [], sharers: [] } as unknown as LiveSession;
+		const s = world({ 'cohorts/c1/live/l1': live });
+		const out = run(s, guide, { type: 'sendToTables', cohortId: 'c1', liveId: 'l1', on: true });
+		expect((out.docs['cohorts/c1/live/l1'] as LiveSession).tables).toBe(true);
+		const back = run(world({ 'cohorts/c1/live/l1': out.docs['cohorts/c1/live/l1'] }), guide, { type: 'sendToTables', cohortId: 'c1', liveId: 'l1', on: false });
+		expect((back.docs['cohorts/c1/live/l1'] as LiveSession).tables).toBe(false);
+		expect(refusal(() => run(s, eden, { type: 'sendToTables', cohortId: 'c1', liveId: 'l1', on: true }))).toBe('refused.notGuide');
+		expect(refusal(() => run(world({ 'cohorts/c1/live/l1': { ...live, state: 'ended' } }), guide, { type: 'sendToTables', cohortId: 'c1', liveId: 'l1', on: true }))).toBe('refused.liveNotStarted');
+	});
+});
+
+describe('safer rooms', () => {
+	const g = { uid: 'u-guide', role: 'guide' as const };
+	const g2 = { uid: 'u-guide2', role: 'guide' as const };
+	const a = { uid: 'u-a', role: 'member' as const };
+	const b = { uid: 'u-b', role: 'member' as const };
+	const young = cohort({ ages: 'under18', hallHours: { from: '16:00', to: '21:30' } });
+	const at = (local: string) => `2027-01-20T${local}:00.000Z`; // Jerusalem is UTC+2 in January
+
+	it('18 and over: anyone may be in a room with anyone', () => {
+		expect(roomSafe(cohort(), [g, a], at('12:00'))).toEqual({ ok: true });
+	});
+
+	it('under 18: a guide is never alone with one member', () => {
+		expect(roomSafe(young, [g, a], at('16:00'))).toEqual({ ok: false, why: 'refused.aloneWithOne' });
+		expect(roomSafe(young, [g, a, b], at('16:00'))).toEqual({ ok: true });
+		expect(roomSafe(young, [g, g2, a], at('16:00'))).toEqual({ ok: true });
+		expect(roomSafe(young, [a], at('16:00'))).toEqual({ ok: true });
+		expect(roomSafe(young, [g], at('16:00'))).toEqual({ ok: true });
+	});
+
+	it('under 18: the hall is open only at its hours', () => {
+		expect(roomSafe(young, [a, b], at('14:00'))).toEqual({ ok: true }); // 16:00 in Jerusalem
+		expect(roomSafe(young, [a, b], at('13:59'))).toEqual({ ok: false, why: 'refused.hallClosed' });
+		expect(roomSafe(young, [a, b], at('19:31'))).toEqual({ ok: false, why: 'refused.hallClosed' });
+	});
+});

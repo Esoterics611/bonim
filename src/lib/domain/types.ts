@@ -2,6 +2,8 @@
 
 export type Locale = 'en' | 'he';
 export type Role = 'owner' | 'guide' | 'member';
+/** Times of day someone can usually meet. */
+export type Hours = 'morning' | 'afternoon' | 'evening' | 'night';
 export type AgeBand = 'adult' | 'under18';
 export type Level = 'apprentice' | 'builder' | 'reviewer' | 'lead';
 
@@ -20,6 +22,10 @@ export interface User {
   turns18On?: string;
   /** Cohorts joined. Access still depends on the member document being active. */
   cohortIds: string[];
+  /** When they can usually meet: partners are matched on it. */
+  hours?: Hours[];
+  /** People whose messages they do not see, and who are never their partner. */
+  blocked?: string[];
   createdAt: string;
 }
 
@@ -138,12 +144,58 @@ export interface CourseLesson {
   ship: string;
 }
 
-/** A pair for two weeks. cohorts/{id}/pairs/{pairId} */
+/** A pair for two weeks. cohorts/{id}/pairs/{pairId}, written when the guide announces the round. */
 export interface Pair {
   id: string;
-  memberIds: string[]; // two, or three when the number is odd
+  n: number;
+  memberIds: string[]; // two, or three when the number is odd or someone paused
   from: string;
   to: string;
+}
+
+/** cohorts/{id}/rounds/r{n}: the pairs for two weeks. A draft the guide changes, then announced. */
+export interface Round {
+  id: string;
+  n: number;
+  from: string;
+  to: string;
+  state: 'draft' | 'announced';
+  groups: string[][];
+}
+
+/** cohorts/{id}/tables/{id}: a table that is there before anyone sits at it. */
+export interface Table {
+  id: string;
+  kind: 'office';
+  guideId: string;
+  until: string;
+}
+
+/** cohorts/{id}/reports/{id}. Read by the server only; guides and the owner see it, never the one it is about. */
+export interface Report {
+  id: string;
+  by: string;
+  kind: 'message' | 'question' | 'room' | 'person';
+  /** channelId/messageId, a question id, a room id or a user id */
+  ref: string;
+  /** Who it is about, when it is about someone. */
+  about?: string;
+  /** The words as they were when reported, kept even if edited or hidden later. */
+  kept?: string;
+  why: string;
+  at: string;
+  state: 'open' | 'answered';
+  answer?: string;
+  answeredBy?: string;
+  answeredAt?: string;
+}
+
+/** cohorts/{id}/hidden/{messageId}. Guides only: what a guide hid, and who. */
+export interface Hidden {
+  channelId: string;
+  message: Message;
+  by: string;
+  at: string;
 }
 
 /**
@@ -281,6 +333,8 @@ export interface LiveSession {
   /** Who was given the floor, in seconds from the start: questions asked aloud, for the jump list. */
   floors?: { userId: string; at: number }[];
   recording?: Recording;
+  /** "Go to your tables": members are at their tables until the guide calls them back. */
+  tables?: boolean;
   /** The last recording's version, kept after it is deleted: versions never repeat. */
   recordingVersion?: number;
 }
@@ -450,7 +504,10 @@ export interface Message {
   files?: { path: string; kind: 'image' | 'file'; name: string }[];
   at: string;
   editedAt?: string;
+  /** The message this one answers. */
+  replyTo?: string;
   hiddenBy?: string;
+  hiddenAt?: string;
 }
 
 /** supports/{id}. Someone in a member's corner. See IN_YOUR_CORNER.md. */

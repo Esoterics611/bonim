@@ -15,6 +15,7 @@ import { applyDoors, doorsNeeds, parseDoors, type DoorsCommand } from './doors.t
 import { applyPage, pageNeeds, parsePage, type PageCommand } from './page.ts';
 import { applyLive, LIVE_TYPES, liveNeeds, parseLive, type LiveCommand } from './live.ts';
 import { applyRecording, parseRecording, RECORDING_TYPES, recordingNeeds, type RecordingCommand } from './recording.ts';
+import { applyHall, HALL_TYPES, hallNeeds, parseHall, type HallCommand } from './hall.ts';
 
 export type Command =
 	| {
@@ -31,7 +32,8 @@ export type Command =
 	| DoorsCommand
 	| PageCommand
 	| LiveCommand
-	| RecordingCommand;
+	| RecordingCommand
+	| HallCommand;
 
 export type CommandType = Command['type'];
 
@@ -62,6 +64,7 @@ export function needs(cmd: Command, actor: Actor): string[] {
 		case 'setVoice':
 			return [`users/${actor.uid}`];
 		default:
+			if (isHall(cmd)) return hallNeeds(cmd, actor);
 			if (isRecording(cmd)) return recordingNeeds(cmd, actor);
 			if (isLive(cmd)) return liveNeeds(cmd, actor);
 			return isPage(cmd) ? pageNeeds(cmd, actor) : doorsNeeds(cmd, actor);
@@ -87,6 +90,7 @@ export function applyCommand(
 			return { docs: { [`users/${actor.uid}`]: { ...user, voiceMayBeRecorded: cmd.voiceMayBeRecorded } }, events: [] };
 		}
 		default:
+			if (isHall(cmd)) return applyHall(state, actor, cmd, now, newId);
 			if (isRecording(cmd)) return applyRecording(state, actor, cmd, now);
 			if (isLive(cmd)) return applyLive(state, actor, cmd, now, newId);
 			return isPage(cmd) ? applyPage(state, actor, cmd, now, newId) : applyDoors(state, actor, cmd, now, newId);
@@ -158,6 +162,7 @@ function setLocale(state: Docs, actor: Actor, cmd: Extract<Command, { type: 'set
 const PAGE_TYPES = new Set<string>(['askQuestion', 'answerQuestion', 'setResolved', 'keepQuestion', 'setNameInPrint', 'savePageNote', 'openLesson', 'saveReadingPlace']);
 const isPage = (cmd: Command): cmd is PageCommand => PAGE_TYPES.has(cmd.type);
 const isLive = (cmd: Command): cmd is LiveCommand => LIVE_TYPES.has(cmd.type);
+const isHall = (cmd: Command): cmd is HallCommand => HALL_TYPES.has(cmd.type);
 const isRecording = (cmd: Command): cmd is RecordingCommand => RECORDING_TYPES.has(cmd.type);
 
 function event(id: string, actor: Actor, type: string, at: string, refs: Event['refs'] = {}): Event {
@@ -219,6 +224,6 @@ export function parseCommand(x: unknown): Command {
 		case 'setVoice':
 			return typeof c.voiceMayBeRecorded === 'boolean' ? { type: 'setVoice', voiceMayBeRecorded: c.voiceMayBeRecorded } : bad();
 		default:
-			return parseDoors(c, bad) ?? parsePage(c, bad) ?? parseLive(c, bad) ?? parseRecording(c, bad) ?? bad();
+			return parseDoors(c, bad) ?? parsePage(c, bad) ?? parseLive(c, bad) ?? parseRecording(c, bad) ?? parseHall(c, bad) ?? bad();
 	}
 }
