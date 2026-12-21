@@ -39,6 +39,31 @@
 		<State kind="empty" text={t('courses.none')} />
 	{/if}
 
+	{#if data.fromCode.length}
+		<h2>{t('courses.fromCode')}</h2>
+		<p class="hint">{t('courses.fromCodeHint')}</p>
+		<ul class="list">
+			{#each data.fromCode as c (c.id)}
+				<li>
+					<strong dir="auto">{c.title}</strong>
+					<span class="hint">{c.problems ? t('courses.codeProblems', { n: c.problems }) : t('courses.codePages', { n: c.pages })}</span>
+					{#if form && 'codeId' in form && form.codeId === c.id}
+						{#if form.codeProblems?.length}
+							<div class="said refused" role="alert"><ul>{#each form.codeProblems as p, i (i)}<li dir="auto">{p}</li>{/each}</ul></div>
+						{:else if form.codePublished !== undefined}
+							<p class="said" role="status">{t('courses.codeDone', { n: form.codePublished })} <a href="/desk/courses/{c.id}">{t('courses.openCourse')}</a></p>
+						{/if}
+					{/if}
+					<form method="POST" action="?/fromCode" class="row">
+						<input type="hidden" name="requestId" value={data.requestId} />
+						<input type="hidden" name="id" value={c.id} />
+						<Button type="submit" tone={c.pages ? 'main' : 'outline'} disabled={!c.pages || c.problems > 0}>{t('courses.publishFromCode')}</Button>
+					</form>
+				</li>
+			{/each}
+		</ul>
+	{/if}
+
 	<h2>{t('courses.new')}</h2>
 	<ol class="steps">
 		<li>

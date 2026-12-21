@@ -3,17 +3,26 @@
 
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import type { Course } from '#lib/domain/types.ts';
+import type { Command } from '#lib/domain/commands.ts';
+import { Refused, type Course } from '#lib/domain/types.ts';
+import { translate } from '#lib/i18n/index.ts';
 import { act, isFailed } from '#lib/server/actions.ts';
 import { ownerOnly, readOutline } from '#lib/server/authoring.ts';
-import { newId } from '#lib/server/commands.ts';
+import { newId, REQUEST_ID, runCommand } from '#lib/server/commands.ts';
+import { courseDirs, readCourseDir } from '#lib/server/courses.ts';
 import { db } from '#lib/server/firebase.ts';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	ownerOnly(locals, '/desk/courses');
 	const courses = (await db.collection('courses').get()).docs.map((d) => d.data() as Course);
+	// The courses in the code (courses/ in the repo), to publish with the server's own key.
+	const fromCode = courseDirs().map((id) => {
+		const { course, lessons, problems } = readCourseDir(id);
+		return { id, title: course.title.he, pages: new Set(lessons.map((l) => l.id)).size, problems: problems.length };
+	});
 	return {
 		requestId: newId(),
+		fromCode,
 		courses: courses
 			.map((c) => ({ id: c.id, title: c.title.he ?? c.title.en, listed: c.lessons.length, published: c.lessons.filter((l) => l.id).length }))
 			.sort((a, b) => a.title.localeCompare(b.title))
@@ -21,6 +30,32 @@ export const load: PageServerLoad = async ({ locals }) => {
 };
 
 export const actions: Actions = {
+	// Publish a course from the code: its outline, then every lesson file, through the same commands
+	// as the desk. What `npm run course:publish` does, without a key on anyone's computer.
+	fromCode: async ({ locals, request }) => {
+		ownerOnly(locals, '/desk/courses');
+		const form = await request.formData();
+		const id = String(form.get('id') ?? '');
+		const requestId = String(form.get('requestId') ?? '');
+		if (!courseDirs().includes(id) || !REQUEST_ID.test(requestId) || requestId.length > 56) return fail(400, { codeId: id, codeProblems: [translate(locals.locale, 'refused.badInput')] });
+		const { course, lessons, problems, sources, outline } = readCourseDir(id);
+		if (problems.length) return fail(400, { codeId: id, codeProblems: problems.slice(0, 20).map((p) => `${p.file}:${p.line || 1}  ${p.message}`) });
+		// Hebrew first: its title is the one the outline lists.
+		const ordered = [...lessons].sort((a, b) => a.n - b.n || (a.locale === 'he' ? -1 : 1));
+		const commands: Command[] = [
+			{ type: 'saveCourse', course, outline },
+			...ordered.map((lesson): Command => ({ type: 'publishLesson', lesson, source: sources[`${lesson.id}_${lesson.locale}`] ?? '' }))
+		];
+		try {
+			// One request id per step, so pressing twice does each step once.
+			for (const [i, cmd] of commands.entries()) await runCommand(db, locals.actor!, `${requestId}-${i}`, cmd);
+		} catch (e) {
+			if (e instanceof Refused) return fail(403, { codeId: id, codeProblems: [translate(locals.locale, e.key, e.vars)] });
+			throw e;
+		}
+		return { codeId: id, codePublished: new Set(lessons.map((l) => l.id)).size };
+	},
+
 	outline: async ({ locals, request }) => {
 		ownerOnly(locals, '/desk/courses');
 		const form = await request.formData();

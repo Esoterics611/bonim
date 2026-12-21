@@ -24,6 +24,7 @@ The shape every lesson follows is in `courses/STRUCTURE.md`. The prompts are exp
 | O2 | Make a course with AI: outline, then lessons, check, publish | Desk → קורסים | **Built 2026-12-21** |
 | O3 | Make a cohort: name, course, start date. The desk moves to the new cohort | Desk → מחזור חדש | Works. **Fixed 2026-12-21:** the desk stayed on another cohort, so the next invite went to the wrong one |
 | O3b | With more than one cohort, every desk form stays on the cohort you are looking at | Desk, the cohort buttons at the top | **Fixed 2026-12-21:** every form sent you back to the first cohort |
+| O2b | Publish a course kept in the repo (with pictures), with no key | Desk → קורסים → קורסים בקוד → פרסום מהקוד | **Built 2026-12-21.** Owner only. Publishes what is on `main` |
 | O4 | Add a course to a cohort that already exists | Desk → קורסים → the course → הוספה למחזור | **Built 2026-12-21** |
 | O5 | Make crews, move people | Desk → People, Crews | Works |
 | O6 | Invite people: a link for one person or for many | Desk → Invite | Works. You send the link yourself (WhatsApp, email) |
@@ -101,7 +102,7 @@ Everything resets when the app restarts.
 
 | What | Why it matters | For now |
 |---|---|---|
-| Pictures in a lesson made at the desk | Lessons from the AI have none, but some subjects need a drawing | Publish that lesson from the repo (`courses/<id>/lessons/img`, `npm run course:publish`) |
+| Pictures in a lesson made at the desk | Lessons from the AI have none, but some subjects need a drawing | Put the lesson and its pictures in the repo (`courses/<id>/lessons/img`), deploy, then פרסום מהקוד |
 | Real phones, real people: joining, live sound, tables | Nothing replaces it | Gate 1 itself (`GATE_1.md`) |
 | A save without publishing | A lesson can only be checked or published | Publish lessons of a week that has not started: members cannot open them yet |
 

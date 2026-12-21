@@ -169,6 +169,7 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 2026-12-21 | Owner's cohort list is de-duplicated | The owner's Learn page crashed on a cohort listed twice |
 | 2026-12-21 | The owner can add someone already in the network to a cohort (`addMember`), with no invite: an adult who agreed to the rules. Guides cannot | Members move on to the next cohort; the same doors as an invite |
 | 2026-12-21 | Every desk form keeps the cohort in its address (`?c=…&/action`); making a cohort moves the desk to it | With two cohorts, forms sent the owner back to the first, and invites went to the wrong cohort |
+| 2026-12-21 | Courses in the repo are published from the desk (פרסום מהקוד) through `saveCourse` and `publishLesson`, with the server's own key; one request id per step, so a second press does nothing twice | No key on anyone's computer; the same commands and id rules as the desk |
 | 2026-12-21 | Laptop stage only: the Demo bar lists everyone who joined, and "a new person" (a fresh account with nothing) to try invites without email | Testing joining locally took email links from the emulator |
 
 ## Assumed by the kit, until the owner says otherwise

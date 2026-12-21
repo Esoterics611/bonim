@@ -15,7 +15,9 @@ Both sleep after 15 minutes with no visitors. The first visit after that takes a
 
 **Deploy:** a change reaches staging and the demo when it is on `main`. A Claude session can fast-forward `main` when you ask it to deploy.
 
-**Publish a course from the repo to staging**, on your own computer, in the `bonim` folder, with `main` pulled:
+**Publish a course from the repo to staging:** Desk → קורסים → קורסים בקוד → פרסום מהקוד. The server uses its own key. It publishes the course as it is on `main`, pictures included, and keeps every id. Press it again after each change to the lessons is deployed.
+
+Without the button (or for `owner:grant`), on your own computer, in the `bonim` folder, with `main` pulled:
 
 1. The key, once: Render → `bonim-staging` → **Environment** → **Secret Files** → `firebase-admin.json` → copy its contents into a new file `staging-service-account.json` in the `bonim` folder. Git ignores that name. Never paste it into a chat or commit it.
 2. Windows Command Prompt:

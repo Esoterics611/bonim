@@ -18,13 +18,19 @@ export interface ReadCourse {
 	problems: FileProblem[];
 	/** Lessons whose status is still draft, as `file`. Publishing them is allowed. */
 	drafts: string[];
+	/** Each lesson's file as written, by `<id>_<locale>`: kept with the published lesson. */
+	sources: Record<string, string>;
+	/** course.yaml as written. */
+	outline: string;
 }
 
 /** Every lesson file of the course, checked, with the listing linked to the pages that exist. */
 export function readCourseDir(id: string, root = 'courses'): ReadCourse {
 	const dir = join(root, id);
 	const yamlFile = join(dir, 'course.yaml');
-	const outline = parseCourse(readFileSync(yamlFile, 'utf8'), parse);
+	const outlineText = readFileSync(yamlFile, 'utf8');
+	const outline = parseCourse(outlineText, parse);
+	const sources: Record<string, string> = {};
 	const problems: FileProblem[] = outline.ok ? [] : outline.errors.map((e) => ({ file: yamlFile, ...e }));
 	const raw: Course = outline.ok ? outline.course : { id, title: { he: id, en: id }, weeks: 1, lessons: [] };
 	const drafts: string[] = [];
@@ -48,7 +54,8 @@ export function readCourseDir(id: string, root = 'courses'): ReadCourse {
 
 	for (const name of files) {
 		const file = join(lessonDir, name);
-		const result = parseLesson(readFileSync(file, 'utf8'), { imageExists, parseYaml: parse });
+		const text = readFileSync(file, 'utf8');
+		const result = parseLesson(text, { imageExists, parseYaml: parse });
 		if (!result.ok) {
 			problems.push(...result.errors.map((e) => ({ file, ...e })));
 			continue;
@@ -67,6 +74,7 @@ export function readCourseDir(id: string, root = 'courses'): ReadCourse {
 		byId.set(lesson.id, pair);
 		if (result.status === 'draft') drafts.push(file);
 		lessons.push(lesson);
+		sources[`${lesson.id}_${lesson.locale}`] = text;
 	}
 
 	for (const pair of byId.values()) {
@@ -74,7 +82,12 @@ export function readCourseDir(id: string, root = 'courses'): ReadCourse {
 		if (pair.en && pair.he) problems.push(...compareLocales(pair.en.lesson, pair.he.lesson).map((message) => ({ file: pair.he!.file, line: 0, message })));
 	}
 
-	return { course: linkLessons(raw, lessons), lessons, problems, drafts };
+	return { course: linkLessons(raw, lessons), lessons, problems, drafts, sources, outline: outlineText };
+}
+
+/** The courses kept in the repo: a folder in courses/ with a course.yaml. */
+export function courseDirs(root = 'courses'): string[] {
+	return existsSync(root) ? readdirSync(root).filter((d) => /^[a-z0-9-]+$/.test(d) && existsSync(join(root, d, 'course.yaml'))).sort() : [];
 }
 
 /** Where a lesson is stored: one document per language. */
