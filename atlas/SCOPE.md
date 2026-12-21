@@ -28,3 +28,13 @@ Invites and sign-in. Cohorts, crews, partners. Lesson pages with notes and quest
 | Calendar sync, quizzes engine, plug-ins, themes | Not needed to teach | Nothing |
 
 To move something in, the owner writes it in `DECISIONS.md` with what comes out in exchange.
+
+## Post-MVP (owner, 2026-12-21)
+
+"We are building an MVP. All these extra things should be post-MVP." Built later, in this order unless the owner says otherwise:
+
+| Post-MVP | Where it is written |
+|---|---|
+| Everything for members under 18: the parent's consent, the waiting page, consents checked by rooms and the recorder, clearance of guides, two guides, the 18th birthday, copy and deletion. `UNDER_18_OPEN` stays off | `prompts/09b-in-your-corner.md`, `IN_YOUR_CORNER.md`, `WORKFLOWS.md` Part B |
+| Demo night invitations for supporters, and demo day scoring | `prompts/09b-in-your-corner.md` step 6, `PROGRESS.md` phase 8 |
+| Playwright walks of new screens | `PROGRESS.md`, "Later" |

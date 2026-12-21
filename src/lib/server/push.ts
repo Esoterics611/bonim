@@ -27,6 +27,7 @@ export async function deliver(db: Firestore, written: [string, Notice][]): Promi
 	if (!k || !written.length) return;
 	webpush.setVapidDetails(process.env.ORIGIN || 'mailto:owner@bonim.invalid', k.publicKey, k.privateKey);
 	for (const [path, notice] of written) {
+		if (!notice.cohortId) continue;
 		try {
 			const cohort = (await db.doc(`cohorts/${notice.cohortId}`).get()).data() as Cohort | undefined;
 			if (!cohort) continue;

@@ -28,6 +28,8 @@ export interface User {
   notices?: NoticePrefs;
   /** Notices before this were seen. */
   noticesSeenAt?: string;
+  /** Supports in their corner now (supports/{id}), at most three. */
+  corner?: string[];
   /** People whose messages they do not see, and who are never their partner. */
   blocked?: string[];
   createdAt: string;
@@ -138,6 +140,8 @@ export interface MemberPrivate {
   userId: string;
   paid: boolean;
   pauses: PausePeriod[];
+  /** "Ask this at home", changed by the member, by `${courseId}/${lessonId}`. */
+  homeQuestions?: Record<string, string>;
 }
 
 /** cohorts/{id}/guideNotes/{uid}. Guides only. The member cannot read it. */
@@ -576,6 +580,30 @@ export interface Support {
   shares: SupportItem[]; // chosen by the member; fixed for a parent
   from: string;
   endedAt?: string;
+  /** As each wrote it: the supporter is not a member and has no user document. */
+  supporterName: string;
+  memberName: string;
+}
+
+/** supportInvites/{sha256 of the code}. Server only. */
+export interface SupportInvite {
+  id: string;
+  memberId: string;
+  memberName: string;
+  shares: SupportItem[];
+  createdAt: string;
+  expiresAt: string;
+  usedBy?: string;
+  revoked?: boolean;
+}
+
+/** supports/{id}/tries/{id}: one line from a supporter who tried the work. */
+export interface Try {
+  id: string;
+  cohortId: string;
+  cardKey: string;
+  line: string;
+  at: string;
 }
 export type SupportItem = 'week' | 'demo' | 'try' | 'scores' | 'attendance' | 'sessions' | 'guides';
 

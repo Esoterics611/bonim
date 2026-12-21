@@ -16,9 +16,13 @@
 
 	let { children }: { children: Snippet } = $props();
 
+	// A supporter's pages (/corner) are not a member's place: no places to go, no presence.
+	const corner = $derived(page.url.pathname === '/corner' || page.url.pathname.startsWith('/corner/'));
+
 	// Where I am, for those who see me in the hall; a lesson adds its paragraph.
 	$effect(() => {
 		const path = page.url.pathname;
+		if (corner) return;
 		beat.go(path);
 		seat.moved(path);
 	});
@@ -42,10 +46,12 @@
 {/snippet}
 
 <div class="frame">
-	<nav class="rail-nav" aria-label={t('nav.label')}>
-		<div class="mark" lang="he" dir="rtl">{brand.mark}</div>
-		{@render links('rail')}
-	</nav>
+	{#if !corner}
+		<nav class="rail-nav" aria-label={t('nav.label')}>
+			<div class="mark" lang="he" dir="rtl">{brand.mark}</div>
+			{@render links('rail')}
+		</nav>
+	{/if}
 
 	<main id="page" tabindex="-1" class={{ seated: seat.phase !== 'out' }}>
 		{@render children()}
@@ -56,9 +62,11 @@
 <RoomBar />
 <ReportSheet />
 
-<nav class="bar-nav" aria-label={t('nav.label')}>
-	{@render links('bar')}
-</nav>
+{#if !corner}
+	<nav class="bar-nav" aria-label={t('nav.label')}>
+		{@render links('bar')}
+	</nav>
+{/if}
 
 <style>
 	.frame {

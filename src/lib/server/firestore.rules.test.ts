@@ -104,6 +104,9 @@ describe('phase 2: doors', () => {
 		await assertFails(getDoc(doc(noam, `users/${EDEN}/notices/n1`)));
 		await assertFails(getDoc(doc(noam, `users/${EDEN}/push/d1`)));
 		await assertFails(getDocs(collection(noam, 'cohorts/c1/notices')));
+		// Supporters' data is read through the server only (phase 9b).
+		await assertFails(getDocs(collection(noam, 'supports')));
+		await assertFails(getDoc(doc(noam, 'supportInvites/x')));
 		// Not even one's own: Today reads them through the server.
 		await assertFails(getDoc(doc(as(EDEN), `cohorts/c1/private/${EDEN}`)));
 		await assertFails(setDoc(doc(as(EDEN), `users/${EDEN}/push/d2`), { endpoint: 'https://x' }));

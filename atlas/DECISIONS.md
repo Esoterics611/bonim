@@ -216,6 +216,16 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 2026-12-21 | The server makes recordings itself when it has ffmpeg (every 30 seconds, and at once after a desk action) | The owner: every action from the screen. `npm run worker` stays for a server without ffmpeg |
 | 2026-12-21 | `owner:grant` stays a script | It makes the first owner before anyone can sign in as one; a button that makes owners is the most dangerous button there could be |
 
+## Chosen in phase 9b (2026-12-21)
+
+| Date | Choice | Why |
+|---|---|---|
+| 2026-12-21 | Everything for under 18 is post-MVP; supporters are built for adults only | Owner, 2026-12-21: "ignore under-18 consent for now, we are building an MVP" |
+| 2026-12-21 | A supporter has no user document: only their supports, by their sign-in id | Then no member place can show them anything by mistake: every place starts from a user's cohorts |
+| 2026-12-21 | The member chooses items when inviting, and can change them later | "Each item is off until the member turns it on"; choosing at the invite saves a step |
+| 2026-12-21 | Supporters see work shipped in the last seven days, and never names of other members ("someone in the crew read it") | "It never includes other members' work or full names" |
+| 2026-12-21 | "Try it" links to the pull request | A card has no address for the running work yet; add one if supporters cannot find the work |
+
 ## Assumed by the kit, until the owner says otherwise
 
 | # | Assumption | Change it by |

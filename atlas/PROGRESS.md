@@ -1,6 +1,6 @@
 # Progress
 
-**Open phase:** 9b (in your corner). Phases 7, 8 and 9 (today and pause) built 2026-12-21. **Gate 2 comes after 9b**: an 18-and-over cohort can open without 9b (`prompts/09b-in-your-corner.md`). The owner is trying **Gate 1** with friends on staging at the same time (owner, 2026-12-21: keep building while it runs; what it finds is fixed first).
+**Open phase:** 10 (print and record). Phases 7, 8, 9 and 9b's part for everyone built 2026-12-21; the under-18 part is post-MVP (owner, 2026-12-21; `SCOPE.md`). **Gate 2** (cohort 1 opens) is the owner's to run; the checklist is in `atlas/GATE_2.md`. The owner is trying **Gate 1** with friends on staging at the same time (owner, 2026-12-21: keep building while it runs; what it finds is fixed first).
 
 **Start here:** `atlas/WORKFLOWS.md`: how to add a course, and every workflow from the owner's, a guide's and a member's side, with what works and what is missing.
 
@@ -18,7 +18,7 @@
 | 7 The board | built 2026-12-21 | Five stages with their rules, cards by hand, from a lesson, from an issue; sprints planned and closed on one screen; GitHub's webhooks move cards (signed, twice and late are harmless); `npm run webhook:replay`; the crew template; the desk links or makes a crew's repository. Not yet with the real GitHub App |
 | 8 Explain and score | built 2026-12-21 | The reader's form and useful or not; up to three questions with places suggested from the pull request; 90-second recorded answers, private to owner, reader and guides; pass and score, not yet, one more question; point lines with notices; levels; desk: waiting for me, raise a level, export scores. Not yet: demo day scoring |
 | 9 Today and pause | built 2026-12-21 | One thing to do and one button, the week's four steps, the crew goal; Pause in one tap (backdated up to 14 days, cards handed over), the quiet list, "I am back" with a lighter week; deadlines moved by pauses; notices in the app and on the phone's screen; the desk's "gone quiet" and "what you missed". Also: every guide action from the screen, and the design review (`DESIGN_REVIEW.md`). Not yet on a real phone |
-| 9b In your corner | | Needed before any under-18 cohort |
+| 9b In your corner | built 2026-12-21 (for everyone) | A member invites up to three people, chooses what each gets, and sees exactly what they see; the week page with "ask this at home" and try it; end at once. **Under 18 (consent, parents, clearance, rooms) is post-MVP** (owner, 2026-12-21) |
 | **Gate 2: cohort 1 opens** | | |
 | 10 Print and record | | |
 | 11 Launch | | |
@@ -173,6 +173,22 @@
 - Unread counts are kept on each device, not across devices.
 - **The demo site cannot hold the hall:** its browser would need to reach the Firestore emulator inside the container, and the container has no LiveKit or Storage. Try the hall on the laptop (`TRY_IT_LOCALLY.md`) or on staging.
 - **Before `UNDER_18_OPEN` is turned on** (from the audit; not needed for adult cohorts): a guide's clearance is not checked by the rules or the room check yet; the hall hours apply to rooms, not to talk; the two-minute close lives in the server's memory, so a restart loses it; an owner who is demoted keeps the owner claim until their sign-in is revoked.
+
+## Phase 9b: what works (2026-12-21)
+
+Workflows C-M1 to C-M7 in `WORKFLOWS.md`, walked on a 390 px phone: Noam invited, a brand-new person accepted as Michal, tried BON-1 and wrote one line, Noam read it, previewed, turned scores off, and ended it.
+
+- **לצידך** (Me → לצידך, `design/Corner.png`): who is in my corner since when, a switch per item (my week, try my work, scores, coming sessions; each starts off), "see exactly what X sees", end at once, "ask this at home" for this week (from the lesson's home line, changeable), and what supporters wrote. Up to three; adults only for now.
+- **The supporter**: a link the member sends; they sign in with their own email, give a name, accept. They have no user document and no cohort, so every member place shows them nothing; their pages (`/corner`) have no places bar. The week page (`design/ParentWeek.png`): what shipped this week in plain words, the scores if on, "try it" and one line back, "ask this at home", coming sessions, and "Noam sees exactly this page".
+- **One page**: the member's preview opens the same route and draws the same component (`src/lib/app/corner/WeekPage.svelte`) from the same function (`weekView`). Never other members' names or work, messages, recordings, or what the member wrote on a lesson. While the member is away, the supporter sees the quiet page.
+- Commands in `src/lib/domain/corner.ts` (invite, accept, shares, end, home question, try it); notices to the member when someone joins or writes. 3 domain tests; the rules test checks supporters' data is closed to browsers. 352 unit and 60 emulator tests in all.
+
+## Phase 9b: what does not work yet
+
+- **Under 18, all of it** (owner, 2026-12-21: post-MVP): the parent's consent, the waiting page, consents in rooms and the recorder, clearance, two guides, the 18th birthday, copy and deletion. `UNDER_18_OPEN` stays off; under-18 joining still says "not yet" and keeps nothing.
+- Demo night invitations (with demo day, post-MVP).
+- No weekly email (`SCOPE.md`): the supporter opens the page when they like. "Try it" opens the pull request, since a card has no address of the running work yet.
+- An invite link cannot be revoked before it is used (it runs out after 14 days).
 
 ## Phase 9: what works (2026-12-21)
 

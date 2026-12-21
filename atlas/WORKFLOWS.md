@@ -224,3 +224,36 @@ Written before building (2026-12-21). Open the app and know the one thing to do;
 | T-G4 | Cards' due dates count pauses: a paused member's card is never late | Build | **Works 2026-12-21**: the board shows the moved date; tested for overlapping, open, backdated and clock-change pauses |
 
 **Not in this phase:** email notices (`SCOPE.md`: no email sent by the app yet), calendar sync, weekly summary emails.
+
+---
+
+# Phase 9b: in your corner (לצידך)
+
+Written before building (2026-12-21). Anyone can invite someone to see what they make; for a member under 18, the same is how a parent agrees and follows. Designs: `design/Corner.png`, `design/ParentWeek.png`, `design/Consent.png`. Part A (supporters for everyone, lean) is built now. **Part B (under 18) is post-MVP** (owner, 2026-12-21: "ignore under-18 consent for now, we are building an MVP").
+
+## Part A: a supporter, for everyone
+
+| # | What | Where | State |
+|---|---|---|---|
+| C-M1 | Open לצידך: who is in my corner, what each gets, and one black button "Invite someone" | Me → לצידך | **Works 2026-12-21**: Me → לצידך (as in `design/Corner.png`) |
+| C-M2 | Invite: choose what they will get (each starts off: my week, demo nights, try my work, scores), then copy a link to send them myself. Up to three people | לצידך → להזמין | **Works 2026-12-21**: Noam turned on four items and copied the link. Adults only for now (under 18 is post-MVP) |
+| C-S1 | The supporter opens the link, signs in with their email (Firebase sends the sign-in email), says their name, and accepts. They are not a member: every other place in the app is closed to them | `/corner/join/...` | **Works 2026-12-21**: a brand-new person opened the link, gave a name and accepted. No places bar on their pages; the members' places show them nothing |
+| C-S2 | The supporter's page: this week's work in plain words with a link, "ask this at home" (from the lesson's home line), coming sessions; only what the member turned on | `/corner` | **Works 2026-12-21**: "חדש מNoam, באוויר: …" with the tests line, the scores, and "לשאול את זה בבית" from lesson 1's home line. Coming sessions show when one is planned |
+| C-S3 | Try it: open the work and write one line on what confused them. It reaches the member as feedback from a real user | `/corner`, the shipped card | **Works 2026-12-21**: Michal wrote one line; Noam got it |
+| C-M3 | See exactly what they see: the same page, drawn by the same component from the same data | לצידך → לראות בדיוק מה X רואה | **Works 2026-12-21**: the same route and component, with a dark line on top saying it is a preview |
+| C-M4 | Change this week's "ask this at home" question | לצידך | **Works 2026-12-21** |
+| C-M5 | Turn each item on or off, or end it at once. The supporter is told only that it ended | לצידך | **Works 2026-12-21**: turning scores off hid them at once; ending left Michal with "nobody here" |
+| C-M6 | Read what supporters wrote after trying my work; a notice tells me | לצידך, Today | **Works 2026-12-21**: on לצידך and as a notice on Today |
+| C-M7 | While I am paused, a supporter sees nothing (only that there is nothing this week) | `/corner` | Built: an away member's supporters see the quiet page. Not walked |
+
+## Part B: under 18 (post-MVP)
+
+| # | What | Where | State |
+|---|---|---|---|
+| C-U1 | Joining under 18: the waiting page, the parent's link, each consent with its exact text, the member's own yes | `/join` | Post-MVP |
+| C-U2 | The parent's page (the fixed list) and consents changed at any time, obeyed within a minute by rooms, the recorder and public pages | `/corner` | Post-MVP |
+| C-U3 | The guide's call with the parent, marked done; clearance dates; two guides; the open list behind `UNDER_18_OPEN` | Desk | Post-MVP |
+| C-U4 | The 18th birthday; a copy and deletion of the data | Me, desk | Post-MVP |
+| C-U5 | Demo night invitations (needs demo day, logged in phase 8) | | Post-MVP |
+
+**Not in this phase:** mixed ages, a parents' chat, payment by parents, ID checks, the weekly email (`SCOPE.md`: no email sent by the app).
