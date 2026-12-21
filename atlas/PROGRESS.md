@@ -1,6 +1,6 @@
 # Progress
 
-**Open phase:** 4 built (2026-12-20). Phase 5 next, after the owner's phone test of phase 4 on staging (below). Phase 2's two-phone test and the staging key are still the owner's.
+**Open phase:** 6 built (2026-12-21). **Gate 1 is next**: the owner teaches a real lesson to three to five friends on staging (`atlas/GATE_1.md`). Phase 7 starts only after that.
 
 | Phase | State | Notes |
 |---|---|---|
@@ -10,8 +10,8 @@
 | 3 The page | built 2026-12-20 | Lessons from Markdown, the page on phone and computer, live questions, kept questions, guide notes, pictures, Learn, reading place, offline questions. First course: Chochmat HaTzeruf, lesson 1 in both languages |
 | 4 Live session | built 2026-12-20 | Planned sessions at the desk in Jerusalem time, the room around the page, now and following, hands and the floor, sharing, chat, sound only, rejoining, attendance webhooks. Not yet tried on real phones on staging |
 | 5 Recording | built 2026-12-21 | Recorded in the guide's browser with only the voices that may be recorded, kept through a crash; `npm run worker` makes it; the page plays it: tap a paragraph, picture or sound, jump list, caught up, keep for offline; the desk cuts, deletes, attaches. Not yet a real 30-minute session, nor on real phones |
-| 6 The hall | | |
-| **Gate 1: one real lesson with friends** | | What broke: |
+| 6 The hall | built 2026-12-21 | Partners made at the desk (fewest repeats, same hours, paused in a three, blocks kept apart), talk in four kinds of channel, tables and pair rooms with lead and follow, truthful presence, Go to your tables, report and block, the under-18 room rules on the server. Not yet tried by people on real phones |
+| **Gate 1: one real lesson with friends** | next | Checklist in `atlas/GATE_1.md`. What broke: |
 | 7 The board | | |
 | 8 Explain and score | | |
 | 9 Today and pause | | |
@@ -145,7 +145,38 @@
 - The worker on Cloud Run is not deployed (Blaze). Until then the owner runs `npm run worker` on the laptop, against staging.
 - A 30-minute session with the camera makes about 600 MB of parts on the way up (2.5 Mbit/s); on a slow connection the parts arrive after the session. Not measured.
 
+## Phase 6: what works
+
+- **Partners** (desk, Partners): "Make pairs for …" proposes the next two-week round with the pure function in `src/lib/domain/hall.ts`: fewest repeats, then the same meeting hours (Me, When you can meet), a paused member goes in a three, people who blocked each other are never paired. Swap any two people, then Announce. Members see "Eden is your partner until …" in the hall. Test: 13 people over six rounds, no pair repeats.
+- **Sit down with**: a voice room for the pair. Anyone at a table can **Lead**; the others' pages follow to the same lesson and paragraph, and **Stop following** is one tap. The room bar stays while you move between pages.
+- **Tables**: your crew's (guides see every crew's), the quiet table (no microphones), open tables anyone starts ("Empty table"), and a guide's office hours (opened from the hall for one or two hours). Each card shows who is sitting there before you go in. An open table is gone when nobody is at it. Hall rooms are never recorded.
+- **Talk**: one channel for the cohort, one per crew, one per pair, one for each member with all the guides. Text, pictures (location data removed by the server), files (PDF, text, code, data, zip, up to 10 MB, always downloaded, never opened on our address), code blocks between ``` lines, replies, edits for 15 minutes, drafts kept on the device, unread counts. A link to a paragraph or a question opens it here. A guide can hide a message; the words are kept for the guides and the hiding is recorded.
+- **Rules for talk** (`firestore.rules`, tested in the emulator): only the right people read each channel; a message must be by its author, at the server's time, 1 to 4000 characters, and written in one batch with the pace document, so one message every 3 seconds. Edits only by the author, only the words, only for 15 minutes; nobody deletes.
+- **Presence**: a beat every 30 seconds; closing the page says "gone" at once through the server; a minute without a beat is gone. Shows which lesson and paragraph a partner is on.
+- **Go to your tables**: the guide's button in a live session sends members to their crew's table; **Call everyone back** brings them out of it.
+- **Report and block**, for everyone: report a message, a question, a room or a person. The report keeps the words as they were. It reaches the guides and the owner at the desk, never the one it is about; the reporter reads the answer on Me. Block hides someone's messages and keeps you out of the same pair; undo it on Me.
+- **Under 18** (no such cohort is open): the server refuses a room token that would leave an adult alone with one member, and outside the hall hours (16:00 to 21:30 by default). When someone leaves and the room is no longer safe, everyone is told at once and the room closes two minutes later unless someone comes in. The guides' channel is shared by every guide; there is no channel between two people.
+- **Tests:** domain 31 for the hall (263 unit in all), rules 47 for phase 6 (59 emulator in all), and five short screen tests on one phone: two people at a table following each other both ways, talk with a reply, an edit, code and a paragraph link, a member kept out of another crew's channel and table, report and hide and block with the answer coming back, and a guide refused a room with one member in an under-18 cohort.
+
+## Phase 6: what does not work yet
+
+- **Not tried by people on real phones**, nor on staging. Voices at tables were heard only by fake microphones.
+- **Go to your tables** was not checked by an automatic test (the long live-session test was unsteady); try it by hand (below).
+- The two-minute close of an unsafe under-18 room was checked by hand-run tests, not the regular suite.
+- The desk's partner screen (make, swap, announce) is tested in the domain, not by a screen test.
+- Links to a card: there are no card pages before phase 7. A link to our own address opens here; cards will too.
+- The hall hours end while people sit in an under-18 room: nobody is sent out until someone comes or goes.
+- Unread counts are kept on each device, not across devices.
+
 ## For the owner to do by hand
+
+Phase 6 (before Gate 1, about 20 minutes):
+
+1. `firebase deploy --only firestore:rules --project staging` (the hall's rules: talk, pace, presence).
+2. On two phones on staging: open the hall, start a table, sit down together, take the lead and open lesson 1; the other phone should follow. Write in the cohort channel, reply, edit, send a picture.
+3. At the desk, make and announce partners. As a guide in a live session, press Go to your tables, then Call everyone back.
+
+
 
 Phase 5 (the phase test, about 45 minutes):
 

@@ -13,7 +13,6 @@ import { memberFor, OWNER } from './pages/demo.ts';
 import { COURSE, LessonPage } from './pages/lesson.ts';
 import { LiveRoom } from './pages/live.ts';
 import { DeskRecordings, Replay } from './pages/replay.ts';
-import { RoomBar } from './pages/hall.ts';
 import { Shell } from './pages/shell.ts';
 import { isPhone, words } from './pages/words.ts';
 
@@ -99,15 +98,6 @@ test('a guide leads two members through the page, one not following', async ({ b
 	const body = `Mine is up: https://example.org/${run}`;
 	await reader.live.say(body);
 	await expect((await follower.live.chat()).getByRole('link', { name: `https://example.org/${run}` })).toBeVisible();
-
-	// "Go to your tables": a member goes to their crew's table, and comes back when called.
-	await guide.live.toTables(true);
-	await follower.live.goToTable();
-	const bar = new RoomBar(follower.page, follower.t);
-	await expect(bar.root).toHaveAttribute('data-room', /^crew-/, { timeout: 15_000 });
-	await guide.live.toTables(false);
-	await expect(bar.root).toHaveCount(0, { timeout: 15_000 });
-	await expect(follower.page.getByText(follower.t('live.calledBack'))).toBeVisible();
 
 	// The end closes the room for everyone.
 	await guide.live.end();

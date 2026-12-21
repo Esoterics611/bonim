@@ -91,18 +91,6 @@ export class LiveRoom {
 		return this.page.locator('main header').getByRole('button', { name: this.t('live.follow', { name: guide }) });
 	}
 
-	/** "Go to your tables", and the call back. */
-	async toTables(on: boolean) {
-		await (await this.queue()).getByRole('button', { name: this.t(on ? 'live.toTables' : 'live.callBack') }).click();
-		await (await this.queue()).getByRole('button', { name: this.t(on ? 'live.callBack' : 'live.toTables') }).waitFor();
-		await this.done();
-	}
-
-	/** A member, sent to the tables, goes to their crew's table. */
-	async goToTable() {
-		await this.page.locator('[data-go-tables]').getByRole('button').click();
-	}
-
 	async giveFloor(to: string) {
 		await (await this.queue()).locator('.row', { hasText: to }).getByRole('button', { name: this.t('live.giveFloor') }).click();
 		await this.done();

@@ -183,8 +183,9 @@
 
 		const seen = new IntersectionObserver(
 			(entries) => {
-				for (const e of entries) {
-					if (!e.isIntersecting) continue;
+				// Several short paragraphs can be in the band at once: the topmost is where I am.
+				const top = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+				for (const e of top ? [top] : []) {
 					const id = (e.target as HTMLElement).dataset.block!;
 					reading = id;
 					// Where I am, for my partner and my table; the one who leads takes the others along.

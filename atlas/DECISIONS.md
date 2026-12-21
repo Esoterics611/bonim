@@ -135,6 +135,21 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 2026-12-21 | "Heard to the end" is taken from the member's browser, checked only for who, which session and the 7 days | Proving that sound was played would need writes outside commands for every listen; a cohort of about 12 does not need it |
 | 2026-12-21 | `BODY_SIZE_LIMIT` is 17M wherever the built server runs (Render, the browser tests; `npm run dev` has no limit) | adapter-node refuses bodies over 512 KB by default: a 10-second part, and a question picture, are larger |
 
+## Chosen in phase 6
+
+| Date | Choice | Why |
+|---|---|---|
+| 2026-12-21 | The browser signs in to Firebase for the hall with a custom token from `/api/hall/token`, kept in memory for the tab; the session stays the cookie | Talk and presence are written straight to Firestore under rules (`ARCHITECTURE.md`); `/api/session` still refuses custom tokens |
+| 2026-12-21 | Firestore loads only on the hall and, 3 seconds after the text, on a lesson page | The 150 KB script budget counts what comes before the text |
+| 2026-12-21 | A draft round keeps each group as `{ memberIds }` | Firestore keeps no list inside a list |
+| 2026-12-21 | The hall shows the announced round on now, or before the cohort starts the first one coming; the desk plans after the last announced round and never one that is over | A cohort that has not started still has partners to meet |
+| 2026-12-21 | Reports are read only by the server: every guide of the cohort and the owner see them at the desk, except one about themselves; the reporter reads the answer on Me | "Reaches two people, never the one it is about": in cohort 1 that is the guide and the owner |
+| 2026-12-21 | Talk files go through the server like pictures (by type and up to 10 MB) and come back only as downloads with a sandbox policy | The same checks on the emulators and on Render, Storage rules stay closed, and nothing sent is opened on our address |
+| 2026-12-21 | Hall rooms are voice only, never recorded; lead and follow go over LiveKit's data channel | Lighter on phones; the page itself is the shared thing |
+| 2026-12-21 | Besides LiveKit's webhook, getting up or closing the page tells the server to look at who is left | The laptop stage has no webhooks; the server still decides, from LiveKit's own list |
+| 2026-12-21 | Unread counts and drafts are kept on the device | No writes for reading |
+| 2026-12-21 | From the owner: this is a proof of concept. Unit and rules tests stay; screens get a few short smoke tests on one project | Time goes into the product, not the test suite (`CLAUDE.md`, Testing) |
+
 ## Assumed by the kit, until the owner says otherwise
 
 | # | Assumption | Change it by |

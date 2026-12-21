@@ -320,6 +320,17 @@
 {/if}
 
 <style>
+	/* "Go to your tables" floats above the room, which covers the screen on a phone. */
+	.before.tables {
+		position: fixed;
+		inset-inline: 8px;
+		inset-block-start: 8px;
+		z-index: 40;
+		background: var(--guide);
+		color: var(--on-guide);
+		border: var(--line) solid var(--ink);
+		box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
+	}
 	.before {
 		display: flex;
 		align-items: center;

@@ -180,7 +180,7 @@
 							<Avatar name={channelLabel(h, ch)} size={36} tone={ch.startsWith('crew-') ? 'guide' : 'plain'} />
 							<span class="words">
 								<span class="name">{channelLabel(h, ch)}</span>
-								<span class="last">{p.last ? `${nameOf(h, p.last.authorId)}: ${p.text}` : t('hall.nothingSaid')}</span>
+								<span class="last">{#if p.last}<bdi>{nameOf(h, p.last.authorId)}</bdi>: <bdi>{p.text}</bdi>{:else}{t('hall.nothingSaid')}{/if}</span>
 							</span>
 							{#if p.unread}<span class="badge" aria-label={t('hall.unread', { n: p.unread })}>{p.unread}</span>{/if}
 						</a>
@@ -193,6 +193,7 @@
 
 <style>
 	h2 {
+		font-family: var(--font-ui);
 		font-size: 17px;
 		margin: 18px 0 10px;
 	}
