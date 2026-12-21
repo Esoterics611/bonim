@@ -1,0 +1,70 @@
+{
+  "event": "pull_request_review",
+  "delivery": "7f3c2a10-0004-11f0-8000-000000000004",
+  "payload": {
+    "action": "submitted",
+    "review": {
+      "id": 2900000001,
+      "user": {
+        "login": "yael-demo",
+        "id": 90000003,
+        "type": "User"
+      },
+      "body": "Read it on my phone too. Clear.",
+      "state": "approved",
+      "html_url": "https://github.com/bonim-demo/aleph/pull/7#pullrequestreview-2900000001",
+      "submitted_at": "2027-01-12T20:40:02Z"
+    },
+    "pull_request": {
+      "url": "https://api.github.com/repos/bonim-demo/aleph/pulls/7",
+      "id": 2100000007,
+      "html_url": "https://github.com/bonim-demo/aleph/pull/7",
+      "number": 7,
+      "state": "open",
+      "locked": false,
+      "title": "Print the table on one page (BON-7)",
+      "user": {
+        "login": "eden-demo",
+        "id": 90000002,
+        "type": "User"
+      },
+      "body": "What changed: the table prints on one A4 page.\nHow it was tested: printed it.\nHow AI was used: asked it for the print CSS, then read every line.",
+      "created_at": "2027-01-12T18:02:11Z",
+      "updated_at": "2027-01-12T18:02:11Z",
+      "merged_at": null,
+      "head": {
+        "label": "bonim-demo:BON-7-print-table",
+        "ref": "BON-7-print-table",
+        "sha": "5c1d0a7e9f2b3c4d5e6f708192a3b4c5d6e7f809"
+      },
+      "base": {
+        "label": "bonim-demo:main",
+        "ref": "main",
+        "sha": "0a1b2c3d4e5f60718293a4b5c6d7e8f901234567"
+      },
+      "draft": false,
+      "merged": false,
+      "additions": 64,
+      "deletions": 9,
+      "changed_files": 3,
+      "commits": 2
+    },
+    "repository": {
+      "id": 881234501,
+      "name": "aleph",
+      "full_name": "bonim-demo/aleph",
+      "private": false,
+      "html_url": "https://github.com/bonim-demo/aleph",
+      "default_branch": "main",
+      "owner": {
+        "login": "bonim-demo",
+        "type": "Organization"
+      }
+    },
+    "sender": {
+      "login": "yael-demo",
+      "id": 90000003,
+      "type": "User"
+    }
+  }
+}

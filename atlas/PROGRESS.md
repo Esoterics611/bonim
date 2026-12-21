@@ -1,6 +1,6 @@
 # Progress
 
-**Open phase:** 6 built, and the Gate 1 workflows walked and filled in (2026-12-21). **Gate 1 is next**: the owner teaches a real lesson to three to five friends on staging (`atlas/GATE_1.md`). Phase 7 starts only after that.
+**Open phase:** 9 (today and pause). Phases 7 (the board) and 8 (explain, scores, points) built 2026-12-21. The owner is trying **Gate 1** with friends on staging at the same time (owner, 2026-12-21: keep building while it runs; what it finds is fixed first).
 
 **Start here:** `atlas/WORKFLOWS.md`: how to add a course, and every workflow from the owner's, a guide's and a member's side, with what works and what is missing.
 
@@ -14,9 +14,9 @@
 | 5 Recording | built 2026-12-21 | Recorded in the guide's browser with only the voices that may be recorded, kept through a crash; `npm run worker` makes it; the page plays it: tap a paragraph, picture or sound, jump list, caught up, keep for offline; the desk cuts, deletes, attaches. Not yet a real 30-minute session, nor on real phones |
 | 6 The hall | built 2026-12-21 | Partners made at the desk (fewest repeats, same hours, paused in a three, blocks kept apart), talk in four kinds of channel, tables and pair rooms with lead and follow, truthful presence, Go to your tables, report and block, the under-18 room rules on the server. Not yet tried by people on real phones |
 | Before Gate 1 | done 2026-12-21 | Workflows walked (`WORKFLOWS.md`). Hebrew only. Course structure, AI prompts, and Courses at the desk. Today shows what to do. Fixes below |
-| **Gate 1: one real lesson with friends** | next | Checklist in `atlas/GATE_1.md`. What broke: |
-| 7 The board | | |
-| 8 Explain and score | | |
+| **Gate 1: one real lesson with friends** | owner trying it | Checklist in `atlas/GATE_1.md`. Phases go on meanwhile (owner, 2026-12-21). What broke: |
+| 7 The board | built 2026-12-21 | Five stages with their rules, cards by hand, from a lesson, from an issue; sprints planned and closed on one screen; GitHub's webhooks move cards (signed, twice and late are harmless); `npm run webhook:replay`; the crew template; the desk links or makes a crew's repository. Not yet with the real GitHub App |
+| 8 Explain and score | built 2026-12-21 | The reader's form and useful or not; up to three questions with places suggested from the pull request; 90-second recorded answers, private to owner, reader and guides; pass and score, not yet, one more question; point lines with notices; levels; desk: waiting for me, raise a level, export scores. Not yet: demo day scoring |
 | 9 Today and pause | | |
 | 9b In your corner | | Needed before any under-18 cohort |
 | **Gate 2: cohort 1 opens** | | |
@@ -174,6 +174,49 @@
 - **The demo site cannot hold the hall:** its browser would need to reach the Firestore emulator inside the container, and the container has no LiveKit or Storage. Try the hall on the laptop (`TRY_IT_LOCALLY.md`) or on staging.
 - **Before `UNDER_18_OPEN` is turned on** (from the audit; not needed for adult cohorts): a guide's clearance is not checked by the rules or the room check yet; the hall hours apply to rooms, not to talk; the two-minute close lives in the server's memory, so a restart loses it; an owner who is demoted keeps the owner claim until their sign-in is revoked.
 
+## Phase 8: what works (2026-12-21)
+
+Workflows E-G1 to E-M7 in `WORKFLOWS.md`, walked on the laptop in the browser (guide and member on a 390 px phone).
+
+- **Points** (`src/lib/domain/points.ts`; the numbers re-exported at `src/lib/config/points.ts`): each line's id is built from its cause, and a per-cohort tally (`cohorts/{id}/tally/all`) keeps every member's total in the same transaction. Shipping 20 and explaining 10 when a card is scored; helping 8 when the card's owner marks the reader's form useful (five a week) or a guide keeps a question; showing up 5 on joining a live session or on catching up, which pay the same line. Unkeeping a question corrects with a negative line. A property test sends random awards and corrections in random order: totals always equal the sum of lines and no cause pays twice.
+- **Reading**: the reader's short form (what works, one question, one suggestion) on a card in Show; only the card's owner (or a guide) marks it useful or not, once.
+- **Explaining**: a guide, or a member at Reviewer level for others' cards, picks up to three places with a question each (suggested from the pull request's added lines, longest function first, never lock or generated files), live or recorded. Recorded: one take of up to 90 seconds per question, stored in Storage and heard only by the owner, the reader and guides (`/api/explain`). Then pass and score (four lines 1 to 4 and one line, on a phone), one more question, or "not yet" back to Building with what to strengthen. Below 2 on Explained is "not yet". Scoring ships the card; a guide can no longer drag a card to Shipped.
+- **Levels**: Me shows what the next level needs, what is there and why it is not open; the desk shows "raise" only when it is open, and the server checks it again.
+- **Desk**: "ממתין לי", oldest first (questions to pick, answers to hear, live); "ייצוא ציונים" downloads a CSV.
+- **Me**: points and level per cohort, every line with what it was for. Others see only the level (the desk shows guides the totals).
+- The demo crew Aleph has scored cards, their points, and a reader's form waiting to be marked on BON-3.
+
+## Phase 8: what does not work yet
+
+- **Demo day scoring** of the final project by several judges, and each person's part (`reference/vanguard-accelerator/business/DEMO_DAY.md`): not built. Needed by the course's last weeks.
+- **The course result** is a tested pure function (`courseResult`) but not shown anywhere yet: it needs weeks taking part (phase 9's pause periods) and the final project.
+- The change itself is not shown on the card: the questions name the file and lines, and the card links to the pull request on GitHub.
+- At least one explanation in three live is not enforced; the guide chooses live or recorded.
+- Showing-up points are paid on joining the room, however short the stay.
+- Not tried on a real phone: recording in Safari, playback.
+
+## Phase 7: what works (2026-12-21)
+
+Workflows B-G1 to B-M12 in `WORKFLOWS.md`, walked on the laptop.
+
+- **The board** at Build (בנייה), as in `design/Board.png`: the crew, its sprint and goal, how many shipped of the target, five stages, the line of recent events, the repository. On a phone one stage at a time with tabs and a swipe; on a computer all five, with dragging and Alt + arrow. It looks again every 20 seconds, so GitHub's moves and other people's show without reloading.
+- **Rules**, in `src/lib/domain/board.ts`: one card each in Building (and which one blocks you); Show needs an open pull request; Explain comes from the reader (not the card's owner) or a guide; Shipped only from Explain, by a guide (phase 8 replaces this with explaining); Shipped is final. Every refusal says why, in Hebrew.
+- **Cards** by hand (what, why, lesson, due date, reader), **from a lesson** for every member of a crew or of every crew, once per crew and lesson, due at the end of the lesson's week, and **from an issue** in the crew's repository.
+- **Without the GitHub App**: paste the pull request link on the card → Show; the reader presses "read and approved" → Explain.
+- **Sprints**: planned on one screen (goal, end, target); closed with each unfinished card kept or returned to Next, and one line each on what helped and what to change.
+- **GitHub**: `POST /api/github` refuses anything not signed with `GITHUB_WEBHOOK_SECRET`. Branch `BON-14-…` → Building (the branch's pusher becomes the owner when the card has none and they are in the crew); a pull request naming the card → Show; approval → Explain; merged, closed and checks show on the card. The delivery id is the request id, so the same delivery twice changes nothing, and late events only move cards forward.
+- **Laptop**: `npm run webhook:replay` sends the saved deliveries in `scripts/webhooks/` (also `--twice`, `--forged`, `--fresh`, or some in another order). The demo crew Aleph has a sprint, eight cards and the repository `bonim-demo/aleph`.
+- **The GitHub App** client (`src/lib/server/github-app.ts`): makes the crew's public repository from the template and invites members who connected GitHub. **The crew template** is in `templates/crew/`: README, `CLAUDE.md`, a pull request form (what changed, how tested, how AI was used), and a check that runs the tests.
+- Tests: 14 domain cases for the rules and GitHub's ordering. No new screen tests (owner, 2026-12-21).
+
+## Phase 7: what does not work yet
+
+- The GitHub App has not been made, so repositories made from the template and real deliveries are untried (`DEPLOY.md`, "The board and GitHub").
+- Points for shipping, explaining and the reader's form come in phase 8. A guide moves Explain → Shipped by hand until then.
+- No notice to the reader that a card waits for them (phase 9, notices). Today does not show board steps yet (phase 9).
+- One card each in Building is kept for moves made by people; a branch pushed on GitHub for a second card still moves it.
+- Effective due dates after a pause come with phase 9.
+
 ## Before Gate 1 (2026-12-21): what changed
 
 The owner asked for a QA pass along the workflows, tools to make courses with AI, Hebrew only, and less testing.
@@ -232,11 +275,18 @@ Before people join (all in `atlas/DEPLOY.md`, one click at a time):
 6. Choose the Hebrew words for Build and Hall (`DECISIONS.md`, open 6). Read every Hebrew string in `src/lib/i18n/he.ts`.
 7. Blaze with a budget alert, when there is a card: then the TTL policy, Storage, and moving staging to Firebase Hosting.
 
-Later: the free GitHub organization (phase 7), a LiveKit Cloud project (phase 4), a paid LiveKit plan (Gate 1). Make `vanguard-academy`, `vanguard` and `defi-derivatives-law` private before selling course material.
+8. **For the board to move by itself** (phase 7, when the first crew builds): the GitHub organization, the crew template and the GitHub App, `DEPLOY.md` step 5. Until then members paste pull request links by hand.
+
+Later: a LiveKit Cloud project (phase 4), a paid LiveKit plan (Gate 1). Make `vanguard-academy`, `vanguard` and `defi-derivatives-law` private before selling course material.
+
+## Later (owner, 2026-12-21: functionality first)
+
+- Playwright walks of the new screens (the board, explaining and scoring, Me's points, and what phase 9 adds). The old specs in `e2e/` are not maintained.
+- A rules-auditor pass over the GitHub webhook and the board's commands once the real App is connected.
 
 ## Known problems
 
-- Staging, 2026-12-20: every page that reads the database answers 500 (an invite link, for one). The same pages work on the demo site, and the key of `bonim-server` exists. Most likely the key is not in Render as the secret file `firebase-admin.json`. Check Render, `bonim-staging`, Environment, Secret Files, and Logs.
+- ~~Staging, 2026-12-20: every page that reads the database answers 500.~~ Checked 2026-12-21: `/today`, `/learn`, `/apply` and an unknown invite link all answer 200 on staging.
 - Cloud sessions: the machine's default Node is 22. Run `export PATH=/opt/node24/bin:$PATH` before `npm ci`.
 - There is no Prettier config, so `prettier --write` turns single quotes into double quotes and breaks a test that reads the code. Do not run it until a config that matches the code (tabs, single quotes) is added.
 - Staging hosting is Render's free plan for now (see DECISIONS). Files need Blaze.

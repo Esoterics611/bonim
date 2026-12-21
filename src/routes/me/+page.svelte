@@ -33,7 +33,35 @@
 	<PlaceHeader eyebrow={t('me.eyebrow')} title={data.me.name}>
 		{#snippet end()}<Avatar name={data.me!.name} size={52} />{/snippet}
 	</PlaceHeader>
-	<State kind="empty" text={t('me.empty')} />
+	{#if !data.points.some((p) => p.lines.length)}<State kind="empty" text={t('me.empty')} />{/if}
+
+	{#each data.points as p (p.cohortId)}
+		<section class="panel points" aria-labelledby="points-{p.cohortId}">
+			<h2 id="points-{p.cohortId}">{t('points.title')}{data.points.length > 1 ? ` · ${p.cohortName}` : ''}</h2>
+			<p class="big">{t('points.total', { n: p.total })} · {t(`level.${p.level}`)}</p>
+			{#if p.next.next}
+				<p class="hint">{t('points.nextLevel', { level: t(`level.${p.next.next}`) })}</p>
+				<ul class="needs">
+					{#each p.next.needs as n (n.what)}
+						<li class={{ met: n.met }}>{n.met ? '✓' : '·'} {t(`points.need.${n.what}`, { need: n.need, have: n.have })}</li>
+					{/each}
+				</ul>
+				<p class="hint">{p.next.open ? t('points.openWithGuide') : t('points.notOpenYet')}</p>
+			{/if}
+			{#if p.lines.length}
+				<details>
+					<summary>{t('points.lines', { n: p.lines.length })}</summary>
+					<ul class="lines">
+						{#each p.lines as l (l.id)}
+							<li><strong dir="ltr">{l.points > 0 ? '+' : ''}{l.points}</strong> {t(`points.kind.${l.kind}`)}{l.about ? ` · ${l.about}` : ''} <time datetime={l.at}>{new Date(l.at).toLocaleDateString('he-IL')}</time></li>
+						{/each}
+					</ul>
+				</details>
+			{:else}
+				<p class="hint">{t('points.none')}</p>
+			{/if}
+		</section>
+	{/each}
 
 	{#if LOCALES.length > 1}
 	<section class="language" aria-labelledby="language-title">
@@ -211,5 +239,31 @@
 		.language {
 			padding-inline: 30px;
 		}
+	}
+	.points .big {
+		font-size: 22px;
+		font-weight: 700;
+		margin: 4px 0 8px;
+	}
+	.needs,
+	.lines {
+		list-style: none;
+		padding: 0;
+		margin: 6px 0;
+		display: grid;
+		gap: 6px;
+	}
+	.needs .met {
+		color: var(--muted);
+	}
+	.lines time {
+		color: var(--muted);
+		font-size: 14px;
+	}
+	summary {
+		min-block-size: var(--tap);
+		display: flex;
+		align-items: center;
+		cursor: pointer;
 	}
 </style>

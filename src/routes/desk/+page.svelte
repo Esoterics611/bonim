@@ -44,6 +44,7 @@
 <div class="panel desk">
 	{#if data.owner}<div class="acts top"><Button href="/desk/courses">{t('desk.courses')}</Button></div>{/if}
 	{#if form?.error}<p class="said refused" role="alert">{form.error}</p>{/if}
+	{#if form && 'notInvited' in form && form.notInvited?.length}<p class="said" role="status">{t('desk.repoNotInvited', { names: form.notInvited.join(', ') })}</p>{/if}
 	{#if form?.link}
 		<div class="link" role="status">
 			<p>{t('desk.linkReady')}</p>
@@ -149,7 +150,16 @@
 			<ul class="list people">
 				{#each data.members as m (m.userId)}
 					<li data-user={m.userId}>
-						<div><strong>{m.name}</strong> · {t(`role.${m.role}`)}{m.crewId ? ` · ${crewName(m.crewId)}` : ''}</div>
+						<div><strong>{m.name}</strong> · {t(`role.${m.role}`)}{m.crewId ? ` · ${crewName(m.crewId)}` : ''}{m.role === 'member' ? ` · ${t(`level.${m.level}`)} · ${t('points.total', { n: m.points })}` : ''}</div>
+						{#if m.raise}
+							<form class="row" method="POST" action={act('level')} {@attach send}>
+								<input type="hidden" name="requestId" value={data.requestId} />
+								<input type="hidden" name="cohortId" value={cid} />
+								<input type="hidden" name="userId" value={m.userId} />
+								<input type="hidden" name="level" value={m.raise} />
+								<Button type="submit" tone="now">{t('desk.raise', { level: t(`level.${m.raise}`) })}</Button>
+							</form>
+						{/if}
 						<div class="row">
 							{#if data.cohort.crews.length}
 								<form class="row" method="POST" action={act('assign')} {@attach send}>
@@ -310,11 +320,41 @@
 			{/if}
 		</section>
 
+		<section class="block" aria-labelledby="waiting-title">
+			<h2 id="waiting-title">{t('desk.waiting')}</h2>
+			{#if data.waiting.length}
+				<ul class="list">
+					{#each data.waiting as w (w.key)}
+						<li><a href="/build?c={cid}&crew={w.crewId}&card={w.key}"><strong>{w.key}</strong> <span dir="auto">{w.title}</span></a> · {w.owner} · {t(`desk.wait.${w.state}`)} · {whenHere(w.since)}</li>
+					{/each}
+				</ul>
+			{:else}
+				<p class="hint">{t('desk.nothingWaits')}</p>
+			{/if}
+			<p><a href="/desk/scores?c={cid}" download>{t('desk.exportScores')}</a></p>
+		</section>
+
 		<section class="block" aria-labelledby="crews-title">
 			<h2 id="crews-title">{t('desk.crews')}</h2>
 			{#if data.cohort.crews.length}
 				<ul class="list">
-					{#each data.cohort.crews as c (c.id)}<li><strong>{c.name}</strong> · {t('desk.crewSize', { n: c.memberIds.length })}</li>{/each}
+					{#each data.cohort.crews as c (c.id)}
+						<li class="crew">
+							<div><strong>{c.name}</strong> · {t('desk.crewSize', { n: c.memberIds.length })} · <a href="/build?c={cid}&crew={c.id}">{t('desk.toBoard')}</a></div>
+							{#if c.repo}
+								<div class="hint">{t('desk.repo')}: <a href="https://github.com/{c.repo}" rel="noopener" target="_blank" dir="ltr">{c.repo}</a></div>
+							{:else}
+								<form class="row" method="POST" action={act('repo')} {@attach send}>
+									<input type="hidden" name="requestId" value={data.requestId} />
+									<input type="hidden" name="cohortId" value={cid} />
+									<input type="hidden" name="crewId" value={c.id} />
+									<Input id="repo-{c.id}" name="repo" label={t('desk.repoName')} placeholder="org/name" maxlength={140} />
+									<Button type="submit">{t('desk.repoLink')}</Button>
+									{#if data.githubApp}<Button type="submit" tone="main" name="make" value="yes">{t('desk.repoMake')}</Button>{/if}
+								</form>
+							{/if}
+						</li>
+					{/each}
 				</ul>
 			{/if}
 			<form class="row" method="POST" action={act('crew')} {@attach send}>

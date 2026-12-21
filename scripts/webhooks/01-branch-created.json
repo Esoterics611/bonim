@@ -1,0 +1,28 @@
+{
+  "event": "create",
+  "delivery": "7f3c2a10-0001-11f0-8000-000000000001",
+  "payload": {
+    "ref": "BON-7-print-table",
+    "ref_type": "branch",
+    "master_branch": "main",
+    "description": null,
+    "pusher_type": "user",
+    "repository": {
+      "id": 881234501,
+      "name": "aleph",
+      "full_name": "bonim-demo/aleph",
+      "private": false,
+      "html_url": "https://github.com/bonim-demo/aleph",
+      "default_branch": "main",
+      "owner": {
+        "login": "bonim-demo",
+        "type": "Organization"
+      }
+    },
+    "sender": {
+      "login": "eden-demo",
+      "id": 90000002,
+      "type": "User"
+    }
+  }
+}

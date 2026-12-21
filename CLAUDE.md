@@ -22,6 +22,12 @@ An online network based on knowledge, skills, community and building. Members wo
 - **Making courses is the core tool.** The owner makes courses with AI: one fixed structure (`courses/STRUCTURE.md`), prompts that produce it (`courses/PROMPTS.md`, `src/lib/config/prompts.ts`), and the desk's Courses page to check and publish. Keep these three in step when one changes.
 - **Hebrew only.** See rule 4.
 
+## How to work a phase (from the owner, 2026-12-21)
+
+- **Workflows first.** Before building a phase, write its workflows in `atlas/WORKFLOWS.md`: what the owner, a guide and a member do, step by step, where in the app, and the state of each. If the phase has none, write them first, then build to match them. A step is done when it works in the running app, not when a test passes.
+- **Keep going past a gate while the owner tests.** The owner is trying Gate 1 with real people in parallel. Carry on phase by phase (7, 8, 9…) and fix what the owner reports first. One or two phases fit in a session; when context runs low, end cleanly (PROGRESS, DECISIONS, WORKFLOWS, commit, push) so the next session can pick up.
+- **The MVP is far from done.** Put the effort into functionality members and the guide will use. Playwright and screen tests are logged for later in `atlas/PROGRESS.md` ("Later"), not written now.
+
 ## Read before you work
 
 | For | Read |

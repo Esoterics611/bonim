@@ -3,7 +3,7 @@
 // Every change is a Command through the one writer. Removing someone also ends
 // every session they have, so they are out at once, everywhere.
 
-import { error, redirect } from '@sveltejs/kit';
+import { error, fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
 import { parseCommand, type Command } from '#lib/domain/commands.ts';
 import { inviteProblem } from '#lib/domain/doors.ts';
@@ -19,6 +19,10 @@ import { newId } from '#lib/server/commands.ts';
 import { afterCommand } from '#lib/server/livekit.ts';
 import { afterRecordingCommand } from '#lib/server/recordings.ts';
 import { auth, bucket, db } from '#lib/server/firebase.ts';
+import { githubAppReady, makeCrewRepo, repoName } from '#lib/server/github-app.ts';
+import { nextLevel, tallyPath, type Tally } from '#lib/domain/points.ts';
+import type { Card } from '#lib/domain/types.ts';
+import { Refused } from '#lib/domain/types.ts';
 
 /** The cohorts this person may guide: all of them for the owner. */
 async function guided(locals: App.Locals): Promise<Cohort[]> {
@@ -45,12 +49,13 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const base = {
 		requestId: newId(),
 		owner: locals.actor.owner,
+		githubApp: githubAppReady(),
 		cohorts: cohorts.map(({ id, name }) => ({ id, name })),
 		courses: locals.actor.owner ? (await docs<Course>('courses')).map(({ id, title }) => ({ id, title })) : []
 	};
-	if (!cohort) return { ...base, cohort: null, members: [], others: [], invites: [], applications: [], lessons: [], live: [], ended: [], rounds: [], nextRound: null, reports: [] };
+	if (!cohort) return { ...base, cohort: null, waiting: [] as { key: string; title: string; crewId: string; owner: string; since: string; state: 'questions' | 'live' | 'hear' | 'recording' }[], members: [], others: [], invites: [], applications: [], lessons: [], live: [], ended: [], rounds: [], nextRound: null, reports: [] };
 
-	const [members, privates, invites, applications, live, taken, rounds, reports] = await Promise.all([
+	const [members, privates, invites, applications, live, taken, rounds, reports, explaining, tallyDoc] = await Promise.all([
 		docs<Member>(`cohorts/${cohort.id}/members`),
 		docs<MemberPrivate>(`cohorts/${cohort.id}/private`),
 		db.collection('invites').where('cohortId', '==', cohort.id).get(),
@@ -58,8 +63,11 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		docs<LiveSession>(`cohorts/${cohort.id}/live`),
 		Promise.all(cohort.courseIds.map(async (id) => (await db.doc(`courses/${id}`).get()).data() as Course | undefined)),
 		docs<Round>(`cohorts/${cohort.id}/rounds`),
-		docs<Report>(`cohorts/${cohort.id}/reports`)
+		docs<Report>(`cohorts/${cohort.id}/reports`),
+		db.collection(`cohorts/${cohort.id}/cards`).where('stage', '==', 'explain').get(),
+		db.doc(tallyPath(cohort.id)).get()
 	]);
+	const tally = (tallyDoc.data() as Tally | undefined)?.users ?? {};
 	rounds.sort((a, b) => b.n - a.n);
 	// The owner can add someone already in the network: an adult who agreed to the rules in another cohort.
 	const inHere = new Set(members.filter((m) => m.active).map((m) => m.userId));
@@ -71,9 +79,25 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	return {
 		...base,
 		cohort,
+		// What waits for the guide, oldest first: questions to pick, answers to hear and score.
+		waiting: explaining.docs
+			.map((d) => d.data() as Card)
+			.sort((a, b) => a.movedAt.localeCompare(b.movedAt))
+			.map((c) => {
+				const ex = c.explanation;
+				const answers = Object.keys(ex?.answers ?? {}).length;
+				return {
+					key: c.key,
+					title: c.title,
+					crewId: c.crewId,
+					owner: members.find((m) => m.userId === c.ownerId)?.name ?? '',
+					since: c.movedAt,
+					state: !ex?.questions.length ? 'questions' : ex.mode === 'live' ? 'live' : answers >= ex.questions.length ? 'hear' : 'recording' as 'questions' | 'live' | 'hear' | 'recording'
+				};
+			}),
 		members: members
 			.filter((m) => m.active)
-			.map((m) => ({ ...m, paid: paid.has(m.userId) }))
+			.map((m) => ({ ...m, paid: paid.has(m.userId), points: tally[m.userId]?.total ?? 0, raise: m.role === 'member' && nextLevel(m.level, tally[m.userId]).open ? nextLevel(m.level, tally[m.userId]).next : null }))
 			.sort((a, b) => a.name.localeCompare(b.name)),
 		invites: invites.docs
 			.map((d) => d.data() as Invite)
@@ -178,6 +202,24 @@ export const actions: Actions = {
 	paid: (e) =>
 		desk(e, (f) => ({ type: 'setPaid', cohortId: cohortId(f), userId: s(f, 'userId'), paid: f.get('paid') === 'yes' })),
 	crew: (e) => desk(e, (f) => ({ type: 'createCrew', cohortId: cohortId(f), name: s(f, 'name') })),
+	level: (e) => desk(e, (f) => ({ type: 'setLevel', cohortId: cohortId(f), userId: s(f, 'userId'), level: s(f, 'level') })),
+	// A crew's repository: linked by name, or made from the crew template by the GitHub App.
+	repo: async (e) => {
+		const f = await e.request.clone().formData();
+		let made: { repo: string; notInvited: string[] } | null = null;
+		if (f.get('make') === 'yes') {
+			try {
+				made = await newCrewRepo(e.locals, cohortId(f), s(f, 'crewId'));
+			} catch (err) {
+				const key = err instanceof Refused ? err.key : 'desk.repoFailed';
+				if (!(err instanceof Refused)) console.error(err);
+				return fail(err instanceof Refused ? 403 : 502, { error: translate(e.locals.locale, key), key });
+			}
+		}
+		const notInvited = made?.notInvited ?? [];
+		const r = await desk(e, (g) => ({ type: 'setCrewRepo', cohortId: cohortId(g), crewId: s(g, 'crewId'), repo: made?.repo ?? s(g, 'repo') }));
+		return 'done' in r ? { ...r, notInvited } : r;
+	},
 	plan: (e) =>
 		desk(e, (f) => {
 			const [courseId, lessonId] = s(f, 'lesson').split('/');
@@ -253,3 +295,18 @@ export const actions: Actions = {
 			{ code: true }
 		)
 };
+
+/** Make a crew's repository with the GitHub App, for a guide of that cohort. */
+async function newCrewRepo(locals: App.Locals, cohortId: string, crewId: string) {
+	if (!githubAppReady() || !locals.actor || !ID.test(cohortId)) throw new Refused('refused.badInput');
+	const [c, m] = await db.getAll(db.doc(`cohorts/${cohortId}`), db.doc(`cohorts/${cohortId}/members/${locals.actor.uid}`));
+	const cohort = c.data() as Cohort | undefined;
+	const me = m.data() as Member | undefined;
+	if (!cohort || !(locals.actor.owner || (me?.active && me.role !== 'member'))) throw new Refused('refused.notGuide');
+	const crew = cohort.crews.find((x) => x.id === crewId);
+	if (!crew) throw new Refused('refused.notFound');
+	if (crew.repo) return { repo: crew.repo, notInvited: [] };
+	const users = crew.memberIds.length ? await db.getAll(...crew.memberIds.map((id) => db.doc(`users/${id}`))) : [];
+	const logins = users.map((u) => (u.data() as User | undefined)?.githubLogin).filter((l): l is string => !!l);
+	return makeCrewRepo(repoName(cohort.name, crew.name), logins);
+}

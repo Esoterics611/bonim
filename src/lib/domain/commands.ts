@@ -17,6 +17,7 @@ import { applyLive, LIVE_TYPES, liveNeeds, parseLive, type LiveCommand } from '.
 import { applyRecording, parseRecording, RECORDING_TYPES, recordingNeeds, type RecordingCommand } from './recording.ts';
 import { applyHall, HALL_TYPES, hallNeeds, parseHall, type HallCommand } from './hall.ts';
 import { applyAuthoring, AUTHORING_TYPES, authoringNeeds, type AuthoringCommand } from './authoring.ts';
+import { applyBoard, BOARD_TYPES, boardNeeds, GITHUB_TYPES, parseBoard, SERVER_TYPES, type BoardCommand } from './board.ts';
 
 export type Command =
 	| {
@@ -35,7 +36,8 @@ export type Command =
 	| LiveCommand
 	| RecordingCommand
 	| HallCommand
-	| AuthoringCommand;
+	| AuthoringCommand
+	| BoardCommand;
 
 export type CommandType = Command['type'];
 
@@ -66,6 +68,7 @@ export function needs(cmd: Command, actor: Actor): string[] {
 		case 'setVoice':
 			return [`users/${actor.uid}`];
 		default:
+			if (isBoard(cmd)) return boardNeeds(cmd, actor);
 			if (isAuthoring(cmd)) return authoringNeeds(cmd);
 			if (isHall(cmd)) return hallNeeds(cmd, actor);
 			if (isRecording(cmd)) return recordingNeeds(cmd, actor);
@@ -93,6 +96,7 @@ export function applyCommand(
 			return { docs: { [`users/${actor.uid}`]: { ...user, voiceMayBeRecorded: cmd.voiceMayBeRecorded } }, events: [] };
 		}
 		default:
+			if (isBoard(cmd)) return applyBoard(state, actor, cmd, now, newId);
 			if (isAuthoring(cmd)) return applyAuthoring(state, actor, cmd, now);
 			if (isHall(cmd)) return applyHall(state, actor, cmd, now, newId);
 			if (isRecording(cmd)) return applyRecording(state, actor, cmd, now);
@@ -168,6 +172,7 @@ const isPage = (cmd: Command): cmd is PageCommand => PAGE_TYPES.has(cmd.type);
 const isLive = (cmd: Command): cmd is LiveCommand => LIVE_TYPES.has(cmd.type);
 const isHall = (cmd: Command): cmd is HallCommand => HALL_TYPES.has(cmd.type);
 const isRecording = (cmd: Command): cmd is RecordingCommand => RECORDING_TYPES.has(cmd.type);
+const isBoard = (cmd: Command): cmd is BoardCommand => BOARD_TYPES.has(cmd.type) || GITHUB_TYPES.has(cmd.type) || SERVER_TYPES.has(cmd.type);
 const isAuthoring = (cmd: Command): cmd is AuthoringCommand => AUTHORING_TYPES.has(cmd.type);
 
 function event(id: string, actor: Actor, type: string, at: string, refs: Event['refs'] = {}): Event {
@@ -229,6 +234,6 @@ export function parseCommand(x: unknown): Command {
 		case 'setVoice':
 			return typeof c.voiceMayBeRecorded === 'boolean' ? { type: 'setVoice', voiceMayBeRecorded: c.voiceMayBeRecorded } : bad();
 		default:
-			return parseDoors(c, bad) ?? parsePage(c, bad) ?? parseLive(c, bad) ?? parseRecording(c, bad) ?? parseHall(c, bad) ?? bad();
+			return parseDoors(c, bad) ?? parsePage(c, bad) ?? parseLive(c, bad) ?? parseRecording(c, bad) ?? parseHall(c, bad) ?? parseBoard(c, bad) ?? bad();
 	}
 }

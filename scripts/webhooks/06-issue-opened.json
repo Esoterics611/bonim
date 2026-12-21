@@ -1,0 +1,37 @@
+{
+  "event": "issues",
+  "delivery": "7f3c2a10-0006-11f0-8000-000000000006",
+  "payload": {
+    "action": "opened",
+    "issue": {
+      "id": 3000000011,
+      "number": 11,
+      "html_url": "https://github.com/bonim-demo/aleph/issues/11",
+      "title": "The wheel skips a letter on small screens",
+      "user": {
+        "login": "yael-demo",
+        "id": 90000003,
+        "type": "User"
+      },
+      "state": "open",
+      "body": "On a 360 px phone, the letter after י is not shown."
+    },
+    "repository": {
+      "id": 881234501,
+      "name": "aleph",
+      "full_name": "bonim-demo/aleph",
+      "private": false,
+      "html_url": "https://github.com/bonim-demo/aleph",
+      "default_branch": "main",
+      "owner": {
+        "login": "bonim-demo",
+        "type": "Organization"
+      }
+    },
+    "sender": {
+      "login": "yael-demo",
+      "id": 90000003,
+      "type": "User"
+    }
+  }
+}

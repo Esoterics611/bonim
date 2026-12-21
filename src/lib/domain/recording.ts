@@ -3,6 +3,7 @@
 // segments into pieces that play on one clock. Marks turn the replay into an index.
 // Pure: `now` is passed in.
 
+import { award, awardNeeds } from './points.ts';
 import { Refused } from './types.ts';
 import type { Attendance, LiveSession, Member, Piece, Question, Recording, Segment, User } from './types.ts';
 import type { Actor, Docs, Result } from './commands.ts';
@@ -212,8 +213,16 @@ export function recordingFailed(rec: Recording, by: string, version: number, mes
 export function recordingNeeds(cmd: RecordingCommand, actor: Actor): string[] {
 	const base = [`cohorts/${cmd.cohortId}`, memberPath(cmd.cohortId, actor.uid), livePath(cmd.cohortId, cmd.liveId)];
 	if (cmd.type !== 'catchUp') return base;
-	return [...base, attendancePath(cmd.cohortId, cmd.liveId, actor.uid), ...(cmd.questionId ? [questionPath(cmd.cohortId, cmd.questionId)] : [])];
+	return [
+		...base,
+		attendancePath(cmd.cohortId, cmd.liveId, actor.uid),
+		...(cmd.questionId ? [questionPath(cmd.cohortId, cmd.questionId)] : []),
+		...awardNeeds(cmd.cohortId, showingUp(cmd.liveId, actor.uid))
+	];
 }
+
+/** Attending and catching up pay the same line, so neither can pay twice. */
+export const showingUp = (liveId: string, userId: string) => ({ kind: 'showing_up' as const, cause: { type: 'session' as const, id: liveId }, userId });
 
 export function applyRecording(state: Docs, actor: Actor, cmd: RecordingCommand, now: string): Result {
 	const me = (state[memberPath(cmd.cohortId, actor.uid)] as Member | null | undefined) ?? null;
@@ -332,7 +341,8 @@ function catchUp(state: Docs, actor: Actor, me: Member | null, live: LiveSession
 		if (latest && (!next.wroteAt || latest > next.wroteAt)) next.wroteAt = latest;
 	}
 	if (next.heardAt && next.wroteAt) next.caughtUpAt = now;
-	return { docs: { [path]: next }, events: [] };
+	const docs: Result['docs'] = { [path]: next };
+	return { docs: next.caughtUpAt ? award(state, docs, cmd.cohortId, showingUp(cmd.liveId, actor.uid), now) : docs, events: [] };
 }
 
 // ── Untrusted input ─────────────────────────────────────────────────
