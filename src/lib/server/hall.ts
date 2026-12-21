@@ -2,6 +2,7 @@
 // rooms of a cohort under 18, which close two minutes after they stop being safe.
 
 import { hallRoom, hallRoomName, roomSafe, type InRoom } from '#lib/domain/hall.ts';
+import { isGuide } from '#lib/domain/page.ts';
 import { wallTime } from '#lib/domain/live.ts';
 import type { Actor } from '#lib/domain/commands.ts';
 import { Refused, type Cohort, type Course, type Member, type Pair, type Table } from '#lib/domain/types.ts';
@@ -71,6 +72,12 @@ export async function watchRoom(name: string): Promise<void> {
 /** What the hall page draws: the partner, the tables, the channels, for one cohort of this person. */
 export async function hallView(locals: App.Locals, cohortId: string | null) {
 	const seats = await seatsOf(db, locals.actor, locals.user);
+	// A cohort asked for by name: membership is what counts, not the list on the user document.
+	if (cohortId && locals.actor && /^[A-Za-z0-9-]{1,128}$/.test(cohortId) && !seats.some((s) => s.cohort.id === cohortId)) {
+		const [c, m] = await db.getAll(db.doc(`cohorts/${cohortId}`), db.doc(`cohorts/${cohortId}/members/${locals.actor.uid}`));
+		const member = (m.data() as Member | undefined) ?? null;
+		if (c.exists && member?.active) seats.push({ cohort: c.data() as Cohort, me: member, guide: isGuide(member, locals.actor) });
+	}
 	const seat = seats.find((s) => s.cohort.id === cohortId) ?? seats[0] ?? null;
 	const cohorts = seats.map((s) => ({ id: s.cohort.id, name: s.cohort.name }));
 	if (!seat || !locals.actor) return null;
@@ -83,10 +90,13 @@ export async function hallView(locals: App.Locals, cohortId: string | null) {
 		db.collection(`cohorts/${c}/members`).where('active', '==', true).get(),
 		db.collection(`cohorts/${c}/pairs`).get(),
 		db.collection(`cohorts/${c}/tables`).get(),
-		db.getAll(...cohort.courseIds.map((id) => db.doc(`courses/${id}`)))
+		cohort.courseIds.length ? db.getAll(...cohort.courseIds.map((id) => db.doc(`courses/${id}`))) : Promise.resolve([])
 	]);
 	const people = members.docs.map((d) => d.data() as Member).map(({ userId, name, role, crewId, away }) => ({ uid: userId, name, role, crewId: crewId ?? '', away }));
-	const current = pairs.docs.map((d) => d.data() as Pair).filter((p) => p.from <= today && today <= p.to);
+	// The round on now; before the cohort starts, the first one coming.
+	const rounds = pairs.docs.map((d) => d.data() as Pair).filter((p) => p.to >= today);
+	const round = Math.min(...rounds.map((p) => p.n));
+	const current = rounds.filter((p) => p.n === round);
 	const mine = current.find((p) => p.memberIds.includes(uid)) ?? null;
 	const channels = guide
 		? ['cohort', ...cohort.crews.map((x) => `crew-${x.id}`), ...current.map((p) => `pair-${p.id}`), ...people.filter((p) => p.role === 'member').map((p) => `guides-${p.uid}`)]

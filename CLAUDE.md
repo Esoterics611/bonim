@@ -57,16 +57,18 @@ Context runs out. Before each step, ask whether it is needed.
 - Read only the lines you need (`grep`, `sed -n`), not whole files or long logs.
 - Prefer one command that does three things over three calls. Keep replies short.
 
-## Testing
+## Testing (from the owner, 2026-12-21: this is a proof of concept, not a production system)
 
-- Domain: Vitest, with the failing case first.
-- Rules: the Firebase emulator.
-- Screens: Playwright, at 390 px and 1440 px, in Hebrew and English. Selectors live only in page objects. Wait on state, never on time.
-- Members will study this suite in the Playwright course. Write tests you would put in front of other people.
+Test your work, but put the time into the product, not into the test suite.
+
+- Domain: Vitest, with the failing case first. Cheap and fast: keep doing it.
+- Rules: the Firebase emulator, who may and who may not. Keep doing it.
+- Screens: run the app and look (`phone-check`). Playwright only as **a few short smoke tests** for the phase's "Done when", on one project. No deep end-to-end suites, no flows that wait minutes, and no rounds of fixing e2e tests to pass on all four projects. If a smoke test is flaky, simplify it or drop it and say so; do not chase it.
+- Selectors live in page objects; wait on state, never on time.
 
 ## How a phase ends
 
-1. `npm run check && npm test && npm run e2e` pass.
+1. `npm run check && npm test` pass. Run the e2e smoke tests once; do not loop on them.
 2. Use the `phone-check` skill and look at the screenshots yourself.
 3. If rules changed, run the `rules-auditor` agent and fix what it finds.
 4. Update `atlas/PROGRESS.md`: what works, what does not, what the owner must do by hand.

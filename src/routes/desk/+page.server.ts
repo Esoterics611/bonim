@@ -7,7 +7,8 @@ import { error, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
 import { parseCommand, type Command } from '#lib/domain/commands.ts';
 import { inviteProblem } from '#lib/domain/doors.ts';
-import { makePairs, pairRound } from '#lib/domain/hall.ts';
+import { makePairs, pairRound, roundOn } from '#lib/domain/hall.ts';
+import { wallTime } from '#lib/domain/live.ts';
 import { livePath } from '#lib/domain/live.ts';
 import { readClock, toSession } from '#lib/domain/recording.ts';
 import type { Application, Cohort, Course, Invite, LiveSession, Member, MemberPrivate, Report, Round, User } from '#lib/domain/types.ts';
@@ -83,7 +84,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			.sort((a, b) => (a.state === b.state ? b.at.localeCompare(a.at) : a.state === 'open' ? -1 : 1))
 			.slice(0, 50),
 		rounds: rounds.filter((r) => r.state === 'draft' || r === announced).slice(0, 2),
-		nextRound: pairRound(cohort.startsOn, (announced?.n ?? 0) + 1),
+		// The next round to plan: after the last announced, and never one already over.
+		nextRound: pairRound(cohort.startsOn, Math.max((announced?.n ?? 0) + 1, roundOn(cohort.startsOn, wallTime(Date.now(), cohort.timeZone).slice(0, 10)))),
 		live: live.filter((l) => l.state !== 'ended').sort((a, b) => a.startsAt.localeCompare(b.startsAt)),
 		// Sessions that ended, newest first, with what became of their recordings.
 		ended: live

@@ -38,6 +38,7 @@ class Seat {
 	me = '';
 
 	#room: Room | null = null;
+	#listening = false;
 	#place: Place = { path: '', block: '' };
 
 	get leading() {
@@ -98,6 +99,10 @@ class Seat {
 				if (this.#room === r) this.#reset();
 			});
 		this.#room = r;
+		if (!this.#listening) {
+			this.#listening = true;
+			addEventListener('pagehide', () => this.room && navigator.sendBeacon(`/api/hall/left?cohort=${encodeURIComponent(this.cohortId)}&room=${encodeURIComponent(this.room)}`));
+		}
 		try {
 			await r.connect(got.url, got.token);
 		} catch {
@@ -125,8 +130,11 @@ class Seat {
 
 	async getUp() {
 		const r = this.#room;
+		const left = this.room && `/api/hall/left?cohort=${encodeURIComponent(this.cohortId)}&room=${encodeURIComponent(this.room)}`;
 		this.#reset();
 		await r?.disconnect();
+		// The server looks at who is left (a room under 18 may have to close).
+		if (left) navigator.sendBeacon(left);
 	}
 
 	#reset() {

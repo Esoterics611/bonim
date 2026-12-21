@@ -212,7 +212,7 @@
 							{/if}
 						{/each}
 					{/if}
-					{#if !m.hidden && !m.pending}
+					{#if !m.hidden && !m.pending && editing?.id !== m.id}
 						<div class="acts">
 							<button type="button" onclick={() => (replyTo = m)}>{t('talk.reply')}</button>
 							{#if mayEdit(m)}<button type="button" onclick={() => (editing = { id: m.id, body: m.body })}>{t('talk.edit')}</button>{/if}

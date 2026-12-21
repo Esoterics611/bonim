@@ -119,6 +119,12 @@ export function pairRound(startsOn: string, n: number): { n: number; from: strin
 	return { n, from, to: day(from, 13) };
 }
 
+/** The round a date falls in: 1 before and in the first two weeks, then one more every two weeks. */
+export function roundOn(startsOn: string, date: string): number {
+	const days = Math.floor((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${startsOn}T00:00:00Z`)) / 86_400_000);
+	return Math.max(1, Math.floor(days / 14) + 1);
+}
+
 // ── Safer rooms ─────────────────────────────────────────────────────
 
 export interface InRoom {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyCommand, parseCommand, type Actor, type Command, type Docs } from './commands.ts';
-import { hallRoom, makePairs, pairRound, roomSafe, type PairPerson, type RoomAt } from './hall.ts';
+import { hallRoom, makePairs, pairRound, roundOn, roomSafe, type PairPerson, type RoomAt } from './hall.ts';
 import { Refused, type Cohort, type Pair, type Table, type LiveSession, type Member, type Message, type Report, type Round, type User } from './types.ts';
 
 const people = (n: number, over: (i: number) => Partial<PairPerson> = () => ({})): PairPerson[] =>
@@ -110,6 +110,15 @@ const refusal = (f: () => unknown) => {
 	}
 	return 'allowed';
 };
+
+describe('which round it is', () => {
+	it('round 1 until the cohort is two weeks in, then one more every two weeks', () => {
+		expect(roundOn('2027-01-10', '2026-12-21')).toBe(1);
+		expect(roundOn('2027-01-10', '2027-01-23')).toBe(1);
+		expect(roundOn('2027-01-10', '2027-01-24')).toBe(2);
+		expect(roundOn('2027-01-10', '2027-03-08')).toBe(5);
+	});
+});
 
 describe('making pairs at the desk', () => {
 	const plan = { type: 'planPairs', cohortId: 'c1', n: 1, groups: [['u-eden', 'u-noam'], ['u-maya', 'u-guide']] };
