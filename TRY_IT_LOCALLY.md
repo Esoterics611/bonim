@@ -4,6 +4,131 @@ A step-by-step guide to installing Bonim on your own computer and walking throug
 
 Everything runs on your machine. Sign-in, data and files use the Firebase emulators, so you need no cloud account and nothing goes online. The data is made up, and it starts fresh every time you start the app.
 
+**On Windows with Command Prompt?** Follow section 0 and then go to section 5. **On Mac or Linux?** Start at section 1.
+
+---
+
+## 0. Windows, from Command Prompt, step by step
+
+You do everything in Command Prompt (press the Windows key, type `cmd`, press Enter). Each grey box is one command: copy it, paste it into the window, press Enter, and wait until it finishes.
+
+### 0.1 Install the tools (once)
+
+```bat
+winget install -e --id Git.Git
+```
+
+```bat
+winget install -e --id OpenJS.NodeJS.LTS
+```
+
+```bat
+winget install -e --id EclipseAdoptium.Temurin.25.JDK
+```
+
+If `winget` is not found, install these from their websites instead: Git from git-scm.com, Node 24 or newer from nodejs.org, and Java 25 from adoptium.net. In the Java installer, turn on "Add to PATH" and "Set JAVA_HOME".
+
+**Close Command Prompt and open a new one.** Otherwise the new tools are not found. Then check them:
+
+```bat
+node -v
+```
+
+```bat
+java -version
+```
+
+```bat
+git --version
+```
+
+You need Node v24.12 or higher, and Java 25 or higher.
+
+### 0.2 Get the code (once)
+
+A new Command Prompt starts in your home folder, `C:\Users\<your name>`. Clone the repository there:
+
+```bat
+git clone https://github.com/Esoterics611/bonim.git
+```
+
+The repository is private, so a GitHub sign-in window opens. Sign in with the GitHub account that owns `Esoterics611/bonim`. This makes the folder `C:\Users\<your name>\bonim`.
+
+**Already have a `bonim` folder?** For example, the one Claude Code desktop opened. Then don't clone again: use that folder in the next steps.
+
+Go into the folder:
+
+```bat
+cd bonim
+```
+
+**This folder is where every `npm` command runs**: the one with `package.json` in it. Check with:
+
+```bat
+dir package.json
+```
+
+Switch to the branch with the latest work:
+
+```bat
+git checkout claude/beautiful-archimedes-5bg08t
+```
+
+Install the app's packages (a few minutes the first time):
+
+```bat
+npm install
+```
+
+### 0.3 Sound for live sessions and tables (optional, once)
+
+1. Download https://github.com/livekit/livekit/releases/download/v1.14.1/livekit_1.14.1_windows_amd64.zip
+2. Unzip it to `C:\livekit`, so that you have `C:\livekit\livekit-server.exe`.
+
+Without it, everything works except voice and pictures.
+
+### 0.4 Start it (every time)
+
+Open Command Prompt, then go into the folder:
+
+```bat
+cd bonim
+```
+
+If you set up sound in 0.3, tell the app where LiveKit is (in this same window, each time):
+
+```bat
+set LIVEKIT_SERVER=C:\livekit\livekit-server.exe
+```
+
+Start the app:
+
+```bat
+npm run dev
+```
+
+The first start downloads the emulators, which takes about a minute. If Windows asks whether Java or Node may use the network, either answer works, because everything stays on your computer.
+
+When it prints an address, open **http://localhost:5173** in Chrome or Edge. **Leave the Command Prompt window open** while you use the app. To stop, click in that window and press `Ctrl+C`.
+
+To get the newest work later, stop the app first, then run these in the `bonim` folder:
+
+```bat
+git pull
+```
+
+```bat
+npm install
+```
+
+```bat
+npm run dev
+```
+
+Now go to section 5.
+
+Windows was not tested by the person who wrote this guide; the app was built and tested on Linux. If a step fails, copy the last lines of the Command Prompt window into Claude Code.
+
 ---
 
 ## 1. Install the tools (once, about 15 minutes)
@@ -17,7 +142,7 @@ Everything runs on your machine. Sign-in, data and files use the Firebase emulat
 | **ffmpeg** (optional) | Only to turn a recorded session into a replay | `brew install ffmpeg` | `apt install ffmpeg` |
 | **Chrome or Edge** | The guide's recorder works only there. Everything else works in any modern browser | | |
 
-Windows: use WSL (Ubuntu) and follow the Linux column. This has not been tested.
+Windows: see section 0.
 
 Without `livekit-server`, everything still works except sound and pictures in live sessions and at tables. Without `ffmpeg`, everything works except making a replay.
 
@@ -30,6 +155,8 @@ bash scripts/doctor.sh
 It also asks for the GitHub CLI (`gh`) and Claude Code. You need those to build the project with Claude, not to run the app.
 
 ## 2. Get the code
+
+Open a terminal (on Mac: Terminal). It starts in your home folder.
 
 The latest work (phase 6) is on the branch `claude/beautiful-archimedes-5bg08t`. It is not on `main` yet.
 
@@ -47,7 +174,9 @@ cd bonim
 git checkout claude/beautiful-archimedes-5bg08t
 ```
 
-If you already have the folder:
+The repository is private, so git asks you to sign in to GitHub. **Every `npm` command in this guide runs inside this `bonim` folder**, the one with `package.json` in it.
+
+If you already have the folder, go into it with `cd`, then:
 
 ```bash
 git fetch origin

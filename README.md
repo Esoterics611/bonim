@@ -6,7 +6,7 @@ An online network based on knowledge, skills, community and building. Members wo
 
 ## Try it on your computer
 
-You need Node 24.12+, Java 25+, and, for sound, `livekit-server`. There is nothing to configure.
+You need Node 24.12+, Java 25+, and, for sound, `livekit-server`. There is nothing to configure. Clone this repository, go into its folder (the one with `package.json`), then run these. **On Windows, follow section 0 of the guide.**
 
 ```bash
 npm install

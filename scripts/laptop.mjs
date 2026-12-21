@@ -36,7 +36,8 @@ process.on('exit', () => lk?.kill());
 
 const child = spawn(
 	'firebase',
-	['emulators:exec', '--only', process.env.EMULATORS ?? 'auth,firestore,storage', '--project', PROJECT, command],
+	// On Windows the shell joins the words, so the command goes in quotes to stay one argument.
+	['emulators:exec', '--only', process.env.EMULATORS ?? 'auth,firestore,storage', '--project', PROJECT, process.platform === 'win32' ? `"${command}"` : command],
 	{
 		stdio: 'inherit',
 		shell: process.platform === 'win32',
