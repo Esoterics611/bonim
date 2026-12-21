@@ -234,3 +234,18 @@ describe('board helpers', () => {
 		expect(shipTitle('\n## A [page](https://x.y) _now_\nmore')).toBe('A page now');
 	});
 });
+
+describe('places to ask about', () => {
+	it('suggests added functions, longest first, and skips lock files', async () => {
+		const { suggestPlaces } = await import('./board.ts');
+		const patch = ['@@ -1,2 +1,9 @@', ' import x', '+export function total(items) {', '+  let s = 0;', '+  for (const i of items) s += i.price;', '+  return s;', '+}', ' ', '+const a = 1;'].join('\n');
+		const big = ['@@ -0,0 +10,6 @@', '+def basket(items):', '+    kept = {}', '+    for i in items:', '+        kept[i.id] = i', '+    return kept', '+'].join('\n');
+		const places = suggestPlaces([
+			{ filename: 'src/total.js', additions: 6, patch },
+			{ filename: 'app/basket.py', additions: 6, patch: big },
+			{ filename: 'package-lock.json', additions: 900, patch: '@@ -1 +1,40 @@\n+{\n+"a":1,\n+"b":2\n+}' }
+		]);
+		expect(places.map((p) => `${p.file}:${p.lines}`)).toEqual(['app/basket.py:10-15', 'src/total.js:2-6']);
+		expect(places[1].label).toBe('export function total(items) {');
+	});
+});

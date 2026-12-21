@@ -157,25 +157,25 @@ Written before building (2026-12-21). Work counts when its owner can explain it;
 
 | # | What | Where | State |
 |---|---|---|---|
-| E-G1 | See what waits for me, oldest first: cards in Explain with no questions yet, answers recorded and waiting to be heard | Desk → ממתין לי | |
-| E-G2 | Pick up to three places in the change and write a question for each. The app suggests places from the pull request (lines the member added, longest function first, never lock or generated files); or type the file and lines by hand. Choose live or recorded | The card, in Explain | |
-| E-G3 | Hear the recorded answers on the card (live: ask in the session) | The card | |
-| E-G4 | Decide: pass and score, one more question, or "not yet" back to Building | The card | |
-| E-G5 | Score four lines 1 to 4 with one written line, in under a minute on a phone. Below 2 on Explained is "not yet". Scoring ships the card | The card → עובר, ציון | |
-| E-G6 | Keep a member's question for the next cohort: their 8 points for helping | The lesson page (keep) | |
-| E-G7 | Raise someone's level when they have what it needs, with the guide's yes | Desk → People | |
-| E-G8 | Export the scores to a spreadsheet file | Desk → ייצוא ציונים | |
+| E-G1 | See what waits for me, oldest first: cards in Explain with no questions yet, answers recorded and waiting to be heard | Desk → ממתין לי | **Works 2026-12-21**. Each links to the card, opened |
+| E-G2 | Pick up to three places in the change and write a question for each. The app suggests places from the pull request (lines the member added, longest function first, never lock or generated files); or type the file and lines by hand. Choose live or recorded | The card, in Explain | **Works 2026-12-21** by hand. Suggestions read the pull request's files from GitHub (public repositories, no key): written and unit-tested, not yet tried against a real pull request |
+| E-G3 | Hear the recorded answers on the card (live: ask in the session) | The card | **Works 2026-12-21** (recorded). Live: asked in the session, then scored on the card |
+| E-G4 | Decide: pass and score, one more question, or "not yet" back to Building | The card | **Works 2026-12-21** |
+| E-G5 | Score four lines 1 to 4 with one written line, in under a minute on a phone. Below 2 on Explained is "not yet". Scoring ships the card | The card → עובר, ציון | **Works 2026-12-21**. Pays the owner 10 for explaining and 20 for shipping |
+| E-G6 | Keep a member's question for the next cohort: their 8 points for helping | The lesson page (keep) | **Works 2026-12-21**. Unkeeping corrects it with a negative line |
+| E-G7 | Raise someone's level when they have what it needs, with the guide's yes | Desk → People | **Works 2026-12-21**. The button shows only when the level is open |
+| E-G8 | Export the scores to a spreadsheet file | Desk → ייצוא ציונים | **Works 2026-12-21**: CSV with the Hebrew readable in spreadsheets |
 
 ## From a member's side
 
 | # | What | Where | State |
 |---|---|---|---|
-| E-M1 | As the reader of a card in Show: a short form (what works, one question, one suggestion), then approve | The card | |
-| E-M2 | As the card's owner: read the reader's form and mark it useful or not. Useful gives the reader 8 points (up to 5 a week) | The card | |
-| E-M3 | My card is in Explain: see the questions; record each answer, 90 seconds in one go (recorded), or answer in the live session (live). Say how AI was used | The card | |
-| E-M4 | See the result: passed and scored (with the written line), one more question, or "not yet" | The card, the board | |
-| E-M5 | Points arrive as lines with a small notice saying what they were for: shipping 20, explaining 10, helping 8, showing up 5 (attending or catching up, the same) | The board, Me | |
-| E-M6 | Open my total and see every line and where it came from. Others see only my level | Me → נקודות | |
-| E-M7 | My level: what the next one needs, what I have, and why it is not open yet | Me | |
+| E-M1 | As the reader of a card in Show: a short form (what works, one question, one suggestion), then approve | The card | **Works 2026-12-21** |
+| E-M2 | As the card's owner: read the reader's form and mark it useful or not. Useful gives the reader 8 points (up to 5 a week) | The card | **Works 2026-12-21**. Five useful reviews a week pay, the rest do not |
+| E-M3 | My card is in Explain: see the questions; record each answer, 90 seconds in one go (recorded), or answer in the live session (live). Say how AI was used | The card | **Works 2026-12-21** on the laptop with a fake microphone. Not yet on a real phone (Safari records audio/mp4, which is accepted) |
+| E-M4 | See the result: passed and scored (with the written line), one more question, or "not yet" | The card, the board | **Works 2026-12-21** |
+| E-M5 | Points arrive as lines with a small notice saying what they were for: shipping 20, explaining 10, helping 8, showing up 5 (attending or catching up, the same) | The board, Me | **Works 2026-12-21**: shown on the board once per line. Attending pays on joining the room; catching up pays the same line |
+| E-M6 | Open my total and see every line and where it came from. Others see only my level | Me → נקודות | **Works 2026-12-21** |
+| E-M7 | My level: what the next one needs, what I have, and why it is not open yet | Me | **Works 2026-12-21** |
 
 **Not in this phase:** demo day scoring for the final project (needs the final weeks; logged in `PROGRESS.md`).

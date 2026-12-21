@@ -20,6 +20,8 @@ import { afterCommand } from '#lib/server/livekit.ts';
 import { afterRecordingCommand } from '#lib/server/recordings.ts';
 import { auth, bucket, db } from '#lib/server/firebase.ts';
 import { githubAppReady, makeCrewRepo, repoName } from '#lib/server/github-app.ts';
+import { nextLevel, tallyPath, type Tally } from '#lib/domain/points.ts';
+import type { Card } from '#lib/domain/types.ts';
 import { Refused } from '#lib/domain/types.ts';
 
 /** The cohorts this person may guide: all of them for the owner. */
@@ -51,9 +53,9 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		cohorts: cohorts.map(({ id, name }) => ({ id, name })),
 		courses: locals.actor.owner ? (await docs<Course>('courses')).map(({ id, title }) => ({ id, title })) : []
 	};
-	if (!cohort) return { ...base, cohort: null, members: [], others: [], invites: [], applications: [], lessons: [], live: [], ended: [], rounds: [], nextRound: null, reports: [] };
+	if (!cohort) return { ...base, cohort: null, waiting: [] as { key: string; title: string; crewId: string; owner: string; since: string; state: 'questions' | 'live' | 'hear' | 'recording' }[], members: [], others: [], invites: [], applications: [], lessons: [], live: [], ended: [], rounds: [], nextRound: null, reports: [] };
 
-	const [members, privates, invites, applications, live, taken, rounds, reports] = await Promise.all([
+	const [members, privates, invites, applications, live, taken, rounds, reports, explaining, tallyDoc] = await Promise.all([
 		docs<Member>(`cohorts/${cohort.id}/members`),
 		docs<MemberPrivate>(`cohorts/${cohort.id}/private`),
 		db.collection('invites').where('cohortId', '==', cohort.id).get(),
@@ -61,8 +63,11 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		docs<LiveSession>(`cohorts/${cohort.id}/live`),
 		Promise.all(cohort.courseIds.map(async (id) => (await db.doc(`courses/${id}`).get()).data() as Course | undefined)),
 		docs<Round>(`cohorts/${cohort.id}/rounds`),
-		docs<Report>(`cohorts/${cohort.id}/reports`)
+		docs<Report>(`cohorts/${cohort.id}/reports`),
+		db.collection(`cohorts/${cohort.id}/cards`).where('stage', '==', 'explain').get(),
+		db.doc(tallyPath(cohort.id)).get()
 	]);
+	const tally = (tallyDoc.data() as Tally | undefined)?.users ?? {};
 	rounds.sort((a, b) => b.n - a.n);
 	// The owner can add someone already in the network: an adult who agreed to the rules in another cohort.
 	const inHere = new Set(members.filter((m) => m.active).map((m) => m.userId));
@@ -74,9 +79,25 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	return {
 		...base,
 		cohort,
+		// What waits for the guide, oldest first: questions to pick, answers to hear and score.
+		waiting: explaining.docs
+			.map((d) => d.data() as Card)
+			.sort((a, b) => a.movedAt.localeCompare(b.movedAt))
+			.map((c) => {
+				const ex = c.explanation;
+				const answers = Object.keys(ex?.answers ?? {}).length;
+				return {
+					key: c.key,
+					title: c.title,
+					crewId: c.crewId,
+					owner: members.find((m) => m.userId === c.ownerId)?.name ?? '',
+					since: c.movedAt,
+					state: !ex?.questions.length ? 'questions' : ex.mode === 'live' ? 'live' : answers >= ex.questions.length ? 'hear' : 'recording' as 'questions' | 'live' | 'hear' | 'recording'
+				};
+			}),
 		members: members
 			.filter((m) => m.active)
-			.map((m) => ({ ...m, paid: paid.has(m.userId) }))
+			.map((m) => ({ ...m, paid: paid.has(m.userId), points: tally[m.userId]?.total ?? 0, raise: m.role === 'member' && nextLevel(m.level, tally[m.userId]).open ? nextLevel(m.level, tally[m.userId]).next : null }))
 			.sort((a, b) => a.name.localeCompare(b.name)),
 		invites: invites.docs
 			.map((d) => d.data() as Invite)
@@ -181,6 +202,7 @@ export const actions: Actions = {
 	paid: (e) =>
 		desk(e, (f) => ({ type: 'setPaid', cohortId: cohortId(f), userId: s(f, 'userId'), paid: f.get('paid') === 'yes' })),
 	crew: (e) => desk(e, (f) => ({ type: 'createCrew', cohortId: cohortId(f), name: s(f, 'name') })),
+	level: (e) => desk(e, (f) => ({ type: 'setLevel', cohortId: cohortId(f), userId: s(f, 'userId'), level: s(f, 'level') })),
 	// A crew's repository: linked by name, or made from the crew template by the GitHub App.
 	repo: async (e) => {
 		const f = await e.request.clone().formData();

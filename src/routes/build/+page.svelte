@@ -5,12 +5,14 @@
 -->
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
+	import { untrack } from 'svelte';
 	import type { PageProps } from './$types';
 	import PlaceTitle from '#lib/app/PlaceTitle.svelte';
 	import { locale, t } from '#lib/app/i18n.ts';
 	import { send } from '#lib/app/send.ts';
 	import { toast } from '#lib/app/toast.svelte.ts';
 	import Avatar from '#lib/ui/Avatar.svelte';
+	import Explain from './Explain.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import Input from '#lib/ui/Input.svelte';
 	import PlaceHeader from '#lib/ui/PlaceHeader.svelte';
@@ -52,6 +54,15 @@
 		await invalidateAll();
 		return true;
 	}
+
+	// New point lines since this browser last looked: say what each was for, once.
+	$effect(() => {
+		const mine = b?.myPoints ?? [];
+		if (!mine.length) return;
+		const seen = localStorage.getItem('bonim.pointsSeen') ?? '';
+		for (const l of mine.filter((x) => x.at > seen).reverse()) toast(t(l.points > 0 ? 'points.notice' : 'points.noticeLess', { n: Math.abs(l.points), why: t(`points.kind.${l.kind}`), about: l.about ?? '' }), 'done', 7000);
+		localStorage.setItem('bonim.pointsSeen', mine[0].at);
+	});
 
 	// Others move cards too, and GitHub does: look again every 20 seconds while the page is in view.
 	$effect(() => {
@@ -106,10 +117,14 @@
 				return c.pr ? t('build.pull', { n: c.pr.number }) : c.branch ? t('build.branchOpen') : t('build.since', { when: ago(c.movedAt) });
 			case 'show':
 				return c.pr ? `${t('build.pull', { n: c.pr.number })}${c.pr.checks === 'failed' ? ` · ${t('build.checksFailed')}` : c.pr.checks === 'passed' ? ` · ${t('build.checksPassed')}` : ''}` : '';
-			case 'explain':
-				return t('build.waitsExplain');
+			case 'explain': {
+				const ex = c.explanation;
+				if (!ex?.questions.length) return t('build.waitsQuestions');
+				if (ex.mode === 'live') return t('build.explainLive');
+				return t('build.answered', { n: Object.keys(ex.answers ?? {}).length, of: ex.questions.length });
+			}
 			case 'shipped':
-				return c.pr?.state === 'merged' ? t('build.merged') : t('build.shippedOn', { when: ago(c.movedAt) });
+				return c.score ? t('build.worksExplained', { w: c.score.works, e: c.score.explained }) : c.pr?.state === 'merged' ? t('build.merged') : t('build.shippedOn', { when: ago(c.movedAt) });
 		}
 	}
 	const late = (c: Card) => !!c.dueAt && c.stage !== 'shipped' && Date.parse(c.dueAt) < Date.now();
@@ -126,6 +141,12 @@
 		editing = false;
 		edit = { title: c.title, why: c.why, lessonId: c.lessonId ?? '', dueOn: c.dueAt ? localDay(c.dueAt) : '', reviewerId: c.reviewerId ?? '' };
 	}
+	// Opened from the desk: /build?…&card=BON-14
+	$effect(() => {
+		const key = new URL(location.href).searchParams.get('card');
+		const c = key && b?.cards.find((x) => x.key === key);
+		if (c && openKey === null) untrack(() => open(c));
+	});
 	const isOwner = (c: Card) => c.ownerId === b?.uid;
 	const inCrew = $derived(!!b?.mine);
 	const readers = $derived((b?.people ?? []).filter((p) => p.role === 'member' && p.uid !== openCard?.ownerId));
@@ -215,6 +236,15 @@
 				return t('build.ev.sprintPlanned', { who, n: e.refs.n ?? '' });
 			case 'sprint_closed':
 				return t('build.ev.sprintClosed', { who, n: e.refs.n ?? '' });
+			case 'review_written':
+				return t('build.ev.review', { who, key });
+			case 'questions_set':
+			case 'question_more':
+				return t('build.ev.questions', { key });
+			case 'answer_recorded':
+				return t('build.ev.answer', { key, n: e.refs.n ?? '' });
+			case 'not_yet':
+				return t('build.ev.notYet', { key });
 		}
 		return '';
 	}
@@ -357,6 +387,8 @@
 							{#if c.issue}<dt>{t('build.issue')}</dt><dd><a href={c.issue.url} target="_blank" rel="noopener">#{c.issue.number}</a></dd>{/if}
 						</dl>
 
+						<Explain {c} cohortId={b.cohort.id} uid={b.uid} examiner={b.examiner} canRead={canRead(c)} {busy} {run} {nameOf} />
+
 						<div class="acts col">
 							{#if c.stage === 'next' && inCrew && (!c.ownerId || isOwner(c))}
 								<Button tone="main" wide disabled={busy} onclick={() => moveTo(c, 'building')}>{t('build.take')}</Button>
@@ -370,16 +402,12 @@
 							{#if c.stage === 'show' && canRead(c)}
 								<Button tone="main" wide disabled={busy} onclick={() => moveTo(c, 'explain')}>{t('build.approve')}</Button>
 							{/if}
-							{#if c.stage === 'explain' && b.guide}
-								<Button tone="main" wide disabled={busy} onclick={() => moveTo(c, 'shipped')}>{t('build.ship')}</Button>
-							{/if}
-							{#if (c.stage === 'show' || c.stage === 'explain') && (isOwner(c) || b.guide)}
-								<Button wide disabled={busy} onclick={() => moveTo(c, 'building')}>{c.stage === 'explain' ? t('build.notYet') : t('build.backToBuilding')}</Button>
+							{#if (c.stage === 'show' && (isOwner(c) || b.guide)) || (c.stage === 'explain' && isOwner(c))}
+								<Button wide disabled={busy} onclick={() => moveTo(c, 'building')}>{t('build.backToBuilding')}</Button>
 							{/if}
 							{#if c.stage !== 'next' && c.stage !== 'shipped' && (isOwner(c) || b.guide)}
 								<Button wide tone="quiet" disabled={busy} onclick={() => moveTo(c, 'next')}>{t('build.giveBack')}</Button>
 							{/if}
-							{#if c.stage === 'explain' && !b.guide}<p class="hint">{t('build.explainSoon')}</p>{/if}
 							{#if c.stage !== 'shipped' && (inCrew || b.guide)}
 								<Button wide tone="quiet" onclick={() => (editing = true)}>{t('build.edit')}</Button>
 							{/if}

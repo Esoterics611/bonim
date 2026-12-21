@@ -1,6 +1,6 @@
 # Progress
 
-**Open phase:** 8 (explain, scores, points). Phase 7, the board, built 2026-12-21. The owner is trying **Gate 1** with friends on staging at the same time (owner, 2026-12-21: keep building while it runs; what it finds is fixed first).
+**Open phase:** 9 (today and pause). Phases 7 (the board) and 8 (explain, scores, points) built 2026-12-21. The owner is trying **Gate 1** with friends on staging at the same time (owner, 2026-12-21: keep building while it runs; what it finds is fixed first).
 
 **Start here:** `atlas/WORKFLOWS.md`: how to add a course, and every workflow from the owner's, a guide's and a member's side, with what works and what is missing.
 
@@ -16,7 +16,7 @@
 | Before Gate 1 | done 2026-12-21 | Workflows walked (`WORKFLOWS.md`). Hebrew only. Course structure, AI prompts, and Courses at the desk. Today shows what to do. Fixes below |
 | **Gate 1: one real lesson with friends** | owner trying it | Checklist in `atlas/GATE_1.md`. Phases go on meanwhile (owner, 2026-12-21). What broke: |
 | 7 The board | built 2026-12-21 | Five stages with their rules, cards by hand, from a lesson, from an issue; sprints planned and closed on one screen; GitHub's webhooks move cards (signed, twice and late are harmless); `npm run webhook:replay`; the crew template; the desk links or makes a crew's repository. Not yet with the real GitHub App |
-| 8 Explain and score | | |
+| 8 Explain and score | built 2026-12-21 | The reader's form and useful or not; up to three questions with places suggested from the pull request; 90-second recorded answers, private to owner, reader and guides; pass and score, not yet, one more question; point lines with notices; levels; desk: waiting for me, raise a level, export scores. Not yet: demo day scoring |
 | 9 Today and pause | | |
 | 9b In your corner | | Needed before any under-18 cohort |
 | **Gate 2: cohort 1 opens** | | |
@@ -174,6 +174,27 @@
 - **The demo site cannot hold the hall:** its browser would need to reach the Firestore emulator inside the container, and the container has no LiveKit or Storage. Try the hall on the laptop (`TRY_IT_LOCALLY.md`) or on staging.
 - **Before `UNDER_18_OPEN` is turned on** (from the audit; not needed for adult cohorts): a guide's clearance is not checked by the rules or the room check yet; the hall hours apply to rooms, not to talk; the two-minute close lives in the server's memory, so a restart loses it; an owner who is demoted keeps the owner claim until their sign-in is revoked.
 
+## Phase 8: what works (2026-12-21)
+
+Workflows E-G1 to E-M7 in `WORKFLOWS.md`, walked on the laptop in the browser (guide and member on a 390 px phone).
+
+- **Points** (`src/lib/domain/points.ts`; the numbers re-exported at `src/lib/config/points.ts`): each line's id is built from its cause, and a per-cohort tally (`cohorts/{id}/tally/all`) keeps every member's total in the same transaction. Shipping 20 and explaining 10 when a card is scored; helping 8 when the card's owner marks the reader's form useful (five a week) or a guide keeps a question; showing up 5 on joining a live session or on catching up, which pay the same line. Unkeeping a question corrects with a negative line. A property test sends random awards and corrections in random order: totals always equal the sum of lines and no cause pays twice.
+- **Reading**: the reader's short form (what works, one question, one suggestion) on a card in Show; only the card's owner (or a guide) marks it useful or not, once.
+- **Explaining**: a guide, or a member at Reviewer level for others' cards, picks up to three places with a question each (suggested from the pull request's added lines, longest function first, never lock or generated files), live or recorded. Recorded: one take of up to 90 seconds per question, stored in Storage and heard only by the owner, the reader and guides (`/api/explain`). Then pass and score (four lines 1 to 4 and one line, on a phone), one more question, or "not yet" back to Building with what to strengthen. Below 2 on Explained is "not yet". Scoring ships the card; a guide can no longer drag a card to Shipped.
+- **Levels**: Me shows what the next level needs, what is there and why it is not open; the desk shows "raise" only when it is open, and the server checks it again.
+- **Desk**: "ממתין לי", oldest first (questions to pick, answers to hear, live); "ייצוא ציונים" downloads a CSV.
+- **Me**: points and level per cohort, every line with what it was for. Others see only the level (the desk shows guides the totals).
+- The demo crew Aleph has scored cards, their points, and a reader's form waiting to be marked on BON-3.
+
+## Phase 8: what does not work yet
+
+- **Demo day scoring** of the final project by several judges, and each person's part (`reference/vanguard-accelerator/business/DEMO_DAY.md`): not built. Needed by the course's last weeks.
+- **The course result** is a tested pure function (`courseResult`) but not shown anywhere yet: it needs weeks taking part (phase 9's pause periods) and the final project.
+- The change itself is not shown on the card: the questions name the file and lines, and the card links to the pull request on GitHub.
+- At least one explanation in three live is not enforced; the guide chooses live or recorded.
+- Showing-up points are paid on joining the room, however short the stay.
+- Not tried on a real phone: recording in Safari, playback.
+
 ## Phase 7: what works (2026-12-21)
 
 Workflows B-G1 to B-M12 in `WORKFLOWS.md`, walked on the laptop.
@@ -260,7 +281,7 @@ Later: a LiveKit Cloud project (phase 4), a paid LiveKit plan (Gate 1). Make `va
 
 ## Later (owner, 2026-12-21: functionality first)
 
-- Playwright walks of the new screens (the board, and what phases 8 and 9 add). The old specs in `e2e/` are not maintained.
+- Playwright walks of the new screens (the board, explaining and scoring, Me's points, and what phase 9 adds). The old specs in `e2e/` are not maintained.
 - A rules-auditor pass over the GitHub webhook and the board's commands once the real App is connected.
 
 ## Known problems

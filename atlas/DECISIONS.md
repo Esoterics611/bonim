@@ -186,6 +186,18 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 2026-12-21 | Until phase 8, a guide moves Explain → Shipped by hand | Explaining and scores are phase 8 |
 | 2026-12-21 | The board looks again every 20 seconds while it is in view, instead of a live connection | Small, and enough for a crew of four; the Firestore rules stay closed |
 
+## Chosen in phase 8 (2026-12-21)
+
+| Date | Choice | Why |
+|---|---|---|
+| 2026-12-21 | One tally document per cohort holds every member's total, cards shipped, useful reviews and helping per week | An award must check the weekly limit and add to the total in the same transaction; with about 12 people the document stays small |
+| 2026-12-21 | A point line's id has no person in it, except showing up (`showing_up_session_{live}_{uid}`) | The command can name the line before reading who it pays, so the line is read in the transaction and pays once |
+| 2026-12-21 | Pass and score are one step that ships the card; "not yet" and "one more question" are the other two | Under a minute on a phone. The doc's "below 2 on Explained is not yet" becomes a refusal that points to "not yet" |
+| 2026-12-21 | One recorded take per question, up to 90 seconds, no retake | "90 seconds of sound in one go" |
+| 2026-12-21 | Showing up pays when someone joins the live session's room | Attending and catching up pay the same; a minimum stay can be added if it is abused |
+| 2026-12-21 | Cards in the course result: the average of the four marks (1 to 4) on the best 80% of shipped cards, scaled so 1 is 0 and 4 is 30 | `POINTS_AND_SCORES.md` gives the weight and the 80%, not the scale |
+| 2026-12-21 | Level names in Hebrew are interim: מתחילים, בונים, קוראים, מובילים צוות | "בונים" is also the network's name (open 6); the owner chooses |
+
 ## Assumed by the kit, until the owner says otherwise
 
 | # | Assumption | Change it by |

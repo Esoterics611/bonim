@@ -598,3 +598,63 @@ export function parseBoard(c: Record<string, unknown>, bad: () => never): BoardC
 	}
 	return null;
 }
+
+// ── Places to ask about ──────────────────────────────────────────────
+
+export interface ChangedFile {
+	filename: string;
+	additions: number;
+	patch?: string;
+}
+export interface Place {
+	file: string;
+	lines: string;
+	label: string;
+	size: number;
+}
+
+const SKIP = /(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb|poetry\.lock|Cargo\.lock|go\.sum|composer\.lock)$|(^|\/)(dist|build|vendor|node_modules|\.svelte-kit|coverage)\/|\.min\.(js|css)$|\.(map|snap|lock|svg|png|jpg|jpeg|gif|webp|ico|pdf)$|(^|\/)generated\//i;
+const DEFINES = /^\s*(export\s+)?(default\s+)?(async\s+)?(function\b|def\s|class\s|(const|let|var)\s+[A-Za-z_$][\w$]*\s*=\s*(async\s*)?(\(|function|[A-Za-z_$][\w$]*\s*=>))/;
+
+/**
+ * Where to ask: blocks of lines the member added, longest function first, never lock files or
+ * generated files. From the pull request's patches (GitHub's "files" of a pull request).
+ */
+export function suggestPlaces(files: ChangedFile[], max = 6): Place[] {
+	const places: Place[] = [];
+	for (const f of files) {
+		if (SKIP.test(f.filename) || !f.patch) continue;
+		let line = 0;
+		let start = 0;
+		let label = '';
+		let size = 0;
+		const close = () => {
+			if (size >= 3) places.push({ file: f.filename, lines: `${start}-${start + size - 1}`, label, size });
+			size = 0;
+			label = '';
+		};
+		for (const raw of f.patch.split('\n')) {
+			const hunk = /^@@ -\d+(?:,\d+)? \+(\d+)/.exec(raw);
+			if (hunk) {
+				close();
+				line = Number(hunk[1]);
+				continue;
+			}
+			if (raw.startsWith('+')) {
+				const code = raw.slice(1);
+				if (DEFINES.test(code) && size > 0) close();
+				if (size === 0) {
+					start = line;
+					label = code.trim().slice(0, 80);
+				}
+				size++;
+				line++;
+			} else {
+				close();
+				if (!raw.startsWith('-')) line++;
+			}
+		}
+		close();
+	}
+	return places.sort((a, b) => Number(DEFINES.test(b.label)) - Number(DEFINES.test(a.label)) || b.size - a.size).slice(0, max);
+}

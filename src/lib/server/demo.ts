@@ -170,13 +170,14 @@ function demoBoard(cohort: Cohort): Record<string, object> {
 	const ago = (h: number) => new Date(now - h * 3_600_000).toISOString();
 	const day = (d: number) => new Date(now + d * 86_400_000).toISOString().slice(0, 10);
 	const pr = (n: number, state: 'open' | 'merged', approvedBy?: string) => ({ number: n, url: `https://github.com/bonim-demo/aleph/pull/${n}`, lines: 40 + n * 13, state, checks: 'passed' as const, ...(approvedBy ? { approvedBy } : {}) });
+	const score = (works: 1 | 2 | 3 | 4, clear: 1 | 2 | 3 | 4, tested: 1 | 2 | 3 | 4, explained: 1 | 2 | 3 | 4, note: string) => ({ works, clear, tested, explained, note, by: uidOf('Ronnie'), at: ago(48) });
 	const card = (n: number, title: string, stage: Card['stage'], hours: number, more: Partial<Card> = {}): Card => ({
 		key: `BON-${n}`, crewId: 'aleph', title, why: '', stage, createdAt: ago(hours + 24), movedAt: ago(hours), ...more
 	});
 	const cards = [
-		card(1, 'דף שמציג את 22 האותיות', 'shipped', 70, { ownerId: uidOf('Noam'), pr: pr(1, 'merged', uidOf('Alex')), lessonId: 'chochmat-hatzeruf/the-231-gates' }),
-		card(2, 'תוכנה שמחשבת את 231 הצירופים', 'shipped', 50, { ownerId: uidOf('Alex'), pr: pr(2, 'merged', uidOf('Noam')) }),
-		card(3, 'טופס שבודק אם צירוף נמצא בטבלה', 'explain', 3, { ownerId: uidOf('Eden'), reviewerId: uidOf('Yael'), pr: pr(4, 'open', uidOf('Yael')) }),
+		card(1, 'דף שמציג את 22 האותיות', 'shipped', 70, { ownerId: uidOf('Noam'), pr: pr(1, 'merged', uidOf('Alex')), lessonId: 'chochmat-hatzeruf/the-231-gates', score: score(4, 4, 3, 4, 'ברור ונקי. בפעם הבאה: בדיקה לאות שחסרה.') }),
+		card(2, 'תוכנה שמחשבת את 231 הצירופים', 'shipped', 50, { ownerId: uidOf('Alex'), pr: pr(2, 'merged', uidOf('Noam')), score: score(4, 3, 3, 3, 'עובד. כדאי לומר למה דווקא לולאה כפולה.') }),
+		card(3, 'טופס שבודק אם צירוף נמצא בטבלה', 'explain', 3, { ownerId: uidOf('Eden'), reviewerId: uidOf('Yael'), pr: pr(4, 'open', uidOf('Yael')), review: { by: uidOf('Yael'), works: 'הטופס מוצא כל צירוף שניסיתי', question: 'מה קורה עם אות סופית?', suggestion: 'להראות את השער שבו נמצא הצירוף', at: ago(4) } }),
 		card(4, 'חיפוש צירוף לפי שתי אותיות', 'show', 20, { ownerId: uidOf('Yael'), reviewerId: uidOf('Eden'), pr: pr(5, 'open') }),
 		card(5, 'גלגל שמסובב את האותיות', 'building', 5, { ownerId: uidOf('Alex'), branch: 'BON-5-wheel' }),
 		card(6, 'הסבר קצר בדף על החוק של 22', 'building', 26, { ownerId: uidOf('Noam') }),
@@ -193,6 +194,16 @@ function demoBoard(cohort: Cohort): Record<string, object> {
 	);
 	const docs: Record<string, object> = { [`cohorts/${DEMO_COHORT}/sprints/aleph_1`]: sprint };
 	for (const c of cards) docs[`cohorts/${DEMO_COHORT}/cards/${c.key}`] = c;
+	// Their points, as scoring paid them: 10 for explaining and 20 for shipping, each.
+	const users: Record<string, object> = {};
+	for (const [key, who] of [['BON-1', 'Noam'], ['BON-2', 'Alex']] as const) {
+		for (const [kind, points] of [['explaining', 10], ['shipping', 20]] as const) {
+			const id = `${kind}_card_${key}`;
+			docs[`cohorts/${DEMO_COHORT}/points/${id}`] = { id, userId: uidOf(who), kind, points, cause: { type: 'card', id: key }, at: ago(48), about: key };
+		}
+		users[uidOf(who)] = { total: 30, lines: 2, shipped: 1, useful: 0, helpingWeeks: {} };
+	}
+	docs[`cohorts/${DEMO_COHORT}/tally/all`] = { users };
 	const ev = (id: string, actorId: string, type: string, refs: object, h: number) => (docs[`cohorts/${DEMO_COHORT}/events/${id}`] = { id, actorId, type, refs: { crewId: 'aleph', ...refs }, at: ago(h) });
 	ev('demo-b1', uidOf('Yael'), 'card_moved', { cardKey: 'BON-3', stage: 'explain' }, 3);
 	ev('demo-b2', 'system', 'card_moved', { cardKey: 'BON-5', stage: 'building' }, 5);

@@ -150,7 +150,16 @@
 			<ul class="list people">
 				{#each data.members as m (m.userId)}
 					<li data-user={m.userId}>
-						<div><strong>{m.name}</strong> · {t(`role.${m.role}`)}{m.crewId ? ` · ${crewName(m.crewId)}` : ''}</div>
+						<div><strong>{m.name}</strong> · {t(`role.${m.role}`)}{m.crewId ? ` · ${crewName(m.crewId)}` : ''}{m.role === 'member' ? ` · ${t(`level.${m.level}`)} · ${t('points.total', { n: m.points })}` : ''}</div>
+						{#if m.raise}
+							<form class="row" method="POST" action={act('level')} {@attach send}>
+								<input type="hidden" name="requestId" value={data.requestId} />
+								<input type="hidden" name="cohortId" value={cid} />
+								<input type="hidden" name="userId" value={m.userId} />
+								<input type="hidden" name="level" value={m.raise} />
+								<Button type="submit" tone="now">{t('desk.raise', { level: t(`level.${m.raise}`) })}</Button>
+							</form>
+						{/if}
 						<div class="row">
 							{#if data.cohort.crews.length}
 								<form class="row" method="POST" action={act('assign')} {@attach send}>
@@ -309,6 +318,20 @@
 			{:else}
 				<p>{t('desk.recNoSessions')}</p>
 			{/if}
+		</section>
+
+		<section class="block" aria-labelledby="waiting-title">
+			<h2 id="waiting-title">{t('desk.waiting')}</h2>
+			{#if data.waiting.length}
+				<ul class="list">
+					{#each data.waiting as w (w.key)}
+						<li><a href="/build?c={cid}&crew={w.crewId}&card={w.key}"><strong>{w.key}</strong> <span dir="auto">{w.title}</span></a> · {w.owner} · {t(`desk.wait.${w.state}`)} · {whenHere(w.since)}</li>
+					{/each}
+				</ul>
+			{:else}
+				<p class="hint">{t('desk.nothingWaits')}</p>
+			{/if}
+			<p><a href="/desk/scores?c={cid}" download>{t('desk.exportScores')}</a></p>
 		</section>
 
 		<section class="block" aria-labelledby="crews-title">

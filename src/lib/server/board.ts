@@ -2,8 +2,9 @@
 // cohort of this person. Members see their own crew; guides choose any crew.
 
 import { isGuide, lessonKey } from '#lib/domain/page.ts';
+import { LEVEL_ORDER } from '#lib/domain/points.ts';
 import { wallTime } from '#lib/domain/live.ts';
-import type { Card, Cohort, Course, Crew, Event, Member, Pair, Sprint } from '#lib/domain/types.ts';
+import type { Card, Cohort, Course, Crew, Event, Member, Pair, PointLine, Sprint } from '#lib/domain/types.ts';
 import { db } from './firebase.ts';
 import { seatsOf } from './lessons.ts';
 
@@ -24,19 +25,22 @@ export async function boardView(locals: App.Locals, cohortId: string | null, cre
 	const cohorts = seats.map((s) => ({ id: s.cohort.id, name: s.cohort.name }));
 	// A member sees their own crew. A guide picks one, or sees the first.
 	const crew = guide ? (cohort.crews.find((c) => c.id === crewId) ?? cohort.crews[0] ?? null) : (cohort.crews.find((c) => c.id === me?.crewId) ?? null);
-	const base = { cohorts, cohort: { id: cohort.id, name: cohort.name, prefix: cohort.cardPrefix, timeZone: cohort.timeZone }, guide, uid, crews: guide ? cohort.crews.map((c) => ({ id: c.id, name: c.name })) : [] };
-	const empty = { crew: null, mine: false, sprint: null as Crew['sprint'] | null, sprintLines: {} as Sprint['lines'], shipped: 0, today: '', cards: [] as Card[], people: [] as { uid: string; name: string; role: Member['role']; crewId: string }[], partner: null as string | null, lessons: [] as { id: string; courseId: string; lessonId: string; title: string; ship: string }[], events: [] as Event[] };
+	// Guides, and members at Reviewer level, run explanations and score others' cards.
+	const examiner = guide || (!!me?.active && LEVEL_ORDER.indexOf(me.level) >= LEVEL_ORDER.indexOf('reviewer'));
+	const base = { examiner, cohorts, cohort: { id: cohort.id, name: cohort.name, prefix: cohort.cardPrefix, timeZone: cohort.timeZone }, guide, uid, crews: guide ? cohort.crews.map((c) => ({ id: c.id, name: c.name })) : [] };
+	const empty = { crew: null, mine: false, sprint: null as Crew['sprint'] | null, sprintLines: {} as Sprint['lines'], shipped: 0, today: '', cards: [] as Card[], people: [] as { uid: string; name: string; role: Member['role']; crewId: string }[], partner: null as string | null, lessons: [] as { id: string; courseId: string; lessonId: string; title: string; ship: string }[], events: [] as Event[], myPoints: [] as PointLine[] };
 	if (!crew) return { ...base, ...empty };
 
 	const c = cohort.id;
 	const today = wallTime(Date.now(), cohort.timeZone).slice(0, 10);
-	const [cards, members, events, pairs, sprint, courses] = await Promise.all([
+	const [cards, members, events, pairs, sprint, courses, points] = await Promise.all([
 		db.collection(`cohorts/${c}/cards`).where('crewId', '==', crew.id).get(),
 		db.collection(`cohorts/${c}/members`).where('active', '==', true).get(),
 		db.collection(`cohorts/${c}/events`).orderBy('at', 'desc').limit(80).get(),
 		db.collection(`cohorts/${c}/pairs`).where('memberIds', 'array-contains', uid).get(),
 		crew.sprint ? db.doc(`cohorts/${c}/sprints/${crew.id}_${crew.sprint.n}`).get() : Promise.resolve(null),
-		cohort.courseIds.length ? db.getAll(...cohort.courseIds.map((id) => db.doc(`courses/${id}`))) : Promise.resolve([])
+		cohort.courseIds.length ? db.getAll(...cohort.courseIds.map((id) => db.doc(`courses/${id}`))) : Promise.resolve([]),
+		db.collection(`cohorts/${c}/points`).where('userId', '==', uid).get()
 	]);
 	const people = members.docs.map((d) => d.data() as Member).map((m) => ({ uid: m.userId, name: m.name, role: m.role, crewId: m.crewId ?? '' }));
 	const partner = pairs.docs
@@ -65,6 +69,11 @@ export async function boardView(locals: App.Locals, cohortId: string | null, cre
 		people,
 		partner,
 		lessons,
+		// My latest point lines: the board says what new ones were for.
+		myPoints: points.docs
+			.map((d) => d.data() as PointLine)
+			.sort((a, b) => b.at.localeCompare(a.at))
+			.slice(0, 5),
 		events: events.docs
 			.map((d) => d.data() as Event)
 			.filter((e) => e.refs.crewId === crew.id || (e.refs.cardKey && keys.has(e.refs.cardKey)))

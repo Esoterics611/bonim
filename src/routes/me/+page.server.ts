@@ -7,7 +7,8 @@ import { newId, REQUEST_ID, runCommand } from '#lib/server/commands.ts';
 import { db } from '#lib/server/firebase.ts';
 import { webConfig } from '#lib/server/web-config.ts';
 import { act, isFailed } from '#lib/server/actions.ts';
-import type { Member, Report } from '#lib/domain/types.ts';
+import type { Member, PointLine, Report } from '#lib/domain/types.ts';
+import { nextLevel, tallyPath, type Tally } from '#lib/domain/points.ts';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	let guides = locals.actor?.owner ?? false;
@@ -16,7 +17,33 @@ export const load: PageServerLoad = async ({ locals }) => {
 		const me = (await db.doc(`cohorts/${id}/members/${locals.actor.uid}`).get()).data() as Member | undefined;
 		guides = !!me?.active && me.role !== 'member';
 	}
+	// Points and level, per cohort: my own total and every line. Others see only the level.
+	const uid = locals.actor?.uid;
+	const points = uid
+		? await Promise.all(
+				(locals.user?.cohortIds ?? []).map(async (c) => {
+					const [co, m, t, lines] = await Promise.all([
+						db.doc(`cohorts/${c}`).get(),
+						db.doc(`cohorts/${c}/members/${uid}`).get(),
+						db.doc(tallyPath(c)).get(),
+						db.collection(`cohorts/${c}/points`).where('userId', '==', uid).get()
+					]);
+					const me = m.data() as Member | undefined;
+					if (!me?.active || me.role !== 'member') return null;
+					const mine = (t.data() as Tally | undefined)?.users[uid];
+					return {
+						cohortId: c,
+						cohortName: String(co.get('name') ?? ''),
+						level: me.level,
+						total: mine?.total ?? 0,
+						next: nextLevel(me.level, mine),
+						lines: lines.docs.map((d) => d.data() as PointLine).sort((a, b) => b.at.localeCompare(a.at))
+					};
+				})
+			).then((x) => x.filter((p) => p !== null))
+		: [];
 	return {
+		points,
 		// A new id each time the form is drawn: sending the same form twice changes nothing twice.
 		requestId: newId(),
 		guides,
