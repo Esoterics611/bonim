@@ -33,7 +33,9 @@ export function makeRecordingsNow(): void {
 		again = true;
 		return;
 	}
-	running = work({ db, bucket: bucket(), log: (l) => console.log(`[recordings] ${l}`) })
+	// Never let a failure here reach the timer: an exception thrown inside it would stop the server.
+	running = Promise.resolve()
+		.then(() => work({ db, bucket: bucket(), log: (l) => console.log(`[recordings] ${l}`) }))
 		.then(({ made, failed }) => (made || failed) && console.log(`[recordings] made ${made}, failed ${failed}`))
 		.catch((e) => console.error('[recordings]', e))
 		.finally(() => {
@@ -48,6 +50,12 @@ export function makeRecordingsNow(): void {
 /** Look every 30 seconds, from the server's start. */
 export function startMakingRecordings(): void {
 	if (timer || !canMakeRecordings()) return;
-	timer = setInterval(makeRecordingsNow, 30_000);
+	timer = setInterval(() => {
+		try {
+			makeRecordingsNow();
+		} catch (e) {
+			console.error('[recordings]', e);
+		}
+	}, 30_000);
 	timer.unref?.();
 }
