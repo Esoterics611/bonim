@@ -19,6 +19,9 @@ services:
         value: bonim-staging
       - key: ORIGIN # change it if Render gives the service another address
         value: https://bonim-staging.onrender.com
+      # Recording parts are up to 16 MB; each route keeps its own, smaller limit.
+      - key: BODY_SIZE_LIMIT
+        value: 17M
       # Sign-in in the browser. Public by design: Firebase web keys identify the project, the rules guard it.
       - key: FIREBASE_API_KEY
         value: AIzaSyBrGSSMGe2T6gpqDMLeWaYQoDSX56vG5so
@@ -44,3 +47,5 @@ services:
     envVars:
       - key: ORIGIN # change it if Render gives the service another address
         value: https://bonim-demo.onrender.com
+      - key: BODY_SIZE_LIMIT
+        value: 17M

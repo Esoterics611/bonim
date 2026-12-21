@@ -6,6 +6,7 @@ import type { Attendance, Cohort, Lesson, LiveSession, Member } from './types.ts
 import type { Actor, Docs, Result } from './commands.ts';
 import { ID } from './doors.ts';
 import { isGuide, isLessonOpen, lessonDocPath } from './page.ts';
+import { endRecording } from './recording.ts';
 
 export type LiveCommand =
 	| { type: 'planLive'; cohortId: string; courseId: string; lessonId: string; startsLocal: string; minutes: number; liveId?: string }
@@ -154,7 +155,10 @@ export function applyLive(state: Docs, actor: Actor, cmd: LiveCommand, now: stri
 		case 'endLive':
 			guide();
 			if (live.state === 'ended') return { docs: {}, events: [] };
-			return write({ ...live, state: 'ended', endedAt: now, hands: [], floor: undefined, sharers: [] });
+		{
+			const recording = endRecording(live.recording);
+			return write({ ...live, state: 'ended', endedAt: now, hands: [], floor: undefined, sharers: [], ...(recording ? { recording } : {}) });
+		}
 		case 'setNow': {
 			guide();
 			started();
@@ -174,7 +178,9 @@ export function applyLive(state: Docs, actor: Actor, cmd: LiveCommand, now: stri
 		case 'giveFloor': {
 			guide();
 			const floor = cmd.userId ?? undefined;
-			return write({ ...live, floor, hands: live.hands.filter((h) => h.userId !== cmd.userId) });
+			// Who asked aloud, and when: the replay's jump list.
+			const floors = cmd.userId && live.state === 'live' && live.startedAt ? [...(live.floors ?? []), { userId: cmd.userId, at: Math.max(0, Math.round((Date.parse(now) - Date.parse(live.startedAt)) / 1000)) }] : live.floors;
+			return write({ ...live, floor, hands: live.hands.filter((h) => h.userId !== cmd.userId), ...(floors ? { floors } : {}) });
 		}
 		case 'allowShare': {
 			guide();

@@ -29,6 +29,6 @@ export default defineConfig({
 		reuseExistingServer: !process.env.CI,
 		timeout: 180_000,
 		// Only this machine may reach it: the laptop stage signs anyone in.
-		env: { HOST: '127.0.0.1', PORT: String(PORT), ORIGIN: `http://localhost:${PORT}` }
+		env: { HOST: '127.0.0.1', PORT: String(PORT), ORIGIN: `http://localhost:${PORT}`, BODY_SIZE_LIMIT: '17M' }
 	}
 });

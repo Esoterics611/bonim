@@ -7,6 +7,9 @@
 	import Button from '#lib/ui/Button.svelte';
 	import Input from '#lib/ui/Input.svelte';
 	import PlaceHeader from '#lib/ui/PlaceHeader.svelte';
+	import { clock } from '#lib/app/lesson/replay.svelte.ts';
+	import Attach from './Attach.svelte';
+	import LineUp from './LineUp.svelte';
 
 	let { data, form }: PageProps = $props();
 	let copied = $state(false);
@@ -211,6 +214,81 @@
 			{/if}
 		</section>
 
+		<section class="block" aria-labelledby="recordings-title">
+			<h2 id="recordings-title">{t('desk.recordings')}</h2>
+			{#if data.ended.length}
+				<ul class="list">
+					{#each data.ended as { recording: r, ...l } (l.id)}
+						<li data-recording={l.id}>
+							<span>
+								<strong>{data.lessons.find((x) => x.courseId === l.courseId && x.lessonId === l.lessonId)?.title ?? l.lessonId}</strong><br />
+								<time datetime={l.startedAt}>{whenHere(l.startedAt)}</time>
+							</span>
+							<p class="rec-state" role="status">
+								{#if !r}{t('desk.recNone')}
+								{:else if r.state === 'recording'}{t('desk.recArriving')}
+								{:else if r.state === 'processing'}{t('desk.recMaking')}
+								{:else if r.state === 'ready'}{t('desk.recReady', { length: clock(r.seconds) })}
+								{:else}{t('desk.recFailed', { error: r.error })}{/if}
+							</p>
+							{#if r}
+								<div class="acts">
+									{#if r.state === 'failed' || r.state === 'recording'}
+										<form method="POST" action="?/processRecording" {@attach send}>
+											<input type="hidden" name="requestId" value={data.requestId} />
+											<input type="hidden" name="cohortId" value={cid} />
+											<input type="hidden" name="liveId" value={l.id} />
+											<Button type="submit" tone="main">{r.state === 'failed' ? t('desk.recRetry') : t('desk.recFromArrived')}</Button>
+										</form>
+									{/if}
+									<form method="POST" action="?/deleteRecording" {@attach send} onsubmit={(e) => !confirm(t('desk.recDeleteSure')) && e.preventDefault()}>
+										<input type="hidden" name="requestId" value={data.requestId} />
+										<input type="hidden" name="cohortId" value={cid} />
+										<input type="hidden" name="liveId" value={l.id} />
+										<Button type="submit" tone="quiet">{t('desk.recDelete')}</Button>
+									</form>
+								</div>
+							{/if}
+							{#if r?.state === 'ready'}
+								<details>
+									<summary>{t('desk.recCut')}</summary>
+									<form class="stack cut" method="POST" action="?/cutRecording" {@attach send}>
+										<input type="hidden" name="requestId" value={data.requestId} />
+										<input type="hidden" name="cohortId" value={cid} />
+										<input type="hidden" name="liveId" value={l.id} />
+										<p class="hint">{t('desk.recCutHint')}</p>
+										<div class="times">
+											<Input id="cut-from-{l.id}" name="from" label={t('desk.recCutFrom')} inputmode="numeric" dir="ltr" required />
+											<Input id="cut-to-{l.id}" name="to" label={t('desk.recCutTo')} inputmode="numeric" dir="ltr" required />
+										</div>
+										<Button type="submit" tone="main">{t('desk.recCut')}</Button>
+									</form>
+								</details>
+							{/if}
+							{#if r?.state === 'ready' && r.source === 'attached'}
+								<details>
+									<summary>{t('desk.recLineUp')}</summary>
+									<form class="stack" method="POST" action="?/alignRecording" {@attach send}>
+										<input type="hidden" name="requestId" value={data.requestId} />
+										<input type="hidden" name="cohortId" value={cid} />
+										<input type="hidden" name="liveId" value={l.id} />
+										<LineUp cohortId={cid} liveId={l.id} start={r.start} />
+										<Button type="submit" tone="main">{t('desk.recLineUpSave')}</Button>
+									</form>
+								</details>
+							{/if}
+							<details>
+								<summary>{t('desk.recAttach')}</summary>
+								<div class="stack"><Attach cohortId={cid} liveId={l.id} version={r?.version ?? 0} /></div>
+							</details>
+						</li>
+					{/each}
+				</ul>
+			{:else}
+				<p>{t('desk.recNoSessions')}</p>
+			{/if}
+		</section>
+
 		<section class="block" aria-labelledby="crews-title">
 			<h2 id="crews-title">{t('desk.crews')}</h2>
 			{#if data.cohort.crews.length}
@@ -269,6 +347,23 @@
 		font-size: 18px;
 		margin: 18px 0 6px;
 	}
+	.rec-state {
+		margin: 0;
+	}
+	.acts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.hint {
+		margin: 0;
+		color: var(--muted);
+		font-size: 14px;
+	}
+	.times {
+		display: flex;
+		gap: 12px;
+	}
 	.live-now {
 		color: var(--live);
 		font-weight: 600;
@@ -286,7 +381,11 @@
 		flex-direction: column;
 		gap: 6px;
 		padding: 10px 0;
-		border-bottom: 1px solid var(--rule);
+		border-block-end: 1px solid var(--rule);
+	}
+	/* The next section draws its own rule. */
+	.list li:last-child {
+		border-block-end: 0;
 	}
 	.field,
 	.check {

@@ -116,6 +116,22 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 2026-12-20 | `setNow` carries the course and lesson, checked against the session | The server reads everything a command needs in one pass |
 | 2026-12-20 | On the laptop, `npm run dev` and `npm run e2e` start `livekit-server --dev` if it is installed; CI installs it with LiveKit's script | The browser test needs a real room; the app still runs without it |
 
+## Chosen in phase 5
+
+| Date | Choice | Why |
+|---|---|---|
+| 2026-12-21 | Parts go up through the server (`/api/recording/part`), not straight to Storage | The server checks each part against the session (the guide, an open segment, the size); works the same on the emulators; Storage rules stay closed |
+| 2026-12-21 | File links are signed by the server for one person (uid, path, expiry, 20 minutes) and need that person's sign-in, not Cloud Storage signed URLs | A copied link is useless to anyone else at once; it works on the emulators and on Render without a signing service account |
+| 2026-12-21 | The worker makes one mono sound file for the whole session, beside the pictures of each piece | Sound only, the lock screen and keep for offline need one file; it is small (64 kbit/s) |
+| 2026-12-21 | Who allowed their voice is sent only to guides, in the lesson's event stream | The guide's browser needs it for the mix; members have no need to know each other's choice |
+| 2026-12-21 | The recorder tells the server of each segment before sending any parts, and before End | A slow connection never leaves a segment unknown when the session ends; parts may follow after the end |
+| 2026-12-21 | Parts left by a crashed tab never end the recording; the guide's wish to record is kept on the device | The guide may be recording again already; a reload carries on recording |
+| 2026-12-21 | Recording is offered only in Chrome and Edge on a computer | The guide records on a computer (`LIVE_SESSION.md`, trap 6); only Chromium is tested |
+| 2026-12-21 | A cut is typed in replay time at the desk and turned into session time on the server | The guide reads times off the player |
+| 2026-12-21 | The place in a replay is remembered on the device, not in the database | No write for every few seconds of listening; the next device starts from a paragraph anyway |
+| 2026-12-21 | Which paragraph is playing is found on the replay's clock, so a paragraph made "now" in a gap or after the last part plays from where the sound resumes | Taps never land on the paragraph before |
+| 2026-12-21 | `BODY_SIZE_LIMIT` is 17M wherever the built server runs (Render, the browser tests; `npm run dev` has no limit) | adapter-node refuses bodies over 512 KB by default: a 10-second part, and a question picture, are larger |
+
 ## Assumed by the kit, until the owner says otherwise
 
 | # | Assumption | Change it by |

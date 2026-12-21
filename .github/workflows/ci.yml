@@ -48,7 +48,10 @@ jobs:
       - name: Unit tests
         run: npm run test:unit
 
-      - name: Emulator tests (rules and the command runner)
+      - name: ffmpeg, for the recording worker
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+
+      - name: Emulator tests (rules, the command runner, the recording worker)
         run: npm run test:emulator
 
       - name: LiveKit server, for the live session tests

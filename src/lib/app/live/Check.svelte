@@ -9,7 +9,7 @@
 	import Sheet from '#lib/ui/Sheet.svelte';
 
 	type Choice = { mic?: string; cam?: string; useMic: boolean; useCam: boolean };
-	let { onjoin, onclose }: { onjoin: (c: Choice) => void; onclose: () => void } = $props();
+	let { onjoin, onclose, voice = null, onvoice }: { onjoin: (c: Choice) => void; onclose: () => void; voice?: boolean | null; onvoice?: (e: Event) => void } = $props();
 
 	let open = $state(true);
 	let mics = $state<MediaDeviceInfo[]>([]);
@@ -110,6 +110,10 @@
 				</label>
 			{/if}
 		{/if}
+		{#if voice !== null}
+			<label class="tick"><input type="checkbox" checked={voice} onchange={onvoice} />{t('live.voice')}</label>
+			<p class="hint">{t('live.voiceNote')}</p>
+		{/if}
 		<Button onclick={test}>{t('live.test')}</Button>
 		<Button tone="main" wide onclick={join}>{t('live.enter')}</Button>
 	</div>
@@ -143,6 +147,11 @@
 	.tick input {
 		width: 22px;
 		height: 22px;
+	}
+	.hint {
+		margin: -6px 0 0;
+		font-size: 13px;
+		color: var(--muted);
 	}
 	.pick {
 		flex-direction: column;

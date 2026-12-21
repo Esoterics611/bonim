@@ -67,9 +67,28 @@
 	const linked = (body: string) =>
 		body.split(/(https?:\/\/[^\s<>"']+)/g).map((part, i) => ({ part, link: i % 2 === 1 }));
 
+	const rec = $derived(room.recorder);
+	/** Go live starts the recording too, where the browser can record. */
+	async function goLive() {
+		if (await act(room.command({ type: 'goLive' }))) await room.startRecording();
+	}
+	async function end() {
+		await room.stopRecording();
+		await act(room.command({ type: 'endLive' }));
+	}
+	async function voice(e: Event) {
+		const on = (e.currentTarget as HTMLInputElement).checked;
+		const r = await room.setVoice(on);
+		if (!r.ok) {
+			(e.currentTarget as HTMLInputElement).checked = !on;
+			if ('message' in r && r.message) toast(r.message, 'refused');
+		}
+	}
+
 	async function act(p: Promise<{ ok: boolean; message?: string } | unknown>) {
 		const r = (await p) as { ok: boolean; message?: string };
 		if (r && !r.ok && r.message) toast(r.message, 'refused');
+		return !!r?.ok;
 	}
 </script>
 
@@ -101,15 +120,28 @@
 			{#if !live.floor && !live.hands.length && !fresh.length}<p class="quiet">{t('live.queueEmpty')}</p>{/if}
 			<div class="guide-acts">
 				{#if live.state === 'planned'}
-					<Button tone="now" onclick={() => act(room.command({ type: 'goLive' }))}>{t('live.goLive')}</Button>
+					<Button tone="now" onclick={goLive}>{t('live.goLive')}</Button>
 				{:else}
-					<Button tone="main" onclick={() => act(room.command({ type: 'endLive' }))}>{t('live.end')}</Button>
+					{#if !rec?.supported}
+						<Button disabled>{t('live.recordNeeds')}</Button>
+					{:else if rec.on}
+						<Button tone="outline" onclick={() => room.stopRecording()}>{t('live.stopRecording')}</Button>
+					{:else}
+						<Button tone="outline" onclick={() => room.startRecording()} disabled={room.phase !== 'in'}>{t('live.record')}</Button>
+					{/if}
+					<Button tone="main" onclick={end}>{t('live.end')}</Button>
 				{/if}
 			</div>
+			{#if rec?.on}<p class="note">{t('live.headphones')}</p>{/if}
+			{#if rec?.failed}<p class="note" role="alert">{t('live.recordFailed')}</p>{/if}
 		</section>
 {/snippet}
 
 {#snippet chatList()}
+	{#if !room.guide}
+		<label class="voice"><input type="checkbox" checked={room.voice} onchange={voice} />{t('live.voice')}</label>
+		{#if !room.voice}<p class="quiet voice-note">{t('live.voiceNote')}</p>{/if}
+	{/if}
 	<ol class="chat" aria-live="polite">
 		{#each room.chat as m (m.id)}
 			<li>
@@ -136,6 +168,15 @@
 	</form>
 {/snippet}
 
+{#if rec?.leftover}
+	<div class="before" role="status">
+		<p>{t('live.recover')}</p>
+		<Button tone="now" onclick={() => rec.sendLeftover()}>{t('live.recoverSend')}</Button>
+	</div>
+{:else if rec?.left && !rec.on}
+	<p class="note sending" role="status">{t('live.sending', { n: rec.left })} {t('live.unsent')}</p>
+{/if}
+
 {#if live && !inside}
 	<div class="before" role="status" data-live-state={live.state}>
 		<span class={['dot', { on: live.state === 'live' }]}></span>
@@ -145,14 +186,14 @@
 {/if}
 
 {#if checking}
-	<Check onjoin={(d) => ((checking = false), void room.join(d))} onclose={() => (checking = false)} />
+	<Check voice={room.guide ? null : room.voice} onvoice={voice} onjoin={(d) => ((checking = false), void room.join(d))} onclose={() => (checking = false)} />
 {/if}
 
 {#if live && inside}
 	<aside class="room" aria-label={t('live.session')} data-phase={room.phase}>
 		<div class="status">
 			{#if live.state === 'live'}
-				<span class="badge"><span class="dot on"></span>{t('live.live')}</span>
+				<span class="badge" data-recording={live.recording?.on ? 'yes' : 'no'}><span class="dot on"></span>{live.recording?.on ? t('live.recording') : t('live.live')}</span>
 			{:else}
 				<span class="badge quiet">{t('live.waiting')}</span>
 			{/if}
@@ -280,6 +321,25 @@
 	}
 	.quiet {
 		color: var(--muted);
+	}
+	.voice {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		min-height: 44px;
+		font-size: 14px;
+	}
+	.voice input {
+		width: 20px;
+		height: 20px;
+		accent-color: var(--ink);
+	}
+	.sending {
+		margin-block: 0 16px;
+	}
+	.voice-note {
+		font-size: 13px;
+		margin: 0 0 8px;
 	}
 
 	/* Phone first: the LivePhone layout. */

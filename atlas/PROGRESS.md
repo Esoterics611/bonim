@@ -9,7 +9,7 @@
 | 2 Doors | built 2026-12-20 | Sign-in by GitHub or email link, invites, joining in four steps, apply page, guide desk, staging and demo on Render. Not yet tried by two people on two phones |
 | 3 The page | built 2026-12-20 | Lessons from Markdown, the page on phone and computer, live questions, kept questions, guide notes, pictures, Learn, reading place, offline questions. First course: Chochmat HaTzeruf, lesson 1 in both languages |
 | 4 Live session | built 2026-12-20 | Planned sessions at the desk in Jerusalem time, the room around the page, now and following, hands and the floor, sharing, chat, sound only, rejoining, attendance webhooks. Not yet tried on real phones on staging |
-| 5 Recording | | |
+| 5 Recording | built 2026-12-21 | Recorded in the guide's browser with only the voices that may be recorded, kept through a crash; `npm run worker` makes it; the page plays it: tap a paragraph, picture or sound, jump list, caught up, keep for offline; the desk cuts, deletes, attaches. Not yet a real 30-minute session, nor on real phones |
 | 6 The hall | | |
 | **Gate 1: one real lesson with friends** | | What broke: |
 | 7 The board | | |
@@ -112,10 +112,42 @@
 - Not checked on a real server: whether LiveKit stops a screen share already running when sharing is taken back.
 - Attendance webhooks are not tested end to end: `livekit-server --dev` sends none unless configured. The adding-up is tested.
 - Not tested automatically: rejoining after a lost connection, the weak-connection offer, sound only with video blocked, a member's screen share, chat pictures, the test sound, the help after a refusal. Who is speaking depends on real voices.
-- The badge says "Live", not "Live, recording": recording is phase 5, and we never claim one that is not happening.
+- The badge said "Live" until recording came in phase 5. It says "Live, recording" only while the guide's browser records.
 - "Go to your tables" is not built (study rooms are not now).
 
+## Phase 5: what works
+
+- **Recording in the guide's browser** (Chrome or Edge on a computer; elsewhere the button says why not). Go live starts it; Stop recording and Record are in the queue. While it records, everyone's badge says "Live, recording", and the guide sees "Wear headphones".
+- **Whose voice is in it:** the guide's, and each member's who left "My voice may be recorded" on (in the check before coming in, and in the room). A member who says no can still speak; they are left out of the mix, and the hint says exactly that. Proved with three fake microphones, each a different tone: the member who said no is 35 dB under the others, at the noise floor.
+- **Kept on the device first:** every 10 seconds a part goes to the device's storage, then to the server in the background. When the picture changes (camera, a shared window, none), a new segment starts. After a crash, the page offers "Send the rest" and the recording carries on. The screen stays on. Leaving with parts not sent asks first.
+- **`npm run worker`** (needs ffmpeg) makes every waiting recording: measures each segment, plays them on one clock from Go live, 720 and 480 pictures (never enlarged) and one sound file for the whole session. Running it twice does nothing new; a second worker never takes one that is being made. A failure shows at the desk in words, with Retry, or "Make it from what arrived" when parts never came.
+- **The replay on the page** (`design/PagePhone.png`, `PageHe.png`): the black bar under the title. Tap a paragraph to hear what was said about it, from where the guide made it "now"; the paragraph turns pale yellow and the page follows. Sound only or the picture, 1 to 2 times speed, the place remembered on the device, lock-screen controls, a jump list of paragraphs, questions asked out loud and shared screens.
+- **Private files:** a link from the server for one person, 20 minutes long, renewed while playing. It opens only with that person's sign-in, only for an active member of the cohort, only for the files of the current version. A copied link gives another member or a stranger nothing.
+- **Caught up:** heard to the end, and one question or answer written, within 7 days of the session.
+- **Keep for offline:** one tap keeps the lesson's sound and page on the device; it plays with no connection.
+- **The desk, under Recordings:** delete (the files go at once), cut a stretch out (the old files stop at once, new ones are made), attach a file from any recorder, and line it up with the start.
+- **Cloud Run job:** `worker/Dockerfile` and `worker/cloudbuild.yaml`, and the steps in `DEPLOY.md`. Not deployed: it needs Blaze.
+- **Fixed on the way:** the lesson page hid the layout's `me`, so the voice box always started unticked and your own name was missing in the question form; the server refused uploads over 512 KB (`BODY_SIZE_LIMIT`), which would also have refused question pictures; a page kept for offline by script was not found offline; ending a session right after a segment began lost that segment.
+- **Tests:** domain (`recording.test.ts`, 35), server links and ranges (6), the worker against the emulators with real ffmpeg (5), and Playwright (`live.spec.ts`): the recorder with three people, a crash and a camera change, the mix measured; a member replaying five paragraphs, following, jump list, speed, picture, offline, caught up; the desk cutting, attaching, lining up and deleting. At 390 and 1440 px, English and Hebrew. In all: 221 unit, 40 emulator, 149 screens.
+
+## Phase 5: what does not work yet
+
+- **Not run:** a real 30-minute session with two screen shares and a crash. The automatic test records about a minute, with a crash and a camera change. Screen share is not recorded by the automatic test (a fake screen cannot be chosen).
+- **Not tried on real phones:** the lock-screen controls, iPhone sound starting from a tap, keep for offline on a phone's storage.
+- Only Chromium is tested. The recorder is offered only in Chrome and Edge on a computer.
+- Speakers instead of headphones: members' voices then reach the guide's microphone, whatever they chose. The guide is told; nothing can stop it.
+- Paused days are not counted out of the 7 days for caught up (pause is phase 9).
+- The worker on Cloud Run is not deployed (Blaze). Until then the owner runs `npm run worker` on the laptop, against staging.
+- A 30-minute session with the camera makes about 600 MB of parts on the way up (2.5 Mbit/s); on a slow connection the parts arrive after the session. Not measured.
+
 ## For the owner to do by hand
+
+Phase 5 (the phase test, about 45 minutes):
+
+1. In Render (`bonim-staging`, Environment), add `FILE_LINK_SECRET`: any long random string. Run `firebase deploy --only firestore:indexes --project staging` once (the worker's index).
+2. Install ffmpeg on the laptop. With the staging key: `FIREBASE_PROJECT_ID=bonim-staging GOOGLE_APPLICATION_CREDENTIALS=key.json npm run worker -- --watch` (needs Storage, so Blaze).
+3. Lead a 30-minute session from Chrome on a computer, with headphones. Share a window twice. One member says no to their voice and speaks anyway. Close the tab once in the middle, come back, press Send the rest.
+4. After End, wait for "Ready" at the desk. On an iPhone: tap five paragraphs, lock the phone while it plays, keep it for offline and play it in flight mode. Listen for the member who said no. Write what broke here.
 
 Phase 4 (the phase test, about 20 minutes):
 

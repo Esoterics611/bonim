@@ -1,0 +1,5 @@
+# Builds the worker's image into Artifact Registry (atlas/DEPLOY.md, "The recording worker").
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ['build', '-f', 'worker/Dockerfile', '-t', 'me-west1-docker.pkg.dev/$PROJECT_ID/bonim/worker', '.']
+images: ['me-west1-docker.pkg.dev/$PROJECT_ID/bonim/worker']

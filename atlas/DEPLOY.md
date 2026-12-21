@@ -49,6 +49,30 @@ The course listing is already published (`npm run course:publish -- build-with-a
   ```
 - No Storage (files, recordings): it needs Blaze.
 
+## The recording worker (once Blaze is on)
+
+Recordings are made by `npm run worker` on any computer with ffmpeg, or by a Cloud Run job in `me-west1`. In a Claude Code session signed in to Google:
+
+1. Once: a place for the image, and an account for the job that may use Firestore and Storage and nothing else.
+   ```bash
+   gcloud artifacts repositories create bonim --repository-format=docker --location=me-west1 --project bonim-staging
+   gcloud iam service-accounts create bonim-worker --project bonim-staging
+   gcloud projects add-iam-policy-binding bonim-staging --member serviceAccount:bonim-worker@bonim-staging.iam.gserviceaccount.com --role roles/datastore.user
+   gcloud projects add-iam-policy-binding bonim-staging --member serviceAccount:bonim-worker@bonim-staging.iam.gserviceaccount.com --role roles/storage.objectAdmin
+   firebase deploy --only firestore:indexes --project staging
+   ```
+2. Each time the worker changes: build and deploy the job.
+   ```bash
+   gcloud builds submit --config worker/cloudbuild.yaml --project bonim-staging
+   gcloud run jobs deploy bonim-worker --image me-west1-docker.pkg.dev/bonim-staging/bonim/worker --region me-west1 --project bonim-staging --service-account bonim-worker@bonim-staging.iam.gserviceaccount.com --set-env-vars FIREBASE_PROJECT_ID=bonim-staging --cpu 2 --memory 2Gi --task-timeout 3600 --max-retries 0
+   ```
+3. Once: run it every five minutes. A run with nothing waiting ends in seconds.
+   ```bash
+   gcloud scheduler jobs create http bonim-worker --location me-west1 --project bonim-staging --schedule "*/5 * * * *" --http-method POST --uri https://run.googleapis.com/v2/projects/bonim-staging/locations/me-west1/jobs/bonim-worker:run --oauth-service-account-email bonim-worker@bonim-staging.iam.gserviceaccount.com
+   ```
+   The scheduler's account needs `roles/run.invoker` on the job.
+4. On the server (Render now, Cloud Run later), set `FILE_LINK_SECRET` to a long random value. With one server it can be left out; with more than one, every server needs the same.
+
 ## When there is a card
 
 Staging moves to Firebase Hosting and Cloud Run (`atlas/DECISIONS.md`). Then a second project for production, a deploy script, and GitHub Actions that sign in to Google with Workload Identity Federation, so no key is stored.

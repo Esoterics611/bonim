@@ -6,6 +6,8 @@ import type { Room, RemoteTrack, RemoteTrackPublication, Track } from 'livekit-c
 import { send } from '#lib/app/send.ts';
 import type { Command } from '#lib/domain/commands.ts';
 import type { LiveSession, Message } from '#lib/domain/types.ts';
+import type { ReplayView } from '#lib/app/lesson/types.ts';
+import { Recorder } from './recorder.svelte.ts';
 
 export type Phase = 'out' | 'check' | 'joining' | 'in' | 'again' | 'failed';
 export interface Person {
@@ -41,6 +43,14 @@ export class LiveRoom {
 	problem = $state('');
 	/** The browser held back sound until a tap. */
 	muted = $state(false);
+	/** The replay of this lesson's last session, as the server streams it. */
+	replay = $state<ReplayView | null>(null);
+	/** Guides only: whose voice may be recorded, by uid. */
+	voices = $state<Record<string, boolean>>({});
+	/** My voice may be recorded. Changeable in the room. */
+	voice = $state(false);
+	/** The guide's recorder. Members have none. */
+	readonly recorder: Recorder | null;
 
 	#room: Room | null = null;
 	#leaving = false;
@@ -50,20 +60,55 @@ export class LiveRoom {
 		readonly cohortId: string,
 		readonly me: string,
 		readonly guide: boolean,
-		readonly offline: string
+		readonly offline: string,
+		voice = false
 	) {
+		this.voice = voice;
+		this.recorder = guide && typeof window !== 'undefined' ? new Recorder(cohortId) : null;
 		if (typeof localStorage !== 'undefined') {
 			this.soundOnly = localStorage.getItem(SOUND_ONLY) === 'yes';
 			this.following = localStorage.getItem(FOLLOW) !== 'no';
 		}
 	}
 
-	update(d: { live: LiveSession | null; chat: Message[]; names: Record<string, string> }) {
+	update(d: { live: LiveSession | null; chat: Message[]; names: Record<string, string>; replay?: ReplayView | null; voices?: Record<string, boolean> }) {
 		const ended = this.live && (!d.live || d.live.id !== this.live.id);
 		this.live = d.live;
 		this.chat = d.chat;
 		this.names = d.names;
+		this.replay = d.replay ?? null;
+		this.voices = d.voices ?? {};
+		this.recorder?.setLive(d.live);
+		this.recorder?.setVoices(this.voices);
 		if (ended && this.phase !== 'out') void this.leave();
+	}
+
+	/** Whether my voice may go into recordings. Someone who says no can still speak. */
+	async setVoice(on: boolean) {
+		const r = await send({ type: 'setVoice', voiceMayBeRecorded: on }, this.offline);
+		if (r.ok) this.voice = on;
+		return r;
+	}
+
+	/** The guide meant to record this session: kept across a reload or a crash. */
+	get #wantRecording() {
+		return !!this.live && localStorage.getItem(`bonim.recording.${this.live.id}`) === 'on';
+	}
+	set #wantRecording(on: boolean) {
+		if (!this.live) return;
+		if (on) localStorage.setItem(`bonim.recording.${this.live.id}`, 'on');
+		else localStorage.removeItem(`bonim.recording.${this.live.id}`);
+	}
+
+	async startRecording() {
+		if (!this.recorder || !this.#room) return;
+		this.#wantRecording = true;
+		await this.recorder.start(this.#room);
+	}
+
+	async stopRecording() {
+		this.#wantRecording = false;
+		await this.recorder?.stop();
 	}
 
 	name = (uid: string) => this.names[uid] ?? '';
@@ -156,6 +201,7 @@ export class LiveRoom {
 			.on(E.Reconnected, () => ((this.phase = 'in'), refresh()))
 			.on(E.Disconnected, (reason) => {
 				this.#room = null;
+				void this.recorder?.stop();
 				const final = [lk.DisconnectReason.CLIENT_INITIATED, lk.DisconnectReason.ROOM_DELETED, lk.DisconnectReason.PARTICIPANT_REMOVED, lk.DisconnectReason.DUPLICATE_IDENTITY];
 				if (this.#leaving || (reason !== undefined && final.includes(reason))) {
 					this.#reset();
@@ -177,6 +223,8 @@ export class LiveRoom {
 		if (devices.useCam) this.cam = await this.#enable(() => room.localParticipant.setCameraEnabled(true));
 		if (this.soundOnly) this.setSoundOnly(true);
 		refresh();
+		// Back after a reload, a crash or a lost connection: the recording goes on in a new segment.
+		if (this.recorder && this.live?.state === 'live' && (this.#wantRecording || this.live.recording?.on)) await this.startRecording();
 	}
 
 	async #enable(on: () => Promise<unknown>): Promise<boolean> {
@@ -204,6 +252,7 @@ export class LiveRoom {
 
 	async leave() {
 		this.#leaving = true;
+		await this.recorder?.stop();
 		await this.#room?.disconnect();
 		this.#reset();
 	}

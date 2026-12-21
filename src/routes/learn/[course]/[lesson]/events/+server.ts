@@ -3,14 +3,17 @@
 // Firestore here, so the rules stay closed and the reader is checked like the page.
 //
 //   event: page   data: { questions, notes }   the whole set each time; it is small
-//   event: live   data: { live, chat, names }   the lesson's live session that is not over, its chat
+//   event: live   data: { live, chat, names, replay, voices }   the lesson's live session that is not over,
+//                 its chat, the replay of the last one, and (guides only) whose voice may be recorded
 
 import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { isLessonOpen } from '#lib/domain/page.ts';
-import type { Course, LiveSession, Member, Message, PageNote, Question } from '#lib/domain/types.ts';
+import type { Attendance, Course, LiveSession, Member, Message, PageNote, Question, User } from '#lib/domain/types.ts';
+import type { ReplayView } from '#lib/app/lesson/types.ts';
 import { db } from '#lib/server/firebase.ts';
 import { pageNoteView, readLesson, seatFor, seatsOf } from '#lib/server/lessons.ts';
+import { pickReplay } from '#lib/server/recordings.ts';
 
 export const GET: RequestHandler = async ({ params, url, locals, request }) => {
 	if (!locals.actor) error(401, { message: 'Sign in first.' });
@@ -48,8 +51,11 @@ export const GET: RequestHandler = async ({ params, url, locals, request }) => {
 			let live: LiveSession | null = null;
 			let chat: Message[] = [];
 			let names: Record<string, string> = {};
+			let replay: ReplayView | null = null;
+			let voices: Record<string, boolean> = {};
 			let stopChat = () => {};
-			const sendLive = () => push(`event: live\ndata: ${JSON.stringify({ live, chat, names })}\n\n`);
+			const sendLive = () => push(`event: live\ndata: ${JSON.stringify({ live, chat, names, replay, voices })}\n\n`);
+			const me = seat.me?.userId ?? null;
 			stops.push(
 				db.collection(`cohorts/${cohortId}/members`).onSnapshot((s) => {
 					names = Object.fromEntries(s.docs.map((d) => [d.id, (d.data() as Member).name]));
@@ -58,8 +64,13 @@ export const GET: RequestHandler = async ({ params, url, locals, request }) => {
 				db
 					.collection(`cohorts/${cohortId}/live`)
 					.where('lessonId', '==', lessonId)
-					.onSnapshot((s) => {
-						const open = s.docs.map((d) => d.data() as LiveSession).filter((l) => l.courseId === course.id && l.state !== 'ended');
+					.onSnapshot(async (s) => {
+						const all = s.docs.map((d) => d.data() as LiveSession).filter((l) => l.courseId === course.id);
+						const open = all.filter((l) => l.state !== 'ended');
+						replay = await pickReplay(
+							all.filter((l) => l.state === 'ended' && l.recording),
+							me ? async (id) => ((await db.doc(`cohorts/${cohortId}/live/${id}/attendance/${me}`).get()).data() as Attendance | undefined) ?? null : null
+						).catch(() => replay);
 						const next = open.find((l) => l.state === 'live') ?? open.sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0] ?? null;
 						if (next?.id !== live?.id) {
 							stopChat();
@@ -75,7 +86,17 @@ export const GET: RequestHandler = async ({ params, url, locals, request }) => {
 						live = next;
 						sendLive();
 					}, fail),
-				() => stopChat()
+				() => stopChat(),
+				// Whose voice may go into the recording: the guide's browser leaves the others out of the mix.
+				seat.guide
+					? db
+							.collection('users')
+							.where('cohortIds', 'array-contains', cohortId)
+							.onSnapshot((s) => {
+								voices = Object.fromEntries(s.docs.map((d) => [d.id, (d.data() as User).voiceMayBeRecorded === true]));
+								sendLive();
+							}, fail)
+					: () => {}
 			);
 			stops.push(
 				db

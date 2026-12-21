@@ -278,14 +278,64 @@ export interface LiveSession {
   floor?: string;
   /** Members the guide allows to share a screen. */
   sharers: string[];
+  /** Who was given the floor, in seconds from the start: questions asked aloud, for the jump list. */
+  floors?: { userId: string; at: number }[];
   recording?: Recording;
 }
 
+/**
+ * Made in the guide's browser, or attached from a file. Kept on the live session.
+ * Files live in Storage under cohorts/{id}/recordings/{liveId}/: raw/{segment}/{part} as they
+ * arrive, v{version}/ as the worker makes them. Only the current version is ever served.
+ */
 export interface Recording {
   state: 'recording' | 'processing' | 'ready' | 'failed';
-  /** One per continuous stretch; the player joins them on one clock. */
-  segments: { start: number; seconds: number; video?: string; audio: string }[];
+  source: 'browser' | 'attached';
+  /** The recorder is running now. Everyone in the room sees "Live, recording" while it is. */
+  on: boolean;
+  /** One per continuous stretch: a recorder cannot swap its picture, so each share starts one. */
+  segments: Segment[];
+  /** Stretches the guide cut out, in seconds from Go live. */
+  cuts: { from: number; to: number }[];
+  /** Raised by each cut or attach. Files of version n are under v{n}/. */
+  version: number;
+  /** What plays, in order, made by the worker. Empty until it is ready. */
+  pieces: Piece[];
+  /** Playable seconds: the pieces added up. */
   seconds: number;
+  /** The pieces' sound joined in one mono file: sound only, the lock screen, offline. */
+  sound?: string;
+  /** Why the worker failed, shown to the guide with a retry. */
+  error?: string;
+  /** A worker is on it until then; another run leaves it alone. */
+  claim?: { by: string; until: string };
+}
+
+export interface Segment {
+  /** s0, s1… from the browser; a1, a2… attached. */
+  id: string;
+  /** Seconds from Go live. Below 0 when an attached file began before. */
+  start: number;
+  /** What the recorder had: the guide's camera, a shared window, or sound alone. */
+  picture: 'camera' | 'screen' | 'none';
+  /** The file type the browser or the file had. */
+  type: string;
+  /** Parts sent, once the last is in. */
+  parts?: number;
+  /** True length, measured by the worker. */
+  seconds?: number;
+}
+
+/** A stretch that plays: a segment, or the part of one left after a cut. */
+export interface Piece {
+  segmentId: string;
+  /** Seconds from Go live. */
+  start: number;
+  /** Seconds into the segment's own file. */
+  from: number;
+  seconds: number;
+  /** 720p and 480p H.264, under v{version}/. None for sound alone. */
+  video?: { hd: string; sd: string };
 }
 
 /** cohorts/{id}/live/{id}/attendance/{uid} */
@@ -294,7 +344,11 @@ export interface Attendance {
   liveSeconds: number;
   /** While in the room: when they last joined. */
   joinedAt?: string;
-  /** Set when the member has caught up instead of attending. */
+  /** The replay played to the end. */
+  heardAt?: string;
+  /** A question or answer they wrote on the page, since the session started. */
+  wroteAt?: string;
+  /** Set when the member has caught up instead of attending: heard and wrote, within seven days. */
   caughtUpAt?: string;
 }
 

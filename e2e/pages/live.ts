@@ -23,13 +23,36 @@ export class LiveRoom {
 		this.floor = this.room.locator('.floor');
 	}
 
-	/** Through the check: camera and microphone from the browser's fake devices. */
-	async comeIn() {
+	/** Through the check: camera and microphone from the browser's fake devices. A member may say no to recording their voice. */
+	async comeIn(options: { voice?: boolean } = {}) {
 		await this.before.getByRole('button', { name: this.t('live.enter') }).click();
 		const check = this.page.getByRole('dialog', { name: this.t('live.check') });
 		await check.locator('video').waitFor();
+		if (options.voice !== undefined) {
+			const voice = check.getByRole('checkbox', { name: this.t('live.voice') });
+			if ((await voice.isChecked()) !== options.voice) {
+				const saved = this.page.waitForResponse((r) => r.url().endsWith('/api/command') && r.request().postData()?.includes('setVoice') === true);
+				await voice.click();
+				await saved;
+			}
+		}
 		await check.getByRole('button', { name: this.t('live.enter') }).click();
 		await this.room.waitFor();
+	}
+
+	/** In the room with sound and pictures, not only on the page. */
+	async connected() {
+		await this.page.locator('aside.room[data-phase="in"]').waitFor();
+	}
+
+	/** The badge everyone sees: "Live", or "Live, recording" while the guide's browser records. */
+	get badge(): Locator {
+		return this.room.locator('.status .badge');
+	}
+
+	/** After a crash: send what the last page kept. */
+	get sendRest(): Locator {
+		return this.page.getByRole('button', { name: this.t('live.recoverSend') });
 	}
 
 	control(key: Parameters<T>[0]): Locator {
@@ -53,8 +76,11 @@ export class LiveRoom {
 		await this.done();
 	}
 
+	/** End the session, and wait until the server has ended it. */
 	async end() {
+		const ended = this.page.waitForResponse((r) => r.url().endsWith('/api/command') && (r.request().postData() ?? '').includes('"endLive"'));
 		await (await this.queue()).getByRole('button', { name: this.t('live.end') }).click();
+		await ended;
 	}
 
 	following(guide: string): Locator {

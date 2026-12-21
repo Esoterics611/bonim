@@ -15,16 +15,18 @@
 	import Notes from './Notes.svelte';
 	import Questions from './Questions.svelte';
 	import Live from '../live/Live.svelte';
+	import Replay from './Replay.svelte';
+	import { clock, type ReplayPlayer } from './replay.svelte.ts';
 	import { LiveRoom } from '../live/room.svelte.ts';
 	import { placeGroups } from './place.ts';
 	import { LessonState, provideLesson } from './state.svelte.ts';
 	import type { PageData } from './types.ts';
 
-	let { page, me, myName }: { page: PageData; me: string; myName: string } = $props();
+	let { page, me, myName, voice = false }: { page: PageData; me: string; myName: string; voice?: boolean } = $props();
 	// svelte-ignore state_referenced_locally
 	const lesson = provideLesson(new LessonState(page, me, myName, t('app.offline')));
 	// svelte-ignore state_referenced_locally
-	const room = new LiveRoom(page.cohort.id, me, page.guide, t('app.offline'));
+	const room = new LiveRoom(page.cohort.id, me, page.guide, t('app.offline'), voice);
 	const live = $derived(room.live?.state === 'live' ? room.live : null);
 	/** The time the guide made the paragraph "now", in the reader's own clock. */
 	const nowAt = $derived.by(() => {
@@ -39,12 +41,53 @@
 		const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 		document.getElementById(`b-${id}`)?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
 	});
-	/** The guide clicks a paragraph to make it "now". Links, buttons and fields keep their own clicks. */
-	function makeNow(e: MouseEvent, blockId: string) {
-		if (!page.guide || !live || (e.target as Element).closest('a, button, input, textarea, select, summary, label')) return;
+	/**
+	 * A tap on a paragraph. Live, the guide's tap makes it "now". After the session, it plays what
+	 * was said about it; a paragraph that was live twice offers both. Links, buttons and fields keep their own clicks.
+	 */
+	function tap(e: MouseEvent, blockId: string) {
+		if ((e.target as Element).closest('a, button, input, textarea, select, summary, label')) return;
 		if (getSelection()?.toString()) return;
-		void room.command({ type: 'setNow', courseId: page.course.id, lessonId: page.lesson.id, blockId }).then((r) => !r.ok && 'message' in r && r.message && toast(r.message, 'refused'));
+		if (page.guide && live) {
+			void room.command({ type: 'setNow', courseId: page.course.id, lessonId: page.lesson.id, blockId }).then((r) => !r.ok && 'message' in r && r.message && toast(r.message, 'refused'));
+			return;
+		}
+		const times = player?.times.get(blockId);
+		if (!player || !times?.length) return;
+		if (times.length === 1) void player.play(times[0], blockId);
+		else choosing = choosing === blockId ? null : blockId;
 	}
+
+	// ── The replay ───────────────────────────────────────────────────
+	let player = $state<ReplayPlayer | null>(null);
+	let choosing = $state<string | null>(null);
+	/** The stream's word once it speaks, the page's until then. Not while a session is live. */
+	const replayView = $derived(live ? null : (room.replay ?? page.replay));
+	const replayKey = $derived(replayView ? `${replayView.live.id}/${replayView.live.recording.version}/${replayView.live.recording.state}` : '');
+	const playable = (id: string) => !live && !!player?.ready && !!player.times.get(id)?.length;
+	// As the sound plays, the page follows the paragraph that was live.
+	let followed: string | null = null;
+	$effect(() => {
+		const id = player?.playing ? player.block : null;
+		if (!id || id === followed) return;
+		followed = id;
+		const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		document.getElementById(`b-${id}`)?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+	});
+	// Caught up: heard to the end, and one question or answer written on the page since the session.
+	$effect(() => {
+		const p = player;
+		const since = replayView?.live.startedAt;
+		if (!p || !since) return;
+		let latest: { id: string; at: string } | null = null;
+		for (const q of lesson.questions) {
+			const times = [q.authorId === me ? q.at : '', ...q.answers.filter((a) => a.authorId === me).map((a) => a.at)];
+			for (const at of times) if (at && at >= since && (!latest || at > latest.at)) latest = { id: q.id, at };
+		}
+		p.mine = latest?.id ?? null;
+		if (latest && p.heard && !p.caughtUp) void p.catchUp(latest.id, false);
+	});
+	const blockText = (id: string) => document.querySelector(`#b-${id} .md`)?.textContent?.trim().replace(/\s+/g, ' ').slice(0, 140) ?? '';
 
 	/** Wide enough for three columns. Below this the phone layout is used. */
 	const WIDE = '(min-width: 1180px)';
@@ -213,6 +256,12 @@
 
 <Live {room} questions={lesson.questions} />
 
+{#if replayView && (page.open || page.guide)}
+	{#key replayKey}
+		<Replay view={replayView} cohortId={page.cohort.id} title={page.lesson.title} name={room.name} text={blockText} bind:player />
+	{/key}
+{/if}
+
 {#if page.fallback}<p class="notice">{t('page.inEnglish')}</p>{/if}
 
 {#if !page.open && !page.guide}
@@ -255,8 +304,27 @@
 		<article class="text">
 			{#each blocks as b, i (b.id)}
 				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-				<div class={['block', `kind-${b.kind}`, { now: live?.liveBlockId === b.id, pointable: page.guide && live && b.kind !== 'guide' }]} id="b-{b.id}" data-block={b.id} data-kind={b.kind} tabindex="-1" onclick={(e) => makeNow(e, b.id)} title={page.guide && live ? t('live.makeNow') : undefined}>
+				<div
+					class={['block', `kind-${b.kind}`, { now: live?.liveBlockId === b.id, pointable: (page.guide && live && b.kind !== 'guide') || playable(b.id), playing: !live && player && (player.playing || player.pos > 0) && player.block === b.id }]}
+					id="b-{b.id}"
+					data-block={b.id}
+					data-kind={b.kind}
+					tabindex="-1"
+					onclick={(e) => tap(e, b.id)}
+					title={page.guide && live ? t('live.makeNow') : undefined}
+				>
 					{#if live?.liveBlockId === b.id}<p class="kicker now-label">{t('live.nowAt', { time: nowAt })}</p>{/if}
+					{#if playable(b.id)}
+						<!-- The paragraph's moments in the replay: shown when it was live twice and tapped, and to the keyboard. -->
+						<div class={['from', { open: choosing === b.id }]}>
+							{#each player!.times.get(b.id)! as at (at)}
+								<button type="button" class="from-btn" onclick={() => ((choosing = null), player!.play(at, b.id))}>
+									<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z" /></svg>
+									{t('replay.playFrom', { time: clock(at) })}
+								</button>
+							{/each}
+						</div>
+					{/if}
 					{#if b.kind === 'show'}<p class="kicker">{t('page.show')}</p>{/if}
 					{#if b.kind === 'ship'}<p class="kicker">{t('page.ship')}</p>{/if}
 					<div class="md">{@html b.html}</div>
@@ -456,6 +524,47 @@
 		padding: 12px 20px;
 	}
 	/* "Now": the paragraph the guide is on (design/Main.png). */
+	.block.playing {
+		background: var(--guide-weak);
+		margin-inline: -20px;
+		padding: 12px 20px;
+		scroll-margin-block: 140px 120px;
+	}
+	.from {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+	.from.open,
+	.from:focus-within {
+		position: static;
+		width: auto;
+		height: auto;
+		clip-path: none;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-block: 0 10px;
+	}
+	.from-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		min-height: var(--tap);
+		padding: 0 14px;
+		border: var(--line) solid var(--ink);
+		border-radius: var(--r-btn);
+		background: var(--paper);
+		color: var(--ink);
+		font: inherit;
+		font-family: var(--font-ui);
+		font-size: 14px;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		cursor: pointer;
+	}
 	.block.now {
 		background: var(--guide);
 		color: var(--on-guide);
@@ -472,8 +581,10 @@
 	.pointable {
 		cursor: pointer;
 	}
-	.pointable:hover:not(.now) {
-		background: var(--guide-weak);
+	@media (hover: hover) {
+		.pointable:hover:not(.now) {
+			background: var(--guide-weak);
+		}
 	}
 	.kind-ship {
 		background: var(--ink);
@@ -654,7 +765,8 @@
 			font-size: 20px;
 			line-height: 1.48;
 		}
-		.block.now {
+		.block.now,
+		.block.playing {
 			margin-inline: -26px;
 			padding-inline: 26px;
 			scroll-margin-block: 120px;
