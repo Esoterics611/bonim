@@ -1,0 +1,113 @@
+# The structure of a course
+
+Every course and every lesson has the same shape, whoever writes it and whichever AI helps. The checker (`npm run course:check`, and the desk's Courses page) refuses what breaks the page, and points out what breaks the shape. The prompts that produce this shape are in `courses/PROMPTS.md`, and at the desk, filled in for each course.
+
+Lessons are written in Hebrew. An English copy is optional and must have the same ids.
+
+## A course
+
+A course is one outline (`course.yaml`) and one file per lesson.
+
+```yaml
+id: chochmat-hatzeruf          # small letters, digits, hyphens. Never changes.
+title: חכמת הצירוף             # or { he: ..., en: ... }
+weeks: 3                       # 1 to 52. Lessons open week by week from the cohort's start.
+for: מי שרוצה להבין ...         # who it is for, and what they need (a laptop?)
+ends_with: כל צוות מפרסם ...    # what exists at the end that did not exist before
+teaches: קוראים, עושים ביד ...  # optional: the method, in one or two sentences
+lessons:                       # one line per lesson, in order
+  - { n: 1, week: 1, title: 'רל"א שערים', ship: מאגר ציבורי ש... }
+  - { n: 2, week: 1, title: בניין המלים, ship: תוכנה ש... }
+```
+
+- **Two lessons a week** is the usual pace. 3 to 8 weeks.
+- Each lesson's `ship` is the one thing a member makes and shows: a page, a program, a written list, a recording. Something a partner can open and check.
+- A value with a comma goes in quotes: `title: 'אחת, שתיים'`.
+- `status` and `sources` per lesson are for the writer: `ready` (only needs our format), `adapt` (a source exists), `write` (no source yet).
+
+## A lesson
+
+One Markdown file: `lessons/01-the-231-gates.he.md`. Front matter, then the body.
+
+````
+---
+id: the-231-gates       # never changes after publishing
+course: chochmat-hatzeruf
+n: 1
+week: 1
+title: רל"א שערים       # the same as in the outline
+locale: he
+minutes: 25             # reading time, without the work
+status: draft           # draft, checked, taught
+home: בחרו שתי אותיות. תראו לי ... # one question anyone at home can ask about the member's own work
+sources: []             # the pages it came from
+---
+
+The opening: one to three short paragraphs. Why this lesson, and what we will make. {#why}
+
+## The first portion's title {#p-first}
+
+A paragraph to read. It stands on its own, because members ask about single paragraphs. {#rule}
+
+::: guide {on=rule}
+What the guide adds here: where people get stuck, what to draw.
+:::
+
+```python {#first-program}
+print("every code block runs, and has an id")
+```
+
+::: show {#fold-paper}
+What the guide does on the shared screen, step by step.
+:::
+
+::: discuss {#d-first}
+A question for the two partners to talk over before the next portion.
+:::
+
+## The second portion's title {#p-second}
+
+...
+
+::: ship {#ship}
+The one thing the member makes and shows, with how to check it.
+:::
+
+::: explain
+- A question about the member's own work.
+- Another one.
+:::
+````
+
+### The shape
+
+| Part | How many | What it is for |
+|---|---|---|
+| Opening | 1 to 3 paragraphs | Why, and what we will make |
+| Portion (`## title {#id}`) | 3 to 6 | One step. Read together in the live session, or alone, one at a time |
+| Paragraphs in a portion | 1 to 5 | Short, each on its own. Questions hang on them |
+| `::: discuss` | one at the end of each portion | Partners talk it over before going on |
+| `::: guide {on=id}` | where needed | What the guide adds beside one block. Only guides see it |
+| `::: show {#id}` | optional | What the guide does on the shared screen |
+| Code, pictures | optional | Code runs and its output is pasted as printed. Pictures have words that describe them |
+| `::: ship {#id}` | exactly one | The one thing to make and show |
+| `::: explain` | exactly one, 2 or 3 questions | Asked about the member's own work, not definitions |
+
+### Rules the checker enforces
+
+- Every paragraph, portion title, code block, picture, `show`, `discuss` and `ship` has an id: small letters, digits and hyphens, unique in the lesson. **Never change an id after publishing.** Questions, notes and recordings hang on it.
+- 400 to 900 words of main text (paragraphs only; titles, notes, questions and code are extra).
+- One `ship`, one `explain`.
+- Only `## ` headings, one line each. No other headings.
+- No HTML beyond `kbd`, `sub`, `sup`, `br`, `mark`. Links go to http, https or mailto.
+- Pictures are in `lessons/img/`. A lesson pasted at the desk has no pictures yet.
+
+The checker also lists portions with no question to discuss. That does not stop publishing.
+
+### Voice
+
+- Plain words, short sentences. A person who knows the subject, talking to one person.
+- No "in this lesson we will". No hype, no jokes at the member's expense.
+- Speak to everyone: plural imperative in Hebrew (בחרו, כתבו, הראו), no assumption of gender, age, job, background, religion or country (`atlas/PRODUCT.md`).
+- Say member, guide, live session, cohort, crew. Never student, teacher, class, lecture, grade, certificate (`atlas/DESIGN.md`).
+- Name no AI tool in the text (`courses/AI_TOOLS.md`).

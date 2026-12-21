@@ -1,0 +1,129 @@
+// The prompts for making a course with any AI tool (courses/PROMPTS.md). The desk fills them
+// in for a course and a lesson, and the owner pastes them into the AI with the source material.
+// They ask for exactly the shape in courses/STRUCTURE.md, so every course comes out the same.
+
+import type { Course } from '#lib/domain/types.ts';
+
+const ABOUT = `Bonim is an online network where people learn by building. Members work in pairs and in crews of about four. A lesson is a short text that members read portion by portion, together in a live session with a guide or alone, and after each portion the two partners talk it over. Every lesson ends with one real thing each member makes and shows (the "ship"), and a few questions where they explain their own work.`;
+
+const VOICE = `Voice:
+- Write in Hebrew. Plain words, short sentences: a person who knows the subject, talking to one person.
+- Speak to everyone: plural imperative (בחרו, כתבו, הראו). Assume nothing about the reader's gender, age, job, background, religion or country.
+- Say חברים וחברות (members), מנחה (guide), מפגש חי (live session), מחזור (cohort), צוות (crew). Never say student, teacher, class, lecture, school, grade or certificate, in any language (תלמיד, מורה, כיתה, הרצאה, בית ספר, ציון, תעודה).
+- No "in this lesson we will". No hype. No jokes at the reader's expense. Name no AI product in the text.
+- Use only what the source says, or what you are sure of. If the source does not cover something the lesson needs, write [CHECK: what is missing] in the text instead of inventing it.`;
+
+/** Ask the AI for a course outline, from source material the owner attaches. */
+export function planCoursePrompt(): string {
+	return `${ABOUT}
+
+I am attaching the source material for a new course (a book, notes, a repository, or pages). Read all of it first. Then plan the course.
+
+Answer with the course outline only: YAML in exactly this shape, and nothing before or after it.
+
+id: a-short-english-id-with-hyphens
+title: the course title in Hebrew
+weeks: 4
+for: who it is for and what they need, in Hebrew, one or two sentences
+ends_with: what exists at the end that did not exist before, in Hebrew, one sentence
+teaches: the method in one or two sentences, in Hebrew
+lessons:
+  - { n: 1, week: 1, title: lesson title in Hebrew, ship: the one thing each member makes and shows, in Hebrew }
+  - { n: 2, week: 1, title: ..., ship: ... }
+
+Rules:
+- 3 to 8 weeks, usually two lessons a week. Follow the order of the source, from the easy to the hard.
+- Each lesson covers what a person can read in about 25 minutes and then build in an evening.
+- Each ship is something concrete a partner can open and check: a page, a program, a written list, a drawing, a recording. Not "understand X".
+- Put any value that contains a comma or a colon in single quotes.
+
+${VOICE}`;
+}
+
+/** Ask the AI for one lesson of a course, in the lesson format. */
+export function writeLessonPrompt(course: Course, n: number): string {
+	const lesson = course.lessons.find((l) => l.n === n);
+	if (!lesson) return '';
+	const outline = course.lessons.map((l) => `${l.n}. (week ${l.week}) ${l.title}. Ship: ${l.ship}`).join('\n');
+	return `${ABOUT}
+
+The course: ${course.title.he}
+Who it is for: ${course.for ?? ''}
+It ends with: ${course.endsWith ?? ''}
+${course.teaches ? `How it teaches: ${course.teaches}\n` : ''}
+All its lessons:
+${outline}
+
+Write lesson ${n}: "${lesson.title}" (week ${lesson.week}).
+Its ship: ${lesson.ship}
+
+I am attaching the source pages for this lesson. Use them, and only them, for facts.
+
+Answer with the lesson file only: Markdown in exactly this shape, and nothing before or after it.
+
+---
+id: a-short-english-id-with-hyphens
+course: ${course.id}
+n: ${n}
+week: ${lesson.week}
+title: ${lesson.title}
+locale: he
+minutes: 25
+status: draft
+home: one question anyone at home, with no knowledge of the subject, could ask the member about their own work
+sources: []
+---
+
+An opening of one to three short paragraphs: why this lesson, and what we will make. {#why}
+
+## The first portion's title {#p-first}
+
+A short paragraph that stands on its own. {#some-id}
+
+Another short paragraph. {#another-id}
+
+::: guide {on=some-id}
+What a guide at the front would add beside that paragraph: where people get stuck, what to draw or show.
+:::
+
+::: discuss {#d-first}
+A question for the two partners to talk over before the next portion. Open, about doing or deciding, not a quiz.
+:::
+
+## The second portion's title {#p-second}
+
+...
+
+::: ship {#ship}
+The one thing each member makes and shows, and how a partner checks it. The same as the ship above, in more detail.
+:::
+
+::: explain
+- A question about the member's own work.
+- Another one.
+:::
+
+Rules for the file:
+- 3 to 6 portions. Each starts with a line "## title {#p-...}" and ends with one "::: discuss {#d-...}" block.
+- Each portion has 1 to 5 short paragraphs. Every paragraph ends with its own id in braces: {#some-id}. Ids are small English letters, digits and hyphens, unique in the file.
+- 400 to 900 words in the paragraphs. Titles, notes, questions and code do not count.
+- Guide notes ("::: guide {on=id}") hang on a paragraph or code block above them. Two or three in the lesson is enough.
+- Optional: "::: show {#id}" for what the guide does on the shared screen, step by step.
+- Code goes in fenced blocks with a language and an id: \`\`\`python {#first-program}. Code must run. If you show its output, put it in a \`\`\`text {#...-output} block, exactly as it prints.
+- Exactly one "::: ship {#ship}" and one "::: explain" with 2 or 3 questions, at the end.
+- Only "## " headings. No other headings, no HTML, no pictures.
+
+${VOICE}`;
+}
+
+/** Ask the AI to fix only what the checker found, keeping every id. */
+export function fixLessonPrompt(source: string, problems: string[]): string {
+	return `This lesson file broke some rules. Fix only these problems, keep every id that is already there, and change nothing else. Answer with the whole corrected file and nothing else.
+
+Problems (line numbers are in the file below):
+${problems.map((p) => `- ${p}`).join('\n')}
+
+The file:
+
+${source}`;
+}

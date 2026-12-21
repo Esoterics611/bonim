@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { en } from './en.ts';
 import { he } from './he.ts';
-import { dirOf, fromAcceptLanguage, translate } from './index.ts';
+import { dirOf, fromAcceptLanguage, pickLocale, translate } from './index.ts';
 
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
@@ -14,11 +14,9 @@ function filesUnder(dir: string, ext: RegExp): string[] {
 }
 
 describe('the two dictionaries', () => {
-	it('have the same keys, so a missing Hebrew string fails here', () => {
+	it('have every English key in Hebrew: Hebrew is the source, English may lag', () => {
 		const missingInHe = Object.keys(en).filter((k) => !Object.hasOwn(he, k));
-		const extraInHe = Object.keys(he).filter((k) => !Object.hasOwn(en, k));
 		expect(missingInHe).toEqual([]);
-		expect(extraInHe).toEqual([]);
 	});
 
 	it('have no empty strings', () => {
@@ -29,16 +27,12 @@ describe('the two dictionaries', () => {
 	});
 
 	it('use the same placeholders in both languages', () => {
-		const differ = Object.keys(en).filter(
-			(k) =>
-				placeholders(en[k as keyof typeof en]).join() !==
-				placeholders(he[k as keyof typeof he]).join()
-		);
+		const differ = Object.entries(en).filter(([k, v]) => placeholders(v!).join() !== placeholders(he[k as keyof typeof he]).join());
 		expect(differ).toEqual([]);
 	});
 
 	it('have no exclamation marks', () => {
-		const loud = Object.entries({ ...en }).filter(([, v]) => v.includes('!'));
+		const loud = Object.entries({ ...en }).filter(([, v]) => v!.includes('!'));
 		const loudHe = Object.entries(he).filter(([, v]) => v.includes('!'));
 		expect([...loud, ...loudHe].map(([k]) => k)).toEqual([]);
 	});
@@ -54,7 +48,7 @@ describe('the word list (atlas/DESIGN.md)', () => {
 
 	it('is kept in English', () => {
 		const found = Object.entries(en).flatMap(([k, v]) =>
-			notSaid.filter((w) => new RegExp(`\\b${w}`, 'i').test(v)).map((w) => `${k}: ${w}`)
+			notSaid.filter((w) => new RegExp(`\\b${w}`, 'i').test(v!)).map((w) => `${k}: ${w}`)
 		);
 		expect(found).toEqual([]);
 	});
@@ -73,7 +67,7 @@ describe('keys used in the code', () => {
 			[...readFileSync(f, 'utf8').matchAll(/Refused\('([\w.]+)'/g)].map((m) => m[1])
 		);
 		expect(used.length).toBeGreaterThan(0);
-		expect(used.filter((k) => !Object.hasOwn(en, k))).toEqual([]);
+		expect(used.filter((k) => !Object.hasOwn(he, k))).toEqual([]);
 	});
 
 	it('exist for every t(…) and translate(…) with a written key', () => {
@@ -83,7 +77,7 @@ describe('keys used in the code', () => {
 			)
 		);
 		expect(used.length).toBeGreaterThan(0);
-		expect(used.filter((u) => !Object.hasOwn(en, u.split(': ')[1]))).toEqual([]);
+		expect(used.filter((u) => !Object.hasOwn(he, u.split(': ')[1]))).toEqual([]);
 	});
 });
 
@@ -116,6 +110,12 @@ describe('language and direction', () => {
 		expect(fromAcceptLanguage('')).toBe('en');
 		expect(fromAcceptLanguage(null)).toBe('en');
 		expect(fromAcceptLanguage('he;q=0')).toBe('en');
+	});
+
+	it('offers Hebrew only for now, whatever was chosen before', () => {
+		expect(pickLocale('en', 'en-GB')).toBe('he');
+		expect(pickLocale(undefined, null)).toBe('he');
+		expect(pickLocale('he', 'en')).toBe('he');
 	});
 
 	it('writes Hebrew right to left', () => {

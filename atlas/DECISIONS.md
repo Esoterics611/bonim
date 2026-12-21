@@ -23,6 +23,9 @@ Add a row when something is settled. Never rewrite an old row. Add a new one tha
 | 2026-12-20 | Crew repositories are public. Members are told when they join that their work there can be read by anyone. |
 | 2026-12-20 | The app sends no email of its own until the network has its domain. The guide sends invite links however they like, and Firebase sends the sign-in emails. |
 | 2026-12-20 | LiveKit Cloud for all of cohort 1, on a paid plan from Gate 1. Whether to run our own video server is decided in phase 11, with cohort 1's numbers. Replaces assumption 2. |
+| 2026-12-21 | **Hebrew only, for now.** The app offers Hebrew alone; `he.ts` is the source of every string and `en.ts` may lag. Lessons are written in Hebrew; an English copy is optional. Replaces assumption 6. |
+| 2026-12-21 | **Courses are made with AI, in one fixed shape.** A lesson is an opening, 3 to 6 portions (each ending with a question to discuss in pairs), one ship and one explain (`courses/STRUCTURE.md`). The owner makes and publishes courses at the desk; the repo path stays for lessons with pictures. |
+| 2026-12-21 | **Functionality over tests.** No new Playwright tests; CI runs types, unit and emulator tests only. The `e2e/` specs stay in the repo, unmaintained. |
 
 ## Chosen at kickoff
 
@@ -153,6 +156,18 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 2026-12-21 | A block names someone you share a cohort with | Blocking is not a way to test whether an account exists |
 | 2026-12-21 | From the owner: this is a proof of concept. Unit and rules tests stay; screens get a few short smoke tests on one project | Time goes into the product, not the test suite (`CLAUDE.md`, Testing) |
 
+## Chosen for Gate 1 (2026-12-21)
+
+| Date | Choice | Why |
+|---|---|---|
+| 2026-12-21 | Course making at the desk is owner only, as Commands (`saveCourse`, `publishLesson`, `addCourseToCohort`) built on the server from pasted text, never from a browser's JSON | One writer; the pasted text is parsed by the same functions as `course:check` |
+| 2026-12-21 | A published lesson keeps its id and its number; it cannot leave the outline | Questions, notes and recordings hang on the ids |
+| 2026-12-21 | The text a lesson was published from is kept in `courses/{id}/sources/`, closed to browsers (no rule opens `courses/**`) | It holds guide notes; the owner copies it back out to change it |
+| 2026-12-21 | Portion shape is a note, not a refusal: a lesson without portions or discuss questions still publishes | The Chochmat HaTzeruf lessons 2 to 5 predate the shape; the checker and the desk point it out |
+| 2026-12-21 | Pictures are not taken at the desk yet | Needs Storage upload and checks; AI lessons have none. Repo path meanwhile |
+| 2026-12-21 | Today shows the next live session and the open lessons not yet read, ahead of phase 9 | A member who joined landed on "Nothing is planned yet" while a lesson was open |
+| 2026-12-21 | Owner's cohort list is de-duplicated | The owner's Learn page crashed on a cohort listed twice |
+
 ## Assumed by the kit, until the owner says otherwise
 
 | # | Assumption | Change it by |
@@ -162,7 +177,7 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 3 | Recording happens in the guide's browser, without members' cameras | `LIVE_SESSION.md` |
 | 4 | No leaderboard of people and no streaks | `POINTS_AND_SCORES.md` |
 | 5 | Cohort 1 takes Chochmat HaTzeruf first (owner, 2026-12-20), then Build with AI and Playwright. Blockchain follows | `courses/` |
-| 6 | Lessons are written in English first, then Hebrew. The interface has both from day one | `course.yaml` |
+| 6 | ~~Lessons are written in English first, then Hebrew.~~ Replaced 2026-12-21: Hebrew only | `course.yaml` |
 | 7 | Live sessions are recorded in full, and a member may keep their voice out | `LIVE_SESSION.md` |
 | 8 | Words: member, guide, live session, course, lesson, cohort, crew | `DESIGN.md` |
 | 9 | Adults and under 18 are in separate cohorts, youngest 13 | `IN_YOUR_CORNER.md` |

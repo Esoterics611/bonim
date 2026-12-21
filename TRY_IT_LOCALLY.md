@@ -71,7 +71,7 @@ dir package.json
 Switch to the branch with the latest work:
 
 ```bat
-git checkout claude/beautiful-archimedes-5bg08t
+git checkout claude/jolly-knuth-biyldv
 ```
 
 Install the app's packages (a few minutes the first time):
@@ -158,7 +158,7 @@ It also asks for the GitHub CLI (`gh`) and Claude Code. You need those to build 
 
 Open a terminal (on Mac: Terminal). It starts in your home folder.
 
-The latest work (phase 6) is on the branch `claude/beautiful-archimedes-5bg08t`. It is not on `main` yet.
+The latest work (phase 6, and the course workshop) is on the branch `claude/jolly-knuth-biyldv`. It is not on `main` yet.
 
 First time:
 
@@ -171,7 +171,7 @@ cd bonim
 ```
 
 ```bash
-git checkout claude/beautiful-archimedes-5bg08t
+git checkout claude/jolly-knuth-biyldv
 ```
 
 The repository is private, so git asks you to sign in to GitHub. **Every `npm` command in this guide runs inside this `bonim` folder**, the one with `package.json` in it.
@@ -183,7 +183,7 @@ git fetch origin
 ```
 
 ```bash
-git checkout claude/beautiful-archimedes-5bg08t
+git checkout claude/jolly-knuth-biyldv
 ```
 
 ```bash
@@ -255,13 +255,17 @@ The app is built for phones first. In Chrome, press `F12` to open DevTools, then
 
 ### Hebrew
 
-Go to **Me** and change the language to Hebrew. The whole app turns right-to-left. Switch back the same way.
+The app is in Hebrew only for now (2026-12-21), right to left, for everyone. Some of the walkthroughs below were written when English was offered: where they say "switch the language", skip that step.
 
 ---
 
 ## 6. The walkthroughs
 
 Each walkthrough says who to be, where to click, and what you should see. They follow the order of the phases.
+
+### Start here: make a course and bring someone in, about 15 minutes
+
+Be **Ronnie**. Follow "Bottom line: how you add a course" in `atlas/WORKFLOWS.md`: Desk → קורסים → copy the planning prompt → paste an outline → create → write lesson 1 → check → publish → add to "Demo cohort". Then "Adding a member, step by step" in the same file: make an invite link at the desk and open it in a private window. On the laptop, the sign-in email is not sent: walkthrough B, step 4, says where to find the sign-in link. A lesson you publish opens on the cohort's start date (10 January in the demo): press "Open now" on the lesson page to open it early.
 
 ### A. Look around (phase 1), about 3 minutes
 

@@ -1,5 +1,5 @@
 // Lesson blocks to HTML, on the server, so the text arrives in the first answer.
-// Lesson files are untrusted (courses/FORMAT.md): course:check already refused other tags,
+// Lesson files are untrusted (courses/STRUCTURE.md): course:check already refused other tags,
 // scripts and odd links, and this renderer refuses them again rather than trust that.
 
 import { Marked, type Tokens } from 'marked';
@@ -56,6 +56,8 @@ export function renderBlock(block: Block, courseId: string): string {
 			const name = (block.src ?? '').replace(/^img\//, '');
 			return `<img src="/learn/${courseId}/img/${encodeURIComponent(name)}" alt="${escapeHtml(block.md)}" loading="lazy" decoding="async">`;
 		}
+		case 'portion':
+			return `<h2>${marked.parseInline(block.md, { async: false })}</h2>`;
 		default:
 			return renderMarkdown(block.md);
 	}

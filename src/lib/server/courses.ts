@@ -1,18 +1,12 @@
 // Reads a course from courses/<id>/: course.yaml and one Markdown file per lesson per
-// language (`01-name.md` in English, `01-name.he.md` in Hebrew). Used by course:check,
-// course:publish and the demo cohort.
+// language (`01-name.he.md` in Hebrew; `01-name.md` in English, optional). Used by course:check,
+// course:publish and the demo cohort. The desk reads pasted outlines and lessons the same way.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
+import { linkLessons, parseCourse } from '#lib/domain/course.ts';
 import { compareLocales, parseLesson, type LessonError } from '#lib/domain/lesson.ts';
-import type { Course, CourseLesson, Lesson, Locale } from '#lib/domain/types.ts';
-
-interface CourseYaml {
-	id: string;
-	title: Record<Locale, string>;
-	weeks: number;
-	lessons: { n: number; week: number; title: string; ship: string }[];
-}
+import type { Course, Lesson, Locale } from '#lib/domain/types.ts';
 
 export interface FileProblem extends LessonError {
 	file: string;
@@ -30,10 +24,11 @@ export interface ReadCourse {
 export function readCourseDir(id: string, root = 'courses'): ReadCourse {
 	const dir = join(root, id);
 	const yamlFile = join(dir, 'course.yaml');
-	const raw = parse(readFileSync(yamlFile, 'utf8')) as CourseYaml;
-	const problems: FileProblem[] = [];
+	const outline = parseCourse(readFileSync(yamlFile, 'utf8'), parse);
+	const problems: FileProblem[] = outline.ok ? [] : outline.errors.map((e) => ({ file: yamlFile, ...e }));
+	const raw: Course = outline.ok ? outline.course : { id, title: { he: id, en: id }, weeks: 1, lessons: [] };
 	const drafts: string[] = [];
-	if (raw.id !== id) problems.push({ file: yamlFile, line: 1, message: `The id is "${raw.id}" but the folder is "${id}".` });
+	if (outline.ok && raw.id !== id) problems.push({ file: yamlFile, line: 1, message: `The id is "${raw.id}" but the folder is "${id}".` });
 
 	const lessonDir = join(dir, 'lessons');
 	const files = existsSync(lessonDir) ? readdirSync(lessonDir).filter((f) => f.endsWith('.md')).sort() : [];
@@ -65,7 +60,7 @@ export function readCourseDir(id: string, root = 'courses'): ReadCourse {
 		const listed = raw.lessons.find((l) => l.n === lesson.n);
 		if (!listed) problems.push({ file, line: 0, message: `course.yaml lists no lesson ${lesson.n}.` });
 		else if (listed.week !== lesson.week) problems.push({ file, line: 0, message: `course.yaml puts lesson ${lesson.n} in week ${listed.week}, the file in week ${lesson.week}.` });
-		else if (lesson.locale === 'en' && listed.title !== lesson.title) problems.push({ file, line: 0, message: `The title differs from course.yaml: "${listed.title}".` });
+		else if (lesson.locale === 'he' && listed.title !== lesson.title) problems.push({ file, line: 0, message: `The title differs from course.yaml: "${listed.title}".` });
 		const pair = byId.get(lesson.id) ?? {};
 		if (pair[lesson.locale]) problems.push({ file, line: 0, message: `Lesson "${lesson.id}" in ${lesson.locale} is also in ${pair[lesson.locale]!.file}.` });
 		pair[lesson.locale] = { lesson, file };
@@ -75,15 +70,11 @@ export function readCourseDir(id: string, root = 'courses'): ReadCourse {
 	}
 
 	for (const pair of byId.values()) {
+		// Hebrew is the language of the network. An English file is optional, and must match the Hebrew one.
 		if (pair.en && pair.he) problems.push(...compareLocales(pair.en.lesson, pair.he.lesson).map((message) => ({ file: pair.he!.file, line: 0, message })));
-		else if (pair.he) problems.push({ file: pair.he.file, line: 0, message: 'There is no English file for this lesson. Lessons are written in English first.' });
 	}
 
-	const lessonList: CourseLesson[] = raw.lessons.map(({ n, week, title, ship }) => {
-		const page = lessons.find((l) => l.n === n && l.locale === 'en');
-		return { ...(page ? { id: page.id } : {}), n, week, title, ship };
-	});
-	return { course: { id: raw.id, title: raw.title, weeks: raw.weeks, lessons: lessonList }, lessons, problems, drafts };
+	return { course: linkLessons(raw, lessons), lessons, problems, drafts };
 }
 
 /** Where a lesson is stored: one document per language. */

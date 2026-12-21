@@ -45,7 +45,7 @@ const user = (p: DemoPerson): User => ({
 	agreedAt: AT,
 	voiceMayBeRecorded: true,
 	ageBand: 'adult',
-	cohortIds: [DEMO_COHORT],
+	cohortIds: p.role === 'owner' ? [] : [DEMO_COHORT],
 	createdAt: AT
 });
 

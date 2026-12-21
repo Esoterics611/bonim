@@ -1,16 +1,16 @@
 id: build-with-ai
-title: { en: Build with AI, he: בונים עם AI }
+title: { he: בונים עם AI, en: Build with AI }
 weeks: 4
-for: Someone who has never shipped software. Needs a laptop.
-ends_with: A small product with at least ten real users, made by a crew of four.
-teaches: Method before tools. Any coding agent works. Members use their own accounts.
+for: מי שעוד לא העלה תוכנה לאוויר אף פעם. צריך מחשב נייד.
+ends_with: מוצר קטן עם לפחות עשרה משתמשים אמיתיים, שצוות של ארבעה בנה.
+teaches: שיטה לפני כלים. כל סוכן קוד מתאים. כל אחד עובד מהחשבון שלו.
 # status: ready = only needs our format. adapt = source exists, must be rewritten. write = no source yet.
 lessons:
-  - { n: 1, week: 1, title: Put your name on the internet, ship: A live page with your own sentence, status: ready, sources: [] }
-  - { n: 2, week: 1, title: What the agent knows and what it makes up, ship: A written list of three wrong answers and how you caught them, status: write, sources: [] }
-  - { n: 3, week: 2, title: Ask for work the way a lead does, ship: A one-page spec and the change it produced, status: adapt, sources: [chayolei/CLAUDE.md, sefer-forge/CLAUDE.md] }
-  - { n: 4, week: 2, title: Branches and pull requests, ship: A pull request under 60 lines that your partner approved, status: write, sources: [] }
-  - { n: 5, week: 3, title: Find the person before the feature, ship: Notes from one real conversation and a sprint goal, status: adapt, sources: [vanguard-accelerator/business/TEAM_FORMATION.md] }
-  - { n: 6, week: 3, title: Read code you did not write, ship: A review that found something real, status: adapt, sources: [playwright-python-academy/docs/part5-robustness/26-reviewing-ai-code.md] }
-  - { n: 7, week: 4, title: Tests, secrets and other people's data, ship: Three tests and a page with no secret in its history, status: adapt, sources: [playwright-python-academy/docs/part3-pytest/16-the-test-pyramid.md] }
-  - { n: 8, week: 4, title: Ten users, ship: Ten people used it and one thing changed because of them, status: adapt, sources: [vanguard-accelerator/business/DEMO_DAY.md] }
+  - { n: 1, week: 1, title: השם שלך באינטרנט, ship: דף באוויר עם משפט שכתבת בעצמך, status: ready, sources: [] }
+  - { n: 2, week: 1, title: מה הסוכן יודע ומה הוא ממציא, ship: רשימה כתובה של שלוש תשובות שגויות ואיך תפסת אותן, status: write, sources: [] }
+  - { n: 3, week: 2, title: לבקש עבודה כמו שמובילי צוות מבקשים, ship: מפרט של עמוד אחד והשינוי שיצא ממנו, status: adapt, sources: [chayolei/CLAUDE.md, sefer-forge/CLAUDE.md] }
+  - { n: 4, week: 2, title: ענפים ובקשות מיזוג, ship: בקשת מיזוג של פחות מ-60 שורות שאושרה בזוג, status: write, sources: [] }
+  - { n: 5, week: 3, title: קודם האדם ואחר כך הפיצ'ר, ship: רשימות משיחה אמיתית אחת ויעד לספרינט, status: adapt, sources: [vanguard-accelerator/business/TEAM_FORMATION.md] }
+  - { n: 6, week: 3, title: לקרוא קוד שלא כתבת, ship: סקירה שמצאה משהו אמיתי, status: adapt, sources: [playwright-python-academy/docs/part5-robustness/26-reviewing-ai-code.md] }
+  - { n: 7, week: 4, title: 'בדיקות, סודות ומידע של אחרים', ship: שלוש בדיקות ודף שאין סוד בהיסטוריה שלו, status: adapt, sources: [playwright-python-academy/docs/part3-pytest/16-the-test-pyramid.md] }
+  - { n: 8, week: 4, title: עשרה משתמשים, ship: עשרה אנשים השתמשו ודבר אחד השתנה בזכותם, status: adapt, sources: [vanguard-accelerator/business/DEMO_DAY.md] }

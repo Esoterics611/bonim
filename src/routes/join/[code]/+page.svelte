@@ -3,6 +3,7 @@
 	import { fromAction } from 'svelte/attachments';
 	import type { PageProps } from './$types';
 	import { locale as pageLocale, t } from '#lib/app/i18n.ts';
+	import { LOCALES } from '#lib/i18n/index.ts';
 	import PlaceTitle from '#lib/app/PlaceTitle.svelte';
 	import { NETWORK_RULES } from '#lib/config/network-rules.ts';
 	import type { Problem } from '#lib/app/auth.ts';
@@ -46,11 +47,15 @@
 	{:else if step === 'about'}
 		<form class="stack" method="POST" action="?/about">
 			<Input id="name" name="name" label={t('join.name')} hint={t('join.nameHint')} autocomplete="name" required maxlength={80} />
-			<fieldset class="row">
-				<legend>{t('me.language')}</legend>
-				<label><input type="radio" name="locale" value="en" checked={data.locale === 'en'} /> English</label>
-				<label><input type="radio" name="locale" value="he" checked={data.locale === 'he'} /> עברית</label>
-			</fieldset>
+			{#if LOCALES.length > 1}
+				<fieldset class="row">
+					<legend>{t('me.language')}</legend>
+					<label><input type="radio" name="locale" value="en" checked={data.locale === 'en'} /> English</label>
+					<label><input type="radio" name="locale" value="he" checked={data.locale === 'he'} /> עברית</label>
+				</fieldset>
+			{:else}
+				<input type="hidden" name="locale" value={LOCALES[0]} />
+			{/if}
 			<Button type="submit" tone="main">{t('join.next')}</Button>
 		</form>
 	{:else if step === 'rules'}

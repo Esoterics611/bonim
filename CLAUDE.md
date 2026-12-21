@@ -16,11 +16,19 @@ An online network based on knowledge, skills, community and building. Members wo
 - Follow the designs in `design/` closely. They are the target, not a suggestion.
 - Stay true to the phase spec. Do not get sidetracked: no extra tools, scripts or features the phase does not ask for.
 
+## Focus (from the owner, 2026-12-21)
+
+- **Functionality over tests.** An MVP. Build what the workflows in `atlas/WORKFLOWS.md` need and check it by using it.
+- **Making courses is the core tool.** The owner makes courses with AI: one fixed structure (`courses/STRUCTURE.md`), prompts that produce it (`courses/PROMPTS.md`, `src/lib/config/prompts.ts`), and the desk's Courses page to check and publish. Keep these three in step when one changes.
+- **Hebrew only.** See rule 4.
+
 ## Read before you work
 
 | For | Read |
 |---|---|
 | What it is and why | `atlas/PRODUCT.md` |
+| What must work for Gate 1, from each side | `atlas/WORKFLOWS.md` |
+| The shape of a course and a lesson, and the AI prompts | `courses/STRUCTURE.md`, `courses/PROMPTS.md` |
 | How it looks and speaks | `atlas/DESIGN.md`, `design/*.png`, `design/*.html` |
 | How it is built | `atlas/ARCHITECTURE.md`, `src/lib/domain/types.ts` |
 | Video and recording | `atlas/LIVE_SESSION.md` |
@@ -36,7 +44,7 @@ Read only what the phase names. Do not re-derive the system each session.
 1. **One writer.** Every change except chat, presence and drafts is a `Command` applied by pure functions in `src/lib/domain`, run by the server inside a Firestore transaction. Screens never write program data directly.
 2. **Closed by default.** Firestore and Storage rules deny everything, then open what is needed. Every rule has a test for who may and a test for who may not.
 3. **The domain is pure.** `src/lib/domain` imports no Svelte, Firebase or network code. Time and ids are passed in.
-4. **Both languages, always.** Every string goes in the `en` and `he` dictionaries. A test fails if a key is missing. Use logical CSS (`margin-inline-start`, not `margin-left`).
+4. **Hebrew only, for now** (owner, 2026-12-21). Every string goes in `he.ts`, the source of keys; a test fails if one is missing. `en.ts` is not offered and may lag (missing keys fall back to Hebrew): do not add English strings. Lessons are written in Hebrew; an English copy is optional. `LOCALES` in `src/lib/i18n/index.ts` brings English back. Keep logical CSS (`margin-inline-start`, not `margin-left`).
 5. **Phone first.** Build at 390 px, then widen. Touch targets are at least 44 px.
 6. **The lesson is text.** Pages must be readable on a weak connection before any video, font or picture arrives.
 7. **The name is in one place:** `src/lib/config/brand.ts`.
@@ -57,19 +65,19 @@ Context runs out. Before each step, ask whether it is needed.
 - Read only the lines you need (`grep`, `sed -n`), not whole files or long logs.
 - Prefer one command that does three things over three calls. Keep replies short.
 
-## Testing (from the owner, 2026-12-21: this is a proof of concept, not a production system)
+## Testing (from the owner, 2026-12-21: an MVP, not a production system)
 
-Test your work, but put the time into the product, not into the test suite.
+Put the time into the product, not into the test suite. The owner found the earlier sessions far too heavy on Playwright and on failing CI.
 
-- Domain: Vitest, with the failing case first. Cheap and fast: keep doing it.
-- Rules: the Firebase emulator, who may and who may not. Keep doing it.
-- Screens: run the app and look (`phone-check`). Playwright only as **a few short smoke tests** for the phase's "Done when", on one project. No deep end-to-end suites, no flows that wait minutes, and no rounds of fixing e2e tests to pass on all four projects. If a smoke test is flaky, simplify it or drop it and say so; do not chase it.
-- Selectors live in page objects; wait on state, never on time.
+- Domain: a few Vitest cases for new rules. Cheap and fast: keep doing it, but do not chase coverage.
+- Rules: the Firebase emulator, who may and who may not, when rules change.
+- Screens: **no new Playwright tests** unless the owner asks. Check screens by running the app and walking the workflow (`phone-check`, or a short throwaway script in the scratchpad). The specs in `e2e/` are old and are not maintained or run in CI: do not spend time fixing them.
+- CI runs `npm run check`, unit tests and emulator tests only. If CI fails, fix the cause once; do not loop.
 
 ## How a phase ends
 
-1. `npm run check && npm test` pass. Run the e2e smoke tests once; do not loop on them.
-2. Use the `phone-check` skill and look at the screenshots yourself.
+1. `npm run check && npm test` pass.
+2. Walk the workflows the phase touches (`atlas/WORKFLOWS.md`) in the running app, and look at the screenshots yourself (`phone-check`). Update their state in `WORKFLOWS.md`.
 3. If rules changed, run the `rules-auditor` agent and fix what it finds.
 4. Update `atlas/PROGRESS.md`: what works, what does not, what the owner must do by hand.
 5. Record any choice you made in `atlas/DECISIONS.md`.

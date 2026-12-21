@@ -1,6 +1,8 @@
 # Progress
 
-**Open phase:** 6 built (2026-12-21). **Gate 1 is next**: the owner teaches a real lesson to three to five friends on staging (`atlas/GATE_1.md`). Phase 7 starts only after that.
+**Open phase:** 6 built, and the Gate 1 workflows walked and filled in (2026-12-21). **Gate 1 is next**: the owner teaches a real lesson to three to five friends on staging (`atlas/GATE_1.md`). Phase 7 starts only after that.
+
+**Start here:** `atlas/WORKFLOWS.md`: how to add a course, and every workflow from the owner's, a guide's and a member's side, with what works and what is missing.
 
 | Phase | State | Notes |
 |---|---|---|
@@ -11,6 +13,7 @@
 | 4 Live session | built 2026-12-20 | Planned sessions at the desk in Jerusalem time, the room around the page, now and following, hands and the floor, sharing, chat, sound only, rejoining, attendance webhooks. Not yet tried on real phones on staging |
 | 5 Recording | built 2026-12-21 | Recorded in the guide's browser with only the voices that may be recorded, kept through a crash; `npm run worker` makes it; the page plays it: tap a paragraph, picture or sound, jump list, caught up, keep for offline; the desk cuts, deletes, attaches. Not yet a real 30-minute session, nor on real phones |
 | 6 The hall | built 2026-12-21 | Partners made at the desk (fewest repeats, same hours, paused in a three, blocks kept apart), talk in four kinds of channel, tables and pair rooms with lead and follow, truthful presence, Go to your tables, report and block, the under-18 room rules on the server. Not yet tried by people on real phones |
+| Before Gate 1 | done 2026-12-21 | Workflows walked (`WORKFLOWS.md`). Hebrew only. Course structure, AI prompts, and Courses at the desk. Today shows what to do. Fixes below |
 | **Gate 1: one real lesson with friends** | next | Checklist in `atlas/GATE_1.md`. What broke: |
 | 7 The board | | |
 | 8 Explain and score | | |
@@ -170,6 +173,22 @@
 - Unread counts are kept on each device, not across devices.
 - **The demo site cannot hold the hall:** its browser would need to reach the Firestore emulator inside the container, and the container has no LiveKit or Storage. Try the hall on the laptop (`TRY_IT_LOCALLY.md`) or on staging.
 - **Before `UNDER_18_OPEN` is turned on** (from the audit; not needed for adult cohorts): a guide's clearance is not checked by the rules or the room check yet; the hall hours apply to rooms, not to talk; the two-minute close lives in the server's memory, so a restart loses it; an owner who is demoted keeps the owner claim until their sign-in is revoked.
+
+## Before Gate 1 (2026-12-21): what changed
+
+The owner asked for a QA pass along the workflows, tools to make courses with AI, Hebrew only, and less testing.
+
+- **QA, found broken and fixed:** the owner's Learn page crashed (a cohort listed twice); lesson titles on Learn were in English in the Hebrew app; a member who joined landed on "Nothing is planned yet" while a lesson was open.
+- **Hebrew only.** The app offers Hebrew alone, for everyone. `he.ts` is the source of strings; `en.ts` may lag and falls back. The language choice is gone from Me and from joining. Lessons may be Hebrew only; the English copy is optional.
+- **The course structure** (`courses/STRUCTURE.md`, which replaces `FORMAT.md`): outline, then lessons of an opening, 3 to 6 portions (`## title {#id}`) each ending with a question to discuss in pairs (`::: discuss {#id}`), one ship, one explain. The page shows portion titles and a "לדיון בזוג" box. Lesson 1 of Chochmat HaTzeruf is in this shape; lessons 2 to 5 are not yet (`course:check` lists them).
+- **AI prompts** (`src/lib/config/prompts.ts`, explained in `courses/PROMPTS.md`): plan a course from a source, write one lesson (filled with the course, the outline, and the lesson's title and ship), and fix a lesson (carries the checker's problems back).
+- **Courses at the desk** (`/desk/courses`, owner only): copy the planning prompt; paste an outline, check, create; per lesson, copy its prompt, paste the answer, check (problems with lines, the shape, a preview), publish; copy the published text back out; change the outline; add the course to a cohort. All through Commands (`saveCourse`, `publishLesson`, `addCourseToCohort`).
+- **Today** shows the next live session (time in the reader's clock, a button to its lesson) and the open lessons not yet read.
+- **Testing:** CI runs types, unit tests (279) and emulator tests (59). Playwright is out of CI and no new screen tests are written (`CLAUDE.md`). Checked by walking each workflow in the app: create a course, paste a lesson with a picture (refused with a clear reason), check, publish, add to a cohort, a member sees it on Learn; plan a session, a member sees it on Today; join from an invite to Today.
+
+- **Found while walking it:** a lesson pasted before the page's script started was wiped when it did; fixed (the boxes keep what was typed, and are filled by the server). Hebrew paragraphs in the paste box ran left to right; each line now takes its own direction.
+
+**Not tested:** a lesson made by a real AI from a real source (the walk used lesson 1's file); copying to the clipboard on iPhone Safari; the desk Courses page by anyone but me.
 
 ## For the owner to do by hand
 

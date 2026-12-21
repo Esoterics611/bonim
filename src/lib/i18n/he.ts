@@ -1,9 +1,7 @@
-// עברית. Same keys as en.ts. Written in Hebrew, not translated word for word,
-// in wording that speaks to everyone. The owner reads every string before cohort 1.
+// עברית. The source of every string: a key used in the app must be here (i18n.test.ts).
+// Written in Hebrew, in wording that speaks to everyone. The owner reads every string before cohort 1.
 
-import type { Key } from './en.ts';
-
-export const he: Record<Key, string> = {
+export const he = {
 	// The shell
 	'app.skip': 'דילוג לתוכן הדף',
 	'app.offline': 'אין חיבור. דפים שכבר נפתחו עדיין עובדים.',
@@ -20,6 +18,13 @@ export const he: Record<Key, string> = {
 	'today.eyebrow': 'היום',
 	'today.title': 'עוד לא תוכנן כלום',
 	'today.empty': 'כשהמחזור יתחיל, כאן יופיעו המפגש החי הבא והצעד הבא שלך.',
+	'today.readTitle': 'מה קוראים עכשיו',
+	'today.liveAt': 'מפגש חי {when}',
+	'today.liveNow': 'יש מפגש חי עכשיו',
+	'today.join': 'כניסה למפגש',
+	'today.toLesson': 'לשיעור של המפגש',
+	'today.toRead': 'לקרוא',
+	'today.resume': 'ממשיכים מאיפה שעצרתם',
 
 	// Learn
 	'learn.eyebrow': 'קורסים ושיעורים',
@@ -174,6 +179,57 @@ export const he: Record<Key, string> = {
 	'error.busy': 'יותר מדי שינויים באותו רגע. אפשר לנסות שוב.',
 	'error.backToToday': 'מעבר להיום',
 
+	// The course workshop at the desk (owner only). Hebrew only: en.ts falls back to these.
+	'desk.courses': 'קורסים',
+	'courses.title': 'קורסים',
+	'courses.eyebrow': 'קורס',
+	'courses.backToDesk': 'חזרה לדלפק',
+	'courses.all': 'כל הקורסים',
+	'courses.count': '{listed} שיעורים בתוכנית, {published} פורסמו',
+	'courses.none': 'עוד אין כאן קורסים. מתחילים מתוכנית.',
+	'courses.new': 'קורס חדש',
+	'courses.step1': 'מעתיקים את ההנחיה ומדביקים אותה בכלי AI, יחד עם חומר המקור: ספר, רשימות, קבצים. הוא עונה בתוכנית קורס.',
+	'courses.step2': 'מדביקים כאן את התוכנית, בודקים, ויוצרים את הקורס.',
+	'courses.planPrompt': 'העתקת ההנחיה לתכנון קורס',
+	'courses.copied': 'הועתק. אפשר להדביק',
+	'courses.outline': 'תוכנית הקורס',
+	'courses.outlineHint': 'id, title, weeks, for, ends_with ושורה לכל שיעור, כמו ב-courses/STRUCTURE.md. שיעור שפורסם נשאר בתוכנית.',
+	'courses.outlineOk': 'אין בעיות: {title}, {n} שיעורים.',
+	'courses.problems': 'נמצאו {n} בעיות:',
+	'courses.check': 'בדיקה',
+	'courses.create': 'יצירת הקורס',
+	'courses.saveOutline': 'שמירת התוכנית',
+	'courses.saved': 'נשמר.',
+	'courses.for': 'למי',
+	'courses.endsWith': 'מה יש בסוף',
+	'courses.lessons': 'השיעורים',
+	'courses.published': 'פורסם',
+	'courses.notYet': 'עוד לא נכתב',
+	'courses.write': 'כתיבה',
+	'courses.change': 'שינוי',
+	'courses.open': 'פתיחת הדף',
+	'courses.work': 'שיעור {n}',
+	'courses.lessonStep1': 'מעתיקים את ההנחיה לשיעור הזה ומדביקים אותה בכלי AI, יחד עם עמודי המקור של השיעור.',
+	'courses.lessonStep2': 'מדביקים כאן את התשובה כמו שהיא, ובודקים. רואים איך זה ייראה, ומפרסמים.',
+	'courses.lessonPrompt': 'העתקת ההנחיה לשיעור',
+	'courses.copyBack': 'העתקת הטקסט שפורסם',
+	'courses.paste': 'קובץ השיעור',
+	'courses.fixPrompt': 'העתקת הנחיה לתיקון',
+	'courses.publish': 'פרסום',
+	'courses.publishedNow': 'פורסם.',
+	'courses.shape': 'המבנה',
+	'courses.shapePortions': '{n} חלקים',
+	'courses.shapeWords': '{n} מילים בטקסט',
+	'courses.shapeNoPortions': 'אין חלקים. כל חלק מתחיל בשורה ## כותרת {#id}.',
+	'courses.shapeNoDiscuss': 'אין שאלה לדיון ב: {list}',
+	'courses.shapeOk': 'בכל חלק יש שאלה לדיון.',
+	'courses.removed': 'היו בגרסה שפורסמה ואינם עכשיו: {list}. שאלות עליהם נשמרות.',
+	'courses.preview': 'כך זה ייראה',
+	'courses.guideNote': 'הערה למנחה',
+	'courses.cohorts': 'מחזורים',
+	'courses.inCohort': 'הקורס כבר במחזור',
+	'courses.addToCohort': 'הוספה למחזור',
+	'courses.noCohorts': 'עוד אין מחזורים. יוצרים מחזור בדלפק.',
 	// Refusals from commands
 	'refused.signIn': 'צריך להיכנס קודם.',
 	'refused.badInput': 'הבקשה לא הובנה. כדאי לטעון את הדף מחדש ולנסות שוב.',
@@ -188,6 +244,11 @@ export const he: Record<Key, string> = {
 	'refused.notRecorder': 'מנחה אחר מקליט את המפגש הזה.',
 	'refused.notYourRoom': 'החדר הזה שייך לצוות או לזוג אחר.',
 	'refused.tableClosed': 'השולחן הזה נסגר.',
+	'refused.lessonPublished': 'שיעור {n} כבר פורסם, ולכן הוא נשאר בתוכנית הקורס.',
+	'refused.lessonNotListed': 'אין שיעור {n} בתוכנית הקורס. כדאי להוסיף אותו קודם לתוכנית.',
+	'refused.lessonWeek': 'בתוכנית הקורס שיעור {n} נמצא בשבוע {week}. כדאי לתקן את week בקובץ.',
+	'refused.lessonIdKept': 'השיעור הזה כבר פורסם עם המזהה {id}. השאירו אותו, כי שאלות והערות תלויות בו.',
+	'refused.lessonIdTaken': 'המזהה {id} כבר שייך לשיעור {n}.',
 	'refused.notFound': 'זה כבר לא שם.',
 	'refused.onlyMembersPair': 'רק חברים הם שותפים. המנחים שם בשביל כולם.',
 	'refused.blockedPair': 'שני אנשים שאחד מהם חסם את השני לא יכולים להיות שותפים. כדאי לשנות את הזוגות.',
@@ -474,6 +535,7 @@ export const he: Record<Key, string> = {
 	'page.pictureRemove': 'הסרת התמונה',
 	'page.pictureUploading': 'התמונה עולה',
 	'page.pictureFailed': 'התמונה לא עלתה. נסו שוב, או שאלו בלעדיה.',
+	'page.discuss': 'לדיון בזוג',
 	'page.ship': 'מה שולחים',
 	'page.explain': 'להסביר',
 	'page.home': 'מישהו בבית עשוי לשאול',
@@ -638,3 +700,5 @@ export const he: Record<Key, string> = {
 	'desk.recLineUpSave': 'ליישר',
 	'desk.recNoSessions': 'עוד לא הסתיים אף מפגש חי.',
 };
+
+export type Key = keyof typeof he;

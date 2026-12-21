@@ -16,6 +16,7 @@ import { applyPage, pageNeeds, parsePage, type PageCommand } from './page.ts';
 import { applyLive, LIVE_TYPES, liveNeeds, parseLive, type LiveCommand } from './live.ts';
 import { applyRecording, parseRecording, RECORDING_TYPES, recordingNeeds, type RecordingCommand } from './recording.ts';
 import { applyHall, HALL_TYPES, hallNeeds, parseHall, type HallCommand } from './hall.ts';
+import { applyAuthoring, AUTHORING_TYPES, authoringNeeds, type AuthoringCommand } from './authoring.ts';
 
 export type Command =
 	| {
@@ -33,7 +34,8 @@ export type Command =
 	| PageCommand
 	| LiveCommand
 	| RecordingCommand
-	| HallCommand;
+	| HallCommand
+	| AuthoringCommand;
 
 export type CommandType = Command['type'];
 
@@ -64,6 +66,7 @@ export function needs(cmd: Command, actor: Actor): string[] {
 		case 'setVoice':
 			return [`users/${actor.uid}`];
 		default:
+			if (isAuthoring(cmd)) return authoringNeeds(cmd);
 			if (isHall(cmd)) return hallNeeds(cmd, actor);
 			if (isRecording(cmd)) return recordingNeeds(cmd, actor);
 			if (isLive(cmd)) return liveNeeds(cmd, actor);
@@ -90,6 +93,7 @@ export function applyCommand(
 			return { docs: { [`users/${actor.uid}`]: { ...user, voiceMayBeRecorded: cmd.voiceMayBeRecorded } }, events: [] };
 		}
 		default:
+			if (isAuthoring(cmd)) return applyAuthoring(state, actor, cmd, now);
 			if (isHall(cmd)) return applyHall(state, actor, cmd, now, newId);
 			if (isRecording(cmd)) return applyRecording(state, actor, cmd, now);
 			if (isLive(cmd)) return applyLive(state, actor, cmd, now, newId);
@@ -146,7 +150,7 @@ function createCohort(
 			[`cohorts/${id}`]: cohort,
 			[`cohorts/${id}/members/${actor.uid}`]: member,
 			[`cohorts/${id}/private/${actor.uid}`]: { userId: actor.uid, paid: false, pauses: [] },
-			[`users/${actor.uid}`]: { ...me, cohortIds: [...(me.cohortIds ?? []), id] }
+			[`users/${actor.uid}`]: { ...me, cohortIds: [...new Set([...(me.cohortIds ?? []), id])] }
 		},
 		events: [{ cohortId: id, event: event(newId(), actor, 'cohort_created', now) }]
 	};
@@ -164,6 +168,7 @@ const isPage = (cmd: Command): cmd is PageCommand => PAGE_TYPES.has(cmd.type);
 const isLive = (cmd: Command): cmd is LiveCommand => LIVE_TYPES.has(cmd.type);
 const isHall = (cmd: Command): cmd is HallCommand => HALL_TYPES.has(cmd.type);
 const isRecording = (cmd: Command): cmd is RecordingCommand => RECORDING_TYPES.has(cmd.type);
+const isAuthoring = (cmd: Command): cmd is AuthoringCommand => AUTHORING_TYPES.has(cmd.type);
 
 function event(id: string, actor: Actor, type: string, at: string, refs: Event['refs'] = {}): Event {
 	return { id, actorId: actor.uid, type, refs, at };

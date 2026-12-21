@@ -1,4 +1,4 @@
-// The lesson format (courses/FORMAT.md) read into a Lesson. Pure: the caller says which
+// The lesson format (courses/STRUCTURE.md) read into a Lesson. Pure: the caller says which
 // pictures exist. Lesson files are treated as untrusted: a short list of tags, no scripts,
 // links only to the web, mail or this site.
 import type { Block, Lesson, Locale } from './types.ts';
@@ -25,7 +25,7 @@ export type ParseResult =
 export const MAIN_WORDS = { min: 400, max: 900 };
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ALLOWED_TAGS = new Set(['kbd', 'sub', 'sup', 'br', 'mark']);
-const FENCED = new Set(['guide', 'show', 'ship', 'explain']);
+const FENCED = new Set(['guide', 'show', 'discuss', 'ship', 'explain']);
 
 export function parseLesson(source: string, opts: ParseOptions): ParseResult {
 	const lines = source.replace(/\r\n?/g, '\n').split('\n');
@@ -132,7 +132,7 @@ export function parseLesson(source: string, opts: ParseOptions): ParseResult {
 			const kind = head?.[1] ?? '';
 			let close = i + 1;
 			while (close < lines.length && lines[close].trim() !== ':::') close++;
-			if (!FENCED.has(kind)) fail(at, `Unknown block "${line}". Use guide, show, ship or explain.`);
+			if (!FENCED.has(kind)) fail(at, `Unknown block "${line}". Use guide, show, discuss, ship or explain.`);
 			if (close >= lines.length) {
 				fail(at, `This ::: ${kind} block is never closed with :::.`);
 				break;
@@ -147,7 +147,7 @@ export function parseLesson(source: string, opts: ParseOptions): ParseResult {
 			if (kind === 'guide') {
 				if (attr !== 'on=' || !value) fail(at, 'A guide note says which block it is on: ::: guide {on=some-id}');
 				else blocks.push({ id: '', kind: 'guide', on: value, md, line: at });
-			} else if (kind === 'show' || kind === 'ship') {
+			} else if (kind === 'show' || kind === 'ship' || kind === 'discuss') {
 				const blockId = attr === '#' ? value : undefined;
 				if (claim(blockId, at, `This ::: ${kind} block has no id. Write ::: ${kind} {#some-id}`)) {
 					blocks.push({ id: blockId!, kind, md, line: at });
@@ -169,9 +169,21 @@ export function parseLesson(source: string, opts: ParseOptions): ParseResult {
 			continue;
 		}
 
+		// A portion's title: one line, `## Title {#id}`. Portions are the lesson's parts, read one at a time.
+		if (line.startsWith('#')) {
+			const head = /^##\s+(.+?)\s*(?:\{#([^}]*)\})?\s*$/.exec(line);
+			if (!head || line.startsWith('###')) fail(at, 'A portion title is one line that starts with "## ". Other headings are not used.');
+			else {
+				safe(head[1], at);
+				if (claim(head[2]?.trim(), at, 'This portion title has no id. End it with {#some-id}.')) blocks.push({ id: head[2].trim(), kind: 'portion', md: head[1], line: at });
+			}
+			i++;
+			continue;
+		}
+
 		// A paragraph: lines until a blank line or another block.
 		let stop = i;
-		while (stop < lines.length && lines[stop].trim() && !lines[stop].startsWith('```') && !lines[stop].startsWith(':::')) stop++;
+		while (stop < lines.length && lines[stop].trim() && !lines[stop].startsWith('```') && !lines[stop].startsWith(':::') && !lines[stop].startsWith('#')) stop++;
 		const para = lines.slice(i, stop).join('\n');
 		const tail = /\s*\{#([^}]*)\}\s*$/.exec(para);
 		const md = tail ? para.slice(0, tail.index) : para;
@@ -238,6 +250,31 @@ function countWords(md: string): number {
 		.replace(/`[^`]*`/g, ' x ')
 		.split(/\s+/)
 		.filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+}
+
+/** The lesson's shape, as courses/STRUCTURE.md asks for it: shown beside a lesson before it is published. */
+export interface LessonShape {
+	portions: number;
+	/** Portions with no question to discuss, by title. */
+	portionsWithoutDiscuss: string[];
+	/** Main text before the first portion. */
+	opening: boolean;
+	words: number;
+}
+
+export function lessonShape(lesson: Lesson): LessonShape {
+	const portions: { title: string; discuss: boolean }[] = [];
+	let opening = false;
+	let words = 0;
+	for (const b of lesson.blocks) {
+		if (b.kind === 'portion') portions.push({ title: b.md, discuss: false });
+		else if (b.kind === 'discuss' && portions.length) portions[portions.length - 1].discuss = true;
+		else if (b.kind === 'text') {
+			words += countWords(b.md);
+			if (!portions.length) opening = true;
+		}
+	}
+	return { portions: portions.length, portionsWithoutDiscuss: portions.filter((p) => !p.discuss).map((p) => p.title), opening, words };
 }
 
 /** Both languages of a lesson have the same blocks. Guide notes may differ. */

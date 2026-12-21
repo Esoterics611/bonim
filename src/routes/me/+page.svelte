@@ -35,6 +35,7 @@
 	</PlaceHeader>
 	<State kind="empty" text={t('me.empty')} />
 
+	{#if LOCALES.length > 1}
 	<section class="language" aria-labelledby="language-title">
 		<h2 id="language-title">{t('me.language')}</h2>
 		<p class="hint">{t('me.languageHint')}</p>
@@ -68,6 +69,7 @@
 			{#if form?.error}<p class="said refused" role="alert">{form.error}</p>{/if}
 		</form>
 	</section>
+	{/if}
 
 	<section class="panel hours" aria-labelledby="hours-title">
 		<h2 id="hours-title">{t('me.hours')}</h2>

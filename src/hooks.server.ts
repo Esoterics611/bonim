@@ -2,7 +2,7 @@ import type { Handle, HandleServerError, ServerInit } from '@sveltejs/kit/hooks'
 import { building } from '$app/env';
 import { STAGE, FIREBASE_AUTH_EMULATOR_HOST, FIREBASE_PROJECT_ID } from '$app/env/private';
 import type { User } from '#lib/domain/types.ts';
-import { dirOf, fromAcceptLanguage, isLocale, translate } from '#lib/i18n/index.ts';
+import { dirOf, pickLocale, translate } from '#lib/i18n/index.ts';
 import { auth, db } from '#lib/server/firebase.ts';
 import { seedDemo } from '#lib/server/demo.ts';
 import { CLEAR_KEPT_PAGES, endSession, SESSION_COOKIE, sessionFrom } from '#lib/server/session.ts';
@@ -37,9 +37,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 		? (((await db.doc(`users/${event.locals.actor.uid}`).get()).data() as User | undefined) ?? null)
 		: null;
 
-	// Language: the person's own choice, then the browser's.
-	const chosen = event.locals.user?.locale;
-	const locale = isLocale(chosen) ? chosen : fromAcceptLanguage(event.request.headers.get('accept-language'));
+	// Language: the person's own choice if it is offered, then the browser's, then Hebrew.
+	const locale = pickLocale(event.locals.user?.locale, event.request.headers.get('accept-language'));
 	event.locals.locale = locale;
 
 	const response = await resolve(event, {
@@ -56,7 +55,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 };
 
 export const handleError: HandleServerError = (caught) => {
-	const locale = caught.event.locals.locale ?? 'en';
+	const locale = caught.event.locals.locale ?? 'he';
 	if (caught.kind === 'app') return; // error(…) already says what happened
 	if (caught.kind === 'framework' && caught.error.status === 404) {
 		return { message: translate(locale, 'error.notFound') };

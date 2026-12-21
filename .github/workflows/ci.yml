@@ -1,4 +1,5 @@
-# Check, unit tests, emulator tests, and the screens in both languages at both sizes.
+# Types, unit tests and the emulator tests (rules, the command runner). Screens are checked by
+# looking (phone-check), not here: the owner asked for a light suite (CLAUDE.md, Testing).
 name: CI
 
 on:
@@ -16,7 +17,7 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
 
@@ -39,9 +40,6 @@ jobs:
 
       - run: npm ci
 
-      - name: Playwright browser
-        run: npx playwright install --with-deps chromium
-
       - name: Types and Svelte
         run: npm run check
 
@@ -53,17 +51,3 @@ jobs:
 
       - name: Emulator tests (rules, the command runner, the recording worker)
         run: npm run test:emulator
-
-      - name: LiveKit server, for the live session tests
-        run: curl -sSL https://get.livekit.io | bash
-
-      - name: Screens at 390 px and 1440 px, in English and Hebrew
-        run: npm run e2e
-
-      - name: Keep the report when something failed
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-report
-          path: playwright-report
-          retention-days: 7

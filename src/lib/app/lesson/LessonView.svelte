@@ -105,7 +105,7 @@
 	const toggle = (id: string, kind: 'notes' | 'questions') => (tabs[id] = tabs[id] === kind ? undefined : kind);
 
 	const count = (n: number, one: 'page.notes1' | 'page.questions1', many: 'page.notes' | 'page.questions') => (n === 1 ? t(one) : t(many, { n }));
-	const asksAbout = (kind: string) => kind === 'text' || kind === 'code' || kind === 'image' || kind === 'show' || kind === 'ship';
+	const asksAbout = (kind: string) => kind === 'text' || kind === 'code' || kind === 'image' || kind === 'show' || kind === 'ship' || kind === 'discuss';
 
 	// ── Computer: groups beside their paragraphs, one measured pass ─────────
 	let root: HTMLElement | undefined = $state();
@@ -355,6 +355,7 @@
 					{/if}
 					{#if b.kind === 'show'}<p class="kicker">{t('page.show')}</p>{/if}
 					{#if b.kind === 'ship'}<p class="kicker">{t('page.ship')}</p>{/if}
+					{#if b.kind === 'discuss'}<p class="kicker">{t('page.discuss')}</p>{/if}
 					<div class="md">{@html b.html}</div>
 
 					{#if asksAbout(b.kind)}
@@ -613,6 +614,15 @@
 		.pointable:hover:not(.now) {
 			background: var(--guide-weak);
 		}
+	}
+	.kind-portion :global(h2) {
+		margin: 28px 0 0;
+		font-size: 22px;
+		line-height: 1.3;
+	}
+	.kind-discuss {
+		border-inline-start: 4px solid var(--ink);
+		padding-inline-start: 14px;
 	}
 	.kind-ship {
 		background: var(--ink);

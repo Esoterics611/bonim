@@ -22,7 +22,7 @@ export interface Seat {
 export async function seatsOf(db: Firestore, actor: Actor | null, user: User | null): Promise<Seat[]> {
 	if (!actor || !user) return [];
 	const seats: Seat[] = [];
-	for (const id of user.cohortIds ?? []) {
+	for (const id of new Set(user.cohortIds ?? [])) {
 		const [c, m] = await db.getAll(db.doc(`cohorts/${id}`), db.doc(`cohorts/${id}/members/${actor.uid}`));
 		const cohort = c.data() as Cohort | undefined;
 		const me = (m.data() as Member | undefined) ?? null;

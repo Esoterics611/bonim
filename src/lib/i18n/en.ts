@@ -1,7 +1,9 @@
-// English. Every key here must also be in he.ts (src/lib/i18n/i18n.test.ts).
-// Placeholders are {name}. Sentence case, no exclamation marks.
+// English. Not offered for now (the app is in Hebrew only, DECISIONS.md 2026-12-21).
+// It may lag behind he.ts: a missing key falls back to Hebrew. Placeholders are {name}.
 
-export const en = {
+import type { Key } from './he.ts';
+
+export const en: Partial<Record<Key, string>> = {
 	// The shell
 	'app.skip': 'Skip to the page',
 	'app.offline': 'You are offline. Pages you opened before still work.',
@@ -188,6 +190,11 @@ export const en = {
 	'refused.notRecorder': 'Another guide is recording this session.',
 	'refused.notYourRoom': 'This room belongs to another crew or pair.',
 	'refused.tableClosed': 'This table has closed.',
+	'refused.lessonPublished': 'Lesson {n} is published, so it stays in the outline.',
+	'refused.lessonNotListed': 'The outline has no lesson {n}. Add it to the outline first.',
+	'refused.lessonWeek': 'The outline puts lesson {n} in week {week}. Change week in the file.',
+	'refused.lessonIdKept': 'This lesson was published with the id {id}. Keep it: questions and notes hang on it.',
+	'refused.lessonIdTaken': 'The id {id} already belongs to lesson {n}.',
 	'refused.notFound': 'That is not there any more.',
 	'refused.onlyMembersPair': 'Only members are partners. Guides are there for everyone.',
 	'refused.blockedPair': 'Two people where one has blocked the other cannot be partners. Change the pairs.',
@@ -474,6 +481,7 @@ export const en = {
 	'page.pictureRemove': 'Remove the picture',
 	'page.pictureUploading': 'Uploading the picture',
 	'page.pictureFailed': 'The picture did not upload. Try again, or ask without it.',
+	'page.discuss': 'Talk it over with your partner',
 	'page.ship': 'What you ship',
 	'page.explain': 'Explain it',
 	'page.home': 'Someone at home may ask',
@@ -639,4 +647,3 @@ export const en = {
 	'desk.recNoSessions': 'No live sessions have ended yet.',
 } as const;
 
-export type Key = keyof typeof en;

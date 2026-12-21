@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
-import { compareLocales, parseLesson, planPublish, type ParseOptions } from './lesson.ts';
+import { compareLocales, lessonShape, parseLesson, planPublish, type ParseOptions } from './lesson.ts';
 import type { Lesson } from './types.ts';
 
 const words = (n: number) => Array.from({ length: n }, (_, i) => `word${i}`).join(' ');
@@ -187,5 +187,29 @@ describe('planPublish', () => {
 		]);
 		expect(plan.removed).toEqual(['b']);
 		expect(plan.homeless).toEqual([{ id: 'q2', blockId: 'b' }]);
+	});
+});
+
+describe('portions and questions to discuss (courses/STRUCTURE.md)', () => {
+	const PORTIONED = `Why we are here. {#why}\n\n## The first step {#p-one}\n\n${words(400)} {#rule}\n\n::: discuss {#d-one}\nWhat would you change?\n:::\n\n## The second step {#p-two}\n\nMore. {#more}\n\n${SHIP}`;
+
+	it('reads a portion title and a question to discuss as blocks with ids', () => {
+		const l = lesson(source(PORTIONED));
+		expect(l.blocks.map((b) => `${b.kind}:${b.id}`)).toEqual(['text:why', 'portion:p-one', 'text:rule', 'discuss:d-one', 'portion:p-two', 'text:more', 'ship:ship']);
+		expect(l.blocks[1].md).toBe('The first step');
+	});
+
+	it('gives the shape: portions, and the ones with nothing to discuss', () => {
+		const shape = lessonShape(lesson(source(PORTIONED)));
+		expect(shape).toMatchObject({ portions: 2, portionsWithoutDiscuss: ['The second step'], opening: true });
+	});
+
+	it('refuses other headings and a portion title without an id', () => {
+		expect(errors(source(`### Small {#s}\n\n${OK}`))[0].message).toMatch(/starts with "## "/);
+		expect(errors(source(`## No id\n\n${OK}`))[0].message).toMatch(/portion title has no id/);
+	});
+
+	it('accepts a lesson written in Hebrew only', () => {
+		expect(lesson(source(OK, { locale: 'he', title: 'ענפים' })).locale).toBe('he');
 	});
 });

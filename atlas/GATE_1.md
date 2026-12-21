@@ -5,7 +5,7 @@ Teach one real lesson on staging to three to five friends, start to finish. Phas
 ## A week before
 
 - [ ] Staging is set up: the steps under "For the owner to do by hand" in `PROGRESS.md` for phases 2 to 6 (Firebase sign-in, GitHub app, LiveKit Cloud with its webhook, `FILE_LINK_SECRET`, `firebase deploy --only firestore:rules,firestore:indexes --project staging`).
-- [ ] The lesson is published (`npm run course:publish`) and reads well in both languages on your own phone.
+- [ ] The course and its first lesson are published: Desk → קורסים (`atlas/WORKFLOWS.md`, bottom line), or `npm run course:publish` for a course kept in the repo. Read the lesson once on your own phone.
 - [ ] A cohort at the desk, the course added, and the lesson opened.
 - [ ] One invite each (desk, Invite). Send them yourself. Ask each friend to join on their phone and set "When you can meet" on Me.
 - [ ] Make partners at the desk and announce them.

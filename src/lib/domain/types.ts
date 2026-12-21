@@ -133,6 +133,10 @@ export interface Course {
   title: Record<Locale, string>;
   weeks: number;
   lessons: CourseLesson[];
+  /** Who it is for, what it ends with, how it teaches: from the outline, and fed to the AI prompts. */
+  for?: string;
+  endsWith?: string;
+  teaches?: string;
 }
 
 /** A lesson as the course lists it, before its page is published. */
@@ -223,7 +227,8 @@ export interface Lesson {
   blocks: Block[];
 }
 
-export type BlockKind = 'text' | 'code' | 'image' | 'guide' | 'show' | 'ship';
+/** portion: a portion's title. discuss: a question for partners to talk over at the end of a portion. */
+export type BlockKind = 'text' | 'code' | 'image' | 'guide' | 'show' | 'ship' | 'portion' | 'discuss';
 
 export interface Block {
   /** Stable for ever: notes, questions and recordings hang on it. */

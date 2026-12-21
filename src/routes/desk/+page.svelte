@@ -40,6 +40,7 @@
 <PlaceHeader eyebrow={t('desk.eyebrow')} title={data.cohort?.name ?? t('desk.title')} tone="guide" />
 
 <div class="panel desk">
+	{#if data.owner}<div class="acts top"><Button href="/desk/courses">{t('desk.courses')}</Button></div>{/if}
 	{#if form?.error}<p class="said refused" role="alert">{form.error}</p>{/if}
 	{#if form?.link}
 		<div class="link" role="status">
