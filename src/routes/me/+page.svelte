@@ -6,6 +6,7 @@
 	import { locale, t } from '#lib/app/i18n.ts';
 	import { LOCALES } from '#lib/i18n/index.ts';
 	import { HOURS } from '#lib/domain/hall.ts';
+	import { NOTICE_KINDS } from '#lib/domain/types.ts';
 	import Avatar from '#lib/ui/Avatar.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import PlaceHeader from '#lib/ui/PlaceHeader.svelte';
@@ -111,6 +112,27 @@
 			</div>
 			<Button type="submit">{t('me.hoursSave')}</Button>
 			{#if form && 'hoursSaved' in form}<p class="said" role="status">{t('me.hoursSaved')}</p>{/if}
+		</form>
+	</section>
+
+	<section class="panel hours" aria-labelledby="notices-title">
+		<h2 id="notices-title">{t('me.notices')}</h2>
+		<p class="hint">{t('me.noticesHint')}</p>
+		<form method="POST" action="?/notices" {@attach fromAction(enhance, () => () => async ({ update }) => update({ reset: false }))}>
+			<input type="hidden" name="requestId" value={data.requestId} />
+			<div class="choices col" role="group" aria-labelledby="notices-title">
+				{#each NOTICE_KINDS as k (k)}
+					<label class="hour"><input type="checkbox" name="on" value={k} checked={!data.notices.off.includes(k)} />{t(`me.notice.${k}`)}</label>
+				{/each}
+			</div>
+			<p class="hint">{t('me.quietDays')}</p>
+			<div class="choices" role="group" aria-label={t('me.quietDays')}>
+				{#each [0, 1, 2, 3, 4, 5, 6] as d (d)}
+					<label class="hour"><input type="checkbox" name="quietDays" value={d} checked={data.notices.quietDays.includes(d)} />{new Intl.DateTimeFormat(locale(), { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2027, 0, 3 + d)))}</label>
+				{/each}
+			</div>
+			<Button type="submit">{t('me.noticesSave')}</Button>
+			{#if form && 'noticesSaved' in form}<p class="said" role="status">{t('me.noticesSaved')}</p>{/if}
 		</form>
 	</section>
 

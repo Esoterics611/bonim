@@ -92,15 +92,49 @@ export async function seedDemo(db: Firestore, auth: Auth): Promise<'seeded' | 'a
 	// Members join without invitations here, so the demo starts full.
 	for (const crew of CREWS) {
 		for (const name of crew.members) {
-			const member: Member = { userId: uidOf(name), name, role: 'member', crewId: crew.id, level: 'apprentice', away: false, active: true };
+			const member: Member = { userId: uidOf(name), name, role: 'member', crewId: crew.id, level: 'apprentice', away: name === 'Dani', active: true };
 			batch.set(db.doc(`cohorts/${DEMO_COHORT}/members/${member.userId}`), member);
 			batch.set(db.doc(`cohorts/${DEMO_COHORT}/private/${member.userId}`), { userId: member.userId, paid: false, pauses: [] });
 		}
 	}
 	for (const [path, doc] of Object.entries(demoPage())) batch.set(db.doc(path), doc);
+	for (const [path, doc] of Object.entries(demoToday(cohort))) batch.set(db.doc(path), doc);
 	for (const [path, doc] of Object.entries(board)) batch.set(db.doc(path), doc);
 	await batch.commit();
 	return 'seeded';
+}
+
+/**
+ * Today for twelve people in different situations (phase 9): Noam has work sent back, Eden has
+ * questions to answer, Alex builds, Maya can take a card, Sam reads Tal's change, Uri has nothing
+ * waiting, Dani is away, Ben is just back, Gal and Lior have gone quiet, Yael and Tal have a page
+ * to read. One session ended two days ago, with "what you missed" written.
+ */
+function demoToday(cohort: Cohort): Record<string, object> {
+	const now = Date.now();
+	const ago = (h: number) => new Date(now - h * 3_600_000).toISOString();
+	const c = `cohorts/${DEMO_COHORT}`;
+	const [first, second] = cohort.opened ?? [];
+	const docs: Record<string, object> = {};
+	const read = (name: string, keys: string[]) =>
+		(docs[`${c}/reading/${uidOf(name)}`] = { userId: uidOf(name), place: {}, done: Object.fromEntries(keys.map((k) => [k, ago(30)])) });
+	for (const name of ['Noam', 'Eden', 'Alex', 'Maya', 'Sam', 'Uri', 'Ben']) read(name, [first, second]);
+	read('Tal', [first]);
+	// Crew Bet: one card to take, and Tal's change waiting for Sam's reading.
+	const bet = (n: number, title: string, stage: Card['stage'], more: Partial<Card> = {}): Card => ({ key: `BON-${n}`, crewId: 'bet', title, why: '', stage, createdAt: ago(40), movedAt: ago(20), ...more });
+	docs[`${c}/cards/BON-9`] = bet(9, 'רשימת כל השערים לפי האות הראשונה', 'next');
+	docs[`${c}/cards/BON-10`] = bet(10, 'כפתור שמעתיק צירוף', 'show', { ownerId: uidOf('Tal'), reviewerId: uidOf('Sam'), pr: { number: 3, url: 'https://github.com/bonim-demo/bet/pull/3', lines: 48, state: 'open', checks: 'passed' } });
+	// Dani is away (since three days); Ben came back two days ago after a week.
+	docs[`${c}/private/${uidOf('Dani')}`] = { userId: uidOf('Dani'), paid: false, pauses: [{ from: ago(72) }] };
+	docs[`${c}/private/${uidOf('Ben')}`] = { userId: uidOf('Ben'), paid: false, pauses: [{ from: ago(9 * 24), to: ago(48) }] };
+	// A session that ended two days ago, with two lines for whoever missed it. Eden was there.
+	docs[`${c}/live/demo-live-1`] = {
+		id: 'demo-live-1', courseId: 'chochmat-hatzeruf', lessonId: 'the-231-gates', guideId: uidOf('Ronnie'), startsLocal: '', timeZone: 'Asia/Jerusalem',
+		startsAt: ago(50), minutes: 90, state: 'ended', startedAt: ago(50), endedAt: ago(48.5), marks: [], hands: [], sharers: [],
+		missed: { text: 'עברנו על 231 השערים ובנינו יחד את הלולאה הכפולה.\nלקרוא שוב את "כל זוג" לפני השיעור הבא.', by: uidOf('Ronnie'), at: ago(48) }
+	};
+	docs[`${c}/live/demo-live-1/attendance/${uidOf('Eden')}`] = { userId: uidOf('Eden'), liveSeconds: 4800 };
+	return docs;
 }
 
 /** A few questions, answers and notes on the first lesson, so the page is not empty. */
@@ -177,16 +211,16 @@ function demoBoard(cohort: Cohort): Record<string, object> {
 	const cards = [
 		card(1, 'דף שמציג את 22 האותיות', 'shipped', 70, { ownerId: uidOf('Noam'), pr: pr(1, 'merged', uidOf('Alex')), lessonId: 'chochmat-hatzeruf/the-231-gates', score: score(4, 4, 3, 4, 'ברור ונקי. בפעם הבאה: בדיקה לאות שחסרה.') }),
 		card(2, 'תוכנה שמחשבת את 231 הצירופים', 'shipped', 50, { ownerId: uidOf('Alex'), pr: pr(2, 'merged', uidOf('Noam')), score: score(4, 3, 3, 3, 'עובד. כדאי לומר למה דווקא לולאה כפולה.') }),
-		card(3, 'טופס שבודק אם צירוף נמצא בטבלה', 'explain', 3, { ownerId: uidOf('Eden'), reviewerId: uidOf('Yael'), pr: pr(4, 'open', uidOf('Yael')), review: { by: uidOf('Yael'), works: 'הטופס מוצא כל צירוף שניסיתי', question: 'מה קורה עם אות סופית?', suggestion: 'להראות את השער שבו נמצא הצירוף', at: ago(4) } }),
+		card(3, 'טופס שבודק אם צירוף נמצא בטבלה', 'explain', 3, { ownerId: uidOf('Eden'), reviewerId: uidOf('Yael'), pr: pr(4, 'open', uidOf('Yael')), review: { by: uidOf('Yael'), works: 'הטופס מוצא כל צירוף שניסיתי', question: 'מה קורה עם אות סופית?', suggestion: 'להראות את השער שבו נמצא הצירוף', at: ago(4) }, explanation: { questions: [{ text: 'למה בחרתם לחפש בלולאה ולא בטבלה מוכנה?', file: 'src/gates.js', lines: '12-30' }, { text: 'מה הבדיקה שלכם בודקת, ומה היא לא בודקת?' }], mode: 'recorded', tries: 0, by: uidOf('Ronnie'), at: ago(2) } }),
 		card(4, 'חיפוש צירוף לפי שתי אותיות', 'show', 20, { ownerId: uidOf('Yael'), reviewerId: uidOf('Eden'), pr: pr(5, 'open') }),
 		card(5, 'גלגל שמסובב את האותיות', 'building', 5, { ownerId: uidOf('Alex'), branch: 'BON-5-wheel' }),
-		card(6, 'הסבר קצר בדף על החוק של 22', 'building', 26, { ownerId: uidOf('Noam') }),
+		card(6, 'הסבר קצר בדף על החוק של 22', 'building', 26, { ownerId: uidOf('Noam'), notYet: { why: 'ההסבר נכון, אבל חסרה דוגמה עם אות סופית. הוסיפו אחת ונסו שוב.', by: uidOf('Ronnie'), at: ago(26) } }),
 		card(7, 'הדפסה של הטבלה בדף אחד', 'next', 30),
 		card(8, 'לשאול שני אנשים מה חסר בדף', 'next', 30)
 	];
 	const goal = 'עשרה אנשים משתמשים בדף השערים';
 	const sprint: Sprint = { crewId: 'aleph', n: 1, goal, endsOn: day(9), target: 6, startedAt: ago(24 * 5), by: uidOf('Noam'), lines: {} };
-	cohort.nextCardNumber = 9;
+	cohort.nextCardNumber = 11;
 	cohort.crews = cohort.crews.map((c) =>
 		c.id === 'aleph'
 			? { ...c, repo: 'bonim-demo/aleph', sprint: { n: 1, goal, endsOn: sprint.endsOn, target: 6, startedAt: sprint.startedAt }, building: { [uidOf('Alex')]: 'BON-5', [uidOf('Noam')]: 'BON-6' } }

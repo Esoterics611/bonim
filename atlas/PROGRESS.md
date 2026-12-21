@@ -1,6 +1,6 @@
 # Progress
 
-**Open phase:** 9 (today and pause). Phases 7 (the board) and 8 (explain, scores, points) built 2026-12-21. The owner is trying **Gate 1** with friends on staging at the same time (owner, 2026-12-21: keep building while it runs; what it finds is fixed first).
+**Open phase:** 9b (in your corner). Phases 7, 8 and 9 (today and pause) built 2026-12-21. **Gate 2 comes after 9b**: an 18-and-over cohort can open without 9b (`prompts/09b-in-your-corner.md`). The owner is trying **Gate 1** with friends on staging at the same time (owner, 2026-12-21: keep building while it runs; what it finds is fixed first).
 
 **Start here:** `atlas/WORKFLOWS.md`: how to add a course, and every workflow from the owner's, a guide's and a member's side, with what works and what is missing.
 
@@ -17,7 +17,7 @@
 | **Gate 1: one real lesson with friends** | owner trying it | Checklist in `atlas/GATE_1.md`. Phases go on meanwhile (owner, 2026-12-21). What broke: |
 | 7 The board | built 2026-12-21 | Five stages with their rules, cards by hand, from a lesson, from an issue; sprints planned and closed on one screen; GitHub's webhooks move cards (signed, twice and late are harmless); `npm run webhook:replay`; the crew template; the desk links or makes a crew's repository. Not yet with the real GitHub App |
 | 8 Explain and score | built 2026-12-21 | The reader's form and useful or not; up to three questions with places suggested from the pull request; 90-second recorded answers, private to owner, reader and guides; pass and score, not yet, one more question; point lines with notices; levels; desk: waiting for me, raise a level, export scores. Not yet: demo day scoring |
-| 9 Today and pause | | |
+| 9 Today and pause | built 2026-12-21 | One thing to do and one button, the week's four steps, the crew goal; Pause in one tap (backdated up to 14 days, cards handed over), the quiet list, "I am back" with a lighter week; deadlines moved by pauses; notices in the app and on the phone's screen; the desk's "gone quiet" and "what you missed". Also: every guide action from the screen, and the design review (`DESIGN_REVIEW.md`). Not yet on a real phone |
 | 9b In your corner | | Needed before any under-18 cohort |
 | **Gate 2: cohort 1 opens** | | |
 | 10 Print and record | | |
@@ -174,6 +174,30 @@
 - **The demo site cannot hold the hall:** its browser would need to reach the Firestore emulator inside the container, and the container has no LiveKit or Storage. Try the hall on the laptop (`TRY_IT_LOCALLY.md`) or on staging.
 - **Before `UNDER_18_OPEN` is turned on** (from the audit; not needed for adult cohorts): a guide's clearance is not checked by the rules or the room check yet; the hall hours apply to rooms, not to talk; the two-minute close lives in the server's memory, so a restart loses it; an owner who is demoted keeps the owner claim until their sign-in is revoked.
 
+## Phase 9: what works (2026-12-21)
+
+Workflows T-M1 to T-G4 in `WORKFLOWS.md`, walked in the app on a 390 px phone and at 1440 px.
+
+- **Today** (`design/Today.png`): the greeting with the day and week, one sentence and one black button for the next step (`nextStep` in `src/lib/domain/today.ts`: live now, within the hour, sent back, explanation due, a reading waits, this week's page, my card or take one, rest; a session first says what comes after it), the week's four steps with ticks, the crew goal with its bar, and new notices. Two columns on a computer. Each of the 12 demo members is in a different situation and sees the right step.
+- **Pause** (`design/TodayPaused.png`): one tap, an optional earlier start (up to 14 days back) and cards to hand to the crew, in one sheet. Today turns black: "nothing is late", the quiet list (the newest recording's sound, the page, what you missed, hand over my cards), and what happens when back. **I am back** closes it: the partner gets a notice with a link to the pair room, and for a week the plan is Learn and Build only.
+- **The pause clock** (`effectiveDue`): every deadline moves by the time away on the cohort's wall clock; open pauses keep it ahead of now; overlapping and backdated periods count once; across the clock change, 23:59 stays 23:59. The board shows the moved date; the stored one never changes, so nothing tells others how long. `weekCounts` gives the course result its weeks (four days paused or more do not count).
+- **Others see only "away"**: the member document keeps `away` and nothing else; no event is written. The board, the Hall and the desk show "בהפסקה". A rules test: nobody, the member included, can read the pause periods, notices or push devices from the browser.
+- **Notices**: written by the command that causes them, in its transaction (`noticesFrom`): a session going live (the cohort), a card sent back, questions to answer, a card to read, answers to hear, a guide's answer. Shown on Today until "ראיתי". On the phone's screen through web push (`src/lib/server/push.ts`, the `web-push` package): asked for only after a first live session, with why; on an iPhone outside the home screen, a drawing of Share → Add to Home Screen instead. Never 23:00 to 07:00, on a chosen quiet day, while away, or for a kind turned off in Me. Only the browsers' own push services are accepted as devices.
+- **Desk**: "נדמו" (gone quiet): members with no step in seven days who are not away, each with "לכתוב" to their channel with the guides. "מה פספסתם" on each ended session (two lines). The desk itself is rebuilt (see below).
+- **Every action from the screen** (owner, 2026-12-21): the server makes recordings itself when it has ffmpeg (every 30 seconds and at once after a desk action); Desk → צוותים plays GitHub's sample events on the laptop and the demo; the list of scripts and their buttons is in `WORKFLOWS.md`.
+- **Design** (owner, 2026-12-21: "the UI looks terrible"): the review is in `DESIGN_REVIEW.md`. Fixed now: Today to the design; the desk opens on what needs you (waiting, gone quiet, reports, applications) with a row of section links, create-forms folded behind one button, people as one row with chips and "לשנות"; two columns on a computer; a smaller Demo bar picker.
+- Tests: 32 domain cases (`today.test.ts`), one rules case. 347 unit and 60 emulator tests in all.
+
+## Phase 9: what does not work yet
+
+- **Web push was not tried on a real phone.** The browser asks, but sending needs Google's, Mozilla's or Apple's push service, which this machine cannot reach. On staging, set `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` (`npx web-push generate-vapid-keys`) in Render; without them nothing is sent and the ask does not show.
+- Email notices: not built (`SCOPE.md`).
+- Notices during quiet hours are listed in the app but never sent later to the phone.
+- "What you missed" is written by guides only, not by the crew.
+- The light week after a pause changes what Today shows; it does not move cards.
+- Recordings on staging: the Render free plan has no ffmpeg, so the desk says so and the worker must run elsewhere.
+- Suggestions 1 to 8 in `DESIGN_REVIEW.md` (the lesson page's top band, Build's tabs on a phone, Learn's chips, centred columns, empty states with an action, Me's points, one main button per screen, card keys).
+
 ## Phase 8: what works (2026-12-21)
 
 Workflows E-G1 to E-M7 in `WORKFLOWS.md`, walked on the laptop in the browser (guide and member on a 390 px phone).
@@ -239,6 +263,13 @@ The owner asked for a QA pass along the workflows, tools to make courses with AI
 
 ## For the owner to do by hand
 
+Phase 9 (about 10 minutes):
+
+1. Make push keys once: `npx web-push generate-vapid-keys`. In Render (`bonim-staging`, Environment) add `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`.
+2. On an Android phone (Chrome): join a live session once, then Today asks for notices. Say yes. Go live from a computer: the phone should show "המפגש החי התחיל".
+3. On an iPhone: Safari → Share → Add to Home Screen, open from there, then the same.
+4. Press Pause on Today, then I am back. Check the crew's board shows only "בהפסקה".
+
 Phase 6 (before Gate 1, about 20 minutes):
 
 0. Done 2026-12-21: `main` has everything through this session, and staging and the demo run it.
@@ -281,7 +312,7 @@ Later: a LiveKit Cloud project (phase 4), a paid LiveKit plan (Gate 1). Make `va
 
 ## Later (owner, 2026-12-21: functionality first)
 
-- Playwright walks of the new screens (the board, explaining and scoring, Me's points, and what phase 9 adds). The old specs in `e2e/` are not maintained.
+- Playwright walks of the new screens (the board, explaining and scoring, Me's points, Today, Pause, notices). The old specs in `e2e/` are not maintained.
 - A rules-auditor pass over the GitHub webhook and the board's commands once the real App is connected.
 
 ## Known problems

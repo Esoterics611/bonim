@@ -26,6 +26,8 @@ An online network based on knowledge, skills, community and building. Members wo
 
 - **Workflows first.** Before building a phase, write its workflows in `atlas/WORKFLOWS.md`: what the owner, a guide and a member do, step by step, where in the app, and the state of each. If the phase has none, write them first, then build to match them. A step is done when it works in the running app, not when a test passes.
 - **Keep going past a gate while the owner tests.** The owner is trying Gate 1 with real people in parallel. Carry on phase by phase (7, 8, 9…) and fix what the owner reports first. One or two phases fit in a session; when context runs low, end cleanly (PROGRESS, DECISIONS, WORKFLOWS, commit, push) so the next session can pick up.
+- **Everything from the screen** (owner, 2026-12-21). Every command a guide or the owner needs is reachable and working in the app, not only from a script or the terminal. Each phase's workflows name the screen and button for each action, and the walk checks it there. A script may stay for the laptop, but the app has the same action. If something truly cannot have a button (`owner:grant` makes the first owner, before anyone can sign in as one), `WORKFLOWS.md` says why.
+- **Design is part of done** (owner, 2026-12-21). A screen is not finished until it looks like `design/` and its main action is obvious at a glance. Look at the screenshots as a designer would, not only for whether they work.
 - **The MVP is far from done.** Put the effort into functionality members and the guide will use. Playwright and screen tests are logged for later in `atlas/PROGRESS.md` ("Later"), not written now.
 
 ## Read before you work

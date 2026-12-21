@@ -90,49 +90,89 @@
 	{/if}
 
 	{#if data.cohort}
-		<section class="block" aria-labelledby="invite-title">
-			<h2 id="invite-title">{t('desk.invite')}</h2>
-			<form class="stack" method="POST" action={act('invite')} {@attach send}>
-				<input type="hidden" name="requestId" value={data.requestId} />
-				<input type="hidden" name="cohortId" value={cid} />
-				<label class="field"
-					><span>{t('desk.role')}</span>
-					<select name="role">
-						<option value="member">{t('role.member')}</option>
-						{#if data.owner}<option value="guide">{t('role.guide')}</option>{/if}
-					</select>
-				</label>
-				<Input id="invite-email" name="email" type="email" label={t('desk.inviteEmail')} hint={t('desk.inviteEmailHint')} />
-				<label class="check"><input type="checkbox" name="many" value="yes" /> {t('desk.many')}</label>
-				<Input id="days" name="days" type="number" label={t('desk.days')} value="7" min="1" max="60" required />
-				<Button type="submit" tone="main">{t('desk.makeLink')}</Button>
-			</form>
-
-			{#if data.invites.length}
-				<h3>{t('desk.invites')}</h3>
-				<ul class="list invites">
-					{#each data.invites as i (i.id)}
-						<li data-state={i.state} data-invite={i.id}>
-							<div>
-								<strong>{t(`role.${i.role}`)}</strong> · {i.email ?? (i.many ? t('desk.forMany') : t('desk.forOne'))}
-								· <span class="state">{t(i.state as 'invite.open')}</span>
-							</div>
-							{#if i.uses.length}<div class="hint">{t('desk.usedBy', { names: i.uses.map((u) => u.name).join(', ') })}</div>{/if}
-							{#if i.state === 'invite.open'}
-								<form method="POST" action={act('revoke')} {@attach send}>
-									<input type="hidden" name="requestId" value={data.requestId} />
-									<input type="hidden" name="cohortId" value={cid} />
-									<input type="hidden" name="inviteId" value={i.id} />
-									<Button type="submit" tone="quiet">{t('desk.revoke')}</Button>
-								</form>
-							{/if}
+		<nav class="sections" aria-label={t('desk.sections')}>
+			{#each [['waiting', t('desk.waiting')], ['quiet', t('desk.quiet')], ['people', t('desk.peopleShort')], ['invite', t('desk.invite')], ['live', t('live.planned')], ['recordings', t('desk.recordings')], ['crews', t('desk.crews')], ['partners', t('desk.partners')], ['reports', t('desk.reports')], ['applications', t('desk.applications')]] as [id, label] (id)}
+				<a href="#s-{id}">{label}</a>
+			{/each}
+		</nav>
+		<div class="grid">
+		<div class="now">
+		<section class="block" id="s-waiting" aria-labelledby="waiting-title">
+			<h2 id="waiting-title">{t('desk.waiting')}</h2>
+			{#if data.waiting.length}
+				<ul class="list">
+					{#each data.waiting as w (w.key)}
+						<li><a href="/build?c={cid}&crew={w.crewId}&card={w.key}"><strong>{w.key}</strong> <span dir="auto">{w.title}</span></a> · {w.owner} · {t(`desk.wait.${w.state}`)} · {whenHere(w.since)}</li>
+					{/each}
+				</ul>
+			{:else}
+				<p class="hint">{t('desk.nothingWaits')}</p>
+			{/if}
+			<p><a href="/desk/scores?c={cid}" download>{t('desk.exportScores')}</a></p>
+		</section>
+		<section class="block" id="s-quiet" aria-labelledby="quiet-title">
+			<h2 id="quiet-title">{t('desk.quiet')}</h2>
+			{#if data.quiet.length}
+				<p class="hint">{t('desk.quietHint')}</p>
+				<ul class="list">
+					{#each data.quiet as q (q.userId)}
+						<li class="row spread">
+							<span><strong>{q.name}</strong> <span class="hint">{q.last ? t('desk.quietLast', { when: day(q.last.slice(0, 10)) }) : t('desk.quietNever')}</span></span>
+							<Button href="/hall/guides-{q.userId}?c={cid}">{t('desk.quietWrite')}</Button>
 						</li>
 					{/each}
 				</ul>
+			{:else}
+				<p class="hint">{t('desk.quietNone')}</p>
 			{/if}
 		</section>
-
-		<section class="block" aria-labelledby="people-title">
+		<section class="block" id="s-reports" aria-labelledby="reports-title">
+			<h2 id="reports-title">{t('desk.reports')}</h2>
+			{#if !data.reports.length}<p class="hint">{t('desk.noReports')}</p>{/if}
+			<ul class="list">
+				{#each data.reports as r (r.id)}
+					<li data-report={r.id}>
+						<div><strong>{t(`desk.reportKind.${r.kind}`)}</strong> · {whenHere(r.at)} · {t('desk.reportBy', { name: nameOf(r.by) })}{#if r.about} · {t('desk.reportAbout', { name: nameOf(r.about) })}{/if}</div>
+						{#if r.kept}<blockquote class="words" dir="auto">{r.kept}</blockquote>{/if}
+						{#if r.why}<p class="words" dir="auto">{r.why}</p>{/if}
+						{#if r.state === 'answered'}
+							<p class="hint">{t('desk.reportAnswered', { name: nameOf(r.answeredBy ?? '') })}: {r.answer}</p>
+						{:else}
+							<form class="row" method="POST" action={act('answerReport')} {@attach send}>
+								<input type="hidden" name="requestId" value={data.requestId} />
+								<input type="hidden" name="cohortId" value={cid} />
+								<input type="hidden" name="reportId" value={r.id} />
+								<Input id="answer-{r.id}" name="answer" label={t('desk.reportAnswer')} required maxlength={2000} />
+								<Button type="submit">{t('desk.reportSend')}</Button>
+							</form>
+						{/if}
+					</li>
+				{/each}
+			</ul>
+		</section>
+		<section class="block" id="s-applications" aria-labelledby="applications-title">
+			<h2 id="applications-title">{t('desk.applications')}</h2>
+			{#if !data.applications.length}<p class="hint">{t('desk.noApplications')}</p>{/if}
+			<ul class="list applications">
+				{#each data.applications as a (a.id)}
+					<li>
+						<div><strong>{a.name}</strong> · {a.contact}</div>
+						{#if a.link}<div><a href={a.link} rel="noopener noreferrer nofollow" target="_blank">{a.link}</a></div>{/if}
+						{#if a.words}<p class="words">{a.words}</p>{/if}
+						<form class="row" method="POST" action={act('decide')} {@attach send}>
+							<input type="hidden" name="requestId" value={data.requestId} />
+							<input type="hidden" name="cohortId" value={cid} />
+							<input type="hidden" name="applicationId" value={a.id} />
+							<Button type="submit" name="accept" value="yes" tone="main">{t('desk.accept')}</Button>
+							<Button type="submit" name="accept" value="no" tone="quiet">{t('desk.decline')}</Button>
+						</form>
+					</li>
+				{/each}
+			</ul>
+		</section>
+		</div>
+		<div class="rest">
+		<section class="block" id="s-people" aria-labelledby="people-title">
 			<h2 id="people-title">{t('desk.people', { n: data.members.length })}</h2>
 			{#if data.others.length}
 				<form class="row add" method="POST" action={act('add')} {@attach send}>
@@ -150,7 +190,16 @@
 			<ul class="list people">
 				{#each data.members as m (m.userId)}
 					<li data-user={m.userId}>
-						<div><strong>{m.name}</strong> · {t(`role.${m.role}`)}{m.crewId ? ` · ${crewName(m.crewId)}` : ''}{m.role === 'member' ? ` · ${t(`level.${m.level}`)} · ${t('points.total', { n: m.points })}` : ''}</div>
+						<div class="who">
+							<strong>{m.name}</strong>
+							<span class="chips">
+								<span class="chip">{t(`role.${m.role}`)}</span>
+								{#if m.crewId}<span class="chip">{crewName(m.crewId)}</span>{/if}
+								{#if m.role === 'member'}<span class="chip">{t(`level.${m.level}`)} · {t('points.total', { n: m.points })}</span>{/if}
+								{#if m.away}<span class="chip away">{t('chip.away')}</span>{/if}
+								{#if m.paid}<span class="chip ok">{t('desk.paid')}</span>{/if}
+							</span>
+						</div>
 						{#if m.raise}
 							<form class="row" method="POST" action={act('level')} {@attach send}>
 								<input type="hidden" name="requestId" value={data.requestId} />
@@ -160,6 +209,8 @@
 								<Button type="submit" tone="now">{t('desk.raise', { level: t(`level.${m.raise}`) })}</Button>
 							</form>
 						{/if}
+						<details class="edit">
+						<summary>{t('desk.change')}</summary>
 						<div class="row">
 							{#if data.cohort.crews.length}
 								<form class="row" method="POST" action={act('assign')} {@attach send}>
@@ -195,12 +246,56 @@
 								</details>
 							{/if}
 						</div>
+						</details>
 					</li>
 				{/each}
 			</ul>
 		</section>
+		<section class="block" id="s-invite" aria-labelledby="invite-title">
+			<h2 id="invite-title">{t('desk.invite')}</h2>
+			<details class="make" open={!data.invites.length}>
+				<summary>{t('desk.makeLink')}</summary>
+			<form class="stack" method="POST" action={act('invite')} {@attach send}>
+				<input type="hidden" name="requestId" value={data.requestId} />
+				<input type="hidden" name="cohortId" value={cid} />
+				<label class="field"
+					><span>{t('desk.role')}</span>
+					<select name="role">
+						<option value="member">{t('role.member')}</option>
+						{#if data.owner}<option value="guide">{t('role.guide')}</option>{/if}
+					</select>
+				</label>
+				<Input id="invite-email" name="email" type="email" label={t('desk.inviteEmail')} hint={t('desk.inviteEmailHint')} />
+				<label class="check"><input type="checkbox" name="many" value="yes" /> {t('desk.many')}</label>
+				<Input id="days" name="days" type="number" label={t('desk.days')} value="7" min="1" max="60" required />
+				<Button type="submit" tone="main">{t('desk.makeLink')}</Button>
+			</form>
+			</details>
 
-		<section class="block" aria-labelledby="live-title">
+			{#if data.invites.length}
+				<h3>{t('desk.invites')}</h3>
+				<ul class="list invites">
+					{#each data.invites as i (i.id)}
+						<li data-state={i.state} data-invite={i.id}>
+							<div>
+								<strong>{t(`role.${i.role}`)}</strong> · {i.email ?? (i.many ? t('desk.forMany') : t('desk.forOne'))}
+								· <span class="state">{t(i.state as 'invite.open')}</span>
+							</div>
+							{#if i.uses.length}<div class="hint">{t('desk.usedBy', { names: i.uses.map((u) => u.name).join(', ') })}</div>{/if}
+							{#if i.state === 'invite.open'}
+								<form method="POST" action={act('revoke')} {@attach send}>
+									<input type="hidden" name="requestId" value={data.requestId} />
+									<input type="hidden" name="cohortId" value={cid} />
+									<input type="hidden" name="inviteId" value={i.id} />
+									<Button type="submit" tone="quiet">{t('desk.revoke')}</Button>
+								</form>
+							{/if}
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</section>
+		<section class="block" id="s-live" aria-labelledby="live-title">
 			<h2 id="live-title">{t('live.planned')}</h2>
 			{#if data.live.length}
 				<ul class="list">
@@ -228,7 +323,8 @@
 				<p>{t('live.none')}</p>
 			{/if}
 			{#if data.lessons.length}
-				<h3>{t('live.plan')}</h3>
+				<details class="make" open={!data.live.length}>
+				<summary>{t('live.plan')}</summary>
 				<form class="stack" method="POST" action={act('plan')} {@attach send}>
 					<input type="hidden" name="requestId" value={data.requestId} />
 					<input type="hidden" name="cohortId" value={cid} />
@@ -242,10 +338,10 @@
 					<Input id="live-minutes" name="minutes" type="number" label={t('live.planMinutes')} value="90" min="15" max="240" required />
 					<Button type="submit" tone="main">{t('live.planSave')}</Button>
 				</form>
+				</details>
 			{/if}
 		</section>
-
-		<section class="block" aria-labelledby="recordings-title">
+		<section class="block" id="s-recordings" aria-labelledby="recordings-title">
 			<h2 id="recordings-title">{t('desk.recordings')}</h2>
 			{#if data.ended.length}
 				<ul class="list">
@@ -255,10 +351,21 @@
 								<strong>{data.lessons.find((x) => x.courseId === l.courseId && x.lessonId === l.lessonId)?.title ?? l.lessonId}</strong><br />
 								<time datetime={l.startedAt}>{whenHere(l.startedAt)}</time>
 							</span>
+							<details class="edit" open={!l.missed}>
+								<summary>{l.missed ? t('desk.missedEdit') : t('desk.missed')}</summary>
+								<form class="stack" method="POST" action={act('writeMissed')} {@attach send}>
+									<input type="hidden" name="requestId" value={data.requestId} />
+									<input type="hidden" name="cohortId" value={cid} />
+									<input type="hidden" name="liveId" value={l.id} />
+									<label class="field"><span>{t('desk.missedHint')}</span><textarea name="text" rows="2" maxlength="280" dir="auto">{l.missed}</textarea></label>
+									<Button type="submit">{t('desk.missedSave')}</Button>
+								</form>
+							</details>
+							{#if l.missed}<p class="words hint" dir="auto">{l.missed}</p>{/if}
 							<p class="rec-state" role="status">
 								{#if !r}{t('desk.recNone')}
 								{:else if r.state === 'recording'}{t('desk.recArriving')}
-								{:else if r.state === 'processing'}{t('desk.recMaking')}
+								{:else if r.state === 'processing'}{t('desk.recMaking')}{#if !data.canMakeRecordings}<span class="hint"> · {t('desk.recNoMaker')}</span>{/if}
 								{:else if r.state === 'ready'}{t('desk.recReady', { length: clock(r.seconds) })}
 								{:else}{t('desk.recFailed', { error: r.error })}{/if}
 							</p>
@@ -319,22 +426,7 @@
 				<p>{t('desk.recNoSessions')}</p>
 			{/if}
 		</section>
-
-		<section class="block" aria-labelledby="waiting-title">
-			<h2 id="waiting-title">{t('desk.waiting')}</h2>
-			{#if data.waiting.length}
-				<ul class="list">
-					{#each data.waiting as w (w.key)}
-						<li><a href="/build?c={cid}&crew={w.crewId}&card={w.key}"><strong>{w.key}</strong> <span dir="auto">{w.title}</span></a> · {w.owner} · {t(`desk.wait.${w.state}`)} · {whenHere(w.since)}</li>
-					{/each}
-				</ul>
-			{:else}
-				<p class="hint">{t('desk.nothingWaits')}</p>
-			{/if}
-			<p><a href="/desk/scores?c={cid}" download>{t('desk.exportScores')}</a></p>
-		</section>
-
-		<section class="block" aria-labelledby="crews-title">
+		<section class="block" id="s-crews" aria-labelledby="crews-title">
 			<h2 id="crews-title">{t('desk.crews')}</h2>
 			{#if data.cohort.crews.length}
 				<ul class="list">
@@ -357,40 +449,23 @@
 					{/each}
 				</ul>
 			{/if}
+			{#if data.samples}
+				<form class="row" method="POST" action={act('replayGithub')} {@attach send}>
+					<p class="hint">{t('desk.samplesHint')}</p>
+					<Button type="submit">{t('desk.samples')}</Button>
+				</form>
+			{/if}
+			<details class="make" open={!data.cohort.crews.length}>
+				<summary>{t('desk.makeCrew')}</summary>
 			<form class="row" method="POST" action={act('crew')} {@attach send}>
 				<input type="hidden" name="requestId" value={data.requestId} />
 				<input type="hidden" name="cohortId" value={cid} />
 				<Input id="crew-name" name="name" label={t('desk.crewName')} required maxlength={40} />
 				<Button type="submit">{t('desk.makeCrew')}</Button>
 			</form>
+			</details>
 		</section>
-
-		<section class="block" aria-labelledby="reports-title">
-			<h2 id="reports-title">{t('desk.reports')}</h2>
-			{#if !data.reports.length}<p class="hint">{t('desk.noReports')}</p>{/if}
-			<ul class="list">
-				{#each data.reports as r (r.id)}
-					<li data-report={r.id}>
-						<div><strong>{t(`desk.reportKind.${r.kind}`)}</strong> · {whenHere(r.at)} · {t('desk.reportBy', { name: nameOf(r.by) })}{#if r.about} · {t('desk.reportAbout', { name: nameOf(r.about) })}{/if}</div>
-						{#if r.kept}<blockquote class="words" dir="auto">{r.kept}</blockquote>{/if}
-						{#if r.why}<p class="words" dir="auto">{r.why}</p>{/if}
-						{#if r.state === 'answered'}
-							<p class="hint">{t('desk.reportAnswered', { name: nameOf(r.answeredBy ?? '') })}: {r.answer}</p>
-						{:else}
-							<form class="row" method="POST" action={act('answerReport')} {@attach send}>
-								<input type="hidden" name="requestId" value={data.requestId} />
-								<input type="hidden" name="cohortId" value={cid} />
-								<input type="hidden" name="reportId" value={r.id} />
-								<Input id="answer-{r.id}" name="answer" label={t('desk.reportAnswer')} required maxlength={2000} />
-								<Button type="submit">{t('desk.reportSend')}</Button>
-							</form>
-						{/if}
-					</li>
-				{/each}
-			</ul>
-		</section>
-
-		<section class="block" aria-labelledby="partners-title">
+		<section class="block" id="s-partners" aria-labelledby="partners-title">
 			<h2 id="partners-title">{t('desk.partners')}</h2>
 			{#each data.rounds as r (r.id)}
 				<h3>{t('desk.round', { n: r.n, from: day(r.from), to: day(r.to) })}</h3>
@@ -432,33 +507,115 @@
 				</form>
 			{/if}
 		</section>
-
-		<section class="block" aria-labelledby="applications-title">
-			<h2 id="applications-title">{t('desk.applications')}</h2>
-			{#if !data.applications.length}<p class="hint">{t('desk.noApplications')}</p>{/if}
-			<ul class="list applications">
-				{#each data.applications as a (a.id)}
-					<li>
-						<div><strong>{a.name}</strong> · {a.contact}</div>
-						{#if a.link}<div><a href={a.link} rel="noopener noreferrer nofollow" target="_blank">{a.link}</a></div>{/if}
-						{#if a.words}<p class="words">{a.words}</p>{/if}
-						<form class="row" method="POST" action={act('decide')} {@attach send}>
-							<input type="hidden" name="requestId" value={data.requestId} />
-							<input type="hidden" name="cohortId" value={cid} />
-							<input type="hidden" name="applicationId" value={a.id} />
-							<Button type="submit" name="accept" value="yes" tone="main">{t('desk.accept')}</Button>
-							<Button type="submit" name="accept" value="no" tone="quiet">{t('desk.decline')}</Button>
-						</form>
-					</li>
-				{/each}
-			</ul>
-		</section>
+		</div>
+		</div>
 	{/if}
 </div>
 
 <style>
 	.desk {
-		max-width: 48rem;
+		max-width: 76rem;
+	}
+	/* Where to go on the desk: a row of section links that stays at the top on a phone. */
+	.sections {
+		position: sticky;
+		inset-block-start: 0;
+		z-index: 2;
+		display: flex;
+		gap: 6px;
+		overflow-x: auto;
+		margin-inline: -20px;
+		padding: 8px 20px;
+		background: var(--paper);
+		border-block-end: 1px solid var(--rule);
+		scrollbar-width: none;
+	}
+	.sections a {
+		flex: none;
+		display: inline-flex;
+		align-items: center;
+		min-height: 36px;
+		padding: 0 12px;
+		border: 1px solid var(--rule);
+		border-radius: 999px;
+		color: var(--ink);
+		text-decoration: none;
+		font-size: 15px;
+	}
+	.block {
+		scroll-margin-top: 64px;
+	}
+	.now .block {
+		background: var(--ground);
+		border: 0;
+		border-radius: var(--r-card);
+		padding: 12px 16px;
+	}
+	.who {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px 10px;
+	}
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+	.chip {
+		padding: 2px 10px;
+		border-radius: 999px;
+		background: var(--ground);
+		font-size: 14px;
+	}
+	.chip.away {
+		background: var(--guide-weak);
+	}
+	.chip.ok {
+		background: var(--member-weak);
+	}
+	.list li.spread {
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: center;
+		gap: 10px;
+	}
+	details.make > summary,
+	details.edit > summary {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--tap);
+		padding: 0 16px;
+		border: var(--line) solid var(--ink);
+		border-radius: var(--r-btn);
+		font-weight: 600;
+		list-style: none;
+	}
+	details.edit > summary {
+		min-height: 36px;
+		padding: 0 12px;
+		border-width: 1px;
+		font-weight: 400;
+		color: var(--muted);
+	}
+	details.make[open] > summary,
+	details.edit[open] > summary {
+		margin-block-end: 10px;
+	}
+	@media (min-width: 1180px) {
+		.sections {
+			display: none;
+		}
+		.grid {
+			display: grid;
+			grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+			gap: 32px;
+			align-items: start;
+		}
+		.now {
+			position: sticky;
+			inset-block-start: 16px;
+		}
 	}
 	.block {
 		border-top: 1px solid var(--rule);
@@ -557,6 +714,15 @@
 		min-height: var(--tap);
 		padding: 0 10px;
 		width: 100%;
+	}
+	textarea {
+		font: inherit;
+		font-size: 16px;
+		padding: 8px 10px;
+		border: var(--line) solid var(--ink);
+		border-radius: var(--r-btn);
+		background: var(--paper);
+		color: var(--ink);
 	}
 	.words {
 		margin: 0;

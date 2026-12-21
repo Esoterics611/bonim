@@ -24,6 +24,10 @@ export interface User {
   cohortIds: string[];
   /** When they can usually meet: partners are matched on it. */
   hours?: Hours[];
+  /** Notices on the phone's screen: kinds turned off and quiet days (0 is Sunday). Quiet 23:00 to 07:00 always. */
+  notices?: NoticePrefs;
+  /** Notices before this were seen. */
+  noticesSeenAt?: string;
   /** People whose messages they do not see, and who are never their partner. */
   blocked?: string[];
   createdAt: string;
@@ -366,6 +370,8 @@ export interface LiveSession {
   tables?: boolean;
   /** The last recording's version, kept after it is deleted: versions never repeat. */
   recordingVersion?: number;
+  /** "What you missed", in two lines, by a guide: for whoever was away or absent. */
+  missed?: { text: string; by: string; at: string };
 }
 
 /**
@@ -599,6 +605,39 @@ export interface Clearance {
   userId: string;
   checkedBy: string;
   validUntil: string;
+}
+
+export type NoticeKind = 'live' | 'sentBack' | 'waits' | 'answer';
+export const NOTICE_KINDS: NoticeKind[] = ['live', 'sentBack', 'waits', 'answer'];
+
+export interface NoticePrefs {
+  /** Kinds not sent to the phone's screen. They still show in the app. */
+  off: NoticeKind[];
+  /** Days with nothing sent, 0 (Sunday) to 6. */
+  quietDays: number[];
+}
+
+/** users/{uid}/notices/{id} for one person; cohorts/{id}/notices/{id} for everyone in a cohort.
+ *  Written by commands, in the same transaction. Read by the server only. */
+export interface Notice {
+  id: string;
+  kind: NoticeKind;
+  cohortId: string;
+  /** A dictionary key and its values, so each reader sees it in their language. */
+  text: string;
+  vars: Record<string, string>;
+  href: string;
+  at: string;
+  /** Who caused it: never told about their own act. */
+  by: string;
+}
+
+/** users/{uid}/push/{id}: one device that agreed to notices on its screen. Server only. */
+export interface PushDevice {
+  id: string;
+  endpoint: string;
+  keys: { p256dh: string; auth: string };
+  at: string;
 }
 
 /** cohorts/{id}/events/{id}. What happened, for the board's line and the guide. */

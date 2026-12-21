@@ -21,6 +21,9 @@ import type { LiveSession, Piece, Recording } from '#lib/domain/types.ts';
 
 type Bucket = ReturnType<Storage['bucket']>;
 const run = promisify(execFile);
+/** Where ffmpeg and ffprobe are: on PATH, unless the server says otherwise. */
+export const FFMPEG = process.env.FFMPEG_PATH || 'ffmpeg';
+export const FFPROBE = process.env.FFPROBE_PATH || 'ffprobe';
 /** How long a claim holds. Renewed after each piece, so only a worker that stopped loses it. */
 const CLAIM_SECONDS = 30 * 60;
 
@@ -171,11 +174,11 @@ async function make(bucket: Bucket, folder: string, rec: Recording, dir: string,
 }
 
 async function ffmpeg(args: string[]) {
-	await run('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args], { maxBuffer: 16 * 1024 * 1024 });
+	await run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', ...args], { maxBuffer: 16 * 1024 * 1024 });
 }
 
 async function probeStreams(file: string): Promise<{ audio: boolean; video: boolean }> {
-	const { stdout } = await run('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_type', '-of', 'csv=p=0', file]);
+	const { stdout } = await run(FFPROBE, ['-v', 'error', '-show_entries', 'stream=codec_type', '-of', 'csv=p=0', file]);
 	const kinds = stdout.split('\n').map((s) => s.trim());
 	return { audio: kinds.includes('audio'), video: kinds.includes('video') };
 }
@@ -187,7 +190,7 @@ async function probeStreams(file: string): Promise<{ audio: boolean; video: bool
 async function trueLength(file: string, dir: string, id: string, audio: boolean): Promise<number> {
 	const out = join(dir, `${id}.length.mka`);
 	await ffmpeg(['-i', file, ...(audio ? ['-map', '0:a:0', '-c:a', 'flac'] : ['-map', '0:v:0', '-c:v', 'ffv1', '-vf', 'scale=16:16']), out]);
-	const { stdout } = await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', out]);
+	const { stdout } = await run(FFPROBE, ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', out]);
 	await rm(out, { force: true });
 	const seconds = Number(stdout.trim());
 	if (!Number.isFinite(seconds) || seconds <= 0) throw new Error(`Segment ${id}: could not measure its length.`);

@@ -198,6 +198,24 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 2026-12-21 | Cards in the course result: the average of the four marks (1 to 4) on the best 80% of shipped cards, scaled so 1 is 0 and 4 is 30 | `POINTS_AND_SCORES.md` gives the weight and the 80%, not the scale |
 | 2026-12-21 | Level names in Hebrew are interim: מתחילים, בונים, קוראים, מובילים צוות | "בונים" is also the network's name (open 6); the owner chooses |
 
+## Chosen in phase 9 (2026-12-21)
+
+| Date | Choice | Why |
+|---|---|---|
+| 2026-12-21 | Pause moves a deadline by the time away counted on the cohort's wall clock, not in hours | A week away moves Thursday 23:59 to the next Thursday 23:59, also across a clock change |
+| 2026-12-21 | The moved deadline is worked out on the server each time and never stored on the card | A stored date next to the first one would tell the crew how long someone was away |
+| 2026-12-21 | Pausing writes no event, and the member document keeps only `away` | Events are read by the board's line; "never since when" |
+| 2026-12-21 | A pause is per cohort. Handing over cards returns cards in Next and Building to Next with no owner; cards in Show and Explain stay | Shown work is still theirs to explain; no points move |
+| 2026-12-21 | Notices are written by the command that causes them, in the same transaction (`noticesFrom`), and sent to phones after | One writer; a notice can never exist without what caused it |
+| 2026-12-21 | Turning a kind of notice off stops it on the phone's screen only; Today still lists it | So nothing is missed, and the phone stays quiet |
+| 2026-12-21 | No email notices | `SCOPE.md`: no email sent by the app yet. Web push only |
+| 2026-12-21 | "Coming back is offered half an hour with the partner": a notice to the partner with a link to the pair room | The partner decides; nothing is booked for them |
+| 2026-12-21 | "This week's plan is smaller": for seven days after coming back, the week shows Learn and Build only | The simplest smaller plan that needs no new data |
+| 2026-12-21 | "What you missed" is written by a guide at the desk, two lines per ended session | The prompt says guide or crew; members have no place to write it yet. Add it to the lesson page if guides ask |
+| 2026-12-21 | A step, for "gone quiet": an event they caused, a point, a lesson finished, a question asked. Chat is not a step | Chat is not program data and talking is not doing |
+| 2026-12-21 | The server makes recordings itself when it has ffmpeg (every 30 seconds, and at once after a desk action) | The owner: every action from the screen. `npm run worker` stays for a server without ffmpeg |
+| 2026-12-21 | `owner:grant` stays a script | It makes the first owner before anyone can sign in as one; a button that makes owners is the most dangerous button there could be |
+
 ## Assumed by the kit, until the owner says otherwise
 
 | # | Assumption | Change it by |

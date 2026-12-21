@@ -48,6 +48,8 @@
 		if (!h) return '';
 		const id = partners.find((p) => presence.of(p)) ?? partners[0];
 		const name = nameOf(h, id);
+		// Paused: "away", and nothing else (never since when, how long or why).
+		if (h.people.find((x) => x.uid === id)?.away) return t('hall.paused', { name });
 		const p = presence.of(id);
 		if (!p) return t('hall.away', { name });
 		const lesson = h.lessons[p.where.split('#')[0].replace(/^\/learn\//, '')];

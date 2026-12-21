@@ -11,16 +11,19 @@ import { makePairs, swapIn, pairRound, roundOn } from '#lib/domain/hall.ts';
 import { wallTime } from '#lib/domain/live.ts';
 import { livePath } from '#lib/domain/live.ts';
 import { readClock, toSession } from '#lib/domain/recording.ts';
-import type { Application, Cohort, Course, Invite, LiveSession, Member, MemberPrivate, Report, Round, User } from '#lib/domain/types.ts';
+import type { Application, Cohort, Course, Invite, LiveSession, Member, MemberPrivate, Reading, Report, Round, User } from '#lib/domain/types.ts';
 import { translate } from '#lib/i18n/index.ts';
 import { act, isFailed } from '#lib/server/actions.ts';
 import { hashOf, inviteLink, newCode } from '#lib/server/codes.ts';
 import { newId } from '#lib/server/commands.ts';
 import { afterCommand } from '#lib/server/livekit.ts';
 import { afterRecordingCommand } from '#lib/server/recordings.ts';
+import { canMakeRecordings, makeRecordingsNow } from '#lib/server/maker.ts';
 import { auth, bucket, db } from '#lib/server/firebase.ts';
 import { githubAppReady, makeCrewRepo, repoName } from '#lib/server/github-app.ts';
+import { replaySamples } from '#lib/server/github-hooks.ts';
 import { nextLevel, tallyPath, type Tally } from '#lib/domain/points.ts';
+import { goneQuiet } from '#lib/domain/today.ts';
 import type { Card } from '#lib/domain/types.ts';
 import { Refused } from '#lib/domain/types.ts';
 
@@ -50,10 +53,12 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		requestId: newId(),
 		owner: locals.actor.owner,
 		githubApp: githubAppReady(),
+		// Laptop and demo: GitHub's sample events can be sent from the desk.
+		samples: locals.stage === 'laptop',
 		cohorts: cohorts.map(({ id, name }) => ({ id, name })),
 		courses: locals.actor.owner ? (await docs<Course>('courses')).map(({ id, title }) => ({ id, title })) : []
 	};
-	if (!cohort) return { ...base, cohort: null, waiting: [] as { key: string; title: string; crewId: string; owner: string; since: string; state: 'questions' | 'live' | 'hear' | 'recording' }[], members: [], others: [], invites: [], applications: [], lessons: [], live: [], ended: [], rounds: [], nextRound: null, reports: [] };
+	if (!cohort) return { ...base, cohort: null, waiting: [] as { key: string; title: string; crewId: string; owner: string; since: string; state: 'questions' | 'live' | 'hear' | 'recording' }[], members: [], others: [], invites: [], applications: [], lessons: [], live: [], ended: [], rounds: [], nextRound: null, reports: [], canMakeRecordings: false, quiet: [] as { userId: string; name: string; last: string | null }[] };
 
 	const [members, privates, invites, applications, live, taken, rounds, reports, explaining, tallyDoc] = await Promise.all([
 		docs<Member>(`cohorts/${cohort.id}/members`),
@@ -74,11 +79,30 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const others = locals.actor.owner
 		? (await docs<User>('users')).filter((u) => !inHere.has(u.id) && u.ageBand === 'adult' && u.agreedAt).map((u) => ({ id: u.id, name: u.name })).sort((a, b) => a.name.localeCompare(b.name))
 		: [];
+	// Who has gone quiet (phase 9): no step in seven days, and not away. A step: something they did
+	// on the board, a point, a lesson finished, a question asked.
+	const weekAgo = new Date(Date.parse(now) - 8 * 86_400_000).toISOString();
+	const [stepEvents, stepPoints, stepQuestions, readings, people] = await Promise.all([
+		db.collection(`cohorts/${cohort.id}/events`).where('at', '>=', weekAgo).get(),
+		db.collection(`cohorts/${cohort.id}/points`).where('at', '>=', weekAgo).get(),
+		db.collection(`cohorts/${cohort.id}/questions`).where('at', '>=', weekAgo).get(),
+		docs<Reading>(`cohorts/${cohort.id}/reading`),
+		members.length ? db.getAll(...members.map((m) => db.doc(`users/${m.userId}`))) : Promise.resolve([])
+	]);
+	const last: Record<string, string> = {};
+	const stepped = (u: unknown, at: unknown) => typeof u === 'string' && typeof at === 'string' && (!last[u] || at > last[u]) && (last[u] = at);
+	for (const d of stepEvents.docs) stepped(d.get('actorId'), d.get('at'));
+	for (const d of stepPoints.docs) stepped(d.get('userId'), d.get('at'));
+	for (const d of stepQuestions.docs) stepped(d.get('authorId'), d.get('at'));
+	for (const r of readings) for (const at of Object.values(r.done ?? {})) stepped(r.userId, at);
+	const joined = Object.fromEntries(people.map((d) => [d.id, String(d.get('createdAt') ?? now)]));
+	const quiet = goneQuiet(members, last, joined, now).map((u) => ({ userId: u, name: members.find((m) => m.userId === u)?.name ?? '', last: null as string | null }));
 	const announced = rounds.find((r) => r.state === 'announced');
 	const paid = new Set(privates.filter((p) => p.paid).map((p) => p.userId));
 	return {
 		...base,
 		cohort,
+		quiet,
 		// What waits for the guide, oldest first: questions to pick, answers to hear and score.
 		waiting: explaining.docs
 			.map((d) => d.data() as Card)
@@ -129,9 +153,13 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 					courseId: l.courseId,
 					lessonId: l.lessonId,
 					startedAt: l.startedAt ?? l.startsAt,
-					recording: r ? { state: r.state, source: r.source, seconds: r.seconds, error: r.error ?? '', version: r.version, start: r.segments[0]?.start ?? 0 } : null
+					recording: r ? { state: r.state, source: r.source, seconds: r.seconds, error: r.error ?? '', version: r.version, start: r.segments[0]?.start ?? 0 } : null,
+					missed: l.missed?.text ?? ''
 				};
 			})
+,
+		// Whether this server makes recordings itself, or someone must run the worker.
+		canMakeRecordings: canMakeRecordings()
 	};
 };
 
@@ -153,6 +181,8 @@ async function desk(
 	});
 	if (isFailed(ran)) return ran;
 	if (command && options.after && !ran.repeated) await options.after(command);
+	// A recording to make (again): the server starts on it now, when it can.
+	if (command && !ran.repeated && ['processRecording', 'cutRecording', 'alignRecording'].includes((command as Command).type)) makeRecordingsNow();
 	// The code is shown once, here, and never stored.
 	// A new cohort: the desk moves to it, so the next invite goes there.
 	const made = (command as Command | null)?.type === 'createCohort' ? ran.paths.map((p) => /^cohorts\/([^/]+)$/.exec(p)?.[1]).find(Boolean) : undefined;
@@ -225,6 +255,13 @@ export const actions: Actions = {
 			const [courseId, lessonId] = s(f, 'lesson').split('/');
 			return { type: 'planLive', cohortId: cohortId(f), courseId, lessonId, startsLocal: s(f, 'startsLocal'), minutes: Number(s(f, 'minutes')) };
 		}),
+	// Laptop and demo only: play GitHub's sample events, as `npm run webhook:replay` does.
+	replayGithub: async ({ locals }) => {
+		if (locals.stage !== 'laptop' || !locals.actor || !(await guided(locals)).length) return fail(403, { error: translate(locals.locale, 'refused.notGuide') });
+		const ran = await replaySamples(db);
+		return { done: true, replayed: ran.length };
+	},
+	writeMissed: (e) => desk(e, (f) => ({ type: 'writeMissed', cohortId: cohortId(f), liveId: s(f, 'liveId'), text: s(f, 'text') })),
 	cancelLive: (e) => desk(e, (f) => ({ type: 'cancelLive', cohortId: cohortId(f), liveId: s(f, 'liveId') })),
 	processRecording: (e) => desk(e, (f) => ({ type: 'processRecording', cohortId: cohortId(f), liveId: s(f, 'liveId') })),
 	deleteRecording: (e) => desk(e, (f) => ({ type: 'deleteRecording', cohortId: cohortId(f), liveId: s(f, 'liveId') }), { after: (cmd) => afterRecordingCommand(cmd, bucket()) }),

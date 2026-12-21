@@ -1,5 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
+import { NOTICE_KINDS } from '#lib/domain/types.ts';
 import { parseCommand } from '#lib/domain/commands.ts';
 import { Refused } from '#lib/domain/types.ts';
 import { translate } from '#lib/i18n/index.ts';
@@ -49,6 +50,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		guides,
 		githubLogin: locals.user?.githubLogin ?? null,
 		hours: locals.user?.hours ?? [],
+		notices: locals.user?.notices ?? { off: [], quietDays: [] },
 		// What this person reported, and the answer: the reporter hears back.
 		reports: locals.actor
 			? (await Promise.all((locals.user?.cohortIds ?? []).map(async (c) => (await db.collection(`cohorts/${c}/reports`).where('by', '==', locals.actor!.uid).get()).docs.map((d) => d.data() as Report))))
@@ -73,6 +75,15 @@ export const actions: Actions = {
 		const form = await request.formData();
 		const ran = await act(locals, form, () => parseCommand({ type: 'setHours', hours: form.getAll('hours').map(String) }));
 		return isFailed(ran) ? ran : { hoursSaved: true };
+	},
+	// Notices on the phone's screen: each kind on or off, and quiet days.
+	notices: async ({ request, locals }) => {
+		const form = await request.formData();
+		const on = new Set(form.getAll('on').map(String));
+		const ran = await act(locals, form, () =>
+			parseCommand({ type: 'setNoticePrefs', off: NOTICE_KINDS.filter((k) => !on.has(k)), quietDays: form.getAll('quietDays').map(Number) })
+		);
+		return isFailed(ran) ? ran : { noticesSaved: true };
 	},
 	language: async ({ request, locals }) => {
 		if (!locals.actor) return fail(401, { error: translate(locals.locale, 'refused.signIn') });

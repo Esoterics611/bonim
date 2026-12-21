@@ -340,7 +340,7 @@
 							<span class="key">{c.key}{#if late(c)} · <span class="late">{t('build.late')}</span>{/if}</span>
 							<span class="title" dir="auto">{c.title}</span>
 							<span class="foot">
-								{#if c.ownerId && c.stage !== 'next'}<Avatar name={nameOf(c.ownerId) || '?'} size={30} tone="plain" />{/if}
+								{#if c.ownerId && c.stage !== 'next'}<Avatar name={nameOf(c.ownerId) || '?'} size={30} tone="plain" />{#if b?.people.find((p) => p.uid === c.ownerId)?.away}<span class="away">{t('chip.away')}</span>{/if}{/if}
 								{#if c.reviewerId && (c.stage === 'show' || c.stage === 'explain')}<Avatar name={nameOf(c.reviewerId) || '?'} size={30} tone="plain" />{/if}
 								<span>{foot(c)}</span>
 							</span>
@@ -852,5 +852,12 @@
 		block-size: 1px;
 		overflow: hidden;
 		clip-path: inset(50%);
+	}
+	.away {
+		padding: 2px 8px;
+		border-radius: 999px;
+		background: var(--ground);
+		color: var(--muted);
+		font-size: 13px;
 	}
 </style>

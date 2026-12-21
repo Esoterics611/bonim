@@ -118,3 +118,26 @@ export async function runDelivery(db: Firestore, delivery: string, event: string
 	for (const cmd of commands) await runCommand(db, { uid: SYSTEM, owner: false }, `gh-${id}-${i++}`, cmd);
 	return commands.length;
 }
+
+/**
+ * Laptop and demo only: GitHub's saved sample deliveries (scripts/webhooks), run as if GitHub sent
+ * them now, with new delivery ids. Crew Aleph's BON-7 walks from Next to Explain, and an issue
+ * becomes a card. The desk's button does this; `npm run webhook:replay` does it over HTTP.
+ */
+export async function replaySamples(db: Firestore): Promise<{ file: string; ran: number | string }[]> {
+	const { readdir, readFile } = await import('node:fs/promises');
+	const { join } = await import('node:path');
+	const { randomUUID } = await import('node:crypto');
+	const dir = join(process.cwd(), 'scripts', 'webhooks');
+	const out: { file: string; ran: number | string }[] = [];
+	for (const file of (await readdir(dir)).filter((f) => f.endsWith('.json')).sort()) {
+		const { event, payload } = JSON.parse(await readFile(join(dir, file), 'utf8'));
+		try {
+			out.push({ file, ran: await runDelivery(db, randomUUID(), event, payload) });
+		} catch (e) {
+			if ((e as Error).name !== 'Refused') throw e;
+			out.push({ file, ran: (e as Error).message });
+		}
+	}
+	return out;
+}

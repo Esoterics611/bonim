@@ -6,6 +6,8 @@ import { randomBytes } from 'node:crypto';
 import { Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { applyCommand, needs, type Actor, type Command, type Docs } from '#lib/domain/commands.ts';
 import { changedPaths } from '#lib/domain/diff.ts';
+import type { Notice } from '#lib/domain/types.ts';
+import { deliver } from './push.ts';
 
 /** A request id from the browser: letters, digits, - and _. */
 export const REQUEST_ID = /^[A-Za-z0-9_-]{8,64}$/;
@@ -37,7 +39,9 @@ export async function runCommand(
 	// Each person's ids live under their own document, so two people's ids never meet.
 	const requestRef = db.doc(`requests/${actor.uid}/ids/${requestId}`);
 
-	return db.runTransaction(async (tx) => {
+	let notices: [string, Notice][] = [];
+	const ran = await db.runTransaction(async (tx) => {
+		notices = [];
 		// All reads first: Firestore transactions read before they write.
 		const seen = await tx.get(requestRef);
 		if (seen.exists) return { paths: (seen.get('paths') as string[]) ?? [], repeated: true };
@@ -51,6 +55,7 @@ export async function runCommand(
 		const result = applyCommand(state, actor, cmd, now, clock.newId);
 
 		const paths = changedPaths(state, result.docs);
+		notices = paths.filter((p) => /^(users|cohorts)\/[^/]+\/notices\//.test(p)).map((p) => [p, result.docs[p] as Notice]);
 		for (const path of paths) {
 			const doc = result.docs[path];
 			const ref = db.doc(path);
@@ -71,4 +76,7 @@ export async function runCommand(
 		});
 		return { paths, repeated: false };
 	});
+	// To the phones, after the command is safe. Never awaited by the person who sent it.
+	if (notices.length) void deliver(db, notices);
+	return ran;
 }

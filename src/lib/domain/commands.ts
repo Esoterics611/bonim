@@ -18,6 +18,7 @@ import { applyRecording, parseRecording, RECORDING_TYPES, recordingNeeds, type R
 import { applyHall, HALL_TYPES, hallNeeds, parseHall, type HallCommand } from './hall.ts';
 import { applyAuthoring, AUTHORING_TYPES, authoringNeeds, type AuthoringCommand } from './authoring.ts';
 import { applyBoard, BOARD_TYPES, boardNeeds, GITHUB_TYPES, parseBoard, SERVER_TYPES, type BoardCommand } from './board.ts';
+import { applyToday, noticesFrom, parseToday, TODAY_TYPES, todayNeeds, type TodayCommand } from './today.ts';
 
 export type Command =
 	| {
@@ -37,7 +38,8 @@ export type Command =
 	| RecordingCommand
 	| HallCommand
 	| AuthoringCommand
-	| BoardCommand;
+	| BoardCommand
+	| TodayCommand;
 
 export type CommandType = Command['type'];
 
@@ -68,6 +70,7 @@ export function needs(cmd: Command, actor: Actor): string[] {
 		case 'setVoice':
 			return [`users/${actor.uid}`];
 		default:
+			if (isToday(cmd)) return todayNeeds(cmd, actor);
 			if (isBoard(cmd)) return boardNeeds(cmd, actor);
 			if (isAuthoring(cmd)) return authoringNeeds(cmd);
 			if (isHall(cmd)) return hallNeeds(cmd, actor);
@@ -85,6 +88,13 @@ export function applyCommand(
 	now: string,
 	newId: () => string
 ): Result {
+	const result = applyOne(state, actor, cmd, now, newId);
+	// The notices it causes (a session live, a card sent back, ...), in the same transaction.
+	const notices = noticesFrom(actor, state, result.docs, now, newId);
+	return Object.keys(notices).length ? { ...result, docs: { ...result.docs, ...notices } } : result;
+}
+
+function applyOne(state: Docs, actor: Actor, cmd: Command, now: string, newId: () => string): Result {
 	switch (cmd.type) {
 		case 'createCohort':
 			return createCohort(state, actor, cmd, now, newId);
@@ -96,6 +106,7 @@ export function applyCommand(
 			return { docs: { [`users/${actor.uid}`]: { ...user, voiceMayBeRecorded: cmd.voiceMayBeRecorded } }, events: [] };
 		}
 		default:
+			if (isToday(cmd)) return applyToday(state, actor, cmd, now, newId);
 			if (isBoard(cmd)) return applyBoard(state, actor, cmd, now, newId);
 			if (isAuthoring(cmd)) return applyAuthoring(state, actor, cmd, now);
 			if (isHall(cmd)) return applyHall(state, actor, cmd, now, newId);
@@ -174,6 +185,7 @@ const isHall = (cmd: Command): cmd is HallCommand => HALL_TYPES.has(cmd.type);
 const isRecording = (cmd: Command): cmd is RecordingCommand => RECORDING_TYPES.has(cmd.type);
 const isBoard = (cmd: Command): cmd is BoardCommand => BOARD_TYPES.has(cmd.type) || GITHUB_TYPES.has(cmd.type) || SERVER_TYPES.has(cmd.type);
 const isAuthoring = (cmd: Command): cmd is AuthoringCommand => AUTHORING_TYPES.has(cmd.type);
+const isToday = (cmd: Command): cmd is TodayCommand => TODAY_TYPES.has(cmd.type);
 
 function event(id: string, actor: Actor, type: string, at: string, refs: Event['refs'] = {}): Event {
 	return { id, actorId: actor.uid, type, refs, at };
@@ -234,6 +246,6 @@ export function parseCommand(x: unknown): Command {
 		case 'setVoice':
 			return typeof c.voiceMayBeRecorded === 'boolean' ? { type: 'setVoice', voiceMayBeRecorded: c.voiceMayBeRecorded } : bad();
 		default:
-			return parseDoors(c, bad) ?? parsePage(c, bad) ?? parseLive(c, bad) ?? parseRecording(c, bad) ?? parseHall(c, bad) ?? parseBoard(c, bad) ?? bad();
+			return parseDoors(c, bad) ?? parsePage(c, bad) ?? parseLive(c, bad) ?? parseRecording(c, bad) ?? parseHall(c, bad) ?? parseBoard(c, bad) ?? parseToday(c, bad) ?? bad();
 	}
 }

@@ -4,7 +4,8 @@
 import { isGuide, lessonKey } from '#lib/domain/page.ts';
 import { LEVEL_ORDER } from '#lib/domain/points.ts';
 import { wallTime } from '#lib/domain/live.ts';
-import type { Card, Cohort, Course, Crew, Event, Member, Pair, PointLine, Sprint } from '#lib/domain/types.ts';
+import type { Card, Cohort, Course, Crew, Event, Member, MemberPrivate, Pair, PausePeriod, PointLine, Sprint } from '#lib/domain/types.ts';
+import { effectiveDue } from '#lib/domain/today.ts';
 import { db } from './firebase.ts';
 import { seatsOf } from './lessons.ts';
 
@@ -28,7 +29,7 @@ export async function boardView(locals: App.Locals, cohortId: string | null, cre
 	// Guides, and members at Reviewer level, run explanations and score others' cards.
 	const examiner = guide || (!!me?.active && LEVEL_ORDER.indexOf(me.level) >= LEVEL_ORDER.indexOf('reviewer'));
 	const base = { examiner, cohorts, cohort: { id: cohort.id, name: cohort.name, prefix: cohort.cardPrefix, timeZone: cohort.timeZone }, guide, uid, crews: guide ? cohort.crews.map((c) => ({ id: c.id, name: c.name })) : [] };
-	const empty = { crew: null, mine: false, sprint: null as Crew['sprint'] | null, sprintLines: {} as Sprint['lines'], shipped: 0, today: '', cards: [] as Card[], people: [] as { uid: string; name: string; role: Member['role']; crewId: string }[], partner: null as string | null, lessons: [] as { id: string; courseId: string; lessonId: string; title: string; ship: string }[], events: [] as Event[], myPoints: [] as PointLine[] };
+	const empty = { crew: null, mine: false, sprint: null as Crew['sprint'] | null, sprintLines: {} as Sprint['lines'], shipped: 0, today: '', cards: [] as Card[], people: [] as { uid: string; name: string; role: Member['role']; crewId: string; away: boolean }[], partner: null as string | null, lessons: [] as { id: string; courseId: string; lessonId: string; title: string; ship: string }[], events: [] as Event[], myPoints: [] as PointLine[] };
 	if (!crew) return { ...base, ...empty };
 
 	const c = cohort.id;
@@ -42,7 +43,7 @@ export async function boardView(locals: App.Locals, cohortId: string | null, cre
 		cohort.courseIds.length ? db.getAll(...cohort.courseIds.map((id) => db.doc(`courses/${id}`))) : Promise.resolve([]),
 		db.collection(`cohorts/${c}/points`).where('userId', '==', uid).get()
 	]);
-	const people = members.docs.map((d) => d.data() as Member).map((m) => ({ uid: m.userId, name: m.name, role: m.role, crewId: m.crewId ?? '' }));
+	const people = members.docs.map((d) => d.data() as Member).map((m) => ({ uid: m.userId, name: m.name, role: m.role, crewId: m.crewId ?? '', away: m.away }));
 	const partner = pairs.docs
 		.map((d) => d.data() as Pair)
 		.filter((p) => p.from <= today && p.to >= today)
@@ -55,7 +56,15 @@ export async function boardView(locals: App.Locals, cohortId: string | null, cre
 	});
 	const sprintDoc = (sprint?.data() as Sprint | undefined) ?? null;
 	const sprintStart = crew.sprint?.startedAt ?? '';
-	const list = cards.docs.map((d) => d.data() as Card).sort((a, b) => b.movedAt.localeCompare(a.movedAt));
+	// Deadlines after each owner's pauses (phase 9). Pauses are private: only the moved date leaves the server.
+	const owners = [...new Set(cards.docs.map((d) => (d.data() as Card).ownerId).filter((u): u is string => !!u))];
+	const privs = owners.length ? await db.getAll(...owners.map((u) => db.doc(`cohorts/${c}/private/${u}`))) : [];
+	const pausesOf = new Map(privs.map((d, i) => [owners[i], ((d.data() as MemberPrivate | undefined)?.pauses ?? []) as PausePeriod[]]));
+	const now = new Date().toISOString();
+	const list = cards.docs
+		.map((d) => d.data() as Card)
+		.map((card) => (card.dueAt && card.ownerId && pausesOf.get(card.ownerId)?.length ? { ...card, dueAt: effectiveDue(card.dueAt, pausesOf.get(card.ownerId)!, now, cohort.timeZone) } : card))
+		.sort((a, b) => b.movedAt.localeCompare(a.movedAt));
 	return {
 		...base,
 		crew: { id: crew.id, name: crew.name, repo: crew.repo ?? '', memberIds: crew.memberIds } as { id: string; name: string; repo: string; memberIds: string[] } | null,

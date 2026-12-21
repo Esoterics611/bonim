@@ -77,3 +77,27 @@ function offline(): Response {
 <p lang="he" dir="rtl">אין חיבור. דפים שכבר נפתחו עדיין עובדים.</p></body></html>`;
 	return new Response(html, { status: 503, headers: { 'content-type': 'text/html; charset=utf-8' } });
 }
+
+// Notices on the phone's screen (src/lib/server/push.ts). A tap opens where it points.
+self.addEventListener('push', (event) => {
+	type Said = { title?: string; body?: string; href?: string };
+	const data: Said = (() => {
+		try {
+			return (event.data?.json() ?? {}) as Said;
+		} catch {
+			return { body: event.data?.text() };
+		}
+	})();
+	event.waitUntil(self.registration.showNotification(data?.title ?? 'בונים', { body: data?.body ?? '', data: { href: data?.href ?? '/today' }, icon: '/icons/icon-192.png', lang: 'he', dir: 'rtl' }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+	event.notification.close();
+	const href = (event.notification.data as { href?: string } | undefined)?.href ?? '/today';
+	event.waitUntil(
+		self.clients.matchAll({ type: 'window' }).then((open) => {
+			const tab = open.find((c) => new URL(c.url).origin === self.location.origin) as WindowClient | undefined;
+			return tab ? tab.navigate(href).then((t) => t?.focus()) : self.clients.openWindow(href);
+		})
+	);
+});

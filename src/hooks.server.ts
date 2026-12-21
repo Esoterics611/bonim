@@ -5,6 +5,7 @@ import type { User } from '#lib/domain/types.ts';
 import { dirOf, pickLocale, translate } from '#lib/i18n/index.ts';
 import { auth, db } from '#lib/server/firebase.ts';
 import { seedDemo } from '#lib/server/demo.ts';
+import { startMakingRecordings } from '#lib/server/maker.ts';
 import { CLEAR_KEPT_PAGES, endSession, SESSION_COOKIE, sessionFrom } from '#lib/server/session.ts';
 import { passOnAuthPage } from '#lib/server/web-config.ts';
 
@@ -16,6 +17,8 @@ export const init: ServerInit = async () => {
 	if (!STAGE || !FIREBASE_PROJECT_ID) {
 		throw new Error('Set STAGE and FIREBASE_PROJECT_ID. On a laptop, start with `npm run dev`.');
 	}
+	// Recordings are made in the server when it has ffmpeg (the desk says when it has not).
+	startMakingRecordings();
 	if (STAGE !== 'laptop') return;
 	if (!FIREBASE_AUTH_EMULATOR_HOST || !process.env.FIRESTORE_EMULATOR_HOST) {
 		throw new Error('The laptop stage runs on the Firebase emulators. Start it with `npm run dev`.');

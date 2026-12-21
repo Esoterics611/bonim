@@ -63,17 +63,23 @@
 	label {
 		flex: none;
 	}
+	/* Small and dark: part of the demo bar, not of the app. */
 	select {
-		min-height: var(--tap);
+		min-height: 36px;
 		min-width: 0;
-		flex: 1;
-		max-width: 22rem;
+		flex: 0 1 auto;
+		max-width: 16rem;
 		font: inherit;
+		font-size: 14px;
+		color: #fff;
+		background: transparent;
+		border: 1px solid #6b6858;
+		border-radius: 999px;
+		padding-inline: 10px;
+	}
+	select option {
 		color: var(--ink);
 		background: var(--paper);
-		border: 0;
-		border-radius: 6px;
-		padding-inline: 8px;
 	}
 	button {
 		min-height: var(--tap);

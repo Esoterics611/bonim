@@ -90,6 +90,25 @@ describe('phase 2: doors', () => {
 		await assertFails(getDocs(collection(as(NOAM), 'cohorts/c2/members')));
 	});
 
+	it('a pause leaves nothing others can read: not the periods, not notices, not devices (phase 9)', async () => {
+		await env.withSecurityRulesDisabled(async (ctx) => {
+			const db = ctx.firestore();
+			await setDoc(doc(db, `cohorts/c1/private/${EDEN}`), { userId: EDEN, paid: false, pauses: [{ from: '2027-01-12T10:00:00Z' }] });
+			await setDoc(doc(db, `users/${EDEN}/notices/n1`), { id: 'n1', kind: 'waits' });
+			await setDoc(doc(db, `users/${EDEN}/push/d1`), { id: 'd1', endpoint: 'https://push.example/1' });
+			await setDoc(doc(db, 'cohorts/c1/notices/n2'), { id: 'n2', kind: 'live' });
+		});
+		const noam = as(NOAM);
+		await assertFails(getDoc(doc(noam, `cohorts/c1/private/${EDEN}`)));
+		await assertFails(getDocs(collection(noam, 'cohorts/c1/private')));
+		await assertFails(getDoc(doc(noam, `users/${EDEN}/notices/n1`)));
+		await assertFails(getDoc(doc(noam, `users/${EDEN}/push/d1`)));
+		await assertFails(getDocs(collection(noam, 'cohorts/c1/notices')));
+		// Not even one's own: Today reads them through the server.
+		await assertFails(getDoc(doc(as(EDEN), `cohorts/c1/private/${EDEN}`)));
+		await assertFails(setDoc(doc(as(EDEN), `users/${EDEN}/push/d2`), { endpoint: 'https://x' }));
+	});
+
 	it('a member cannot change their own role, or come back after being removed', async () => {
 		const db = as(NOAM);
 		await assertFails(updateDoc(doc(db, `cohorts/c1/members/${NOAM}`), { role: 'guide' }));

@@ -179,3 +179,48 @@ Written before building (2026-12-21). Work counts when its owner can explain it;
 | E-M7 | My level: what the next one needs, what I have, and why it is not open yet | Me | **Works 2026-12-21** |
 
 **Not in this phase:** demo day scoring for the final project (needs the final weeks; logged in `PROGRESS.md`).
+
+---
+
+# Every action from the screen (owner, 2026-12-21)
+
+Every command a guide or the owner needs works from the app. What used to need a terminal:
+
+| Script | In the app | State |
+|---|---|---|
+| `npm run worker` (make recordings) | The server makes them itself, every 30 seconds and at once after "make from what arrived", "cut" or "line up" at Desk → הקלטות. It needs ffmpeg where the server runs; if it has none, the desk says so next to "בהכנה" | **Works 2026-12-21** on the laptop. Staging on Render's free plan has no ffmpeg and no Storage yet: run the worker there, or move to Cloud Run (`DEPLOY.md`) |
+| `npm run webhook:replay` (GitHub's sample events) | Desk → צוותים → לשלוח אירועים לדוגמה מ-GitHub. Laptop and demo only: on staging, GitHub sends the real ones | **Works 2026-12-21**: BON-7 moves to Explain, and an issue becomes a new card in Next |
+| `npm run course:publish`, `course:check` | Desk → קורסים: check and publish a pasted lesson; קורסים בקוד → פרסום מהקוד for a course in the repo | Works (before Gate 1) |
+| `npm run owner:grant` | **No button, on purpose.** It makes the first owner, before anyone can sign in as one, and an owner can do everything. A button that makes owners would be the most dangerous button in the app | Script, once per project |
+
+---
+
+# Phase 9: today and pause
+
+Written before building (2026-12-21). Open the app and know the one thing to do; press Pause and stop worrying. The design is `design/Today.png` and `design/TodayPaused.png`.
+
+## From a member's side
+
+| # | What | Where | State |
+|---|---|---|---|
+| T-M1 | Open Today: a greeting with the day and the week of the course, then **one sentence and one button** for the next step, in this order: a session live now (Join), a session within the hour (To the lesson), work sent back (Open my card), my explanation is due (Open my card), a partner waits for my reading (Read it), this week's page (Read), my card or take one (To the board), or rest. When a session comes first and something waits after it, the sentence says both: "We go live at 20:00. After it, you explain BON-14." | Today | **Works 2026-12-21.** Walked as all 12 demo members: Noam sent back, Eden explain, Sam read Tal's change, Alex build, Maya take, Yael and Tal a page, Uri rest, Dani away. A session going live made Eden's line "יש מפגש חי עכשיו. אחריו: …" with Join and My card. "Within the hour" is tested in the domain only |
+| T-M2 | See the week's four steps with a tick for each done: Learn (this week's lesson), Build (my card for it), Show (my reader approved), Explain (scored). The step I am on is yellow | Today, "השבוע" | **Works 2026-12-21.** Only lessons already open count for Learn |
+| T-M3 | See the crew goal: the sprint's goal, how many shipped of the target, a bar | Today | **Works 2026-12-21** for a crew with a sprint (Aleph). No sprint, no card |
+| T-M4 | Press **Pause** (one tap). Optional in the same sheet: from an earlier day, up to 14 days back, and "hand my cards to the crew". Today turns to the paused view: "Your deadlines are paused. Nothing is late." | Today → הפסקה | **Works 2026-12-21**: Noam paused and handed BON-6 back to Next. Backdating is tested in the domain (14 days, not 15) |
+| T-M5 | While away: a quiet list: the last session's sound only (minutes and size), the lesson's page, what I missed (two lines per session, by the guide), and hand over my cards | Today, paused | **Works 2026-12-21.** The sound line shows once a recording is ready. What you missed lists sessions that ended while away (Dani sees the guide's two lines) |
+| T-M6 | Others see only "away" (בהפסקה): on the board, in the Hall, at the desk. Never since when, how long or why | Build, Hall | **Works 2026-12-21**: Eden's board shows Noam's card with "בהפסקה"; the Hall's partner line says "{name} בהפסקה". Rules test: nobody can read the pause periods, notices or devices |
+| T-M7 | Press **I am back**: deadlines restart with the days I had left (my cards' due dates move by the time away); my partner is offered half an hour with me (a message in our pair channel with a link to our pair room); this week's plan is smaller (Learn and Build only) | Today → חזרתי | **Works 2026-12-21**: Noam's week became Learn and Build with "השבוע רק לקרוא ולהתחיל לבנות"; deadlines move on the board. The partner's notice needs pairs to be announced (none in the demo) |
+| T-M8 | Notices, in the app: a live session opening, work sent back, someone waits for me (a reading, questions to answer, answers to hear), a guide's answer to my question. Shown on Today until opened | Today | **Works 2026-12-21**: Ronnie answered Noam's question; Noam saw "מנחה ענה על השאלה שלך" on Today; "ראיתי" cleared it. Eden saw "המפגש החי התחיל" |
+| T-M9 | Notices on the phone's screen (web push): asked only after my first live session, with why. Each kind can be turned off; quiet from 23:00 to 07:00 and on the days I choose; nothing while paused | Today (the ask), Me → התראות | Built. The ask shows only after a first session (Eden, yes; Noam, no), with why. Settings in Me. **Not tried on a real phone**: sending needs a browser push service, which this machine cannot reach |
+| T-M10 | On an iPhone, push needs the site on the home screen first: at the ask, a picture shows Share → Add to Home Screen | Today, iPhone Safari | Built (a drawn picture, iPhone Safari outside the home screen). **Not tried on an iPhone** |
+
+## From the guide's side
+
+| # | What | Where | State |
+|---|---|---|---|
+| T-G1 | See who has gone quiet: members with no step done in seven days (a card moved, a review, an answer, a lesson finished, a question asked, a point) who are not away. One button to write to them | Desk → נדמו (at the top) → לכתוב | **Works 2026-12-21**: Gal and Lior, each with לכתוב (their channel with the guides) |
+| T-G2 | See who is away, without since when | Desk → אנשים (the chip בהפסקה), the board | **Works 2026-12-21**: the chip on Desk → People |
+| T-G3 | After a session, write "what you missed" in two lines, for members who were away or absent | Desk → מפגשים שהסתיימו → מה פספסתם | **Works 2026-12-21**: Ronnie wrote two lines on the ended session; Dani (away) sees them |
+| T-G4 | Cards' due dates count pauses: a paused member's card is never late | Build | **Works 2026-12-21**: the board shows the moved date; tested for overlapping, open, backdated and clock-change pauses |
+
+**Not in this phase:** email notices (`SCOPE.md`: no email sent by the app yet), calendar sync, weekly summary emails.
