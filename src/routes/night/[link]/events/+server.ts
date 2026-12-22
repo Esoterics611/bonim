@@ -32,7 +32,7 @@ export const GET: RequestHandler = async ({ params, locals, cookies, request }) 
 			let last = '';
 			const send = () => {
 				const now = nightNow(night, lines, beats, guests);
-				if (!inside && now.state !== 'open') now.lines = [];
+				if (!inside && now.state !== 'open') Object.assign(now, { lines: [], keys: [], here: [] });
 				const said = JSON.stringify(now);
 				if (said !== last) push(`event: night\ndata: ${(last = said)}\n\n`);
 			};

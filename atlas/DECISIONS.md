@@ -370,6 +370,18 @@ Proposed in the design study (now HaDaf's, in `talmud/documents/design/`: a sepa
 | 6 | The weekly pair time has no notice yet | A scheduled notice needs a worker; Today shows it on the day |
 | 7 | The pair clock is the "go to your tables" button with minutes and the pair's Hall table, not breakout rooms in the session | SCOPE.md keeps breakout rooms out |
 
+## Phase 24 (2026-12-22)
+
+| # | Choice | Why |
+|---|---|---|
+| 1 | A guest has no account: a random number for the browser, a first name they type, and a scrambled mark of their address for the limit | One press from a link to the works |
+| 2 | A work stands in a night only by its maker's yes, given for that night, and can be taken off at any moment | A night is not the public shelf |
+| 3 | Before a night opens and after it ends a guest sees only when it is | "רק בזמן הערב" has to be true |
+| 4 | Questions reach the maker as a notice; lines do not | A phone should not ring for each kind word |
+| 5 | Not planned for cohorts under 18 | `IN_YOUR_CORNER.md` says what must be true first |
+| 6 | The front page shows works from the public shelf; with none, what the courses make, drawn as what is ahead | Nothing is claimed that is not so |
+| 7 | The older screens took the new colours, type and shapes through the shared names, and kept their layout | One look now; a new layout for the board or the reading page is work of its own |
+
 ## Phase 23 (2026-12-22)
 
 | # | Choice | Why |

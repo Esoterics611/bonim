@@ -27,16 +27,18 @@
 	let busy = $state(false);
 	let left = $state(false);
 	let answers = $state<Record<string, string>>({});
-	const work = $derived(data.works.find((w) => w.key === key));
+	const works = $derived(data.works.filter((w) => now.keys.includes(w.key)));
+	const first = $derived(works.find((w) => w.key === data.first) ?? works[0]);
+	const work = $derived(works.find((w) => w.key === key));
 	const time = (iso: string, day = false) => new Intl.DateTimeFormat(locale(), { ...(day ? { weekday: 'long', day: 'numeric', month: 'long' } : {}), hour: '2-digit', minute: '2-digit', timeZone: data.timeZone }).format(new Date(iso));
 
 	onMount(() => {
 		const settle = inside ? setTimeout(() => beat.at(data.cohortId, `/night/${data.link}`), 400) : 0;
 		const events = new EventSource(`/night/${data.link}/events`);
 		events.addEventListener('night', (e) => {
-			const was = now.state;
+			const was = now.state + now.keys;
 			now = JSON.parse((e as MessageEvent).data);
-			if (was !== now.state) void invalidateAll();
+			if (was !== now.state + now.keys) void invalidateAll();
 		});
 		return () => {
 			clearTimeout(settle);
@@ -67,8 +69,8 @@
 		{/if}
 	</header>
 
-	{#if data.works.length}
-		<Walk items={data.works}>
+	{#if works.length}
+		<Walk items={works}>
 			{#snippet stop(w)}
 				<div class="stop">
 					<Thumb thumb={w.thumb} field={w.field} />
@@ -96,9 +98,9 @@
 		<p class="wait">{now.state === 'done' ? t('night.thanks') : inside ? t('night.noYes') : t('night.soon')}</p>
 	{/if}
 
-	{#if now.state === 'open' && data.works.length}
+	{#if now.state === 'open' && works.length}
 		<div class="bar">
-			{#if !inside}<button class="ink" onclick={() => write(data.first, true)}>{t('night.askName', { name: data.works.find((w) => w.key === data.first)?.maker ?? '' })}</button>{/if}
+			{#if !inside}<button class="ink" onclick={() => write(first.key, true)}>{t('night.askName', { name: first?.maker ?? '' })}</button>{/if}
 			<span class="here">{now.count === 1 ? t('night.count1') : t('night.count', { n: Math.max(1, now.count) })}</span>
 		</div>
 	{/if}
@@ -122,7 +124,7 @@
 		>
 			<input type="hidden" name="requestId" value={data.requestId} />
 			<input type="hidden" name="ask" value={ask ? 'yes' : 'no'} />
-			<label>{t('night.about')}<select name="key" bind:value={key}>{#each data.works as w (w.key)}<option value={w.key}>{w.title}, {w.maker}</option>{/each}</select></label>
+			<label>{t('night.about')}<select name="key" bind:value={key}>{#each works as w (w.key)}<option value={w.key}>{w.title}, {w.maker}</option>{/each}</select></label>
 			<label>{t('night.name')}<input name="name" bind:value={name} maxlength="40" required autocomplete="given-name" dir="auto" /></label>
 			<label>{t(ask ? 'night.question' : 'night.line')}<textarea name="text" bind:value={text} rows="3" maxlength="300" required dir="auto"></textarea></label>
 			<p>{t('night.everyone')}</p>

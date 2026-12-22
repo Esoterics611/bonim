@@ -567,14 +567,14 @@ Built on 2026-12-22. The owner asked for one round of pictures: the screens were
 
 # Phase 23: the people
 
-Built on 2026-12-22. Checked by loading each page and sending the commands to the running demo as a guide, a seated member and someone not seated. **The screens have not been looked at in a browser, and two people have not sat at one stop and talked: there is no voice server on the laptop.**
+Built on 2026-12-22. Checked by loading each page and sending the commands to the running demo as a guide, a seated member and someone not seated. The screens were then looked at once, at 390 px and 1280 px, with a guide and three members in. **Two people have not sat at one stop and talked: there is no voice server on the laptop.**
 
 | # | Who | What | Where | State |
 |---|---|---|---|---|
-| H-M1 | Member | See the stops with people at them now, and the guide walking around | `/here` | page loads; people moving about was not watched |
+| H-M1 | Member | See the stops with people at them now, and the guide walking around | `/here` | works |
 | H-M2 | Member | Sit at a stop: the same try side by side, microphones off until "לדבר" | `/here`, the try | built; needs a voice server to try |
-| H-M3 | Member | Say what I want in one line; it goes when I leave | `/here` | built, rules tested |
-| H-M4 | Member | Raise a hand from any page, and see that the guide is coming | a tab on the edge while a guide walks around; always on `/here` | the commands work; the tab was not pressed |
+| H-M3 | Member | Say what I want in one line; it goes when I leave | `/here` | works |
+| H-M4 | Member | Raise a hand from any page, and see that the guide is coming | a tab on the edge while a guide walks around; always on `/here` | works |
 | H-M5 | Member | Look into an evening as a listener, if the guide opened it | `/here` → להציץ | works on the server: closed before, open after, no hand and no piece |
 | H-M6 | Member | Nobody here: usual hours, a line for my partner, the next evening | `/here` | page loads; hours appear after two weeks of counts |
 | H-M7 | Member | Talk with my partner, my team, the cohort and a guide | `/here` → `/hall/[channel]` | as before |
@@ -582,7 +582,24 @@ Built on 2026-12-22. Checked by loading each page and sending the commands to th
 | H-G2 | Guide | All the paths, with hands, explanations, a quiet week, who is away | `/desk` | page loads |
 | H-G3 | Guide | Each waiting thing with its one button | `/desk` → מחכים לך | page loads |
 | H-G4 | Guide | The stop most people stand at, with their words | `/desk` → תחנה שכדאי לתקן | page loads; the owner opens it in the workbench, a guide opens the try |
-| H-O1 | Owner | Choose the field and group lessons into workshops from a form | Desk → קורסים וניסיונות → a course | page loads; saving was not pressed |
+| H-O1 | Owner | Choose the field and group lessons into workshops from a form | Desk → קורסים וניסיונות → a course | works |
 | H-O2 | Owner | Pieces, tools, workshops and field from the existing course prompts | the same | since phases 20 and 21 |
 
 **Where each part of the old desk went.** הזמנה ואנשים: applications, invitations, people (paid, crew, level, remove), partners, crews. קורסים וניסיונות: the courses, a new cohort, the system page. ערבי סדנה: workshops, planned lessons, recordings. סיכום המחזור: the summary, scores to download, published works, reports. הדפסה: books and handouts. Cards that wait for the guide and people who went quiet are in "מחכים לך".
+
+# Phase 24: the open night, and one look
+
+Walked on 2026-12-22 on the laptop stage: a guest with no account and a maker, in two browsers at 390 px. The other screens were looked at once each, at 390 px.
+
+| # | Who | What | Where | State |
+|---|---|---|---|---|
+| N-G1 | Guide | Plan an open night: when, which works; open it, close it, copy its link | Desk → ערבי סדנה → ערבים פתוחים | rules tested; the form was seen, not sent |
+| N-M1 | Member | Say yes for my work, and choose which answer guests hear | `/made`, a notice | rules tested; hearing a voice in the night was not tried |
+| N-M2 | Member | Invite: a link to send; supporters see it when "ערבים פתוחים" is on for them | `/made` | the card was seen; the supporter's side was not walked |
+| N-V1 | Guest | Open the link, walk along the works, leave a line | `/night/…` | works |
+| N-V2 | Guest | Ask a maker who is here, and get the answer on the page | `/night/…` | works |
+| N-M3 | Member | See questions as they come, and answer | `/night/…`, a notice | works |
+| N-S1 | Stranger | Understand, walk along works, press one button | `/` | looked at. With nothing on the public shelf it shows what the courses make, and says so |
+| N-S2 | Stranger | Apply; join from a link | `/apply`, `/join/…` | new look; the steps did not change and were not walked again |
+| N-A1 | Anyone | Every screen in the new look, nothing leads to an old one | everywhere | colours, type and shapes are one everywhere; the board, the reading page and the printed book keep their layout |
+| N-O1 | Owner | What every function became | `atlas/PATH.md` section 8 | marked row by row |

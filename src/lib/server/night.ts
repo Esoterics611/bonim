@@ -72,6 +72,8 @@ export interface NightNow {
 	state: 'planned' | 'open' | 'done';
 	/** Everyone here: guests, makers and guides. */
 	count: number;
+	/** The works standing in it now: one taken off leaves the page at once. */
+	keys: string[];
 	/** The works whose makers are here. */
 	here: string[];
 	lines: { id: string; key: string; name: string; text: string; ask: boolean; answer: string }[];
@@ -85,7 +87,8 @@ export function nightNow(night: OpenNight, lines: NightLine[], beats: { uid: str
 	return {
 		state: nowOf(night),
 		count: here.size + guests.filter((g) => fresh(g.at)).length,
+		keys: night.works.filter((w) => w.state === 'yes').map((w) => w.key),
 		here: night.works.filter((w) => w.state === 'yes' && here.has(w.uid)).map((w) => w.key),
-		lines: lines.filter((l) => !l.hidden).sort((a, b) => a.at.localeCompare(b.at)).map((l) => ({ id: l.id, key: l.key, name: l.name, text: l.text, ask: l.ask, answer: l.answer?.text ?? '' }))
+		lines: lines.filter((l) => !l.hidden && night.works.some((w) => w.key === l.key && w.state === 'yes')).sort((a, b) => a.at.localeCompare(b.at)).map((l) => ({ id: l.id, key: l.key, name: l.name, text: l.text, ask: l.ask, answer: l.answer?.text ?? '' }))
 	};
 }

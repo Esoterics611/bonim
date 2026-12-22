@@ -355,40 +355,42 @@ The line grows when a stop is finished (400 ms). Stops slide when the path bends
 
 ## 8. Every function, and where it lives
 
-| Function today | In the Path | |
-|---|---|---|
-| Front page | A stranger walks real works along a path, then one button | Changed |
-| Applying | The same three minutes, new look | Kept |
-| Inviting | Desk → הזמנה | Kept |
-| Joining | The same steps; the last one is choosing the first try | Changed |
-| Today | Becomes the path's "now" and its sheet | Merged into Home |
-| Courses (Learn) | Fields and workshops on the path; the full list is inside Bend | Merged into Bend |
-| The lesson | Split into tries, one portion each. "לקרוא ברצף" shows the whole lesson, for printing and for reading again | Changed |
-| Notes and questions | On their paragraphs, inside the try. Kept questions stay for the next cohort | Kept |
-| Live lessons | Workshop evenings with a running order | Changed |
-| Recordings | On the workshop and on each try it touched; tap a paragraph to hear it | Kept |
-| Pairs | The partner's line beside mine, the sentence that closes a try, the weekly time | Kept, seen more |
-| Crews | The workshop's team. The home crew remains for talk and care | Changed |
-| The hall's tables | Who is here; a table at every stop | Merged into Who is here |
-| Chat | Partner, team, cohort, guide, under Who is here and inside the workshop | Kept |
-| Supporters (לצידך) | Under מה שיצרתי → לשתף, and at the open night | Kept |
-| Project board | Inside the workshop: each member's one thing and its state. The five stages stay as the states of that thing. The full board stays for programming workshops and for guides | Changed |
-| Peer review | Notes on a draft from several people, then one reader's yes as today | Changed |
-| Explaining without help | Its own screen, and the only way a workshop fills | Kept, central |
-| Scoring | The guide's four marks and a written line, seen on the work's page | Kept, quieter |
-| Points | Earned as today, shown only on their own page | Kept, quieter |
-| Levels | What each opens on the path: labs, hearing explanations, holding a table | Changed |
-| The record | מה שיצרתי, and the same `/r/…` | Merged into Made |
-| Published work (חיבור) | מה שיצרתי → לשתף → the book | Kept |
-| The library | "What earlier groups made", at each workshop's door and at `/library` | Changed |
-| Pausing | One tap in the header; the path waits | Kept |
-| Notices | One card on Home, and on the phone's screen as today | Kept |
-| The teacher's desk | All paths, and who waits | Changed |
-| Making courses | The same workbench; adds the field, the workshops, the parts and the thing in your hands | Kept, extended |
-| Summaries | Desk → סיכום המחזור, and "a stop to fix" | Kept |
-| Printing | The strip, the course book, handouts, the A5 book | Kept, plus the strip |
-| Sprints and the crew goal | Nothing in the Path needs a two-week sprint: the workshop has an end already | **Dropped** from the student's view, kept for programming crews that want it |
-| The week's four steps | The path shows them better | **Dropped** |
+**State:** *there*, *there, worse* (it works, but less than was planned or than before), or *not there*. Marked from the running demo and the code; the ways through each were walked in earlier phases, not again now.
+
+| Function today | In the Path | | State, 2026-12-22 |
+|---|---|---|---|
+| Front page | A stranger walks real works along a path, then one button | Changed | there: not pressed on a phone |
+| Applying | The same three minutes, new look | Kept | there: the words on privacy did not change |
+| Inviting | Desk → הזמנה | Kept | there: Desk → הזמנה ואנשים |
+| Joining | The same steps; the last one is choosing the first try | Changed | there, worse: the first try is offered on the path, with "משהו אחר" beside it; it is not a step of joining |
+| Today | Becomes the path's "now" and its sheet | Merged into Home | there |
+| Courses (Learn) | Fields and workshops on the path; the full list is inside Bend | Merged into Bend | there: the full list is reached from Bend |
+| The lesson | Split into tries, one portion each. "לקרוא ברצף" shows the whole lesson, for printing and for reading again | Changed | there |
+| Notes and questions | On their paragraphs, inside the try. Kept questions stay for the next cohort | Kept | there |
+| Live lessons | Workshop evenings with a running order | Changed | there: sound and pictures of a workshop evening were never tried |
+| Recordings | On the workshop and on each try it touched; tap a paragraph to hear it | Kept | there, worse: on the lesson and at the workshop's door. A try does not offer the recording of its own part yet |
+| Pairs | The partner's line beside mine, the sentence that closes a try, the weekly time | Kept, seen more | there |
+| Crews | The workshop's team. The home crew remains for talk and care | Changed | there |
+| The hall's tables | Who is here; a table at every stop | Merged into Who is here | there: the quiet table and the others are under "עוד שולחנות" |
+| Chat | Partner, team, cohort, guide, under Who is here and inside the workshop | Kept | there |
+| Supporters (לצידך) | Under מה שיצרתי → לשתף, and at the open night | Kept | there: open nights are one more thing to turn on for them |
+| Project board | Inside the workshop: each member's one thing and its state. The five stages stay as the states of that thing. The full board stays for programming workshops and for guides | Changed | there: the board has the new colours; its columns are as before |
+| Peer review | Notes on a draft from several people, then one reader's yes as today | Changed | there |
+| Explaining without help | Its own screen, and the only way a workshop fills | Kept, central | there: tried with a made-up microphone only |
+| Scoring | The guide's four marks and a written line, seen on the work's page | Kept, quieter | there |
+| Points | Earned as today, shown only on their own page | Kept, quieter | there |
+| Levels | What each opens on the path: labs, hearing explanations, holding a table | Changed | there, worse: the level and what it needs are shown; labs are not in this phase |
+| The record | מה שיצרתי, and the same `/r/…` | Merged into Made | there |
+| Published work (חיבור) | מה שיצרתי → לשתף → the book | Kept | there |
+| The library | "What earlier groups made", at each workshop's door and at `/library` | Changed | there, worse: earlier works are at the workshop's door as titles, and at `/library` |
+| Pausing | One tap in the header; the path waits | Kept | there |
+| Notices | One card on Home, and on the phone's screen as today | Kept | there |
+| The teacher's desk | All paths, and who waits | Changed | there |
+| Making courses | The same workbench; adds the field, the workshops, the parts and the thing in your hands | Kept, extended | there |
+| Summaries | Desk → סיכום המחזור, and "a stop to fix" | Kept | there |
+| Printing | The strip, the course book, handouts, the A5 book | Kept, plus the strip | there |
+| Sprints and the crew goal | Nothing in the Path needs a two-week sprint: the workshop has an end already | **Dropped** from the student's view, kept for programming crews that want it | kept: as planned: only for crews that want it |
+| The week's four steps | The path shows them better | **Dropped** | gone: as planned |
 
 ## 9. What it asks of the teacher
 
