@@ -1,6 +1,8 @@
 // The owner's courses: every course, and a new one from an outline (courses/STRUCTURE.md),
 // usually written by an AI from the planning prompt (courses/PROMPTS.md).
 
+import { ask, materialOf } from '#lib/server/ai.ts';
+import { planCoursePrompt } from '#lib/config/prompts.ts';
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import type { Command } from '#lib/domain/commands.ts';
@@ -69,5 +71,21 @@ export const actions: Actions = {
 		const ran = await act(locals, form, () => ({ type: 'saveCourse', course, outline }));
 		if (isFailed(ran)) return fail(ran.status, { outline, problems: [ran.data.error] });
 		redirect(303, `/desk/courses/${course.id}`);
+	},
+
+	// The planning prompt runs on the server with the owner's key; the outline comes back checked, not saved.
+	plan: async ({ locals, request }) => {
+		ownerOnly(locals, '/desk/courses');
+		const form = await request.formData();
+		const material = await materialOf(form);
+		if (typeof material === 'string') return fail(400, { aiFailure: material });
+		if (!material.text && !material.pdf) return fail(400, { aiFailure: 'noSource' });
+		const answer = await ask(planCoursePrompt(), material);
+		if ('failure' in answer) return fail(502, { aiFailure: answer.failure });
+		const outline = answer.text;
+		const { course, problems } = readOutline(outline);
+		if (!course) return { outline, problems, aiWrote: true };
+		if ((await db.doc(`courses/${course.id}`).get()).exists) return { outline, problems: [`A course with the id "${course.id}" is already here. Change the id in the first line.`], aiWrote: true };
+		return { outline, checked: true, title: course.title.he, lessons: course.lessons.length, aiWrote: true };
 	}
 };

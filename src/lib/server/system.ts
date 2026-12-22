@@ -4,6 +4,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { version } from '$app/env';
 import { FIREBASE_API_KEY, FIREBASE_APP_ID, FIREBASE_AUTH_DOMAIN, FIREBASE_PROJECT_ID } from '$app/env/private';
+import { aiReady } from './ai.ts';
 import { bucket, db } from './firebase.ts';
 import { livekitReady } from './livekit.ts';
 import { systemChecks, type Check, type Probe } from './system-checks.ts';
@@ -57,7 +58,8 @@ async function probe(): Promise<Probe> {
 		push: vapid === 2 ? 'both' : vapid ? 'one' : 'none',
 		video: livekitReady ? 'ready' : some('LIVEKIT_URL', 'LIVEKIT_API_KEY', 'LIVEKIT_API_SECRET') ? 'partial' : 'none',
 		github: pair(['GITHUB_APP_ID', 'GITHUB_APP_PRIVATE_KEY', 'GITHUB_WEBHOOK_SECRET']),
-		fileLinks: Boolean(process.env.FILE_LINK_SECRET)
+		fileLinks: Boolean(process.env.FILE_LINK_SECRET),
+		ai: aiReady()
 	};
 }
 

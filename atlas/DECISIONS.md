@@ -292,6 +292,16 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 5 | At most three toasts; many new points become one toast | Four toasts covered the board |
 | 6 | `design/*.png` stay the structure; the finish follows `DESIGN.md` "The look" | The owner asked for a modern finish after the designs were drawn |
 
+## Phase 14 (2026-12-22)
+
+| # | Choice | Why |
+|---|---|---|
+| 1 | Claude Opus 5.6, adaptive thinking, high effort, streamed, with server-side fallbacks on a refusal | The most capable default; a lesson is worth a minute's wait; streaming avoids timeouts on long lessons |
+| 2 | The key is `ANTHROPIC_API_KEY` on the server only; the system check shows only whether it is set | Rule 8; the owner sees it from the screen |
+| 3 | One press, one answer, checked at once and never published by itself; the source is not stored | The owner reads before members do (PROMPTS.md); storing books is not needed for one cohort |
+| 4 | The copy-the-prompt path stays under "or in another AI tool" | Works without a key, and with any AI tool |
+| 5 | The change prompt is the fix prompt with the owner's line added, and always carries the checker's problems | One prompt to keep in step with STRUCTURE.md |
+
 ## Phase 13 (2026-12-22)
 
 | # | Choice | Why |

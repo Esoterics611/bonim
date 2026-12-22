@@ -79,3 +79,13 @@ Post-MVP with everything for under 18 (`SCOPE.md`). No cohort under 18 opens unt
 3. Save; the server restarts.
 4. Desk → מערכת: "התראות בטלפון" says עובד.
 5. On your phone: Today → turn on notices when asked, then have someone answer one of your questions. The notice should reach the lock screen. On an iPhone it works only after Share → Add to Home Screen.
+
+## Writing courses with AI (the Claude key)
+
+The desk's Courses page can plan a course and write and change lessons with Claude, on the server. It needs one setting.
+
+1. Get a key from the Claude Console (console.anthropic.com → API keys). Set a monthly spend limit there.
+2. Render → bonim-staging → Environment → add `ANTHROPIC_API_KEY` with the key → Save. The service restarts.
+3. Desk → מערכת: the line "AI לכתיבת קורסים" says עובד.
+
+The server uses Claude Opus 5.6 at high effort, so a lesson takes a minute or two. Rough cost: a plan or a lesson is well under a dollar; a whole PDF book as the source costs more. That model needs the Console organization's 30-day data retention (the default); under zero data retention, ask for the code to switch to Opus 5.5. If a safety check declines a request, the API answers with another model in the same call. Without the key the buttons say it is not set, and "or in another AI tool" still copies the prompts.

@@ -7,8 +7,10 @@ import type { Actions, PageServerLoad } from './$types';
 import { sourceDoc, type LessonSource, type StoredCourse } from '#lib/domain/authoring.ts';
 import type { Cohort } from '#lib/domain/types.ts';
 import { translate } from '#lib/i18n/index.ts';
+import { fixLessonPrompt, writeLessonPrompt } from '#lib/config/prompts.ts';
 import { act, isFailed } from '#lib/server/actions.ts';
-import { checkLesson, ownerOnly, readOutline } from '#lib/server/authoring.ts';
+import { ask, materialOf } from '#lib/server/ai.ts';
+import { checkLesson, ownerOnly, readOutline, type CheckedLesson } from '#lib/server/authoring.ts';
 import { newId } from '#lib/server/commands.ts';
 import { db } from '#lib/server/firebase.ts';
 
@@ -37,6 +39,9 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 	};
 };
 
+/** What the workbench shows after a check. */
+const backOf = (n: number, source: string, c: CheckedLesson) => ({ n, source, problems: c.problems, shape: c.shape, preview: c.preview, removed: c.removed });
+
 export const actions: Actions = {
 	outline: async ({ locals, request, params }) => {
 		ownerOnly(locals, `/desk/courses/${params.id}`);
@@ -58,12 +63,42 @@ export const actions: Actions = {
 		const source = String(form.get('source') ?? '');
 		const checked = await checkLesson(source, course, n);
 		const { lesson } = checked;
-		const back = { n, source, problems: checked.problems, shape: checked.shape, preview: checked.preview, removed: checked.removed };
+		const back = backOf(n, source, checked);
 		if (!lesson) return fail(400, back);
 		if (form.get('do') !== 'publish') return { ...back, checked: true };
 		const ran = await act(locals, form, () => ({ type: 'publishLesson', lesson, source }));
 		if (isFailed(ran)) return fail(ran.status, { ...back, problems: [ran.data.error] });
 		return { ...back, publishedId: lesson.id };
+	},
+
+	// The lesson prompt runs on the server with the owner's key; the answer is checked, not published.
+	write: async ({ locals, request, params }) => {
+		ownerOnly(locals, `/desk/courses/${params.id}`);
+		const course = await courseOf(params.id, locals.locale);
+		const form = await request.formData();
+		const n = Number(form.get('n'));
+		if (!course.lessons.some((l) => l.n === n)) return fail(400, { n, aiFailure: 'failed' });
+		const material = await materialOf(form);
+		if (typeof material === 'string') return fail(400, { n, aiFailure: material });
+		if (!material.text && !material.pdf) return fail(400, { n, aiFailure: 'noSource' });
+		const answer = await ask(writeLessonPrompt(course, n), material);
+		if ('failure' in answer) return fail(502, { n, aiFailure: answer.failure });
+		return { ...backOf(n, answer.text, await checkLesson(answer.text, course, n)), checked: true, aiWrote: true };
+	},
+
+	// One line from the owner, and the checker's problems, sent back with the file.
+	change: async ({ locals, request, params }) => {
+		ownerOnly(locals, `/desk/courses/${params.id}`);
+		const course = await courseOf(params.id, locals.locale);
+		const form = await request.formData();
+		const n = Number(form.get('n'));
+		const source = String(form.get('source') ?? '');
+		const change = String(form.get('change') ?? '').trim().slice(0, 500);
+		const before = await checkLesson(source, course, n);
+		if (!change && !before.problems.length) return fail(400, { ...backOf(n, source, before), aiFailure: 'noChange' });
+		const answer = await ask(fixLessonPrompt(source, before.problems, change));
+		if ('failure' in answer) return fail(502, { ...backOf(n, source, before), change, aiFailure: answer.failure });
+		return { ...backOf(n, answer.text, await checkLesson(answer.text, course, n)), checked: true, aiWrote: true };
 	},
 
 	addToCohort: async ({ locals, request, params }) => {

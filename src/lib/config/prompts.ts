@@ -117,12 +117,17 @@ Rules for the file:
 ${VOICE}`;
 }
 
-/** Ask the AI to fix only what the checker found, keeping every id. */
-export function fixLessonPrompt(source: string, problems: string[]): string {
-	return `This lesson file broke some rules. Fix only these problems, keep every id that is already there, and change nothing else. Answer with the whole corrected file and nothing else.
+/** Ask the AI to fix what the checker found, and to make the owner's one-line change if there is one, keeping every id. */
+export function fixLessonPrompt(source: string, problems: string[], change = ''): string {
+	const asks = [
+		...(change.trim() ? [`Make this change: ${change.trim()}`] : []),
+		...(problems.length ? [`Fix these problems (line numbers are in the file below):\n${problems.map((p) => `- ${p}`).join('\n')}`] : [])
+	];
+	return `Change this lesson file only as asked below. Keep every id that is already there, keep the lesson format, and change nothing else. Answer with the whole file and nothing else.
 
-Problems (line numbers are in the file below):
-${problems.map((p) => `- ${p}`).join('\n')}
+${asks.join('\n\n')}
+
+${VOICE}
 
 The file:
 

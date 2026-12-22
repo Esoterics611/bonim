@@ -5,9 +5,11 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
 	import { t } from '#lib/app/i18n.ts';
+	import type { Key } from '#lib/i18n/index.ts';
 	import PlaceTitle from '#lib/app/PlaceTitle.svelte';
 	import { fixLessonPrompt, writeLessonPrompt } from '#lib/config/prompts.ts';
 	import Button from '#lib/ui/Button.svelte';
+	import FilePick from '#lib/ui/FilePick.svelte';
 	import PlaceHeader from '#lib/ui/PlaceHeader.svelte';
 
 	let { data, form }: PageProps = $props();
@@ -19,6 +21,12 @@
 	let outline = $derived(outlineForm?.outline ?? data.outline);
 
 	let copied = $state('');
+	let working = $state('');
+	// A failed write comes back without a lesson; a failed change comes back with the lesson it was given.
+	const failure = $derived(lessonForm && 'aiFailure' in lessonForm ? (lessonForm.aiFailure as string) : '');
+	const writeFailed = $derived(failure && !('source' in (lessonForm ?? {})) ? failure : '');
+	const changeFailed = $derived(failure && 'source' in (lessonForm ?? {}) ? failure : '');
+	const aiWrote = $derived(!!lessonForm && 'aiWrote' in lessonForm);
 	async function copy(what: string, text: string) {
 		await navigator.clipboard.writeText(text);
 		copied = what;
@@ -55,23 +63,36 @@
 	{#if w}
 		<section id="work" class="work" aria-labelledby="work-title">
 			<h2 id="work-title" dir="auto">{t('courses.work', { n: w.n })}: {w.title}</h2>
-			<ol class="steps">
-				<li>
-					{t('courses.lessonStep1')}
-					<div class="row">
-						<Button onclick={() => copy('lesson', writeLessonPrompt(data.course, w.n))}>{copied === 'lesson' ? t('courses.copied') : t('courses.lessonPrompt')}</Button>
-						{#if data.published}
-							<Button onclick={() => copy('back', data.published!.source)}>{copied === 'back' ? t('courses.copied') : t('courses.copyBack')}</Button>
-						{/if}
-					</div>
-				</li>
-				<li>{t('courses.lessonStep2')}</li>
-			</ol>
-
-			<form method="POST" action="?n={w.n}&/lesson#work" class="stack">
+			<form method="POST" action="?n={w.n}&/write#work" enctype="multipart/form-data" class="ai stack" onsubmit={() => setTimeout(() => (working = 'write'))}>
+				<input type="hidden" name="n" value={w.n} />
+				<p class="hint">{t('courses.aiWriteHint')}</p>
+				<label for="material" class="label">{t('courses.material')}</label>
+				<textarea id="material" name="material" dir="auto" rows="4"></textarea>
+				<p class="label">{t('courses.file')}</p>
+				<FilePick id="file" name="file" accept="application/pdf,text/plain,text/markdown,.md,.txt" label={t('courses.pickFile')} none={t('courses.noFile')} />
+				{#if writeFailed}<p class="said refused" role="alert">{t(`ai.failure.${writeFailed}` as Key)}</p>{/if}
+				{#if working === 'write'}<p class="said" role="status">{t('courses.aiWorking')}</p>{/if}
+				<div class="row"><Button type="submit" tone="main" disabled={!!working}>{t('courses.aiWrite')}</Button></div>
+			</form>
+			<div class="other hint">
+				{t('courses.otherTool')}
+				<Button tone="quiet" onclick={() => copy('lesson', writeLessonPrompt(data.course, w.n))}>{copied === 'lesson' ? t('courses.copied') : t('courses.lessonPrompt')}</Button>
+				{#if data.published}
+					<Button tone="quiet" onclick={() => copy('back', data.published!.source)}>{copied === 'back' ? t('courses.copied') : t('courses.copyBack')}</Button>
+				{/if}
+			</div>
+			<form
+				method="POST"
+				action="?n={w.n}&/lesson#work"
+				class="stack"
+				onsubmit={(e) => {
+					if (e.submitter?.getAttribute('formaction')?.includes('/change')) setTimeout(() => (working = 'change'));
+				}}
+			>
 				<input type="hidden" name="requestId" value={data.requestId} />
 				<input type="hidden" name="n" value={w.n} />
 				<label for="source" class="label">{t('courses.paste')}</label>
+				{#if aiWrote}<p class="said" role="status">{t('courses.aiWrote')}</p>{/if}
 				<textarea id="source" name="source" dir="auto" rows="18" required spellcheck="false" bind:value={source}></textarea>
 
 				{#if lessonForm?.problems?.length}
@@ -79,8 +100,18 @@
 						<p>{t('courses.problems', { n: lessonForm.problems.length })}</p>
 						<ul>{#each lessonForm.problems as p, i (i)}<li dir="auto">{p}</li>{/each}</ul>
 						<div class="row">
-							<Button onclick={() => copy('fix', fixLessonPrompt(lessonForm.source ?? '', lessonForm.problems ?? []))}>{copied === 'fix' ? t('courses.copied') : t('courses.fixPrompt')}</Button>
+							<Button tone="quiet" onclick={() => copy('fix', fixLessonPrompt(lessonForm.source ?? '', lessonForm.problems ?? []))}>{copied === 'fix' ? t('courses.copied') : t('courses.fixPrompt')}</Button>
 						</div>
+					</div>
+				{/if}
+				{#if source.trim()}
+					<div class="change">
+						<label for="change" class="label">{t('courses.changeLabel')}</label>
+						<textarea id="change" name="change" dir="auto" rows="2" maxlength="500" placeholder={t('courses.changePlaceholder')} value={lessonForm && 'change' in lessonForm ? String(lessonForm.change) : ''}></textarea>
+						<p class="hint">{t('courses.changeHint')}</p>
+						{#if changeFailed}<p class="said refused" role="alert">{t(`ai.failure.${changeFailed}` as Key)}</p>{/if}
+						{#if working === 'change'}<p class="said" role="status">{t('courses.aiWorking')}</p>{/if}
+						<div class="row"><Button type="submit" formaction="?n={w.n}&/change#work" disabled={!!working}>{t('courses.aiChange')}</Button></div>
 					</div>
 				{/if}
 				{#if lessonForm && 'publishedId' in lessonForm && lessonForm.publishedId}
@@ -210,13 +241,30 @@
 		flex-direction: column;
 		gap: 10px;
 	}
-	.steps .row {
-		margin-top: 8px;
-	}
 	.label {
 		font-weight: 600;
 	}
-	textarea {
+	.ai,
+	.change {
+		padding: 16px;
+		background: var(--paper);
+		border-radius: var(--r-card);
+		box-shadow: var(--sh-1);
+	}
+	.change {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+	.other {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px 8px;
+		margin-block: 8px;
+	}
+	textarea[name='source'],
+	textarea[name='outline'] {
 		/* Each line takes its own direction: front matter left to right, Hebrew paragraphs right to left. */
 		unicode-bidi: plaintext;
 		font: 14px/1.5 var(--mono, ui-monospace, monospace);

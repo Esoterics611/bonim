@@ -403,3 +403,17 @@ Spec: `prompts/13-ready-for-real-people.md`.
 | Step | Where | State |
 |---|---|---|
 | S1. The week page looks like the rest of the app, in day and night | the link they were sent (`/corner/…`) | works |
+
+# Phase 14: the course studio
+
+Spec: `prompts/14-course-studio.md`. Needs `ANTHROPIC_API_KEY` on the server (`atlas/RUNBOOK.md`). Without it, each AI button says the key is not set, and the copy-the-prompt path works as before.
+
+## The owner
+
+| Step | Where | State |
+|---|---|---|
+| O1. See that the AI key is set | Desk → מערכת, the AI line | works (stand-in API) |
+| O2. Plan a course from a source: paste text or attach a PDF, press "תכנון עם AI"; the outline appears checked; save it | Desk → קורסים → קורס חדש | works (stand-in API) |
+| O3. Write a lesson: open its workbench, paste or attach its pages, press "כתיבה עם AI"; the lesson appears with its problems, shape and the member's view | Desk → קורסים → a course → a lesson | works (stand-in API) |
+| O4. Change a lesson with one line ("shorter second portion", "fix the problems"), press "שינוי עם AI"; it is checked again | the same workbench, under the lesson box | works (stand-in API) |
+| O5. Publish; the lesson is on the page for every cohort with the course | the same workbench, "פרסום" | works (phase 7) |

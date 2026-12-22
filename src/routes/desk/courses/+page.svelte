@@ -4,14 +4,18 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
 	import { t } from '#lib/app/i18n.ts';
+	import type { Key } from '#lib/i18n/index.ts';
 	import PlaceTitle from '#lib/app/PlaceTitle.svelte';
 	import { planCoursePrompt } from '#lib/config/prompts.ts';
 	import Button from '#lib/ui/Button.svelte';
+	import FilePick from '#lib/ui/FilePick.svelte';
 	import PlaceHeader from '#lib/ui/PlaceHeader.svelte';
 	import State from '#lib/ui/State.svelte';
 
 	let { data, form }: PageProps = $props();
 	let copied = $state(false);
+	let working = $state(false);
+	const aiFailure = $derived(form && 'aiFailure' in form ? (form.aiFailure as string) : '');
 	// Written by the server, and kept if pasted before the script runs.
 	let outline = $derived(form?.outline ?? '');
 	async function copyPrompt() {
@@ -39,6 +43,40 @@
 		<State kind="empty" text={t('courses.none')} />
 	{/if}
 
+	<h2>{t('courses.new')}</h2>
+	<form method="POST" action="?/plan" enctype="multipart/form-data" class="ai stack" onsubmit={() => setTimeout(() => (working = true))}>
+		<p class="hint">{t('courses.aiPlanHint')}</p>
+		<label for="material" class="label">{t('courses.material')}</label>
+		<textarea id="material" name="material" dir="auto" rows="5"></textarea>
+		<p class="label">{t('courses.file')}</p>
+		<FilePick id="file" name="file" accept="application/pdf,text/plain,text/markdown,.md,.txt" label={t('courses.pickFile')} none={t('courses.noFile')} />
+		{#if aiFailure}<p class="said refused" role="alert">{t(`ai.failure.${aiFailure}` as Key)}</p>{/if}
+		{#if working}<p class="said" role="status">{t('courses.aiWorking')}</p>{/if}
+		<div class="row"><Button type="submit" tone="main" disabled={working}>{t('courses.aiPlan')}</Button></div>
+	</form>
+	<p class="other hint">
+		{t('courses.otherTool')}
+		<Button tone="quiet" onclick={copyPrompt}>{copied ? t('courses.copied') : t('courses.planPrompt')}</Button>
+	</p>
+
+	<form method="POST" action="?/outline" class="ai stack">
+		<input type="hidden" name="requestId" value={data.requestId} />
+		<label for="outline" class="label">{t('courses.outline')}</label>
+		<textarea id="outline" name="outline" dir="auto" rows="14" required spellcheck="false" bind:value={outline}></textarea>
+		{#if form && 'aiWrote' in form && form.aiWrote}<p class="said" role="status">{t('courses.aiWrote')}</p>{/if}
+		{#if form?.problems?.length}
+			<div class="said refused" role="alert">
+				<p>{t('courses.problems', { n: form.problems.length })}</p>
+				<ul>{#each form.problems as p, i (i)}<li dir="auto">{p}</li>{/each}</ul>
+			</div>
+		{:else if form && 'checked' in form && form.checked}
+			<p class="said" role="status">{t('courses.outlineOk', { title: form.title ?? '', n: form.lessons ?? 0 })}</p>
+		{/if}
+		<div class="row">
+			<Button type="submit" name="do" value="check">{t('courses.check')}</Button>
+			<Button type="submit" name="do" value="save" tone="main">{t('courses.create')}</Button>
+		</div>
+	</form>
 	{#if data.fromCode.length}
 		<h2>{t('courses.fromCode')}</h2>
 		<p class="hint">{t('courses.fromCodeHint')}</p>
@@ -63,33 +101,6 @@
 			{/each}
 		</ul>
 	{/if}
-
-	<h2>{t('courses.new')}</h2>
-	<ol class="steps">
-		<li>
-			{t('courses.step1')}
-			<div class="row"><Button onclick={copyPrompt}>{copied ? t('courses.copied') : t('courses.planPrompt')}</Button></div>
-		</li>
-		<li>{t('courses.step2')}</li>
-	</ol>
-
-	<form method="POST" action="?/outline" class="stack">
-		<input type="hidden" name="requestId" value={data.requestId} />
-		<label for="outline" class="label">{t('courses.outline')}</label>
-		<textarea id="outline" name="outline" dir="auto" rows="14" required spellcheck="false" bind:value={outline}></textarea>
-		{#if form?.problems?.length}
-			<div class="said refused" role="alert">
-				<p>{t('courses.problems', { n: form.problems.length })}</p>
-				<ul>{#each form.problems as p, i (i)}<li dir="auto">{p}</li>{/each}</ul>
-			</div>
-		{:else if form && 'checked' in form && form.checked}
-			<p class="said" role="status">{t('courses.outlineOk', { title: form.title ?? '', n: form.lessons ?? 0 })}</p>
-		{/if}
-		<div class="row">
-			<Button type="submit" name="do" value="check">{t('courses.check')}</Button>
-			<Button type="submit" name="do" value="save" tone="main">{t('courses.create')}</Button>
-		</div>
-	</form>
 </div>
 
 <style>
@@ -118,19 +129,23 @@
 		display: flex;
 		align-items: center;
 	}
-	.steps {
-		padding-inline-start: 20px;
-		display: flex;
-		flex-direction: column;
-		gap: 10px;
+	.ai {
+		margin-top: 12px;
+		padding: 16px;
+		background: var(--paper);
+		border-radius: var(--r-card);
+		box-shadow: var(--sh-1);
 	}
-	.steps .row {
-		margin-top: 8px;
+	.other {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px 8px;
 	}
 	.label {
 		font-weight: 600;
 	}
-	textarea {
+	textarea[name='outline'] {
 		/* Each line takes its own direction: front matter left to right, Hebrew paragraphs right to left. */
 		unicode-bidi: plaintext;
 		font: 14px/1.5 var(--mono, ui-monospace, monospace);

@@ -2,23 +2,23 @@
 
 Any AI tool works (Claude, ChatGPT, Gemini). The prompts ask for exactly the shape in `courses/STRUCTURE.md`, so every course comes out the same way and the checker can catch drift. The prompts' text lives in `src/lib/config/prompts.ts`. The desk fills them in for you.
 
-## At the desk (no code, no keys)
+## At the desk
 
-Desk, then **Courses** (owner only).
+Desk, then **Courses** (owner only). With the Claude key set on the server (`atlas/RUNBOOK.md`), the desk runs the prompts itself. Without it, each step has "or in another AI tool", which copies the same prompt to paste anywhere.
 
-1. **Plan.** Press "Copy the planning prompt". Paste it into the AI, attach the source (a book chapter, notes, a PDF, a repository's files), and send. It answers with an outline.
-2. **Make the course.** "New course": paste the outline, press Check. Problems are listed with their line. Fix them, or paste the problem back to the AI. Save.
-3. **Write a lesson.** On the course, each lesson in the outline has "Copy the prompt for this lesson": it carries the course, the whole outline, and that lesson's title and ship. Paste it into the AI with the source pages for that lesson.
-4. **Check it.** Paste the answer under the lesson and press Check. You see:
-   - Problems that stop publishing (an id missing, a block never closed, too few words), with lines. "Copy a fix prompt" gives the AI the file and the problems, and asks it to fix only those.
+1. **Plan.** Under "New course", paste the source or attach a PDF or text file (a chapter, notes), and press "תכנון עם AI". The outline appears in the outline box, already checked. Problems are listed with their line; fix them by hand. Press Create.
+2. **Write a lesson.** On the course, open a lesson's workbench, paste or attach the source pages for that lesson, and press "כתיבה עם AI". The prompt carries the course, the whole outline, and that lesson's title and ship.
+3. **Check it.** The answer is checked at once. You see:
+   - Problems that stop publishing (an id missing, a block never closed, too few words), with lines.
    - The shape: how many portions, and which have no question to discuss.
    - The lesson as a member will see it.
+4. **Change it with one line.** Under the lesson, write what to change ("shorter second portion, add a question to it") and press "שינוי עם AI". The AI gets the file, the checker's problems and your line, and keeps every id. With no line, it fixes only the problems. It is checked again.
 5. **Publish.** It is on the page at once for every cohort that has the course. Lessons open week by week from the cohort's start date. To open one early, open it and press "Open now" on the page.
-6. **Change it later.** "Copy the published text", change it (by hand or with the AI), paste, Check, Publish. Keep the ids: questions, notes and recordings hang on them. The checker lists any block you removed. Questions on it are kept, but have no paragraph to sit on.
+6. **Change it later.** The workbench opens with the published text. Change it by hand or with one line, Check, Publish. Keep the ids: questions, notes and recordings hang on them. The checker lists any block you removed. Questions on it are kept, but have no paragraph to sit on.
 
 **Every course ends with the publishing lesson** (owner, 2026-12-21). The planning prompt asks for it: each lesson's ship is a chapter of the member's own חיבור, and the last lesson's ship is the חיבור itself, gathered and published from Me → החיבור שלי. See `STRUCTURE.md` and `atlas/VISION_CHECK.md`.
 
-After Publish, a cohort must have the course. For a new cohort, choose it in "Make a cohort". Adding a course to a cohort that already exists is not built yet.
+After Publish, a cohort must have the course. For a new cohort, choose it in "Make a cohort"; for one that exists, press "הוספה למחזור" at the bottom of the course.
 
 ## In the repo (with Claude Code)
 

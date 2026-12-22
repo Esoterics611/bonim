@@ -1,7 +1,7 @@
 // What the server needs, as the owner sees it at Desk → מערכת. Pure: the probe
 // (system.ts) gathers the facts; this says works, not set or fails. Never a value.
 
-export type SystemPart = 'database' | 'keyFile' | 'signIn' | 'files' | 'push' | 'video' | 'github' | 'fileLinks';
+export type SystemPart = 'database' | 'keyFile' | 'signIn' | 'files' | 'push' | 'video' | 'github' | 'fileLinks' | 'ai';
 export type CheckState = 'ok' | 'unset' | 'fails';
 export interface Check {
 	part: SystemPart;
@@ -23,6 +23,7 @@ export interface Probe {
 	video: Pair;
 	github: Pair;
 	fileLinks: boolean;
+	ai: boolean;
 }
 
 const pair = (part: SystemPart, v: Pair): Check =>
@@ -38,7 +39,8 @@ export function systemChecks(p: Probe): Check[] {
 		p.push === 'both' ? { part: 'push', state: 'ok' } : p.push === 'none' ? { part: 'push', state: 'unset' } : { part: 'push', state: 'fails', code: 'half' },
 		pair('video', p.video),
 		pair('github', p.github),
-		{ part: 'fileLinks', state: p.laptop || p.fileLinks ? 'ok' : 'unset' }
+		{ part: 'fileLinks', state: p.laptop || p.fileLinks ? 'ok' : 'unset' },
+		{ part: 'ai', state: p.ai ? 'ok' : 'unset' }
 	];
 }
 

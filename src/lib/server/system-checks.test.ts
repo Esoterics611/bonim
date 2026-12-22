@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { healthy, systemChecks, type Probe } from './system-checks.ts';
 
-const laptop: Probe = { laptop: true, keyFile: 'unset', database: { ok: true }, signIn: false, files: { ok: false, code: 'noBucket' }, push: 'none', video: 'none', github: 'none', fileLinks: false };
+const laptop: Probe = { laptop: true, keyFile: 'unset', database: { ok: true }, signIn: false, files: { ok: false, code: 'noBucket' }, push: 'none', video: 'none', github: 'none', fileLinks: false, ai: false };
 
 describe('system checks', () => {
 	it('on the laptop the cloud settings are not needed', () => {

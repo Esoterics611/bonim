@@ -48,6 +48,7 @@
 		"node": ">=24.12"
 	},
 	"dependencies": {
+		"@anthropic-ai/sdk": "^1.24.0",
 		"firebase": "^13.5.1",
 		"firebase-admin": "^14.7.0",
 		"livekit-client": "^2.26.3",
