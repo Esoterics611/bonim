@@ -1,6 +1,6 @@
 # The next generation: mockups
 
-The target for the build in phase 18. The why is in `atlas/NEXT_GENERATION.md`. Open `index.html` for all of them; `?day` or `?night` after a file's name fixes the light.
+The target for the build in phase 18. The why is in `atlas/NEXT_GENERATION.md`. Open `index.html`: tap a picture and the screen opens live, as a phone or a computer, by day or by night. For one screen alone, `?day` or `?night` after the file's name fixes the light.
 
 | File | Screen | For |
 |---|---|---|

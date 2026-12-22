@@ -1,6 +1,6 @@
 # The next generation (phase 18)
 
-**The design is finished (2026-12-22), and nothing of it is built yet.** This page says why and what. The screens are in [`design/next/`](../design/next/README.md): open `index.html` there. How to build it, step by step: [`NEXT_GENERATION_BUILD.md`](NEXT_GENERATION_BUILD.md). The research, easy to read and with pictures: `atlas/research/`.
+**The design is finished (2026-12-22), and nothing of it is built yet.** This page says why and what. The screens are in [`design/next/`](../design/next/README.md): open `index.html` there. How to build it, step by step: [`NEXT_GENERATION_BUILD.md`](NEXT_GENERATION_BUILD.md). The research as a report, with pictures and a mark of how sure we are of each finding: open [`research/index.html`](research/index.html).
 
 ![Today, the pair, my book and the shelf](../design/next/png/_front.png)
 
@@ -447,6 +447,7 @@ Few numbers, all counted from what is already stored:
 | Step | State |
 |---|---|
 | Research, concept, system, screens, critique | Done, 2026-12-22 |
+| The research as a report: [`research/index.html`](research/index.html). Three pictures of other companies' products are only in the owner's private copy, because this repository is public | Done, 2026-12-22 |
 | Build hand-off for a lower model: [`NEXT_GENERATION_BUILD.md`](NEXT_GENERATION_BUILD.md) | Done, 2026-12-22 |
 | The owner looks at the screens and says yes, no or change | **Next** |
 | Photograph today's app, build place by place, staging's database, the guide | After that, on lower models |

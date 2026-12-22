@@ -131,7 +131,7 @@ dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
 		live.style.cssText = `width:${w}px;height:${h}px;transform:scale(${k});left:${(W - w * k) / 2}px;top:${phone && !small ? (H - h) / 2 : 0}px`;
 	};
 	const show = () => {
-		const to = `${all[at][0]}.html?${light}`;
+		const to = `${all[at][0]}.html#${light}`;
 		one('#name').textContent = all[at][1];
 		press();
 		if (!view.open) view.showModal();

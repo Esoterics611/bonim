@@ -2,9 +2,10 @@
 // What the mockups share: the frame, the tape, the Talmud page, day and night, the knock.
 // Pictures of the design. The app gets Svelte parts with the same markup (atlas/NEXT_GENERATION.md).
 
-const ask = new URLSearchParams(location.search);
-if (ask.has('night')) document.documentElement.dataset.theme = 'night';
-if (ask.has('day')) document.documentElement.dataset.theme = 'day';
+// ?night, ?day, or #night and #day, which the gallery changes while the screen is open
+const light = () => { const l = /[?&#](night|day)\b/.exec(location.search + location.hash)?.[1]; if (l) document.documentElement.dataset.theme = l; };
+light();
+addEventListener('hashchange', light);
 
 /* ---------- the five places: one object each ---------- */
 const PLACES = [
