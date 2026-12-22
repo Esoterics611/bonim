@@ -3,7 +3,7 @@
 // page draws it with the same component. Only what the member turned on leaves the server;
 // never other members' work or names, messages, recordings or what the member wrote on a lesson.
 
-import type { Card, Cohort, Course, LiveSession, Member, MemberPrivate, Support, Try, User } from '#lib/domain/types.ts';
+import type { Card, Cohort, Course, LiveSession, Member, MemberPrivate, OpenNight, Support, Try, User } from '#lib/domain/types.ts';
 import { canSee } from '#lib/domain/corner.ts';
 import { courseWeek, isAway } from '#lib/domain/today.ts';
 import { lessonKey } from '#lib/domain/page.ts';
@@ -23,6 +23,8 @@ export interface WeekView {
 	building: string | null;
 	home: { question: string; lessonKey: string; lessonTitle: string } | null;
 	coming: { startsAt: string; title: string; minutes: number }[];
+	/** An open night where a work of the member stands. */
+	night: { href: string; title: string; startsAt: string; on: boolean } | null;
 	ended: boolean;
 }
 
@@ -37,7 +39,7 @@ async function cohortOf(member: User): Promise<{ cohort: Cohort; me: Member } | 
 }
 
 export async function weekView(support: Support, now = new Date().toISOString()): Promise<WeekView> {
-	const base: WeekView = { supportId: support.id, memberName: support.memberName, supporterName: support.supporterName, shares: support.shares, cohortId: null, shipped: [], building: null, home: null, coming: [], ended: !!support.endedAt };
+	const base: WeekView = { supportId: support.id, memberName: support.memberName, supporterName: support.supporterName, shares: support.shares, cohortId: null, shipped: [], building: null, home: null, coming: [], night: null, ended: !!support.endedAt };
 	if (support.endedAt) return base;
 	const member = (await db.doc(`users/${support.memberId}`).get()).data() as User | undefined;
 	const seat = member ? await cohortOf(member) : null;
@@ -89,6 +91,11 @@ export async function weekView(support: Support, now = new Date().toISOString())
 			.sort((a, b) => a.startsAt.localeCompare(b.startsAt))
 			.slice(0, 3)
 			.map((s) => ({ startsAt: s.startsAt, title: titles.get(lessonKey(s.courseId, s.lessonId)) ?? '', minutes: s.minutes }));
+	}
+	if (canSee(support, 'demo')) {
+		const nights = (await db.collection(`cohorts/${c}/nights`).where('state', 'in', ['planned', 'open']).get()).docs.map((d) => d.data() as OpenNight);
+		const mine = nights.filter((n) => n.endsAt > now).sort((a, b) => a.startsAt.localeCompare(b.startsAt)).flatMap((n) => n.works.filter((w) => w.uid === support.memberId && w.state === 'yes').map((w) => ({ n, w })))[0];
+		if (mine) view.night = { href: `/night/${mine.n.link}?by=${mine.w.key}`, title: mine.n.title, startsAt: mine.n.startsAt, on: mine.n.state === 'open' };
 	}
 	return view;
 }

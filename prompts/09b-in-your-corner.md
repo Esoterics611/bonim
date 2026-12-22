@@ -4,7 +4,7 @@ It does not hold up Gate 2 for an 18-and-over cohort. It must be finished before
 
 **Goal.** Anyone can invite someone to see what they make. A parent of a member under 18 can agree, follow along, and change their mind.
 
-Read: all of `atlas/IN_YOUR_CORNER.md`, `design/Corner.png`, `design/ParentWeek.png`, `design/Consent.png`.
+Read: all of `atlas/IN_YOUR_CORNER.md`, `design/before/Corner.png`, `design/before/ParentWeek.png`, `design/before/Consent.png`.
 
 ## Build
 

@@ -44,7 +44,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 				})
 			).then((x) => x.filter((p) => p !== null))
 		: [];
-	// My record (design/Record.png): with my own scores. The public page shows them only if I choose.
+	// My record (design/before/Record.png): with my own scores. The public page shows them only if I choose.
 	const record = locals.user && points.length ? await recordView(db, locals.user, true, locals.locale) : null;
 	const mix = { shipping: 0, helping: 0, explaining: 0, showing_up: 0 };
 	for (const p of points) for (const l of p.lines) mix[l.kind] += l.points;

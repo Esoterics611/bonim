@@ -1,5 +1,5 @@
 <!--
-	The room around the page (design/Main.png, LivePhone.png).
+	The room around the page (design/before/Main.png, LivePhone.png).
 	Computer: a column on the far side with the guide's picture, who is here, who is speaking,
 	the guide's queue, chat and the controls. Phone: the guide's picture on top, who is here
 	under it, the page in the middle, the controls at the bottom; chat opens in a sheet.
@@ -742,7 +742,7 @@
 		padding-block-end: 100px;
 	}
 
-	/* Computer: a column on the far side (design/Main.png). */
+	/* Computer: a column on the far side (design/before/Main.png). */
 	@media (min-width: 1180px) {
 		:global(body:has(.room)) {
 			padding-block: 0;

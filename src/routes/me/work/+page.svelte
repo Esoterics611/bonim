@@ -123,7 +123,7 @@
 	.field input,
 	.field textarea,
 	.field select {
-		font: 400 18px/1.5 var(--font-page);
+		font: 400 18px/1.5 var(--font-ui);
 		border: 1px solid var(--rule-strong);
 		border-radius: var(--r-btn);
 		padding: 10px 12px;

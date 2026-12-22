@@ -2,7 +2,7 @@
 
 **Goal.** Open the app and know the one thing to do. Press Pause and stop worrying.
 
-Read: `atlas/PRODUCT.md`, "Pause" in `atlas/POINTS_AND_SCORES.md`, `design/Today.png`. See the week logic in `reference/vanguard/vanguard-ui/src/lib/academy/student.svelte.ts`.
+Read: `atlas/PRODUCT.md`, "Pause" in `atlas/POINTS_AND_SCORES.md`, `design/before/Today.png`. See the week logic in `reference/vanguard/vanguard-ui/src/lib/academy/student.svelte.ts`.
 
 ## Build
 

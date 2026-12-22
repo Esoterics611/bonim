@@ -162,7 +162,7 @@
 	.lines {
 		margin: 0;
 		padding-inline-start: 18px;
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-size: 16px;
 		line-height: 1.55;
 	}

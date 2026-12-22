@@ -2,7 +2,7 @@
 
 **Goal.** A guide leads 12 people through a page, live, with no other tool.
 
-Read: `atlas/LIVE_SESSION.md` up to "Recording". Look at `design/Main.png` and `LivePhone.png`. Check LiveKit's current docs for its server and browser kits before writing.
+Read: `atlas/LIVE_SESSION.md` up to "Recording". Look at `design/before/Main.png` and `LivePhone.png`. Check LiveKit's current docs for its server and browser kits before writing.
 
 ## Build in this order
 

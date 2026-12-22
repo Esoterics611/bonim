@@ -11,7 +11,7 @@ import { makePairs, swapIn, pairRound, roundOn } from '#lib/domain/hall.ts';
 import { wallTime } from '#lib/domain/live.ts';
 import { livePath } from '#lib/domain/live.ts';
 import { readClock, toSession } from '#lib/domain/recording.ts';
-import type { Application, Cohort, Course, Invite, LiveSession, Member, MemberPrivate, Reading, Report, Round, User, Workshop } from '#lib/domain/types.ts';
+import type { Application, Cohort, Course, Invite, Card, LiveSession, Member, MemberPrivate, OpenNight, Reading, Report, Round, User, Workshop } from '#lib/domain/types.ts';
 import { translate } from '#lib/i18n/index.ts';
 import { act, isFailed } from '#lib/server/actions.ts';
 import { hashOf, inviteLink, newCode } from '#lib/server/codes.ts';
@@ -26,6 +26,7 @@ import { nextLevel, tallyPath, type Tally } from '#lib/domain/points.ts';
 import { workshopsOf } from '#lib/domain/path.ts';
 import { lessonIdsOf } from '#lib/domain/workshop.ts';
 import { goneQuiet } from '#lib/domain/today.ts';
+import { nowOf } from '#lib/server/night.ts';
 import { overview } from '#lib/server/desk.ts';
 import { Refused } from '#lib/domain/types.ts';
 import type { Work } from '#lib/domain/work.ts';
@@ -63,7 +64,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		cohorts: cohorts.map(({ id, name }) => ({ id, name })),
 		courses: locals.actor.owner ? (await docs<Course>('courses')).map(({ id, title }) => ({ id, title })) : []
 	};
-	if (!cohort) return { ...base, cohort: null, overview: null, members: [], others: [], invites: [], applications: [], lessons: [], workshops: { can: [], run: [] } as Awaited<ReturnType<typeof workshopsFor>>, printable: [] as { id: string; title: string; lessons: { id: string; n: number; title: string }[] }[], works: [] as { link: string; title: string; author: string; on: boolean; chapters: number }[], live: [], ended: [], rounds: [], nextRound: null, reports: [], canMakeRecordings: false };
+	if (!cohort) return { ...base, cohort: null, overview: null, members: [], others: [], invites: [], applications: [], lessons: [], workshops: { can: [], run: [] } as Awaited<ReturnType<typeof workshopsFor>>, nights: { list: [], works: [] } as Awaited<ReturnType<typeof nightsFor>>, printable: [] as { id: string; title: string; lessons: { id: string; n: number; title: string }[] }[], works: [] as { link: string; title: string; author: string; on: boolean; chapters: number }[], live: [], ended: [], rounds: [], nextRound: null, reports: [], canMakeRecordings: false };
 
 	const [members, privates, invites, applications, live, taken, rounds, reports, tallyDoc] = await Promise.all([
 		docs<Member>(`cohorts/${cohort.id}/members`),
@@ -137,6 +138,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		nextRound: pairRound(cohort.startsOn, Math.max((announced?.n ?? 0) + 1, roundOn(cohort.startsOn, wallTime(Date.now(), cohort.timeZone).slice(0, 10)))),
 		// Workshops a guide can open, and those that run.
 		workshops: await workshopsFor(cohort.id, cohort),
+		nights: await nightsFor(cohort.id, members),
 		live: live.filter((l) => l.state !== 'ended').sort((a, b) => a.startsAt.localeCompare(b.startsAt)),
 		// Sessions that ended, newest first, with what became of their recordings.
 		ended: live
@@ -252,6 +254,8 @@ export const actions: Actions = {
 			const [courseId, lessonId] = s(f, 'lesson').split('/');
 			return { type: 'planLive', cohortId: cohortId(f), courseId, lessonId, startsLocal: s(f, 'startsLocal'), minutes: Number(s(f, 'minutes')) };
 		}),
+	night: (e) => desk(e, (f) => ({ type: 'planNight', cohortId: cohortId(f), title: s(f, 'title'), startsLocal: s(f, 'startsLocal'), endsLocal: s(f, 'endsLocal'), keys: f.getAll('keys').map(String) })),
+	setNight: (e) => desk(e, (f) => ({ type: 'setNight', cohortId: cohortId(f), nightId: s(f, 'nightId'), to: s(f, 'to') })),
 	workshop: (e) =>
 		desk(e, (f) => ({ type: 'openWorkshop', cohortId: cohortId(f), key: s(f, 'key'), seats: Number(s(f, 'seats')), minutes: Number(s(f, 'minutes')), evenings: [s(f, 'first'), s(f, 'second')].filter(Boolean) })),
 	// Laptop and demo only: play GitHub's sample events, as `npm run webhook:replay` does.
@@ -345,6 +349,17 @@ async function newCrewRepo(locals: App.Locals, cohortId: string, crewId: string)
 	const users = crew.memberIds.length ? await db.getAll(...crew.memberIds.map((id) => db.doc(`users/${id}`))) : [];
 	const logins = users.map((u) => (u.data() as User | undefined)?.githubLogin).filter((l): l is string => !!l);
 	return makeCrewRepo(repoName(cohort.name, crew.name), logins);
+}
+
+/** Open nights: those planned or on, and the finished works one could hold. */
+async function nightsFor(c: string, members: Member[]) {
+	const [nights, shipped] = await Promise.all([docs<OpenNight>(`cohorts/${c}/nights`), db.collection(`cohorts/${c}/cards`).where('stage', '==', 'shipped').get()]);
+	const name = (u?: string) => members.find((m) => m.userId === u && m.active)?.name ?? '';
+	const cards = shipped.docs.map((d) => d.data() as Card).filter((x) => name(x.ownerId)).sort((a, b) => b.movedAt.localeCompare(a.movedAt));
+	return {
+		list: nights.sort((a, b) => b.startsAt.localeCompare(a.startsAt)).slice(0, 10).map((n) => ({ id: n.id, link: n.link, title: n.title, startsAt: n.startsAt, state: nowOf(n), yes: n.works.filter((w) => w.state === 'yes').length, of: n.works.length, lines: n.lines ?? 0, wait: [...new Set(n.works.filter((w) => w.state === 'asked').map((w) => name(w.uid)))].filter(Boolean) })),
+		works: cards.map((x) => ({ key: x.key, title: x.title, name: name(x.ownerId) }))
+	};
 }
 
 /** For the workshop evenings part of the desk: what can be opened, and what is open. */

@@ -4,7 +4,7 @@ Start only after Gate 1. Fix what broke there first.
 
 **Goal.** A crew plans two weeks, works in GitHub, and the board keeps itself up to date.
 
-Read: `atlas/POINTS_AND_SCORES.md` for what comes next, `design/Board.png`, GitHub's current docs on GitHub Apps and webhooks.
+Read: `atlas/POINTS_AND_SCORES.md` for what comes next, `design/before/Board.png`, GitHub's current docs on GitHub Apps and webhooks.
 
 ## Build
 

@@ -5,7 +5,7 @@ import { db } from '#lib/server/firebase.ts';
 import { readLesson } from '#lib/server/lessons.ts';
 import { renderBlock } from '#lib/server/render.ts';
 
-// The course as pages the cohort holds (phase 10, design/Print.png): the text in the middle, the
+// The course as pages the cohort holds (phase 10, design/before/Print.png): the text in the middle, the
 // guide's notes on one side and kept questions on the other, next to their paragraph. A guide of
 // the cohort opens it from the desk and prints it, or saves it as a PDF, from the browser.
 // ?lesson=<id> is one lesson as a handout. ?copies=all makes one copy for each member, with their

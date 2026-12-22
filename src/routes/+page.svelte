@@ -1,11 +1,15 @@
-<!-- The public page: what this is in one line, how it works in four steps, the opening of a real
-     lesson, and one button to apply. Nothing about who members are (rule 11), no school words. -->
+<!--
+	The public page: one line, one button, and a walk along what people made here. With no work on
+	the shelf yet, the walk is what the courses make, drawn as what is ahead. No school words, and
+	nothing about who members are (rules 10 and 11).
+-->
 <script lang="ts">
 	import type { PageProps } from './$types';
 	import PlaceTitle from '#lib/app/PlaceTitle.svelte';
 	import { t } from '#lib/app/i18n.ts';
+	import Thumb from '#lib/app/path/Thumb.svelte';
+	import Walk from '#lib/app/path/Walk.svelte';
 	import { brand } from '#lib/config/brand.ts';
-	import Button from '#lib/ui/Button.svelte';
 
 	let { data }: PageProps = $props();
 	const steps = ['learn', 'build', 'show', 'explain'] as const;
@@ -14,133 +18,139 @@
 <PlaceTitle title={brand.name.he} />
 
 <div class="front">
-	<header class="hero">
-		<p class="mark">{brand.mark}</p>
+	<header>
+		<div class="top"><b>{brand.mark}</b><a href="/sign-in?next=/path">{t('front.signIn')}</a></div>
 		<h1>{t('front.line')}</h1>
-		<p class="sub">{t('front.sub')}</p>
-		<div class="go">
-			<Button tone="main" href="/apply">{t('front.apply')}</Button>
-			<Button href="/sign-in?next=/path">{t('front.signIn')}</Button>
-		</div>
+		<p>{t('front.sub')}</p>
+		<a class="go" href="/apply">{t('front.apply')}</a>
 	</header>
 
-	<section class="how" aria-labelledby="how-title">
-		<h2 id="how-title">{t('front.how')}</h2>
-		<ol>
-			{#each steps as s, i (s)}
-				<li><span class="n">{i + 1}</span><div><h3>{t(`front.step.${s}`)}</h3><p>{t(`front.stepSub.${s}`)}</p></div></li>
-			{/each}
-		</ol>
-	</section>
-
-	{#if data.sample}
-		<section class="sample" aria-labelledby="sample-title">
-			<p class="eyebrow">{t('front.sample', { course: data.sample.course })}</p>
-			<article>
-				<h2 id="sample-title">{data.sample.title}</h2>
-				{#each data.sample.blocks as html, i (i)}{@html html}{/each}
-			</article>
+	{#if data.works.length}
+		<section aria-labelledby="walk-h">
+			<h2 id="walk-h">{t('front.made')}</h2>
+			<Walk items={data.works}>
+				{#snippet stop(w)}
+					<a class="stop" href="/w/{w.key}"><Thumb thumb={w.thumb} field={w.field} /><b dir="auto">{w.title}</b><span>{t('night.madeBy', { name: w.author })}</span>{#if w.opening}<span dir="auto">{w.opening}</span>{/if}</a>
+				{/snippet}
+			</Walk>
+			<p class="more"><a href="/library">{t('front.shelfOpen')}</a></p>
+		</section>
+	{:else if data.ahead.length}
+		<section aria-labelledby="ahead-h">
+			<h2 id="ahead-h">{t('front.ahead')}</h2>
+			<Walk items={data.ahead} hollow>
+				{#snippet stop(w)}<div class="stop card"><span>{w.course}</span><b dir="auto">{w.title}</b><span dir="auto">{w.makes}</span></div>{/snippet}
+			</Walk>
 		</section>
 	{/if}
 
-	<section class="facts" aria-labelledby="facts-title">
-		<h2 id="facts-title">{t('front.what')}</h2>
-		<ul>
-			{#each ['small', 'live', 'record', 'phone'] as const as f (f)}
-				<li><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>{t(`front.fact.${f}`)}</li>
-			{/each}
-		</ul>
-		<Button tone="main" href="/apply" wide>{t('front.apply')}</Button>
+	<section class="how" aria-labelledby="how-h">
+		<h2 id="how-h">{t('front.how')}</h2>
+		<ol>{#each steps as s, i (s)}<li><i aria-hidden="true">{i + 1}</i><div><h3>{t(`front.step.${s}`)}</h3><p>{t(`front.stepSub.${s}`)}</p></div></li>{/each}</ol>
 	</section>
-
-	<section class="shelf-link" aria-labelledby="shelf-title">
-		<h2 id="shelf-title">{t('front.shelf')}</h2>
-		<p>{t('front.shelfSub')}</p>
-		<Button href="/library">{t('front.shelfOpen')}</Button>
+	<section aria-labelledby="facts-h">
+		<h2 id="facts-h">{t('front.what')}</h2>
+		<ul>{#each ['small', 'live', 'record', 'phone'] as const as f (f)}<li>{t(`front.fact.${f}`)}</li>{/each}</ul>
+		<a class="go ink" href="/apply">{t('front.apply')}</a>
 	</section>
-
-	<footer>
-		<a href="/privacy">{t('front.privacy')}</a>
-		<a href="/terms">{t('front.terms')}</a>
-	</footer>
+	<footer><a href="/library">{t('front.shelf')}</a><a href="/privacy">{t('front.privacy')}</a><a href="/terms">{t('front.terms')}</a></footer>
 </div>
 
 <style>
+	:global(body):has(.front) {
+		background: var(--p-ground);
+	}
 	.front {
-		max-width: 46rem;
-		margin-inline: auto;
+		color: var(--p-ink);
+		background: var(--p-ground);
+		font: 400 17px/1.45 var(--font-ui);
 	}
-	.hero {
-		position: relative;
-		overflow: hidden;
-		isolation: isolate;
-		margin: 10px 10px 0;
-		background: var(--guide);
-		color: var(--on-guide);
-		padding: 26px 22px 26px;
-		border-radius: var(--r-hero);
+	header,
+	section,
+	footer {
+		padding-inline: max(24px, calc(50% - 230px));
 	}
-	.hero::after {
-		content: '';
-		position: absolute;
-		z-index: -1;
-		inset-block-start: -120px;
-		inset-inline-end: -100px;
-		inline-size: 320px;
-		block-size: 320px;
-		border-radius: 50%;
-		background: radial-gradient(closest-side, rgb(255 255 255 / 0.5), transparent);
+	header {
+		padding-block: max(18px, env(safe-area-inset-top)) 34px;
+		border-radius: 0 0 34px 34px;
+		background: #ffb300;
+		color: #15131f;
 	}
-	.mark {
-		display: inline-block;
-		margin: 0 0 28px;
-		padding: 6px 12px;
-		border-radius: 12px;
-		background: var(--on-guide);
-		color: var(--guide);
-		font-family: var(--font-page);
-		font-size: 19px;
+	.top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-block-end: 26px;
+		font-size: 20px;
+	}
+	.top b {
 		font-weight: 900;
-		line-height: 1.1;
+	}
+	.top a {
+		display: grid;
+		place-items: center;
+		min-block-size: 46px;
+		padding-inline: 20px;
+		border-radius: 23px;
+		background: #ffffff;
+		font-size: 16px;
+		font-weight: 700;
+		text-decoration: none;
 	}
 	h1 {
-		font-family: var(--font-page);
-		font-size: 40px;
-		line-height: 1.06;
-		margin: 0 0 14px;
+		font: 900 42px/1.03 var(--font-ui);
 	}
-	.sub {
+	header p {
+		margin: 12px 0 20px;
 		font-size: 18px;
-		line-height: 1.5;
-		margin: 0 0 20px;
-		max-inline-size: 34rem;
 	}
 	.go {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 10px;
-	}
-	.go :global(.btn) {
-		min-height: 52px;
-		flex: 1 1 10rem;
-	}
-	/* On yellow the main button is black, day and night. */
-	.go :global(.btn.main) {
-		background: #16150f;
+		display: grid;
+		place-items: center;
+		min-block-size: 56px;
+		border-radius: 28px;
+		background: #15131f;
 		color: #ffffff;
+		font-size: 18px;
+		font-weight: 700;
+		text-decoration: none;
 	}
-	.go :global(.btn.edge) {
-		background: rgb(255 255 255 / 0.7);
-		color: #16150f;
-		border-color: transparent;
-		box-shadow: none;
+	.ink {
+		margin-block-start: 22px;
+		background: var(--p-ink);
+		color: var(--p-ground);
 	}
 	section {
-		padding: 32px var(--gutter) 4px;
+		padding-block: 34px 6px;
 	}
 	h2 {
-		font-size: var(--t-2xl);
-		margin: 0 0 14px;
+		margin: 0 0 18px;
+		font: 900 27px/1.1 var(--font-ui);
+	}
+	h3 {
+		font: 700 19px/1.2 var(--font-ui);
+	}
+	.stop {
+		display: grid;
+		gap: 4px;
+		color: inherit;
+		font-size: 16px;
+		text-decoration: none;
+	}
+	.stop b {
+		font-size: 18px;
+		line-height: 1.2;
+	}
+	.card {
+		margin-block-start: 46px;
+		padding: 14px 16px;
+		border-radius: 24px;
+		background: var(--pale);
+	}
+	.more a {
+		display: inline-grid;
+		min-block-size: 44px;
+		align-content: center;
 	}
 	ol,
 	ul {
@@ -148,128 +158,57 @@
 		margin: 0;
 		padding: 0;
 	}
-	.how ol {
-		display: grid;
-		gap: 10px;
-	}
 	.how li {
 		display: flex;
 		gap: 14px;
-		padding: 16px;
-		background: var(--paper);
-		border-radius: var(--r-card);
-		box-shadow: var(--sh-1);
+		padding-block: 10px;
 	}
-	.n {
+	.how i {
 		flex: none;
 		display: grid;
 		place-items: center;
-		inline-size: 36px;
-		block-size: 36px;
+		inline-size: 40px;
+		block-size: 40px;
 		border-radius: 50%;
-		background: var(--ink);
-		color: var(--paper);
-		font-weight: 700;
+		background: var(--f-stat);
+		color: #ffffff;
+		font-style: normal;
+		font-weight: 900;
 	}
-	h3 {
-		margin: 4px 0 2px;
-		font-size: 18px;
+	.how li:nth-child(2) i {
+		background: var(--f-econ);
+	}
+	.how li:nth-child(3) i {
+		background: var(--f-hist);
+	}
+	.how li:nth-child(4) i {
+		background: var(--f-phys);
+		color: #15131f;
 	}
 	.how p {
-		margin: 0;
-		color: var(--muted);
+		margin: 2px 0 0;
 	}
-	.eyebrow {
-		margin: 0 0 8px;
-		font-size: 14px;
-		color: var(--muted);
+	ul li {
+		padding: 12px 18px;
+		border-radius: 22px;
+		background: var(--p-card);
 	}
-	article {
-		background: var(--paper);
-		border-radius: var(--r-hero);
-		box-shadow: var(--sh-2);
-		padding: 24px 22px;
-		font-family: var(--font-page);
-		font-size: 19px;
-		line-height: 1.6;
-		position: relative;
-		max-block-size: 26rem;
-		overflow: hidden;
-	}
-	article::after {
-		content: '';
-		position: absolute;
-		inset: auto 0 0;
-		block-size: 5rem;
-		background: linear-gradient(transparent, var(--paper));
-	}
-	article :global(p) {
-		margin: 0 0 12px;
-	}
-	article h2 {
-		font-size: 28px;
-		font-family: var(--font-page);
-	}
-	.facts li {
-		display: flex;
-		align-items: flex-start;
-		gap: 12px;
-		padding: 12px 0;
-		font-size: 17px;
-	}
-	.facts li + li {
-		border-top: 1px solid var(--rule);
-	}
-	.facts svg {
-		flex: none;
-		margin-block-start: 4px;
-		padding: 3px;
-		border-radius: 50%;
-		background: var(--guide);
-		color: var(--on-guide);
-	}
-	.facts ul {
-		margin-block-end: 18px;
-	}
-	.shelf-link {
-		margin-top: 18px;
-		padding: 20px;
-		border-radius: var(--r-card);
-		background: var(--paper);
-		box-shadow: var(--sh-1);
-	}
-	.shelf-link h2 {
-		margin: 0 0 6px;
-	}
-	.shelf-link p {
-		margin: 0 0 12px;
-		color: var(--ink-soft);
+	ul li + li {
+		margin-block-start: 8px;
 	}
 	footer {
 		display: flex;
-		gap: 20px;
-		padding: 30px var(--gutter) 40px;
+		flex-wrap: wrap;
+		gap: 4px 20px;
+		padding-block: 26px 40px;
 	}
 	footer a {
-		color: var(--muted);
-		min-block-size: var(--tap);
-		display: inline-flex;
-		align-items: center;
+		display: grid;
+		min-block-size: 44px;
+		align-content: center;
 	}
-	@media (min-width: 760px) {
-		.hero {
-			padding: 48px 40px 44px;
-			margin: 24px var(--gutter) 0;
-		}
-		h1 {
-			font-size: 56px;
-		}
-		.go :global(.btn) {
-			flex: 0 1 auto;
-			min-inline-size: 12rem;
-		}
-		.how ol {
-			grid-template-columns: 1fr 1fr;
-		}
+	:is(a):focus-visible {
+		outline: 3px solid #2b50ff;
+		outline-offset: 2px;
 	}
 </style>

@@ -31,11 +31,11 @@
 		justify-content: center;
 		gap: 8px;
 		padding: 0 20px;
-		border: 1px solid transparent;
+		border: 2px solid transparent;
 		border-radius: var(--r-btn);
 		font: inherit;
 		font-size: 16px;
-		font-weight: 600;
+		font-weight: 700;
 		line-height: 1.2;
 		text-align: center;
 		text-decoration: none;
@@ -56,7 +56,6 @@
 	.main {
 		background: var(--ink);
 		color: var(--paper);
-		box-shadow: 0 1px 2px rgb(22 21 15 / 0.2), 0 4px 12px -4px rgb(22 21 15 / 0.35);
 	}
 	.main:hover:not(:disabled) {
 		background: var(--ink-soft);
@@ -64,7 +63,6 @@
 	.now {
 		background: var(--guide);
 		color: var(--on-guide);
-		box-shadow: 0 1px 2px rgb(122 92 0 / 0.25), 0 4px 12px -4px rgb(122 92 0 / 0.4);
 	}
 	.now:hover:not(:disabled) {
 		filter: brightness(0.97);
@@ -74,7 +72,6 @@
 		background: var(--paper);
 		color: var(--ink);
 		border-color: var(--rule-strong);
-		box-shadow: 0 1px 2px rgb(22 21 15 / 0.05);
 	}
 	.edge:hover:not(:disabled) {
 		border-color: var(--ink);

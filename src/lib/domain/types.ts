@@ -620,6 +620,36 @@ export interface PullRequest {
   approvedBy?: string;
 }
 
+/** cohorts/{c}/nights/{id}: guests walk along these works (phase 24). Read by the server only. */
+export interface OpenNight {
+	id: string;
+	/** The random part of its public address. */
+	link: string;
+	title: string;
+	guideId: string;
+	startsAt: string;
+	endsAt: string;
+	state: 'planned' | 'open' | 'done';
+	/** `q`: which of the maker's recorded answers guests hear, if any. */
+	works: { key: string; uid: string; state: 'asked' | 'yes' | 'no'; q: number | null }[];
+	/** How many lines guests left. */
+	lines?: number;
+	createdAt: string;
+}
+/** …/nights/{id}/lines/{id}: what a guest wrote beside a work. */
+export interface NightLine {
+	id: string;
+	key: string;
+	name: string;
+	text: string;
+	/** A question for the maker, not only a line. */
+	ask: boolean;
+	at: string;
+	guest: string;
+	hidden?: boolean;
+	answer?: { text: string; at: string };
+}
+
 /** cohorts/{c}/hands/{uid}: someone asks the guide to come (phase 23). Gone after an hour. */
 export interface Hand {
 	userId: string;

@@ -198,7 +198,7 @@ Every command a guide or the owner needs works from the app. What used to need a
 
 # Phase 9: today and pause
 
-Written before building (2026-12-21). Open the app and know the one thing to do; press Pause and stop worrying. The design is `design/Today.png` and `design/TodayPaused.png`.
+Written before building (2026-12-21). Open the app and know the one thing to do; press Pause and stop worrying. The design is `design/before/Today.png` and `design/before/TodayPaused.png`.
 
 ## From a member's side
 
@@ -230,13 +230,13 @@ Written before building (2026-12-21). Open the app and know the one thing to do;
 
 # Phase 9b: in your corner (לצידך)
 
-Written before building (2026-12-21). Anyone can invite someone to see what they make; for a member under 18, the same is how a parent agrees and follows. Designs: `design/Corner.png`, `design/ParentWeek.png`, `design/Consent.png`. Part A (supporters for everyone, lean) is built now. **Part B (under 18) is post-MVP** (owner, 2026-12-21: "ignore under-18 consent for now, we are building an MVP").
+Written before building (2026-12-21). Anyone can invite someone to see what they make; for a member under 18, the same is how a parent agrees and follows. Designs: `design/before/Corner.png`, `design/before/ParentWeek.png`, `design/before/Consent.png`. Part A (supporters for everyone, lean) is built now. **Part B (under 18) is post-MVP** (owner, 2026-12-21: "ignore under-18 consent for now, we are building an MVP").
 
 ## Part A: a supporter, for everyone
 
 | # | What | Where | State |
 |---|---|---|---|
-| C-M1 | Open לצידך: who is in my corner, what each gets, and one black button "Invite someone" | Me → לצידך | **Works 2026-12-21**: Me → לצידך (as in `design/Corner.png`) |
+| C-M1 | Open לצידך: who is in my corner, what each gets, and one black button "Invite someone" | Me → לצידך | **Works 2026-12-21**: Me → לצידך (as in `design/before/Corner.png`) |
 | C-M2 | Invite: choose what they will get (each starts off: my week, demo nights, try my work, scores), then copy a link to send them myself. Up to three people | לצידך → להזמין | **Works 2026-12-21**: Noam turned on four items and copied the link. Adults only for now (under 18 is post-MVP) |
 | C-S1 | The supporter opens the link, signs in with their email (Firebase sends the sign-in email), says their name, and accepts. They are not a member: every other place in the app is closed to them | `/corner/join/...` | **Works 2026-12-21**: a brand-new person opened the link, gave a name and accepted. No places bar on their pages; the members' places show them nothing |
 | C-S2 | The supporter's page: this week's work in plain words with a link, "ask this at home" (from the lesson's home line), coming sessions; only what the member turned on | `/corner` | **Works 2026-12-21**: "חדש מNoam, באוויר: …" with the tests line, the scores, and "לשאול את זה בבית" from lesson 1's home line. Coming sessions show when one is planned |
@@ -263,7 +263,7 @@ Written before building (2026-12-21). Anyone can invite someone to see what they
 
 # Phase 10: print and record
 
-Written before building (2026-12-21). The course becomes pages the cohort holds; a member's work becomes a page they can show. Designs: `design/Print.png` (the book's spread), `design/Record.png` (the record on Me). Under 18 (`public_record` consent, first name only) is post-MVP with the rest of phase 9b part B.
+Written before building (2026-12-21). The course becomes pages the cohort holds; a member's work becomes a page they can show. Designs: `design/before/Print.png` (the book's spread), `design/before/Record.png` (the record on Me). Under 18 (`public_record` consent, first name only) is post-MVP with the rest of phase 9b part B.
 
 ## From the guide's side (and the owner's)
 
@@ -279,7 +279,7 @@ Written before building (2026-12-21). The course becomes pages the cohort holds;
 
 | # | What | Where | State |
 |---|---|---|---|
-| R-M1 | My record: what I shipped, reviews I gave, the average of my scores, and where my points came from | Me (as in `design/Record.png`) | **Works 2026-12-21**: as in `design/Record.png`: the yellow band (shipped, reviews given, average), what shipped, and the points bar with its four colours |
+| R-M1 | My record: what I shipped, reviews I gave, the average of my scores, and where my points came from | Me (as in `design/before/Record.png`) | **Works 2026-12-21**: as in `design/before/Record.png`: the yellow band (shipped, reviews given, average), what shipped, and the points bar with its four colours |
 | R-M2 | Share my record: choose an address, choose whether scores show, turn it on. The address is `/r/<address>` | Me → לשתף את הרשומה | **Works 2026-12-21**: Noam chose noam-levi and opened it; Eden asking for the same address was told it is taken |
 | R-M3 | Anyone with the address sees: my name, the course and its dates, each thing shipped with its link, what it does and who read it; scores only if I chose. Never points, never a school word | `/r/<address>`, no sign-in | **Works 2026-12-21**: signed out, /r/noam-levi showed the name, both courses with dates, BON-1 with its link and "נקרא ואושר בידי Alex"; scores only after Noam turned them on; no points anywhere |
 | R-M4 | Turn it off: the address answers "not found" (within a minute at most) | Me → לשנות את הרשומה המשותפת → לסגור | **Works 2026-12-21**: closed, the address answered 404 at once (the page is never cached) |

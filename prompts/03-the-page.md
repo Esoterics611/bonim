@@ -2,7 +2,7 @@
 
 **Goal.** The heart of the product. A member reads a lesson on a phone, sees the guide's notes and other members' questions on each paragraph, and asks their own.
 
-Read: `atlas/PRODUCT.md`, `atlas/DESIGN.md`, `courses/FORMAT.md`, and the sample lesson. Look closely at `design/Main.png`, `PagePhone.png` and `PageHe.png`.
+Read: `atlas/PRODUCT.md`, `atlas/DESIGN.md`, `courses/FORMAT.md`, and the sample lesson. Look closely at `design/before/Main.png`, `PagePhone.png` and `PageHe.png`.
 
 ## Build
 

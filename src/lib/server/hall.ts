@@ -115,7 +115,7 @@ export async function hallView(locals: App.Locals, cohortId: string | null) {
 	const mine = current.find((p) => p.memberIds.includes(uid)) ?? null;
 	const channels = guide
 		? ['cohort', ...cohort.crews.map((x) => `crew-${x.id}`), ...current.map((p) => `pair-${p.id}`), ...people.filter((p) => p.role === 'member').map((p) => `guides-${p.uid}`)]
-		: // Mine first, as in design/Hall.png: my pair, my crew, then the cohort and the guides.
+		: // Mine first, as in design/before/Hall.png: my pair, my crew, then the cohort and the guides.
 		  [...(mine ? [`pair-${mine.id}`] : []), ...(me?.crewId ? [`crew-${me.crewId}`] : []), ...(me?.seats ?? []).map((x) => `crew-${x}`), 'cohort', `guides-${uid}`];
 	// The stops, by name: which try a page or a table is, and its colour.
 	const taught = courses.map((d) => d.data() as Course | undefined).filter((x) => !!x);

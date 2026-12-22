@@ -1,5 +1,5 @@
 <!--
-	The replay bar (design/PagePhone.png): under the title, black, a yellow play button, what is
+	The replay bar (design/before/PagePhone.png): under the title, black, a yellow play button, what is
 	playing, the place, the time. It stays at the top while the page scrolls under it.
 	Under the bar: speed, the picture, the jump list, and keeping the sound on this device.
 	The play button and the times are never mirrored in Hebrew.
@@ -141,7 +141,7 @@
 		inset-block-start: 0;
 		z-index: 5;
 		margin-block: 0 16px;
-		background: #16150f;
+		background: #15131f;
 		color: #fff;
 	}
 	.making {
@@ -171,8 +171,8 @@
 		height: var(--tap);
 		border-radius: 50%;
 		border: 0;
-		background: #ffce1f;
-		color: #16150f;
+		background: #ffb300;
+		color: #15131f;
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -201,7 +201,7 @@
 	.fill {
 		display: block;
 		height: 100%;
-		background: #ffce1f;
+		background: #ffb300;
 		border-radius: 3px;
 	}
 	/* The whole middle is the place to tap or drag; the drawn bar shows where. */
@@ -215,7 +215,7 @@
 		cursor: pointer;
 	}
 	.mid:has(.seek:focus-visible) .track {
-		outline: 2px solid #ffce1f;
+		outline: 2px solid #ffb300;
 		outline-offset: 3px;
 	}
 	.time {
@@ -251,9 +251,9 @@
 	}
 	.pill[aria-pressed='true'],
 	.pill.done {
-		background: #ffce1f;
-		border-color: #ffce1f;
-		color: #16150f;
+		background: #ffb300;
+		border-color: #ffb300;
+		color: #15131f;
 	}
 	.pill.quiet {
 		color: #ddd;

@@ -95,14 +95,14 @@
 		padding: 0 7px;
 		border-radius: var(--r-pill);
 		background: var(--guide);
-		color: #16150f;
+		color: #15131f;
 		font-size: var(--t-xs);
 		text-align: center;
 	}
 	textarea {
 		width: 100%;
 		box-sizing: border-box;
-		font: 17px/1.55 var(--font-page);
+		font: 17px/1.55 var(--font-ui);
 		padding: 10px 12px;
 		resize: vertical;
 	}
@@ -127,7 +127,7 @@
 		gap: 10px;
 	}
 	.lines li {
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-size: 17px;
 		line-height: 1.55;
 	}

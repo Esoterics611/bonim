@@ -47,7 +47,7 @@
 	}
 	h1 {
 		margin: 4px 0 10px;
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-size: 32px;
 		line-height: 1.1;
 	}

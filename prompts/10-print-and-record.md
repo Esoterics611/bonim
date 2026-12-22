@@ -4,7 +4,7 @@ Start after lesson 4 has been taught to cohort 1.
 
 **Goal.** The course becomes a book the cohort holds. The member's work becomes a page they can show.
 
-Read: `reference/sefer-forge/docs/print-standard.md`, `reference/sefer-forge/templates/course-doc.css`, `course-he.css`, `reference/sefer-forge/scripts/proof-pdf.py`, and `design/Print.png`.
+Read: `reference/sefer-forge/docs/print-standard.md`, `reference/sefer-forge/templates/course-doc.css`, `course-he.css`, `reference/sefer-forge/scripts/proof-pdf.py`, and `design/before/Print.png`.
 
 ## Build
 

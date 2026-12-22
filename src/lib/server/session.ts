@@ -38,7 +38,7 @@ export async function sessionFrom(auth: Auth, cookie: string | undefined): Promi
 
 /** Only a plain path on this site: no scheme, no host, no tab or backslash tricks. */
 export const LOCAL_PATH = /^\/(?!\/)[A-Za-z0-9/_-]*$/;
-export const localPath = (p: string | null | undefined, otherwise = '/today') => (p && LOCAL_PATH.test(p) ? p : otherwise);
+export const localPath = (p: string | null | undefined, otherwise = '/path') => (p && LOCAL_PATH.test(p) ? p : otherwise);
 
 /** A sign-in older than this cannot start a session: a stolen old token is no good. */
 const FRESH_S = 5 * 60;

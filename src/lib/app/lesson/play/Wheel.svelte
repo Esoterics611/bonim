@@ -274,7 +274,7 @@
 
 <style>
 	.wheel {
-		--stage: #16150f;
+		--stage: #15131f;
 		--cream: #f4f1e4;
 		display: flex;
 		flex-direction: column;
@@ -332,7 +332,7 @@
 	}
 	.l {
 		fill: var(--cream);
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-weight: 700;
 		font-size: 27px;
 	}
@@ -344,13 +344,13 @@
 		fill: #aeb8ff;
 	}
 	.on .l {
-		fill: #16150f;
+		fill: #15131f;
 	}
 	.lone .dot {
 		fill: #ff8a7a;
 	}
 	.lone .l {
-		fill: #16150f;
+		fill: #15131f;
 	}
 	.hush {
 		opacity: 0;
@@ -364,17 +364,17 @@
 		stroke-width: 8px;
 	}
 	.web {
-		stroke: #ffce1f;
+		stroke: #ffb300;
 		stroke-width: 0.8;
 		opacity: 0.38;
 	}
 	.gate {
-		stroke: #ffce1f;
+		stroke: #ffb300;
 		stroke-width: 0.9;
 		opacity: 0.55;
 	}
 	.chord {
-		stroke: #ffce1f;
+		stroke: #ffb300;
 		stroke-width: 3;
 		stroke-linecap: round;
 		animation: in 260ms var(--ease-out);
@@ -408,11 +408,11 @@
 		fill: #2d2a1f;
 	}
 	.back {
-		fill: #ffce1f;
+		fill: #ffb300;
 	}
 	.two {
-		fill: #16150f;
-		font-family: var(--font-page);
+		fill: #15131f;
+		font-family: var(--font-ui);
 		font-weight: 700;
 		font-size: 25px;
 	}
@@ -453,7 +453,7 @@
 	}
 	.big {
 		font-size: 60px;
-		color: #ffce1f;
+		color: #ffb300;
 	}
 	.sum {
 		font-size: 24px;
@@ -477,14 +477,14 @@
 		border: 0;
 		border-radius: var(--r-pill);
 		background: var(--cream);
-		color: #16150f;
+		color: #15131f;
 		font: inherit;
 		font-size: 17px;
 		font-weight: 700;
 		cursor: pointer;
 	}
 	button.go {
-		background: #ffce1f;
+		background: #ffb300;
 	}
 	button:disabled {
 		opacity: 0.5;
@@ -503,7 +503,7 @@
 		flex: 1;
 		min-inline-size: 0;
 		block-size: 32px;
-		accent-color: #ffce1f;
+		accent-color: #ffb300;
 	}
 	.row {
 		display: flex;
@@ -511,7 +511,7 @@
 		justify-content: center;
 		gap: 2px 12px;
 		margin: 0;
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-size: 20px;
 		font-weight: 700;
 		line-height: 1.3;
@@ -533,7 +533,7 @@
 	}
 	.tally b {
 		font-size: 26px;
-		color: #ffce1f;
+		color: #ffb300;
 		font-variant-numeric: tabular-nums;
 	}
 	@media (min-width: 1180px) {

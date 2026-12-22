@@ -10,8 +10,8 @@ import { cardPath } from './board.ts';
 import { userNoticePath } from './today.ts';
 
 export const CORNER = { max: 3, days: 14, name: 80, line: 300, home: 200 };
-/** What a member can turn on for a supporter now. Demo nights come with demo day (post-MVP). */
-export const SUPPORTER_SHARES: SupportItem[] = ['week', 'try', 'scores', 'sessions'];
+/** What a member can turn on for a supporter now. `demo`: open nights where a work of theirs stands (phase 24). */
+export const SUPPORTER_SHARES: SupportItem[] = ['week', 'try', 'scores', 'sessions', 'demo'];
 
 export const supportPath = (id: string) => `supports/${id}`;
 export const supportInvitePath = (hash: string) => `supportInvites/${hash}`;

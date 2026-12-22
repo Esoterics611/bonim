@@ -1,4 +1,4 @@
-// לצידך (design/Corner.png): who is in my corner, what each gets, invite, end, and see what they see.
+// לצידך (design/before/Corner.png): who is in my corner, what each gets, invite, end, and see what they see.
 import { redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import type { Support, SupportItem } from '#lib/domain/types.ts';

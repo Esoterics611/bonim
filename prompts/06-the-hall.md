@@ -2,7 +2,7 @@
 
 **Goal.** Between live sessions there is somewhere to go and someone there.
 
-Read: `atlas/PRODUCT.md`, "Safer rooms" and "For everyone" in `atlas/IN_YOUR_CORNER.md`, the room rules in `atlas/LIVE_SESSION.md`, `design/Hall.png`.
+Read: `atlas/PRODUCT.md`, "Safer rooms" and "For everyone" in `atlas/IN_YOUR_CORNER.md`, the room rules in `atlas/LIVE_SESSION.md`, `design/before/Hall.png`.
 
 ## Build
 

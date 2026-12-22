@@ -1,5 +1,5 @@
 <!--
-	The week page a supporter sees (design/ParentWeek.png). The member's "see exactly what they
+	The week page a supporter sees (design/before/ParentWeek.png). The member's "see exactly what they
 	see" draws this same component from the same data: one page, never a copy.
 -->
 <script lang="ts">
@@ -62,6 +62,14 @@
 		</section>
 	{/if}
 
+	{#if view.night}
+		<section class="block" aria-labelledby="night-title">
+			<h2 id="night-title" dir="auto">{view.night.title}</h2>
+			<p>{view.night.on ? t('corner.nightOn') : t('corner.night', { when: when(view.night.startsAt) })}</p>
+			<p><a href={view.night.href}>{t('corner.nightGo')}</a></p>
+		</section>
+	{/if}
+
 	{#if view.coming.length}
 		<section class="block" aria-labelledby="coming-title">
 			<h2 id="coming-title">{t('corner.coming')}</h2>
@@ -102,7 +110,7 @@
 	}
 	h1 {
 		margin: 0 0 10px;
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-size: 34px;
 		line-height: 1.08;
 	}
@@ -150,7 +158,7 @@
 	}
 	.q {
 		margin: 0 0 10px;
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-weight: 700;
 		font-size: 26px;
 		line-height: 1.2;

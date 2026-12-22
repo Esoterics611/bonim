@@ -1,53 +1,15 @@
 # Design
 
-Reference images and exact HTML for the screens are in `design/`. Match them. Where a screen has no reference, build it from the same parts.
+**The look is the Path's: `atlas/PATH.md` section 7, with pictures in `design/path/`.** The live values are in `src/routes/layout.css`, and `src/lib/config/tokens.test.ts` checks that text reads on every colour, day and night. In short:
 
-## The idea
+- One typeface, Rubik. Titles at 900, buttons at 700, reading at 17 to 19 px.
+- Ink on white and pale grey. Black pills are the main thing to press.
+- A colour for each field: numbers blue, physics orange, economics green, history violet, code amber, writing pink. Each has a pale (what is ahead) and the text that reads on it.
+- Amber is also the guide and "now". Red-brown is only for live, recording and errors.
+- Round shapes: circles for tries, capsules for workshops, pills for buttons, cards of 24 px. No shadows on what rests, no hairline boxes.
+- Colour is never the only sign: a word goes with it.
 
-A printed page in a busy workshop. White paper laid on a warm table, black ink, one yellow and one blue that always mean the same thing:
-
-- **Yellow is the guide and "now".** The live paragraph, guide's notes, the main thing to do.
-- **Blue is the members.** Questions, partners, crew progress.
-- **Black is done and final.** Shipped cards, main buttons.
-- **Red only means live and recording.**
-
-Colour is never the only signal. A word always goes with it.
-
-## Tokens
-
-The live values are in `src/routes/layout.css` (design pass, 2026-12-21). In short:
-
-```css
-:root{
-  --ink:#16150F; --ink-soft:#3A382F; --paper:#FFFFFF; --ground:#F4F2EA; --sunk:#EBE8DC;
-  --rule:#E3DFD0; --rule-strong:#CBC6B1; --muted:#5F5C50;
-  --guide:#FFCE1F; --guide-weak:#FFF3C4; --guide-deep:#7A5C00;
-  --member:#2437D6; --member-weak:#E7EAFF;
-  --live:#C7251B; --live-weak:#FDE8E6;
-  --font-page:'Frank Ruhl Libre',serif;      /* lesson text and titles, Hebrew and Latin */
-  --font-ui:'Rubik',system-ui,sans-serif;    /* everything else, Hebrew and Latin */
-  /* type 13 14 16 18 21 26 32 42 · space 4 8 12 16 20 24 32 48 · --gutter 16 (phone) / 32 (computer) */
-  --r-sm:8px; --r-btn:12px; --r-card:18px; --r-hero:24px; --r-pill:999px; --line:1px;
-  --sh-1 (resting card) · --sh-2 (lifted, hover) · --sh-3 (sheets, toasts, menus)
-  --fast:120ms; --mid:220ms; --slow:360ms; --ease-out:cubic-bezier(.16,1,.3,1);
-}
-```
-
-Night version: in `layout.css`; text on yellow stays `#16150F` in both. Check every pair for 4.5:1.
-
-## The look (design pass, 2026-12-21)
-
-- **Ground and surfaces.** The page background is the warm ground. What you read and press sits on white surfaces with a soft shadow and round corners (cards 18 px, heroes 24 px). No black outlines: hairlines (`--rule`) and shadows separate things.
-- **Now is a yellow card.** The one thing to do (Today, the front page, Me's record) is a yellow card with round corners and one black button.
-- **Lists are grouped cards.** Rows inside a white card, a hairline between rows; the whole row is the link, with a chevron when it goes somewhere.
-- **The lesson is a white page.** On a phone it is a sheet with round top corners; on a computer a centred page (44rem), or the middle of the three columns. Note and question tabs are tinted pills, quiet until opened.
-- **Places.** Phone: a frosted bar, the place you are in a yellow pill. Computer: the yellow rail, the place you are in a white pill.
-- **Sheets** rise from the bottom with a handle and a round close button; on a computer they float at the far side.
-- **Toasts** are dark, with a mark; three at most, and many points at once become one toast.
-- **Motion.** Moving between places cross-fades (view transitions); buttons press in; sheets and toasts rise. All off when the device asks for less motion.
-- **Class names.** Never name a class after a Tailwind utility (`outline`, `hidden`, `contents`, `block`, `table`, `grid`): Tailwind styles it too. The outlined button's class is `edge`.
-
-Host the two fonts with the app. Do not load them from another site.
+The names `--guide`, `--member`, `--paper` and the rest are the same colours under the names the older screens use.
 
 ## Type
 

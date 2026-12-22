@@ -1,5 +1,5 @@
 <!--
-	The board (design/Board.png): the crew's sprint and goal, five stages, the line of recent events.
+	The board (design/before/Board.png): the crew's sprint and goal, five stages, the line of recent events.
 	On a phone one stage at a time, swiped or picked from the tabs. On a computer all five, with
 	dragging, and Alt + arrow on a focused card. Every move is a command, and a refused move says why.
 -->
@@ -119,7 +119,7 @@
 	let dragging: Card | null = $state(null);
 	let over: Stage | null = $state(null);
 
-	// What a card says at its foot (design/Board.png).
+	// What a card says at its foot (design/before/Board.png).
 	function foot(c: Card): string {
 		switch (c.stage) {
 			case 'next':
@@ -633,7 +633,7 @@
 		color: var(--muted);
 	}
 	h1 {
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-size: clamp(28px, 4.4vw, 42px);
 		line-height: 1.08;
 		margin: 0;
@@ -1040,7 +1040,7 @@
 		font-weight: 400;
 	}
 	.piece .text {
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-size: 18px;
 		line-height: 1.6;
 		max-block-size: 50vh;
@@ -1089,7 +1089,7 @@
 	}
 	.write textarea {
 		inline-size: 100%;
-		font: 18px/1.6 var(--font-page);
+		font: 18px/1.6 var(--font-ui);
 		padding: 12px 14px;
 		resize: vertical;
 		/* Each line its own direction: a ::: מקור line and a Hebrew paragraph both read right. */

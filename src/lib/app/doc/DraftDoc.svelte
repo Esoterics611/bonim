@@ -33,7 +33,7 @@
 		font-size: 15px;
 	}
 	h1 {
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-size: 34px;
 		margin: 18px 0 8px;
 	}

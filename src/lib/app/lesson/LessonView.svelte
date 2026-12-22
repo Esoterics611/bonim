@@ -1,5 +1,5 @@
 <!--
-	The lesson page (design/Main.png, PagePhone.png, PageHe.png).
+	The lesson page (design/before/Main.png, PagePhone.png, PageHe.png).
 	Computer: the guide's notes on the starting side, the text in the middle, members'
 	questions on the far side, each group level with its paragraph. Phone: the text only,
 	with yellow and blue tabs under a paragraph that open its notes in place.
@@ -506,7 +506,7 @@
 		color: var(--muted);
 	}
 	h1 {
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-weight: 900;
 		font-size: var(--t-3xl);
 		line-height: 1.06;
@@ -552,7 +552,7 @@
 	}
 	.md :global(p) {
 		margin: 0;
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-size: 19px;
 		line-height: 1.6;
 	}
@@ -563,7 +563,7 @@
 	.md :global(ol) {
 		margin: 0;
 		padding-inline-start: 1.3em;
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-size: 19px;
 		line-height: 1.6;
 	}
@@ -577,7 +577,7 @@
 	}
 	.md :global(pre) {
 		margin: 0;
-		background: #16150f;
+		background: #15131f;
 		color: #f4f1e4;
 		border-radius: 14px;
 		padding: 14px 16px;
@@ -634,7 +634,7 @@
 		padding: 14px 10px;
 		border-radius: 16px;
 	}
-	/* "Now": the paragraph the guide is on (design/Main.png). */
+	/* "Now": the paragraph the guide is on (design/before/Main.png). */
 	.block.playing {
 		background: var(--guide-weak);
 		margin-inline: -10px;
@@ -851,7 +851,7 @@
 	.explain ul,
 	.home {
 		margin: 0;
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-size: 19px;
 		line-height: 1.47;
 	}

@@ -4,7 +4,7 @@ One feature, for everyone: a member invites someone who cares about them to see 
 
 For a member under 18 it is also how a parent agrees, stays involved and keeps a say. "Parent" here always means a parent or legal guardian.
 
-Screens: `design/Corner.png`, `design/ParentWeek.png`, `design/Consent.png`. In Hebrew the feature is לצידך.
+Screens: `design/before/Corner.png`, `design/before/ParentWeek.png`, `design/before/Consent.png`. In Hebrew the feature is לצידך.
 
 ## What a supporter gets
 
@@ -101,6 +101,8 @@ So an under-18 cohort teaches the same method with tools from the second and thi
 
 - [ ] A lawyer has read the consent text, the privacy notice and the rules for staff clearance. Israeli law makes employers get police clearance before adults work, paid or as volunteers, in institutions serving minors. Ask whether an online network counts. We do it either way.
 - [ ] Also ask about consent by one parent or both, how long consent records are kept, and the proposed privacy amendment on minors published in late 2026.
+- [ ] An open night in such a cohort has its own rules, written and enforced: guests only from the parents' own list, no line or question reaches a member before a guide passed it, no voice, and a guide in the night the whole time. Until then planning one is refused.
+- [ ] A live evening closes when one adult is left alone with one member, as the hall's rooms do.
 - [ ] Two cleared guides.
 - [ ] A written plan for a worrying report: who acts, how fast, whom to call, what the law requires us to report.
 - [ ] The `rules-auditor` agent has no open findings on this feature.

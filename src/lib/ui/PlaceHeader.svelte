@@ -48,7 +48,7 @@
 		opacity: 0.8;
 	}
 	h1 {
-		font-size: var(--t-3xl);
+		font: 900 33px var(--font-ui);
 		line-height: 1.05;
 		overflow-wrap: anywhere;
 	}

@@ -1,4 +1,4 @@
-<!-- לצידך: design/Corner.png -->
+<!-- לצידך: design/before/Corner.png -->
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { fromAction } from 'svelte/attachments';
@@ -136,7 +136,7 @@
 	}
 	h1 {
 		margin: 2px 0 0;
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-size: 36px;
 	}
 	.band {
@@ -148,7 +148,7 @@
 	}
 	.band h2 {
 		margin: 0 0 8px;
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-size: 27px;
 		line-height: 1.15;
 	}

@@ -287,7 +287,7 @@
 		padding: 20px;
 		border-radius: var(--r-hero);
 		/* Dark, day and night: the one moment the course is done. */
-		background: #16150f;
+		background: #15131f;
 		color: #ffffff;
 		box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08);
 	}
@@ -311,7 +311,7 @@
 	}
 	.finished :global(.btn.main) {
 		background: var(--guide);
-		color: #16150f;
+		color: #15131f;
 	}
 	.finished :global(.btn.edge) {
 		background: transparent;
@@ -526,7 +526,7 @@
 		font-weight: 600;
 	}
 	.points .big {
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-size: var(--t-2xl);
 		font-weight: 900;
 		margin: 6px 0 8px;

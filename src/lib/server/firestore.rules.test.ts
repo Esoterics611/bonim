@@ -413,6 +413,8 @@ describe('phase 21: a workshop', () => {
 			const db = ctx.firestore();
 			await setDoc(doc(db, `cohorts/c1/members/${NOAM}`), { userId: NOAM, role: 'member', active: true, crewId: 'aleph', seats: ['w-one'] });
 			await setDoc(doc(db, `cohorts/c1/members/${MAYA}`), { userId: MAYA, role: 'member', active: true, crewId: 'bet' });
+			await setDoc(doc(db, 'cohorts/c1/nights/n1'), { id: 'n1', link: 'secret' });
+			await setDoc(doc(db, 'cohorts/c1/nights/n1/lines/l1'), { id: 'l1', guest: 'g' });
 			await setDoc(doc(db, 'cohorts/c1/voices/BON-1-0'), { id: 'BON-1-0', userId: NOAM, audioPath: 'x' });
 			await setDoc(doc(db, 'cohorts/c1/workshops/one'), { id: 'one', parts: { numbers: NOAM } });
 			await setDoc(doc(db, 'cohorts/c1/channels/crew-w-one/messages/m0'), { id: 'm0', authorId: NOAM, body: 'hi', at: Timestamp.now() });
@@ -422,6 +424,10 @@ describe('phase 21: a workshop', () => {
 	it('is never read from the browser, not even by who sits in it: it knows who holds what', async () => {
 		for (const who of [NOAM, MAYA]) await assertFails(getDoc(doc(as(who), 'cohorts/c1/workshops/one')));
 		await assertFails(setDoc(doc(as(NOAM), 'cohorts/c1/workshops/one'), { parts: {} }));
+	});
+	it('an open night and what guests wrote come only through the server (phase 24)', async () => {
+		for (const p of ['nights/n1', 'nights/n1/lines/l1']) await assertFails(getDoc(doc(as(NOAM), `cohorts/c1/${p}`)));
+		await assertFails(setDoc(doc(as(NOAM), 'cohorts/c1/nights/n1/lines/l2'), { text: 'x' }));
 	});
 	it('a voice left at a stop is never read or written from the browser, not even by its speaker (phase 22)', async () => {
 		await assertFails(getDoc(doc(as(NOAM), 'cohorts/c1/voices/BON-1-0')));

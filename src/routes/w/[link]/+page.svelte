@@ -86,7 +86,7 @@
 		font-size: 15px;
 	}
 	h1 {
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-size: 46px;
 		line-height: 1.05;
 		margin: 10px 0 12px;
@@ -121,13 +121,13 @@
 		border-block-end: 1px solid var(--rule);
 	}
 	.toc span {
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-weight: 700;
 		inline-size: 1.5em;
 	}
 	.opening,
 	.text {
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-size: 20px;
 		line-height: 1.7;
 	}
@@ -144,7 +144,7 @@
 		font-size: 14px;
 	}
 	.chapter h2 {
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-size: 30px;
 		line-height: 1.15;
 		margin: 4px 0 12px;

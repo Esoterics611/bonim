@@ -72,7 +72,7 @@
 		color: var(--source-edge);
 	}
 	strong {
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-size: 22px;
 		line-height: 1.2;
 	}
@@ -82,7 +82,7 @@
 	}
 	.opening {
 		margin-top: 6px;
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		line-height: 1.6;
 		color: var(--ink-soft);
 	}

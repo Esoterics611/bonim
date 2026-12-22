@@ -6,7 +6,7 @@
 	gap: 10px;
 	block-size: 100%;
 	padding: 16px 16px 14px;
-	background: #16150f;
+	background: #15131f;
 	color: #f4f1e4;
 	font-family: var(--font-ui);
 	user-select: none;
@@ -46,7 +46,7 @@
 	border: 0;
 	border-radius: var(--r-pill);
 	background: #f4f1e4;
-	color: #16150f;
+	color: #15131f;
 	font: inherit;
 	font-size: 17px;
 	font-weight: 700;

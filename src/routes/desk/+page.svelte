@@ -353,6 +353,39 @@
 				</form>
 			</details>
 		</section>
+		<section class="block" id="s-nights" aria-labelledby="nights-title">
+			<h2 id="nights-title">{t('desk.nights')}</h2>
+			<ul class="list">
+				{#each data.nights.list as n (n.id)}
+					<li>
+						<div><strong dir="auto">{n.title}</strong> · {whenHere(n.startsAt)} · {t(`desk.night.${n.state}`)}</div>
+						<div class="hint">{t('desk.nightYes', { yes: n.yes, of: n.of })}{n.wait.length ? ` ${t('desk.nightWait', { names: n.wait.join(', ') })}` : ''}{n.lines ? ` ${t('desk.nightLines', { n: n.lines })}` : ''}</div>
+						{#if n.state !== 'done'}
+							<form class="row" method="POST" action={act('setNight')} {@attach send}>
+								<input type="hidden" name="requestId" value={data.requestId} /><input type="hidden" name="cohortId" value={cid} /><input type="hidden" name="nightId" value={n.id} />
+								<Button href="/night/{n.link}">{t('desk.nightSee')}</Button>
+								<Button type="submit" tone="main" name="to" value={n.state === 'planned' ? 'open' : 'done'}>{t(n.state === 'planned' ? 'night.open' : 'night.close')}</Button>
+								<Button onclick={() => copy(`${location.origin}/night/${n.link}`)}>{t('desk.copy')}</Button>
+							</form>
+						{/if}
+					</li>
+				{/each}
+			</ul>
+			{#if data.nights.works.length}
+				<details class="make" open={!data.nights.list.length}>
+					<summary>{t('desk.nightNew')}</summary>
+					<form class="stack" method="POST" action={act('night')} {@attach send}>
+						<input type="hidden" name="requestId" value={data.requestId} /><input type="hidden" name="cohortId" value={cid} />
+						<Input id="night-title" name="title" label={t('desk.nightTitle')} value={t('night.title')} required maxlength={80} />
+						<Input id="night-from" name="startsLocal" type="datetime-local" label={t('desk.nightFrom')} required />
+						<Input id="night-to" name="endsLocal" type="datetime-local" label={t('desk.nightTo')} required />
+						<fieldset><legend>{t('desk.nightWorks')}</legend>{#each data.nights.works as w (w.key)}<label class="check"><input type="checkbox" name="keys" value={w.key} checked /><span dir="auto">{w.title}, {w.name}</span></label>{/each}</fieldset>
+						<p class="hint">{t('desk.nightHint')}</p>
+						<Button type="submit" tone="main">{t('desk.nightAsk')}</Button>
+					</form>
+				</details>
+			{:else}<p class="hint">{t('desk.nightNone')}</p>{/if}
+		</section>
 		<section class="block" id="s-live" aria-labelledby="live-title">
 			<h2 id="live-title">{t('live.planned')}</h2>
 			{#if data.live.length}
@@ -570,7 +603,7 @@
 		min-block-size: 48px;
 		padding-inline: 20px;
 		border-radius: 24px;
-		background: var(--p-card);
+		background: var(--paper);
 		color: var(--p-ink);
 		font: 700 16px var(--font-ui);
 		text-decoration: none;

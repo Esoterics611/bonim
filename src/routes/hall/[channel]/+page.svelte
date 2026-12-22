@@ -316,7 +316,7 @@
 	}
 	h1 {
 		margin: 0;
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-weight: 900;
 		font-size: var(--t-2xl);
 		line-height: 1.1;
@@ -418,7 +418,7 @@
 		border-radius: 4px;
 	}
 	pre {
-		background: #16150f;
+		background: #15131f;
 		color: #f4f1e4;
 		border-radius: 10px;
 		padding: 10px 12px;

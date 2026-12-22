@@ -1,4 +1,4 @@
-<!-- The record (design/Record.png): three numbers on yellow, then what shipped. Drawn the same on Me
+<!-- The record (design/before/Record.png): three numbers on yellow, then what shipped. Drawn the same on Me
      and on the public page, so a member sees what others see. Never points here. -->
 <script lang="ts">
 	import { t } from '#lib/app/i18n.ts';
@@ -60,7 +60,7 @@
 	}
 	.band b {
 		display: block;
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-size: 40px;
 		line-height: 1.05;
 		font-variant-numeric: tabular-nums;

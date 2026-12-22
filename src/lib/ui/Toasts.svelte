@@ -40,8 +40,8 @@
 		align-items: center;
 		gap: 10px;
 		padding-inline: 14px 4px;
-		background: #16150f; /* before color-mix (iOS 16.2) */
-		background: color-mix(in srgb, #16150f 94%, transparent);
+		background: #15131f; /* before color-mix (iOS 16.2) */
+		background: color-mix(in srgb, #15131f 94%, transparent);
 		color: #f4f1e4;
 		border-radius: 16px;
 		box-shadow: var(--sh-3);

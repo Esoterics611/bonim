@@ -1,4 +1,4 @@
-<!-- The course as pages (design/Print.png). On the screen: a bar with one button, then the pages.
+<!-- The course as pages (design/before/Print.png). On the screen: a bar with one button, then the pages.
      On paper: A4, Hebrew opening from the right, the course and lesson on top of each page, the
      page number, and on a member's copy their name at the foot. -->
 <script lang="ts">
@@ -10,7 +10,7 @@
 
 	let { data }: PageProps = $props();
 	const q = (s: string) => `"${s.replace(/[\\"]/g, '\\$&').replace(/\n/g, ' ')}"`;
-	const box = 'font-family: Rubik, sans-serif; font-size: 9.5pt; vertical-align: bottom; padding-bottom: 2.5mm; border-bottom: 1.4pt solid #16150f;';
+	const box = 'font-family: Rubik, sans-serif; font-size: 9.5pt; vertical-align: bottom; padding-bottom: 2.5mm; border-bottom: 1.4pt solid #15131f;';
 	const date = (s: string) => new Date(s).toLocaleDateString('he-IL', { day: 'numeric', month: 'long', year: 'numeric' });
 
 	// Each lesson of each copy is a named page: its own words on top, the copy's name at the foot.
@@ -159,7 +159,7 @@
 	}
 	.sheet {
 		background: #fff;
-		color: #16150f;
+		color: #15131f;
 		inline-size: min(100%, 210mm);
 		padding: 18mm 14mm;
 		box-shadow: 0 1px 4px rgb(0 0 0 / 0.12);
@@ -173,12 +173,12 @@
 		border-block-start: 14mm solid var(--guide);
 	}
 	.cover .mark {
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-size: 22pt;
 		margin: 0 0 auto;
 	}
 	.cover h1 {
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-size: 44pt;
 		line-height: 1.05;
 		margin: 0 0 6mm;
@@ -192,7 +192,7 @@
 		font-size: 12pt;
 	}
 	.toc h2 {
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-size: 26pt;
 	}
 	.toc ol {
@@ -209,7 +209,7 @@
 		font-size: 12pt;
 	}
 	.toc .n {
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-weight: 700;
 	}
 	.toc .w {
@@ -231,7 +231,7 @@
 	.qs p {
 		margin: 0 0 3mm;
 		padding-block-start: 2mm;
-		border-block-start: 0.6pt solid #16150f;
+		border-block-start: 0.6pt solid #15131f;
 		break-inside: avoid;
 	}
 	.qs p.answer {
@@ -246,9 +246,9 @@
 		padding-inline-start: 4.5mm;
 	}
 	.text {
-		border-inline: 0.8pt solid #16150f;
+		border-inline: 0.8pt solid #15131f;
 		padding-inline: 5mm;
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-size: 12.5pt;
 		line-height: 1.6;
 		min-inline-size: 0;
@@ -274,7 +274,7 @@
 		break-inside: avoid;
 	}
 	.head h1 {
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-size: 25pt;
 		line-height: 1.1;
 		margin: 0 0 4mm;
@@ -324,7 +324,7 @@
 	.line {
 		display: block;
 		block-size: 9mm;
-		border-block-end: 0.6pt solid #16150f;
+		border-block-end: 0.6pt solid #15131f;
 	}
 
 	/* A handout: one lesson on two sides of one sheet. The text alone, in two columns; the notes
@@ -332,7 +332,7 @@
 	.handout .lesson {
 		columns: 2;
 		column-gap: 7mm;
-		column-rule: 0.6pt solid #16150f;
+		column-rule: 0.6pt solid #15131f;
 	}
 	.handout .row {
 		display: block;

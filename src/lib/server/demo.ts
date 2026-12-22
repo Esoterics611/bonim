@@ -8,7 +8,7 @@ import { applyCommand, type Actor } from '#lib/domain/commands.ts';
 import { lessonPath, readCourseDir } from './courses.ts';
 import { wallTime, zonedToUtc } from '#lib/domain/live.ts';
 import { READY_PLAN } from '#lib/domain/workshop.ts';
-import type { Card, Cohort, KeptQuestion, Locale, Member, PageNote, Question, LiveSession, Sprint, User, Workshop } from '#lib/domain/types.ts';
+import type { Card, Cohort, KeptQuestion, Locale, Member, PageNote, Question, LiveSession, Sprint, User, Workshop, NightLine, OpenNight } from '#lib/domain/types.ts';
 
 export const DEMO_COHORT = 'demo-cohort';
 /** Five small academic courses in five fields, each with one of the five tools; then the first two courses. */
@@ -208,6 +208,12 @@ function demoMade(cohort: Cohort): Record<string, object> {
 	add(7, 'מי משלם על הלחם', 'מס של שקל על כל כיכר: כמה ממנו מגיע לקונים.', 'economics/who-pays-the-tax', '| מי | חלק מהמס |\n|---|---|\n| קונים | 0.7 |\n| מאפייה | 0.2 |\n| טחנה | 0.1 |\n\nהמס כתוב על המאפייה, אבל רובו משולם בקופה.', { ownerId: noam, reviewerId: uidOf('Eden'), ...score('המספרים ברורים. חסר מקור לאחד מהם.', 7) });
 	add(2, 'הגרף שלא סיפר הכול', 'אותם מספרים בשני צירים.', 'statistics/the-one-far-away', '| חודש | עלייה |\n|---|---|\n| ינואר | 0.3 |\n| פברואר | 0.5 |\n| מרץ | 0.9 |\n| אפריל | 0.7 |\n| מאי | 0.8 |\n\nכשמתחילים את הציר מאפס, הקפיצה נעלמת.', { ownerId: noam, reviewerId: uidOf('Eden'), ...score('הסבר שלם, בלי דף.', 2), notes: [{ id: 'm1', by: uidOf('Gal'), kind: 'works', text: 'שני הגרפים זה ליד זה עושים את כל העבודה.', at: ago(4) }] });
 	add(1, 'מתי החציון עדיף', 'שלושה מקרים, ומה בחרתי בכל אחד.', 'statistics/the-one-far-away', 'כשיש אדם אחד רחוק מכולם, החציון נשאר במקום.', { ownerId: uidOf('Gal'), reviewerId: noam, stage: 'explain', explanation: { mode: 'recorded', tries: 0, by: ronnie, at: ago(1), questions: [{ text: 'מתי נכון להאמין דווקא לממוצע, ולא לחציון?' }] } });
+	// An open night that is on now: Noam and Gal said yes to theirs (phase 24).
+	const mine = Object.entries(docs).filter(([, d]) => (d as Card).stage === 'shipped').map(([, d]) => d as Card);
+	const nightAt = `cohorts/${DEMO_COHORT}/nights/demo-night`;
+	docs[nightAt] = { id: 'demo-night', link: 'demonight2026open', title: 'ערב פתוח', guideId: ronnie, startsAt: ago(0.05), endsAt: new Date(Date.now() + 4 * 3_600_000).toISOString(), state: 'open', works: mine.map((x) => ({ key: x.key, uid: x.ownerId!, state: 'yes', q: null })), lines: 2, createdAt: ago(3) } satisfies OpenNight;
+	docs[`${nightAt}/lines/l1`] = { id: 'l1', key: mine[2].key, name: 'דנה', text: 'בדיוק כזה ראיתי אתמול', ask: false, at: ago(0.02), guest: 'guest-demo' } satisfies NightLine;
+	docs[`${nightAt}/lines/l2`] = { id: 'l2', key: mine[1].key, name: 'יוסי', text: 'ומה קורה כשהמחיר יורד?', ask: true, at: ago(0.01), guest: 'guest-demo' } satisfies NightLine;
 	// Ronnie walks around for two hours, and Eden's hand is up at a try (phase 23).
 	const c = `cohorts/${DEMO_COHORT}`;
 	docs[`${c}/tables/office-${ronnie}`] = { id: `office-${ronnie}`, kind: 'office', guideId: ronnie, until: new Date(Date.now() + 2 * 3_600_000).toISOString() };
@@ -290,7 +296,7 @@ function demoPage(): Record<string, object> {
 }
 
 /**
- * Crew Aleph's board, as in design/Board.png: a sprint on now, cards in every stage, and the
+ * Crew Aleph's board, as in design/before/Board.png: a sprint on now, cards in every stage, and the
  * repository `bonim-demo/aleph`, so `npm run webhook:replay` can move a card with nobody touching it.
  */
 function demoBoard(cohort: Cohort): Record<string, object> {

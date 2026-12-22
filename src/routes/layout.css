@@ -13,39 +13,32 @@
 @import '@fontsource/rubik/latin-700.css';
 @import '@fontsource/rubik/hebrew-900.css';
 @import '@fontsource/rubik/latin-900.css';
-@import '@fontsource/frank-ruhl-libre/hebrew-400.css';
-@import '@fontsource/frank-ruhl-libre/latin-400.css';
-@import '@fontsource/frank-ruhl-libre/hebrew-700.css';
-@import '@fontsource/frank-ruhl-libre/latin-700.css';
-@import '@fontsource/frank-ruhl-libre/hebrew-900.css';
-@import '@fontsource/frank-ruhl-libre/latin-900.css';
 
-/* Tokens: atlas/DESIGN.md ("The look", design pass 2026-12-21).
-   Warm ground, white surfaces that float on it, hairlines, soft shadows,
-   one serif for reading and titles, one sans for everything you press. */
+/* Tokens: atlas/PATH.md section 7. One typeface, ink on white and pale grey, amber for what a
+   guide does and for now, and a colour for each field. */
 :root {
 	color-scheme: light dark;
-	--ink: #16150f;
-	--ink-soft: #3a382f;
+	--ink: #15131f;
+	--ink-soft: #3a3748;
 	--paper: #ffffff;
-	--ground: #f4f2ea;
-	--sunk: #ebe8dc;
-	--rule: #e3dfd0;
-	--rule-strong: #cbc6b1;
-	--muted: #5f5c50;
-	--guide: #ffce1f;
-	--guide-weak: #fff3c4;
-	--guide-deep: #7a5c00;
-	--member: #2437d6;
-	--member-weak: #e7eaff;
-	--live: #c7251b;
-	--live-weak: #fde8e6;
-	--ok: #1d7a46;
+	--ground: #f0eff5;
+	--sunk: #e4e2ee;
+	--rule: #e4e2ee;
+	--rule-strong: #8d899c;
+	--muted: #5a5768;
+	--guide: #ffb300;
+	--guide-weak: #ffebb0;
+	--guide-deep: #7a5200;
+	--member: #2b50ff;
+	--member-weak: #d3dbff;
+	--live: #b3301a;
+	--live-weak: #ffd6cc;
+	--ok: #0a6b45;
 	/* Text on yellow is the same in day and night. */
-	--on-guide: #16150f;
+	--on-guide: #15131f;
 	--on-member: #ffffff;
 	--on-live: #ffffff;
-	--font-page: 'Frank Ruhl Libre', 'Times New Roman', serif;
+	--font-page: var(--font-ui);
 	--font-ui: 'Rubik', system-ui, sans-serif;
 
 	/* Type scale (px): 13 · 14 · 16 · 18 · 21 · 26 · 32 · 42 */
@@ -72,18 +65,18 @@
 	--col: 42rem;
 	--wide: 68rem;
 
-	--r-sm: 8px;
-	--r-btn: 12px;
-	--r-card: 18px;
-	--r-hero: 24px;
+	--r-sm: 14px;
+	--r-btn: 23px;
+	--r-card: 24px;
+	--r-hero: 30px;
 	--r-pill: 999px;
 	--line: 1px;
 	--tap: 44px;
 	--rail: 92px;
 	--bar: 64px;
 
-	--sh-1: 0 1px 2px rgb(22 21 15 / 0.05), 0 0 0 1px rgb(22 21 15 / 0.04);
-	--sh-2: 0 1px 2px rgb(22 21 15 / 0.04), 0 6px 20px -4px rgb(22 21 15 / 0.1);
+	--sh-1: none;
+	--sh-2: 0 6px 20px -4px rgb(21 19 31 / 0.12);
 	--sh-3: 0 24px 64px -12px rgb(22 21 15 / 0.28), 0 2px 8px rgb(22 21 15 / 0.08);
 	--ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 	--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -91,10 +84,10 @@
 	--mid: 220ms;
 	--slow: 360ms;
 	/* A quoted source: warm paper, a thin gold edge. */
-	--source: #fbf6e7;
-	--source-edge: #b08a3e;
+	--source: #fff6dd;
+	--source-edge: #7a5200;
 
-	/* The Path's look (atlas/PATH.md section 7), beside the old one until phase 24.
+	/* The Path's look (atlas/PATH.md section 7), used by the path's own screens.
 	   A field has four: its colour, the text on it, its pale (what is ahead), and a second
 	   button on it. */
 	/* and its name's colour, on the ground. */
@@ -137,23 +130,23 @@
 /* Night version */
 @media (prefers-color-scheme: dark) {
 	:root {
-		--paper: #1f1e18;
-		--ink: #f4f1e4;
-		--ink-soft: #d9d5c4;
-		--ground: #151410;
-		--sunk: #2a2820;
-		--rule: #34322a;
-		--rule-strong: #4a473b;
-		--muted: #b3ae9b;
-		--member: #9aa5ff;
-		--member-weak: #232850;
-		--guide-weak: #3a3210;
-		--guide-deep: #ffd84d;
-		--live-weak: #3d1512;
-		--ok: #5cc98a;
-		--source: #24211a;
-		--source-edge: #c9a55a;
-		--on-member: #16150f;
+		--paper: #221f30;
+		--ink: #f5f3fb;
+		--ink-soft: #d9d6e4;
+		--ground: #15131f;
+		--sunk: #322e44;
+		--rule: #3a3748;
+		--rule-strong: #77738a;
+		--muted: #b5b1c4;
+		--member: #a9b8ff;
+		--member-weak: #1b2359;
+		--guide-weak: #523d17;
+		--guide-deep: #ffc94d;
+		--live-weak: #522425;
+		--ok: #5fd3a1;
+		--source: #2e2718;
+		--source-edge: #ffc94d;
+		--on-member: #15131f;
 		--p-ground: #15131f;
 		--p-card: #221f30;
 		--p-ink: #f5f3fb;
@@ -224,10 +217,10 @@
 	h1,
 	h2,
 	h3 {
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-weight: 900;
 		line-height: 1.08;
-		letter-spacing: -0.005em;
+		letter-spacing: 0;
 		margin: 0;
 		text-wrap: balance;
 	}
@@ -243,7 +236,7 @@
 	:focus-visible {
 		outline: 2px solid var(--member);
 		outline-offset: 2px;
-		border-radius: 4px;
+		border-radius: 8px;
 	}
 	/* Fields: one look everywhere. Plain selectors beat Tailwind's reset in this layer;
 	   a screen's own (unlayered) style still wins. */
@@ -257,9 +250,8 @@
 		font-size: 16px; /* 16px stops phones zooming in on focus */
 		color: var(--ink);
 		background: var(--paper);
-		border: 1px solid var(--rule-strong);
+		border: 2px solid var(--rule-strong);
 		border-radius: var(--r-btn);
-		box-shadow: inset 0 1px 2px rgb(22 21 15 / 0.04);
 		transition:
 			border-color var(--fast) var(--ease),
 			box-shadow var(--fast) var(--ease);
@@ -277,6 +269,7 @@
 		box-shadow: 0 0 0 4px var(--member-weak);
 	}
 	textarea {
+		border-radius: 18px;
 		line-height: 1.55;
 		resize: vertical;
 	}

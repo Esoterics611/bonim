@@ -58,7 +58,7 @@
 	}
 	p {
 		margin: 0;
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-size: 18px;
 		line-height: 1.5;
 		color: var(--ink-soft);

@@ -8,5 +8,5 @@ export const brand = {
 	/** The word on the yellow rail and the home-screen icon, the same in both languages. */
 	mark: 'בונים',
 	/** The colour of the browser bar and the installed app's frame. */
-	themeColor: '#FFCE1F'
+	themeColor: '#ffb300'
 } as const;

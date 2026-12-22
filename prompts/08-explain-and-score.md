@@ -2,7 +2,7 @@
 
 **Goal.** Work counts when its owner can explain it. Taking part is seen and fair.
 
-Read: all of `atlas/POINTS_AND_SCORES.md`, `design/Defend.png`.
+Read: all of `atlas/POINTS_AND_SCORES.md`, `design/before/Defend.png`.
 
 ## Build
 

@@ -115,7 +115,7 @@
 		font-weight: 600;
 	}
 	textarea {
-		font: 17px/1.55 var(--font-page);
+		font: 17px/1.55 var(--font-ui);
 		font-weight: 400;
 		padding: 10px 12px;
 	}

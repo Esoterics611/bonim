@@ -162,7 +162,7 @@
 		gap: 3px;
 	}
 	.title {
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-size: 19px;
 		font-weight: 700;
 		line-height: 1.3;
@@ -215,7 +215,7 @@
 		gap: 2px;
 	}
 	.fwords b {
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-size: 19px;
 	}
 	.fwords span {
@@ -224,7 +224,7 @@
 	}
 	.finale :global(.btn) {
 		background: rgb(255 255 255 / 0.75);
-		color: #16150f;
+		color: #15131f;
 		border-color: transparent;
 		box-shadow: none;
 	}
@@ -247,7 +247,7 @@
 		box-shadow: var(--sh-2);
 	}
 	.library b {
-		font-family: var(--font-page);
+		font-family: var(--font-ui);
 		font-size: 19px;
 	}
 	.library span {

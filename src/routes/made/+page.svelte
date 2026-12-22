@@ -3,6 +3,7 @@
 	import type { PageProps } from './$types';
 	import PlaceTitle from '#lib/app/PlaceTitle.svelte';
 	import { t } from '#lib/app/i18n.ts';
+	import Nights from './Nights.svelte';
 	import Thumb from '#lib/app/path/Thumb.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
 
@@ -28,6 +29,8 @@
 		</div>
 		<button class="share" onclick={() => (sharing = true)}>{t('made.share')}</button>
 	</header>
+
+	{#if data.asks.length}<Nights asks={data.asks} />{/if}
 
 	{#if m.works.length}
 		<div class="stage" style:block-size="{m.works.length * ROW + 40}px">
@@ -86,6 +89,7 @@
 		<li><a href="/me/work"><b>{t('made.book')}</b><span>{book?.on ? t('made.bookOn', { title: book.title }) : t('made.bookOff')}</span></a></li>
 		<li><a href="/me/work"><b>{t('made.shelves')}</b><span>{book?.library && book.shelf ? t('made.onBoth') : book?.shelf ? t('made.onShelf') : book?.library ? t('made.onLibrary') : t('made.onNone')}</span></a></li>
 		<li><a href="/me/corner"><b>{t('me.corner')}</b><span>{t('me.cornerHint')}</span></a></li>
+		{#if data.asks.some((a) => a.state === 'yes')}<li><a href="#night" onclick={() => (sharing = false)}><b>{t('night.invite')}</b><span>{t('night.inviteSays')}</span></a></li>{/if}
 		{#if m.works.length}<li><a href="/made/strip"><b>{t('made.print')}</b><span>{t('made.printSays')}</span></a></li>{/if}
 	</ul>
 </Sheet>
