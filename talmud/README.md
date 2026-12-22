@@ -21,14 +21,19 @@ Open the address it prints, http://localhost:4321/. Press **Walk through the dem
 |---|---|
 | `index.html` | The front door |
 | `screens/` | 22 drawn screens, phone and computer, day and night. `walk.js` makes them a demo you can walk through |
+| `guide/` | A walk through the app with pictures. Start here |
 | `documents/report/` | The research report, and `notes.md` with every source |
 | `documents/public/` | The public page, in English |
 | `documents/deck/` | The pitch deck, first draft, without its speaker notes |
 | `documents/design/` | The design, its critique, and build notes |
 | `serve.mjs` | Shows all of it on your computer |
 
+## The text
+
+Berakhot 2a. The Mishnah and Gemara follow [Hebrew Wikisource](https://he.wikisource.org/wiki/תלמוד_בבלי) (CC BY-SA), and Rashi follows the Vilna edition (public domain), both read through [Sefaria](https://www.sefaria.org/Berakhot.2a). Punctuation is ours. The vocalised text on Sefaria is not used, because its licence does not allow commercial use.
+
 ## What it is not yet
 
 - A demo of drawn screens: no accounts, no saving, no live sound.
-- **The words being studied are not Talmud yet.** The screens were drawn for a course on חכמת הצירוף. The next step is a real page, starting with ברכות ב ע"א.
+- One page only: the first Mishnah of ברכות ב ע״א, the Gemara's question about the stars, and Rashi. People, chapters and dates are samples.
 - The documents still say Bonim. They were written before this became its own program.

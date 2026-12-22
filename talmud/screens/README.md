@@ -27,7 +27,7 @@ The target for the build in phase 18. The why is in `../documents/design/NEXT_GE
 | `states` | The states | Empty, loading, failed, offline, paused. |
 | `moments` | The moments | Press and feel: the highlighter, the sealed lines, the tape and its knock, the binding. |
 
-**The story in all of them:** Tuesday, 19 January 2027, week 2 of חכמת הצירוף, lesson 3 tonight. You are נעם, your partner is עדן, the guide is רוני. The lesson's words are the real ones from `courses/chochmat-hatzeruf/lessons/`. Members' lines, chapters, titles, dates and scores are samples. `join` is before the first day; `work`, `shelf` and `siyum` are after the last week.
+**The story in all of them:** Tuesday, 19 January 2027, week 2 of ברכות, פרק ראשון, page 3 tonight. You are נעם, your partner is עדן, the guide is רוני. The words of the page are the real ones: Berakhot 2a and Rashi. Members' lines, chapters, titles, dates and scores are samples. `join` is before the first day; `work`, `shelf` and `siyum` are after the last week.
 
 ## Files
 

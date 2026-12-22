@@ -62,6 +62,7 @@ const pages = {
 			if (say) sessionStorage.setItem('line', say);
 			$('.mine textarea').outerHTML = `<div class="slip sealed"><span>השורה שלכם סגורה.</span><span class="wax">${(mine?.name ?? 'נ')[0]}</span></div>`;
 			$('.mine .acts').remove();
+			$('.askbar')?.remove();
 			onward('20:30. המפגש מתחיל', 'live');
 		});
 		on('.askbar .no', () => $('.askbar').remove());
@@ -74,7 +75,7 @@ const pages = {
 		step(1);
 		countdown($('.clock .tape'), $('.clock .left b'), 222, 360);
 		on('.alone .btn', async () => {
-			$('.lines .slip .say').textContent = $('#mine').value.trim() || 'כי בלי הסדר זו כבר לא אותה מלה.';
+			$('.lines .slip .say').textContent = $('#mine').value.trim() || 'כי אז היינו יודעים מתי, ולא היינו יודעים עם מי.';
 			step(2);
 			await wait(600);
 			const b = onward('מה אומרים שניכם יחד?', 'daf');
@@ -92,10 +93,13 @@ const pages = {
 	chapter() { onward('הגיעה שאלה אחת. להסביר', 'explain'); },
 	explain() {
 		const stop = countdown($('.rec .tape'), $('.count b'), 37, 90, () => finish());
-		function finish() { stop(); $('.onair')?.remove(); $('.go').innerHTML = '<span><b>הסברתם. הפרק נכרך בספר.</b></span>'; onward('לראות את הספר', 'me'); }
+		function finish() { stop(); sessionStorage.setItem('bound', '1'); $('.onair')?.remove(); $('.go').innerHTML = '<span><b>הסברתם. הפרק נכרך בספר.</b></span>'; onward('לראות את הספר', 'me'); }
 		on('.stop', finish);
 	},
-	me() { onward('הערב האחרון של המחזור', 'siyum'); },
+	me() {
+		const now = $('.toc .now .st');
+		if (now && sessionStorage.getItem('bound')) now.innerHTML = '<span class="mk done"></span>נכרך עכשיו. קראו עדן ורוני';
+		onward('הערב האחרון של המחזור', 'siyum'); },
 	siyum() { countdown($('.three .tape'), $('.t b'), 76, 180, () => onward('הספר עומד על המדף', 'shelf')); onward('הספר עומד על המדף', 'shelf'); },
 	shelf() { onward('להתחיל מחדש', 'front'); },
 	hall() { onward('לשבת עם עדן', 'pair'); },

@@ -49,19 +49,19 @@ main { background: var(--paper); padding-block-end: 0; }
 	</header>
 
 	<div class="text wrap margins">
-		<div class="row"><div class="body"><h2 style="margin-block-start:0">החיתוך</h2>
-			<p>הספר חותך בדרך קבועה. הניחו את שש האותיות אבגדהו במעגל. כל חיתוך הוא קטע של המעגל, ולכן חיתוך הוא שתי בחירות: איפה הקטע מתחיל, <span class="asked">וכמה הוא ארוך<sup>2</sup></span>.</p>
-			<p>איפה הוא מתחיל: ששת הראשים הם הסיבובים של המעגל, אבגדהו, בגדהוא, גדהואב וכן הלאה. כמה ארוך: בירידה, כל צעד מוריד את הראש.</p>
+		<div class="row"><div class="body"><h2 style="margin-block-start:0">השאלה של הגמרא</h2>
+			<p>הגמרא עוצרת: ״מכדי כהנים אימת קא אכלי תרומה, משעת צאת הכוכבים״. הרי ידוע מתי הכהנים אוכלים: כשיוצאים הכוכבים. המשנה נתנה לנו סימן, <span class="asked">ולא את השעה עצמה<sup>2</sup></span>.</p>
+			<p>השאלה אינה מתי. את זה כולם יודעים. השאלה היא למה לומר את זה דרך אנשים, ולא דרך השמים.</p>
 		</div></div>
 		<div class="row now"><div class="body">
 			<span class="nowword">עכשיו</span>
-			<p><span class="hl">הספר מקפיד על דבר אחד: כל חיתוך שומר על סדר המעגל. ״ואין לו דרך לנטות ימין ושמאל״. חלק הוא תמיד חלק מאותה מלה, באותו סדר.</span></p>
+			<p><span class="hl">התשובה קצרה: ״מלתא אגב אורחיה קמשמע לן״. על הדרך, המשנה מלמדת דבר שלא שאלנו עליו: מתי הכהנים אוכלים בתרומה.</span></p>
 		</div>
-			<aside class="in"><div class="gloss guide"><span class="by"><span class="gn">רוני</span></span><p><span class="on">ואין לו דרך לנטות.</span> נסו פעם אחת לחתוך בחופשיות, ואז שאלו: מה שיש לכם ביד, האם הוא עדיין חלק מהמלה הזאת?</p></div></aside>
+			<aside class="in"><div class="gloss guide"><span class="by"><span class="gn">רוני</span></span><p><span class="on">מלתא אגב אורחיה.</span> נסו לכתוב את המשנה מחדש, רק עם כוכבים. אחר כך שאלו: מה כבר אי אפשר ללמוד ממנה?</p></div></aside>
 		</div>
 		<div class="row ask-two"><div class="body coming">
 			<span class="over">לדיון בזוג, מיד אחרי</span>
-			<p class="q">למה הספר מתעקש שכל חיתוך ישמור על סדר המעגל? מה היה הולך לאיבוד אילו מותר היה לקחת כל אותיות שרוצים?</p>
+			<p class="q">הגמרא עונה שהמשנה מלמדת דבר נוסף על הדרך. מה היה הולך לאיבוד אילו היה כתוב פשוט ״משעת צאת הכוכבים״?</p>
 		</div></div>
 	</div>
 
@@ -69,9 +69,9 @@ main { background: var(--paper); padding-block-end: 0; }
 		<span class="face big" id="f2"></span>
 		<div class="speaking"><span class="seats"><span class="seat">י</span><span class="seat">א</span></span><span>הבאים לדבר: <span class="pn">יעל</span>, <span class="pn">אלכס</span></span></div>
 		<ul class="stream">
-			<li><div class="gloss"><span class="by"><span class="pn">יעל</span> על הפסקה הזאת, עכשיו</span><p><span class="on">ימין ושמאל.</span> זה על האותיות, או על מי שמצרף?</p></div></li>
+			<li><div class="gloss"><span class="by"><span class="pn">יעל</span> על הפסקה הזאת, עכשיו</span><p><span class="on">על הדרך.</span> זה על הכהנים, או על מי שלומד?</p></div></li>
 			<li><span class="pn">טל</span> אני רק בקול, החיבור חלש. הדף עובד מצוין.</li>
-			<li><span class="pn">גל</span> מצאתי את זה גם בשיעור 2, בבית האחרון.</li>
+			<li><span class="pn">גל</span> גם בדף הקודם התשובה הייתה הפתעה, עם הפסוק.</li>
 		</ul>
 		<div class="say-it"><input class="field" placeholder="הודעה לכולם" aria-label="הודעה לכולם"></div>
 	</aside>
@@ -86,7 +86,7 @@ main { background: var(--paper); padding-block-end: 0; }
 </main>
 <script>
 // The run of the session on the tape: words where each part begins.
-const parts = [[0, 'פתיחה'], [10, 'קוראים'], [25, 'בזוגות'], [31, 'מה עלה'], [42, 'בקוד'], [68, 'סיום']];
+const parts = [[0, 'פתיחה'], [10, 'קוראים'], [25, 'בזוגות'], [31, 'מה עלה'], [42, 'עם רש״י'], [68, 'סיום']];
 document.getElementById('run').dataset.parts = JSON.stringify(parts);
 // A drawn person: the design carries no real faces.
 const PERSON = '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-60" width="220" height="100" fill="#c9cfce"/><rect x="62" width="98" height="100" fill="#b9c1c0"/><path d="M18 100c1-22 14-31 32-31s31 9 32 31z" fill="#3b4a57"/><path d="M41 58h18v14c-5 5-13 5-18 0z" fill="#c89a7c"/><ellipse cx="50" cy="42" rx="16.500" ry="20" fill="#d8ab8c"/><path d="M32 40c-2-17 8-24 18-24s20 7 18 24c-3-8-8-12-18-12s-15 4-18 12z" fill="#4a3a30"/></svg>';
