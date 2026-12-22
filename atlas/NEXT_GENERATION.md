@@ -91,7 +91,7 @@ A house of craft. "בונים: בית מלאכה למחשבה". It says making, 
 
 > **דף אחד ביחד, ספר אחד משלך.**
 >
-> Twelve people take one course. Every week they read **one page** together: a source in the middle, the guide's notes on one side, their own questions on the other. They read it in **pairs**, out loud, and each pair leaves one line on it. Then each person makes something from it, with any tool they like, AI included, and explains it for ninety seconds without help. What they made becomes a chapter. After the last week every one of them has written **a book**, and one evening they stand up and show it to people who care.
+> Twelve people take one course. They read together, **one page** at a time: a source in the middle, the guide's notes on one side, their own questions on the other. They read it in **pairs**, out loud, and each pair leaves one line on it. Then each person makes something from it, with any tool they like, AI included, and explains it for ninety seconds without help. What they made becomes a chapter. After the last week every one of them has written **a book**, and one evening they stand up and show it to people who care.
 >
 > The page stays, with their names on it. The next twelve start from there.
 

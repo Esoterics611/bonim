@@ -325,6 +325,7 @@ Proposed in `NEXT_GENERATION.md`, until the owner says otherwise. Nothing of it 
 | 15 | Cut: a rehearsal of the ninety seconds, bands on spines, turning books | They did not earn their place |
 | 16 | Days and weeks run right to left; a countdown is a tape in its case with digits left to right | 234 Hebrew speakers wanted digits left to right (65 to 91%), and a real tape measure is never mirrored |
 | 0 | **The owner approved the screens in `design/next/` as the target** (2026-12-22) | The build starts. Rows 1 to 17 hold unless the owner changes one |
+| 18 | We say "one page at a time", never "a page a week" | חכמת הצירוף has five lessons in three weeks, and rule 12. The front page's sentence was changed to match, after the screens were approved |
 | 17 | Members are told once how to use AI: let it explain, write your own line first | Fifteen trials: a small gain on average, which lasts when AI explains and fades when it writes |
 
 ## Phase 17 (2026-12-22)
