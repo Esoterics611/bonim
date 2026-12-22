@@ -4,10 +4,14 @@ import type { Attendance, KeptQuestion, Lesson, LiveSession, PairLine, Question,
 /** What a pair said after a portion (phase 16). A member gets their own pairs' lines; a guide gets every pair's. */
 export type PairLineView = Pick<PairLine, 'blockId' | 'pairId' | 'memberIds' | 'text' | 'by' | 'at'>;
 
+import type { Play } from '#lib/domain/play.ts';
+
 export interface PageBlock {
 	id: string;
 	kind: Lesson['blocks'][number]['kind'];
 	html: string;
+	/** A tool (phase 20): `html` is what it shows, in words. */
+	play?: Play;
 }
 
 export interface LessonNote {

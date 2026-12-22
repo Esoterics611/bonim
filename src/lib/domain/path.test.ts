@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyPath, bend, isFirstDay, offersOf, orderOf, pressField, pathOf, triesOf, workshopsOf, type PathInput, type Stop } from './path.ts';
 import { theirsFor } from '#lib/server/path.ts';
-import type { Block, Card, Course, PathChoice } from './types.ts';
+import type { Block, Card, Course, PathChoice, Reading } from './types.ts';
 
 const NOW = '2027-01-12T18:00:00.000Z';
 const ago = (h: number) => new Date(Date.parse(NOW) - h * 3_600_000).toISOString();
@@ -57,8 +57,8 @@ describe('the path', () => {
 		expect(isFirstDay(p)).toBe(false);
 	});
 
-	it('a line with my partner closes a try, and a finished lesson closes all of its tries', () => {
-		const p = pathOf(input({ reading: { done: { 'stat/l1': ago(9) } }, pairLines: [{ courseId: 'stat', lessonId: 'l2', blockId: 'a-q', at: ago(1), memberIds: ['noam', 'gal'] }] }));
+	it('a line I wrote closes a try, and a finished lesson closes all of its tries', () => {
+		const p = pathOf(input({ reading: { done: { 'stat/l1': ago(9) } }, pairLines: [{ courseId: 'stat', lessonId: 'l2', blockId: 'a-q', at: ago(1), by: 'noam' }] }));
 		expect(keys(p, 'past')).toEqual(['stat/l1/a', 'stat/l1/b', 'stat/l2/a']);
 		expect(now(p).key).toBe('stat/l2/b');
 	});
@@ -113,6 +113,37 @@ describe('the path', () => {
 		expect(now(p).act).toBe('rest');
 		expect(keys(p, 'next')).toEqual([]);
 		expect(p.filter((s) => s.kind === 'workshop').map((s) => s.key)).toEqual(['card/BON-4', 'stat/lies', 'econ/l1', 'econ/l2']);
+	});
+});
+
+describe('one sentence closes a try', () => {
+	const page = { ...lesson('stat', 'l1', 'a', 'b'), n: 1, week: 1, locale: 'he', version: 1, ship: '', explain: [], home: '' };
+	const world = (more: object = {}) => ({
+		'cohorts/c': { id: 'c', courseIds: ['stat'], startsOn: '2027-01-10', timeZone: 'Asia/Jerusalem' }, 'cohorts/c/members/noam': { active: true, role: 'member' }, 'courses/stat/lessons/l1_he': page,
+		'cohorts/c/pairs/r1-0': { id: 'r1-0', memberIds: ['noam', 'gal'] }, ...more
+	});
+	const say = (state: object, portionId: string, said = 'הממוצע הולך אחרי מי שרחוק', pair?: { id: string; ask: string }, now = NOW) =>
+		applyPath(state as never, { uid: 'noam', owner: false }, { type: 'finishTry', cohortId: 'c', courseId: 'stat', lessonId: 'l1', portionId, said, ...(pair ? { pair } : {}) }, now).docs;
+	const reading = 'cohorts/c/reading/noam';
+	it('keeps the sentence, finishes the lesson with its last try, and keeps the first day when changed', () => {
+		const first = say(world(), 'a')[reading] as Reading;
+		expect(first.tries).toEqual({ 'stat/l1/a': { at: NOW, said: 'הממוצע הולך אחרי מי שרחוק' } });
+		expect(first.done).toEqual({});
+		const later = '2027-01-13T18:00:00.000Z';
+		const second = say(world({ [reading]: first }), 'b', 'עוד', undefined, later)[reading] as Reading;
+		expect(second.done).toEqual({ 'stat/l1': later });
+		expect((say(world({ [reading]: second }), 'a', 'אחרת', undefined, later)[reading] as Reading).tries!['stat/l1/a']).toEqual({ at: NOW, said: 'אחרת' });
+	});
+	it("becomes the pair's line, and never writes over my partner's", () => {
+		const at = 'cohorts/c/pairLines/l1_a-q_r1-0';
+		expect(say(world(), 'a', 'שלי', { id: 'r1-0', ask: 'a-q' })[at]).toMatchObject({ text: 'שלי', by: 'noam', memberIds: ['noam', 'gal'] });
+		expect(say(world({ [at]: { by: 'gal', text: 'של גל' } }), 'a', 'שלי', { id: 'r1-0', ask: 'a-q' })[at]).toBeUndefined();
+		expect(() => say(world({ 'cohorts/c/pairs/r1-0': { id: 'r1-0', memberIds: ['eden', 'gal'] } }), 'a', 'שלי', { id: 'r1-0', ask: 'a-q' })).toThrow('refused.notYours');
+	});
+	it('is refused when empty, for a portion that is not there, and before the lesson opens', () => {
+		expect(() => say(world(), 'a', '  ')).toThrow('refused.emptyText');
+		expect(() => say(world(), 'z')).toThrow('refused.noBlock');
+		expect(() => say(world(), 'a', 'x', undefined, '2027-01-01T10:00:00.000Z')).toThrow('refused.lessonClosed');
 	});
 });
 

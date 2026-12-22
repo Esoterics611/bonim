@@ -1,6 +1,7 @@
 // The lesson format (courses/STRUCTURE.md) read into a Lesson. Pure: the caller says which
 // pictures exist. Lesson files are treated as untrusted: a short list of tags, no scripts,
 // links only to the web, mail or this site.
+import { readPlay } from './play.ts';
 import type { Block, Lesson, Locale } from './types.ts';
 
 export interface ParseOptions {
@@ -25,7 +26,7 @@ export type ParseResult =
 export const MAIN_WORDS = { min: 400, max: 900 };
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ALLOWED_TAGS = new Set(['kbd', 'sub', 'sup', 'br', 'mark']);
-const FENCED = new Set(['guide', 'show', 'discuss', 'ship', 'explain', 'source']);
+const FENCED = new Set(['guide', 'show', 'discuss', 'ship', 'explain', 'source', 'play']);
 
 export function parseLesson(source: string, opts: ParseOptions): ParseResult {
 	const lines = source.replace(/\r\n?/g, '\n').split('\n');
@@ -128,12 +129,12 @@ export function parseLesson(source: string, opts: ParseOptions): ParseResult {
 		}
 
 		if (line.startsWith(':::')) {
-			const head = /^:::\s*([a-z]+)\s*(?:\{(#|on=)([^}]*)\})?\s*(.*)$/.exec(line);
+			const head = /^:::\s*([a-z]+)\s*(?:\{(#|on=)([^}]*?)(?:\s+tool=([a-z]*))?\s*\})?\s*(.*)$/.exec(line);
 			const kind = head?.[1] ?? '';
-			const rest = head?.[4]?.trim() ?? '';
+			const rest = head?.[5]?.trim() ?? '';
 			let close = i + 1;
 			while (close < lines.length && lines[close].trim() !== ':::') close++;
-			if (!FENCED.has(kind)) fail(at, `Unknown block "${line}". Use guide, show, discuss, ship, explain or source.`);
+			if (!FENCED.has(kind)) fail(at, `Unknown block "${line}". Use guide, show, discuss, ship, explain, source or play.`);
 			else if (rest && kind !== 'source') fail(at, `Write nothing after ::: ${kind} and its braces.`);
 			if (close >= lines.length) {
 				fail(at, `This ::: ${kind} block is never closed with :::.`);
@@ -164,6 +165,24 @@ export function parseLesson(source: string, opts: ParseOptions): ParseResult {
 					if (!rest) fail(at, 'A source says what it quotes after its id: ::: source {#some-id} ספר יצירה ב, ד');
 					else if (!md) fail(at, `The source "${rest}" has no words. Check it at the desk to fill them from the open library, or paste them.`);
 					else blocks.push({ id: blockId!, kind: 'source', ref: rest, md, line: at });
+				}
+			} else if (kind === 'play') {
+				const blockId = attr === '#' ? value : undefined;
+				if (claim(blockId, at, 'This tool has no id. Write ::: play {#some-id tool=numbers}')) {
+					let raw: unknown;
+					try {
+						raw = opts.parseYaml(md);
+					} catch (e) {
+						fail(at, `The tool's fields are not valid YAML: ${(e as Error).message.split('\n')[0]}`);
+					}
+					const r = raw === undefined ? null : readPlay(head?.[4] ?? '', raw);
+					if (r && 'problems' in r) r.problems.forEach((m) => fail(at, m));
+					else if (r) {
+						const before = blocks.map((b) => b.kind);
+						const inPortion = before.slice(before.lastIndexOf('portion') + 1);
+						if (inPortion.includes('play')) fail(at, 'A portion has one tool. Put the second in a portion of its own.');
+						blocks.push({ id: blockId!, kind: 'play', md: r.play.still, play: r.play, line: at });
+					}
 				}
 			} else if (kind === 'explain') {
 				const items = md

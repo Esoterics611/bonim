@@ -3,8 +3,10 @@
 // chose. Pure: the time and everything read come in.
 
 import { Refused } from './types.ts';
-import type { Card, Course, CourseWorkshop, Field, Lesson, LiveSession, Member, PairLine, PathChoice, Reading } from './types.ts';
+import type { Card, Cohort, Course, CourseWorkshop, Field, Lesson, LiveSession, Member, Pair, PairLine, PathChoice, Reading } from './types.ts';
 import type { Actor, Docs, Result } from './commands.ts';
+import { isLessonOpen, lessonDocs, lessonIn } from './page.ts';
+import { pairLinePath, pairPath } from './pairs.ts';
 import { stepsFor, type SessionLike, type Step } from './today.ts';
 
 /** Workshops shown ahead. The rest are in Bend. */
@@ -39,7 +41,7 @@ export function triesOf(lesson: Pick<Lesson, 'id' | 'courseId' | 'title' | 'minu
 	let before = 0;
 	for (const b of lesson.blocks) {
 		if (b.kind === 'portion') parts.push({ at: b.id, title: b.md, words: parts.length ? 0 : before, blocks: [...(parts.length ? [] : opening), b.id] });
-		else if (b.kind === 'guide' || b.kind === 'ship') continue;
+		else if (b.kind === 'guide' || b.kind === 'ship') continue; // a tool counts by its words, like the text
 		else if (!parts.length) {
 			before += wordsOf(b.md);
 			opening.push(b.id);
@@ -91,7 +93,8 @@ export interface PathInput {
 	/** In the cohort's order. */
 	courses: PathCourse[];
 	reading?: Pick<Reading, 'done' | 'tries'>;
-	pairLines: Pick<PairLine, 'courseId' | 'lessonId' | 'blockId' | 'at' | 'memberIds'>[];
+	/** What my pairs said. One closes a try for whoever wrote it. */
+	pairLines: Pick<PairLine, 'courseId' | 'lessonId' | 'blockId' | 'at' | 'by'>[];
 	/** My crew's cards. */
 	cards: Card[];
 	sessions: SessionLike[];
@@ -159,7 +162,7 @@ const isMine = (x: PathInput, c: Card) => c.ownerId === x.me;
 /** Every workshop of my courses, with what I did in each. */
 function worksOf(x: PathInput): Work[] {
 	const saidAt = new Map<string, string>();
-	for (const l of x.pairLines) if (l.memberIds.includes(x.me)) saidAt.set(`${l.courseId}/${l.lessonId}/${l.blockId}`, l.at);
+	for (const l of x.pairLines) if (l.by === x.me) saidAt.set(`${l.courseId}/${l.lessonId}/${l.blockId}`, l.at);
 	return x.courses.flatMap(({ course, tries, open }) =>
 		workshopsOf(course).map((w): Work => {
 			const lessons = w.lessons.map((n) => course.lessons.find((l) => l.n === n)).filter((l) => !!l);
@@ -369,11 +372,19 @@ export function bend(order: string[], change: Bend): { order: string[]; moved: s
 
 // ── The command ─────────────────────────────────────────────────────
 
-export type PathCommand = { type: 'setPath'; cohortId: string; order: string[] };
-export const PATH_TYPES = new Set<string>(['setPath']);
+export type PathCommand =
+	| { type: 'setPath'; cohortId: string; order: string[] }
+	/** One sentence, and the try is done. `pair`: my pair now, whose line under the try's question it also becomes. */
+	| { type: 'finishTry'; cohortId: string; courseId: string; lessonId: string; portionId: string; said: string; pair?: { id: string; ask: string } };
+export const PATH_TYPES = new Set<string>(['setPath', 'finishTry']);
+export const SAID = 600;
+type Finish = Extract<PathCommand, { type: 'finishTry' }>;
 const MAX = 60;
 
 export function pathNeeds(cmd: PathCommand, actor: Actor): string[] {
+	if (cmd.type === 'finishTry') {
+		return [`cohorts/${cmd.cohortId}`, `cohorts/${cmd.cohortId}/members/${actor.uid}`, `cohorts/${cmd.cohortId}/reading/${actor.uid}`, ...lessonDocs(cmd.courseId, cmd.lessonId), ...(cmd.pair ? [pairPath(cmd.cohortId, cmd.pair.id), pairLinePath(cmd.cohortId, cmd.lessonId, cmd.pair.ask, cmd.pair.id)] : [])];
+	}
 	const courses = [...new Set(cmd.order.map((k) => k.split('/')[0]))];
 	return [`cohorts/${cmd.cohortId}`, `cohorts/${cmd.cohortId}/members/${actor.uid}`, pathPath(cmd.cohortId, actor.uid), ...courses.map((id) => `courses/${id}`)];
 }
@@ -383,6 +394,7 @@ export function applyPath(state: Docs, actor: Actor, cmd: PathCommand, now: stri
 	const me = state[`cohorts/${cmd.cohortId}/members/${actor.uid}`] as Member | null;
 	if (!cohort) throw new Refused('refused.noCohort');
 	if (!me?.active) throw new Refused('refused.notInCohort');
+	if (cmd.type === 'finishTry') return finishTry(state, actor, cmd, now);
 	const order = [...new Set(cmd.order)];
 	for (const key of order) {
 		const [courseId, id] = key.split('/');
@@ -394,7 +406,53 @@ export function applyPath(state: Docs, actor: Actor, cmd: PathCommand, now: stri
 	return { docs: { [path]: { ...(was?.left ? { left: was.left } : {}), userId: actor.uid, order, changedAt: now } satisfies PathChoice }, events: [] };
 }
 
+/**
+ * A try ends when I say it in one sentence. It keeps the day it was first finished, and the
+ * sentence can be changed. A lesson whose tries are all done is done.
+ */
+function finishTry(state: Docs, actor: Actor, cmd: Finish, now: string): Result {
+	const c = cmd.cohortId;
+	const cohort = state[`cohorts/${c}`] as Cohort;
+	const lesson = lessonIn(state, cmd.courseId, cmd.lessonId);
+	if (!lesson || !cohort.courseIds.includes(cmd.courseId)) throw new Refused('refused.noLesson');
+	if (!isLessonOpen(cohort, cmd.courseId, lesson, now)) throw new Refused('refused.lessonClosed');
+	const tries = triesOf(lesson);
+	const mine = tries.find((t) => t.at === cmd.portionId);
+	if (!mine) throw new Refused('refused.noBlock');
+	const said = cmd.said.trim();
+	if (!said) throw new Refused('refused.emptyText');
+	if (said.length > SAID) throw new Refused('refused.tooLong', { max: SAID });
+	const path = `cohorts/${c}/reading/${actor.uid}`;
+	const was = (state[path] as Reading | null) ?? { userId: actor.uid, place: {}, done: {} };
+	const done = { ...was.tries, [mine.key]: { at: was.tries?.[mine.key]?.at ?? was.done[mine.lessonKey] ?? now, said } };
+	const whole = tries.every((t) => done[t.key]);
+	const docs: Record<string, object | null> = {
+		[path]: {
+			...was,
+			place: { ...was.place, [mine.lessonKey]: cmd.portionId },
+			done: whole && !was.done[mine.lessonKey] ? { ...was.done, [mine.lessonKey]: now } : was.done,
+			tries: done
+		} satisfies Reading
+	};
+	// The pair keeps one line under the question. Mine becomes it, unless my partner's is there.
+	if (cmd.pair && cmd.pair.ask === mine.ask) {
+		const pair = state[pairPath(c, cmd.pair.id)] as Pair | null;
+		if (!pair?.memberIds.includes(actor.uid)) throw new Refused('refused.notYours');
+		const at = pairLinePath(c, cmd.lessonId, cmd.pair.ask, cmd.pair.id);
+		const line = state[at] as PairLine | null;
+		if (!line || line.by === actor.uid) {
+			docs[at] = { id: at.split('/').pop()!, cohortId: c, courseId: cmd.courseId, lessonId: cmd.lessonId, blockId: cmd.pair.ask, pairId: pair.id, memberIds: pair.memberIds, text: said, by: actor.uid, at: now } satisfies PairLine;
+		}
+	}
+	return { docs, events: [] };
+}
+
 export function parsePath(c: Record<string, unknown>, bad: () => never): PathCommand | null {
+	if (c.type === 'finishTry') {
+		const slug = (v: unknown) => (typeof v === 'string' && /^[a-z0-9-]{1,64}$/.test(v) ? v : bad());
+		const id = (v: unknown) => (typeof v === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(v) ? v : bad());
+		return { type: 'finishTry', cohortId: id(c.cohortId), courseId: slug(c.courseId), lessonId: slug(c.lessonId), portionId: slug(c.portionId), said: typeof c.said === 'string' && c.said.length <= SAID * 2 ? c.said : bad(), ...(c.pair && typeof c.pair === 'object' ? { pair: { id: id((c.pair as Record<string, unknown>).id), ask: slug((c.pair as Record<string, unknown>).ask) } } : {}) };
+	}
 	if (c.type !== 'setPath') return null;
 	const cohortId = typeof c.cohortId === 'string' && /^[A-Za-z0-9-]{1,128}$/.test(c.cohortId) ? c.cohortId : bad();
 	const order = Array.isArray(c.order) && c.order.length > 0 && c.order.length <= MAX && c.order.every((k) => typeof k === 'string' && /^[a-z0-9-]{1,64}\/[a-z0-9-]{1,64}$/.test(k)) ? (c.order as string[]) : bad();

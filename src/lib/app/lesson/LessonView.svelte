@@ -15,6 +15,7 @@
 	import Notes from './Notes.svelte';
 	import Questions from './Questions.svelte';
 	import PairLine from './PairLine.svelte';
+	import Tool from '../path/play/Tool.svelte';
 	import Feedback from './Feedback.svelte';
 	import Live from '../live/Live.svelte';
 	import Replay from './Replay.svelte';
@@ -136,7 +137,7 @@
 	const toggle = (id: string, kind: 'notes' | 'questions') => (tabs[id] = tabs[id] === kind ? undefined : kind);
 
 	const count = (n: number, one: 'page.notes1' | 'page.questions1', many: 'page.notes' | 'page.questions') => (n === 1 ? t(one) : t(many, { n }));
-	const asksAbout = (kind: string) => kind === 'text' || kind === 'source' || kind === 'code' || kind === 'image' || kind === 'show' || kind === 'ship' || kind === 'discuss';
+	const asksAbout = (kind: string) => kind === 'text' || kind === 'source' || kind === 'code' || kind === 'image' || kind === 'show' || kind === 'ship' || kind === 'discuss' || kind === 'play';
 
 	// ── Computer: groups beside their paragraphs, one measured pass ─────────
 	let root: HTMLElement | undefined = $state();
@@ -402,7 +403,7 @@
 					{#if b.kind === 'show'}<p class="kicker">{t('page.show')}</p>{/if}
 					{#if b.kind === 'ship'}<p class="kicker">{t('page.ship')}</p>{/if}
 					{#if b.kind === 'discuss'}<p class="kicker">{t('page.discuss')}</p>{/if}
-					<div class={['md', { covered: covered(b.id) }]} inert={covered(b.id)}>{@html b.html}</div>
+					<div class={['md', { covered: covered(b.id) }]} inert={covered(b.id)}>{#if b.play}<div class="tool"><Tool play={b.play} /></div>{:else}{@html b.html}{/if}</div>
 					{#if covered(b.id)}<button type="button" class="uncover" onclick={() => done.push(play!.waits[b.id])}>{t('play.first')}</button>{/if}
 					{#if b.kind === 'discuss' && (page.pair || page.guide)}<PairLine blockId={b.id} />{/if}
 
@@ -475,6 +476,15 @@
 {/if}
 
 <style>
+	/* A tool stands in the lesson as it does in its try. */
+	.tool {
+		--f: var(--f-stat);
+		padding: 16px;
+		border-radius: 26px;
+		background: var(--f-stat-pale);
+		color: var(--p-ink);
+		font-family: var(--font-ui);
+	}
 	.head {
 		padding: 26px var(--gutter) 18px;
 		display: flex;

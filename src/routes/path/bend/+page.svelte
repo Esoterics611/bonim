@@ -114,7 +114,7 @@
 			</form>
 		{:else}
 			<ul>
-				{#each tries as s (s.key)}<li><a href="/learn/{s.lessonKey}{data.q}#b-{s.block}">{s.title}</a></li>{:else}<li>{t('path.noTries')}</li>{/each}
+				{#each tries as s (s.key)}<li><a href="/path/{s.lessonKey}/{s.block}{data.q}">{s.title}</a></li>{:else}<li>{t('path.noTries')}</li>{/each}
 			</ul>
 		{/if}
 		<a class="all" href="/learn">{t('path.allCourses')}</a>

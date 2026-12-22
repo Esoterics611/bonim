@@ -101,6 +101,7 @@ export function stopsFor(read: PathRead, cohort: Cohort, many: boolean): (Stop &
 		if (s.act === 'publish') return `/me/work?c=${cohort.id}`;
 		if (s.act === 'live' || s.act === 'soon') return `/learn/${s.lessonKey}${q}`;
 		if (s.cardKey) return `/build?c=${cohort.id}&crew=${crewOf.get(s.cardKey)}&card=${s.cardKey}`;
+		if (s.kind === 'try' && s.lessonKey) return `/path/${s.lessonKey}/${s.block}${q}`;
 		if (s.lessonKey) return `/learn/${s.lessonKey}${q}#b-${s.block ?? 'ship'}`;
 		return '/learn';
 	};
@@ -142,7 +143,7 @@ export function forBrowser(x: PathInput): PathInput {
 		...x,
 		courses: x.courses.map((c) => ({ ...c, tries: Object.fromEntries(Object.entries(c.tries).map(([id, ts]) => [id, ts.map((t) => ({ ...t, blocks: [] }))])) })),
 		cards: x.cards.filter((c) => c.ownerId === x.me || waits.has(c.key) || (c.stage === 'next' && !c.ownerId)).map(bare),
-		pairLines: x.pairLines.map(({ courseId, lessonId, blockId, at, memberIds }) => ({ courseId, lessonId, blockId, at, memberIds })),
+		pairLines: x.pairLines.map(({ courseId, lessonId, blockId, at, by }) => ({ courseId, lessonId, blockId, at, by })),
 		reading: x.reading ? { done: x.reading.done, tries: Object.fromEntries(Object.entries(x.reading.tries ?? {}).map(([k, v]) => [k, { at: v.at }])) } : undefined
 	};
 }

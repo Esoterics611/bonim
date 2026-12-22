@@ -1,4 +1,6 @@
-// Domain types. Times are ISO strings. Ids are passed in. Nothing here imports anything.
+// Domain types. Times are ISO strings. Ids are passed in. Nothing here imports anything but other types.
+
+import type { Play } from './play.ts';
 
 export type Locale = 'en' | 'he';
 export type Role = 'owner' | 'guide' | 'member';
@@ -299,7 +301,8 @@ export interface Lesson {
 
 /** portion: a portion's title. discuss: a question for partners to talk over at the end of a portion. */
 /** source: words quoted from a text, with its reference (ספר יצירה ב, ד). */
-export type BlockKind = 'text' | 'code' | 'image' | 'guide' | 'show' | 'ship' | 'portion' | 'discuss' | 'source';
+/** play: the thing in your hands (phase 20). Its `md` is what it shows, in words. */
+export type BlockKind = 'text' | 'code' | 'image' | 'guide' | 'show' | 'ship' | 'portion' | 'discuss' | 'source' | 'play';
 
 export interface Block {
   /** Stable for ever: notes, questions and recordings hang on it. */
@@ -313,6 +316,8 @@ export interface Block {
   lang?: string;
   /** For a picture: its path, such as img/fork.png. */
   src?: string;
+  /** For a play block: the tool and its fields. */
+  play?: Play;
   /** For a source: what it quotes, as the library names it (תניא, ליקוטי אמרים א׳). */
   ref?: string;
 }

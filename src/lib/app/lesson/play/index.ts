@@ -1,8 +1,6 @@
-// Things to handle beside a lesson's text. Each paragraph can set the scene.
-// First one, for the owner to judge (2026-12-22). If it stays, the scene moves into the lesson file
-// and the course studio can offer it (courses/STRUCTURE.md).
+// The wheel of letters, beside its own lesson's text: one course's tool. The five general tools are
+// blocks in the lesson file (src/lib/domain/play.ts, src/lib/app/path/play/).
 import type { Component } from 'svelte';
-import Plank from './Plank.svelte';
 import Wheel from './Wheel.svelte';
 
 /** Each tool names its own modes. */
@@ -10,21 +8,6 @@ export type Scene = { mode: string; s?: number };
 export type Play = { tool: Component<{ scene: Scene; key: string; ondone?: (key: string) => void }>; scenes: Record<string, Scene>; /** Blocks the tool stands in for. */ replaces: string[]; /** Paragraphs that would give the answer away wait for the guess: paragraph → the scene that opens it. */ waits: Record<string, string> };
 
 const PLAYS: Record<string, Play> = {
-	'statistics/one-person-moves-the-average': {
-		tool: Plank,
-		replaces: [],
-		waits: { jump: 'jump', pull: 'jump' },
-		scenes: {
-			'ten-people': { mode: 'look' },
-			balance: { mode: 'even' },
-			jump: { mode: 'jump' },
-			pull: { mode: 'pull' },
-			median: { mode: 'middle' },
-			order: { mode: 'order' },
-			total: { mode: 'free' },
-			ship: { mode: 'free' }
-		}
-	},
 	'chochmat-hatzeruf/the-231-gates': {
 		tool: Wheel,
 		replaces: ['figure'],

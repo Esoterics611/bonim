@@ -41,6 +41,18 @@ function lesson(src: string, o: ParseOptions = opts): Lesson {
 	return r.lesson;
 }
 
+describe('a tool in the file', () => {
+	const tool = (id: string) => `::: play {#${id} tool=order}\ncards: [א, ב, ג]\nstill: 'א, ואז ב, ואז ג'\n:::\n\n`;
+	it('is a block of its own, with its still picture in words', () => {
+		const l = lesson(source(`${words(400)} {#promise}\n\n## One {#p-one}\n\n${tool('cards')}${SHIP}`));
+		expect(l.blocks.find((b) => b.kind === 'play')).toEqual({ id: 'cards', kind: 'play', md: 'א, ואז ב, ואז ג', play: { tool: 'order', cards: ['א', 'ב', 'ג'], still: 'א, ואז ב, ואז ג' } });
+	});
+	it('is one in a portion, and its problems come with the line', () => {
+		expect(errors(source(`${words(400)} {#promise}\n\n## One {#p-one}\n\n${tool('a')}${tool('b')}${SHIP}`))).toEqual([{ line: 22, message: 'A portion has one tool. Put the second in a portion of its own.' }]);
+		expect(errors(source(`${words(400)} {#promise}\n\n::: play {#c tool=order}\ncards: [א, ב, ג]\n:::\n\n${SHIP}`))).toEqual([{ line: 15, message: 'The order tool: still is missing.' }]);
+	});
+});
+
 describe('parseLesson refuses a broken file and says the line', () => {
 	it('a paragraph with no id', () => {
 		const e = errors(source(`${words(400)} {#promise}\n\nNo id here.\n\n${SHIP}`));
