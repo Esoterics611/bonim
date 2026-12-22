@@ -1,5 +1,6 @@
 <!-- Today: one thing to do, the week, the crew goal, Pause. design/Today.png, design/TodayPaused.png -->
 <script lang="ts">
+	import { page } from '$app/state';
 	import { enhance } from '$app/forms';
 	import { fromAction } from 'svelte/attachments';
 	import type { PageProps } from './$types';
@@ -52,6 +53,8 @@
 	const current = $derived(data.week?.findIndex((w) => !w.done) ?? -1);
 </script>
 
+{#snippet toDesk()}<Button tone="main" href="/desk">{t('desk.title')}</Button>{/snippet}
+
 <PlaceTitle title={t('nav.today')} />
 
 <div class="page">
@@ -60,7 +63,7 @@
 		<p class="eyebrow">{t('today.eyebrow')}</p>
 		<h1>{t('today.title')}</h1>
 	</header>
-	<State kind="empty" text={t('today.empty')} />
+	<State kind="empty" text={t('today.empty')} action={page.data.me?.owner ? toDesk : undefined} />
 {:else}
 	<header class="hero">
 		<div class="top">

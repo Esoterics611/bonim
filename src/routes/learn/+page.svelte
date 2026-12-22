@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import Button from '#lib/ui/Button.svelte';
 	import PlaceTitle from '#lib/app/PlaceTitle.svelte';
 	import { locale, t } from '#lib/app/i18n.ts';
@@ -12,11 +13,13 @@
 		new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
 </script>
 
+{#snippet toDesk()}<Button tone="main" href="/desk">{t('desk.title')}</Button>{/snippet}
+
 <PlaceTitle title={t('nav.learn')} />
 <div class="page">
 {#if data.groups.length === 0}
 	<PlaceHeader eyebrow={t('learn.eyebrow')} title={t('learn.title')} />
-	<State kind="empty" text={t('learn.empty')} />
+	<State kind="empty" text={t('learn.empty')} action={page.data.me?.owner ? toDesk : undefined} />
 {:else}
 	<PlaceHeader eyebrow={t('learn.eyebrow')} title={t('learn.titleSome')} />
 	{#snippet lessonRow(l: (typeof data.groups)[number]['weeks'][number]['lessons'][number], opensOn: string)}

@@ -97,6 +97,7 @@
 		inset-block-end: 0;
 		z-index: 10;
 		display: flex;
+		background: var(--paper); /* before color-mix (iOS 16.2) */
 		background: color-mix(in srgb, var(--paper) 86%, transparent);
 		backdrop-filter: saturate(1.6) blur(18px);
 		-webkit-backdrop-filter: saturate(1.6) blur(18px);

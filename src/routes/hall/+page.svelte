@@ -4,6 +4,7 @@
 	Firestore and LiveKit load after the page draws; the page reads without them.
 -->
 <script lang="ts">
+	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import type { PageProps } from './$types';
 	import PlaceTitle from '#lib/app/PlaceTitle.svelte';
@@ -108,12 +109,14 @@
 	const href = (ch: string) => `/hall/${ch}${h && data.hall!.cohorts.length > 1 ? `?c=${h.cohort.id}` : ''}`;
 </script>
 
+{#snippet toDesk()}<Button tone="main" href="/desk">{t('desk.title')}</Button>{/snippet}
+
 <PlaceTitle title={t('hall.title')} />
 
 <div class="page">
 {#if !h}
 	<PlaceHeader eyebrow={t('hall.eyebrow')} title={t('hall.title')} />
-	<State kind="empty" text={t('hall.empty')} />
+	<State kind="empty" text={t('hall.empty')} action={page.data.me?.owner ? toDesk : undefined} />
 {:else}
 	<PlaceHeader eyebrow={h.cohort.hallHours ? t('hall.hours', h.cohort.hallHours) : h.cohort.name} title={t('hall.title')} />
 	{#if data.hall!.cohorts.length > 1}

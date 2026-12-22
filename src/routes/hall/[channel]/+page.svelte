@@ -284,6 +284,7 @@
 		gap: 4px 10px;
 		flex-wrap: wrap;
 		padding: 10px var(--gutter) 10px;
+		background: var(--ground); /* before color-mix (iOS 16.2) */
 		background: color-mix(in srgb, var(--ground) 86%, transparent);
 		backdrop-filter: saturate(1.5) blur(16px);
 		-webkit-backdrop-filter: saturate(1.5) blur(16px);
@@ -533,6 +534,7 @@
 		margin: 0 auto;
 		box-sizing: border-box;
 		padding: 8px 10px 10px;
+		background: var(--ground); /* before color-mix (iOS 16.2) */
 		background: color-mix(in srgb, var(--ground) 90%, transparent);
 		backdrop-filter: blur(16px);
 		-webkit-backdrop-filter: blur(16px);

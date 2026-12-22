@@ -4,6 +4,7 @@
 	dragging, and Alt + arrow on a focused card. Every move is a command, and a refused move says why.
 -->
 <script lang="ts">
+	import { page } from '$app/state';
 	import { invalidateAll } from '$app/navigation';
 	import { untrack } from 'svelte';
 	import type { PageProps } from './$types';
@@ -267,11 +268,14 @@
 	const q = (crewId?: string) => `?c=${b?.cohort.id}${crewId ? `&crew=${crewId}` : ''}`;
 </script>
 
+{#snippet toDesk()}<Button tone="main" href="/desk">{t('desk.title')}</Button>{/snippet}
+{#snippet makeCrews()}<Button tone="main" href="/desk#s-crews">{t('build.makeCrews')}</Button>{/snippet}
+
 <PlaceTitle title={t('nav.build')} />
 
 {#if !b}
 	<PlaceHeader eyebrow={t('build.eyebrow')} title={t('build.title')} />
-	<State kind="empty" text={t('build.empty')} />
+	<State kind="empty" text={t('build.empty')} action={page.data.me?.owner ? toDesk : undefined} />
 {:else}
 	{#if b.cohorts.length > 1 || b.crews.length > 1}
 		<nav class="switch" aria-label={t('build.crews')}>
@@ -284,7 +288,7 @@
 
 	{#if !crew}
 		<PlaceHeader eyebrow={b.cohort.name} title={t(b.guide ? 'build.noCrews' : 'build.noCrewYet')} />
-		<State kind="empty" text={t(b.guide ? 'build.noCrewsText' : 'build.noCrewYetText')} />
+		<State kind="empty" text={t(b.guide ? 'build.noCrewsText' : 'build.noCrewYetText')} action={b.guide ? makeCrews : undefined} />
 	{:else}
 		<header class="top">
 			<div class="what">

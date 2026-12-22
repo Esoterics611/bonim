@@ -378,28 +378,28 @@ Spec: `prompts/13-ready-for-real-people.md`.
 
 | Step | Where | State |
 |---|---|---|
-| O1. See whether staging is set up: each part (database, sign-in, files, phone notices, live video, GitHub, file links) says works, not set, or fails, with what to do | Desk → מערכת | to build |
-| O2. Point an uptime monitor at the site: it answers ok or not ok and the release, nothing else | `/api/health` | to build |
-| O3. Check two real phones before day one (a short list) | `GATE_2.md`, "Phone check" | to write |
+| O1. See whether staging is set up: each part (database, sign-in, files, phone notices, live video, GitHub, file links) says works, not set, or fails, with what to do | Desk → מערכת | works |
+| O2. Point an uptime monitor at the site: it answers ok or not ok and the release, nothing else | `/api/health` | works |
+| O3. Check two real phones before day one (a short list) | `GATE_2.md`, "Phone check" | written |
 
 ## A member
 
 | Step | Where | State |
 |---|---|---|
-| M1. Read the lesson on a slow connection: the text first, then fonts and pictures | Learn → a lesson | to measure |
-| M2. Use the app at night (the phone in dark mode): every screen readable, cards and the yellow card right | all places | to check |
-| M3. My corner and my חיבור look like the rest of the app | Me → לצידך, Me → החיבור שלי, `/w/…` | to restyle |
-| M4. An empty screen says what happens next, or gives the button | Today, Learn, Build, Hall | to build |
+| M1. Read the lesson on a slow connection: the text first, then fonts and pictures | Learn → a lesson | works (first paint 2.5 s on slow 3G) |
+| M2. Use the app at night (the phone in dark mode): every screen readable, cards and the yellow card right | all places | works |
+| M3. My corner and my חיבור look like the rest of the app | Me → לצידך, Me → החיבור שלי, `/w/…` | works |
+| M4. An empty screen says what happens next, or gives the button | Today, Learn, Build, Hall | works |
 
 ## A guide
 
 | Step | Where | State |
 |---|---|---|
-| G1. An empty screen gives the guide's next step (no crews: make crews; nothing open: open a lesson) | Build, Learn, Hall → the desk | to build |
-| G2. The Courses page looks like the rest of the desk | Desk → קורסים | to restyle |
+| G1. An empty screen gives the guide's next step (no crews: make crews; nothing open: open a lesson) | Build, Learn, Hall → the desk | works |
+| G2. The Courses page looks like the rest of the desk | Desk → קורסים | works |
 
 ## A supporter
 
 | Step | Where | State |
 |---|---|---|
-| S1. The week page looks like the rest of the app, in day and night | the link they were sent (`/corner/…`) | to restyle |
+| S1. The week page looks like the rest of the app, in day and night | the link they were sent (`/corner/…`) | works |

@@ -510,6 +510,8 @@ export const he = {
 	// The course workshop at the desk (owner only). Hebrew only: en.ts falls back to these.
 	'desk.courses': 'קורסים',
 	'desk.system': 'מערכת',
+	'build.makeCrews': 'ליצור צוותים',
+	'empty.toBuild': 'ללוח הבנייה',
 	'system.title': 'מערכת',
 	'system.eyebrow': 'האם השרת הזה מוכן',
 	'system.release': 'גרסה {release} · {stage}',

@@ -95,7 +95,7 @@
 				<a href="#s-{id}">{label}</a>
 			{/each}
 		</nav>
-		<div class="grid">
+		<div class="split">
 		<div class="now">
 		<section class="block" id="s-waiting" aria-labelledby="waiting-title">
 			<h2 id="waiting-title">{t('desk.waiting')}</h2>
@@ -566,6 +566,7 @@
 		overflow-x: auto;
 		margin: 12px calc(-1 * var(--gutter)) 0;
 		padding: 8px var(--gutter);
+		background: var(--ground); /* before color-mix (iOS 16.2) */
 		background: color-mix(in srgb, var(--ground) 88%, transparent);
 		backdrop-filter: blur(14px);
 		-webkit-backdrop-filter: blur(14px);
@@ -665,7 +666,7 @@
 		.sections {
 			display: none;
 		}
-		.grid {
+		.split {
 			display: grid;
 			grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
 			gap: 32px;

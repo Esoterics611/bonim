@@ -89,7 +89,7 @@
 			</section>
 		{/if}
 	{:else if !data.points.some((p) => p.lines.length)}
-		<State kind="empty" text={t('me.empty')} />
+		<State kind="empty" text={t('me.empty')}>{#snippet action()}<Button tone="main" href="/build">{t('empty.toBuild')}</Button>{/snippet}</State>
 	{/if}
 
 	{#each data.points as p (p.cohortId)}

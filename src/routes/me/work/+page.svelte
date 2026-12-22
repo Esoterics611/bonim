@@ -40,7 +40,7 @@
 	</section>
 
 	{#if !data.shipped.length}
-		<State kind="empty" text={t('work.nothingShipped')} />
+		<State kind="empty" text={t('work.nothingShipped')}>{#snippet action()}<Button tone="main" href="/build">{t('empty.toBuild')}</Button>{/snippet}</State>
 	{:else}
 		<form method="POST" action="?/save" class="work" {@attach fromAction(enhance, () => () => async ({ update }) => update({ reset: false }))}>
 			<input type="hidden" name="requestId" value={data.requestId} />

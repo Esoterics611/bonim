@@ -35,3 +35,11 @@ The first real cohort (18 and over, about 12 people) starts. Everything here is 
 
 - [ ] Ten minutes before: open the desk on the computer and Today on your phone as yourself.
 - [ ] After: write two lines of "what you missed" (Desk → מפגשים שהסתיימו), check "נדמו" on the desk the next week.
+
+## Phone check (two real phones, 10 minutes)
+
+- [ ] One iPhone (Safari, then added to the home screen) and one Android (Chrome).
+- [ ] Sign in, open Today, Learn, a lesson, Build, the Hall and a chat, Me. Nothing scrolls sideways; the bar at the bottom clears the home bar.
+- [ ] Ask a question on a paragraph; send a chat message; open and close a card.
+- [ ] Turn on dark mode on the phone and look at Today and a lesson.
+- [ ] Desk → מערכת on staging says עובד for the database.
