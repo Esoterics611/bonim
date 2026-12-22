@@ -1,6 +1,6 @@
 # Phase 18: the next generation
 
-**For a fresh session.** The owner (2026-12-22): "Take it further and harder. Make something good, unique, the next generation: the place to learn in the AI age, to replace the old research academies. Design it well. Make me proud." Their words say academy; ours do not (CLAUDE.md rule 10): in copy and in code it is a **network**, where people learn, research and build together. Keep that line, and make the thing the owner means.
+**For a fresh session.** The owner (2026-12-22): "Take it further and harder. Make something good, unique, the next generation: the place to learn in the AI age, to replace the old research academies. Design it well. Make me proud." The owner's biggest rule (top of `CLAUDE.md`): **do not stifle creativity**. Limits are reviewed when we get there. Inside the product it may be called an academy, or a better word if you find one; never in marketing material (rule 10). Make the thing the owner means.
 
 ## Start here
 
@@ -26,7 +26,7 @@ Look at each picture as a designer would and write what you see. Use short throw
 
 Write `atlas/NEXT_GENERATION.md`. Go well past `COMPETITIVE.md`:
 
-1. **What learning in the AI age is, here.** Anyone can get an answer from a machine. What is scarce is a person who can read a source closely, argue with a partner, build something real, and explain it without help, in front of people who care. AI is everywhere in the tools: the owner's course studio, the member's own AI tools, the guide's helpers. The human check is the product. SCOPE.md keeps an AI tutor chat and AI grading out. If you think one of them should come in, write the case and what comes out in exchange, and leave the decision to the owner.
+1. **What learning in the AI age is, here.** Anyone can get an answer from a machine. What is scarce is a person who can read a source closely, argue with a partner, build something real, and explain it without help, in front of people who care. AI is everywhere in the tools: the owner's course studio, the member's own AI tools, the guide's helpers. The human check is the product. SCOPE.md's limits (no AI tutor chat, no AI grading) are reviewed now, not obeyed blindly: if AI help in reading, practice or feedback makes the experience better without replacing the human check, design it, say what it costs, and build it if it earns its place.
 2. **Study more, deeper.** Research the strongest learning programs, and also the best-designed products of any kind whose moves we could learn from: reading, writing, live rooms, presence, calm software, Hebrew and right-to-left typography. For each move you borrow, say where it is from, with a link. Anything you could not open and check is marked "(unchecked)".
 3. **The concept.** One page that a stranger understands. What makes Bonim unlike anything else, and the five or six signature moments that only it has. Examples of such moments: the page the room reads together, the pair's line, the source on the page, the חיבור that becomes a book, the finish in front of people, the course that improves from what members said.
 4. **The design system, version 2.**
@@ -45,7 +45,7 @@ Add a section "Critique" to `NEXT_GENERATION.md` and revise the plan from it:
 - **Not hallucinating.** Every claim about another program has a source or is marked unchecked. Every claim about Bonim is checked against the code and a picture. Remove anything you cannot back.
 - **From each person in Part A.** Walk their week in the new design: what is better, what is worse, what is confusing, what takes longer.
 - **Accessibility.** Right to left, screen readers, contrast, touch targets of at least 44 px, a weak connection (the lesson text comes first, rule 6), an old phone.
-- **Rules.** CLAUDE.md rules 1 to 14 (word choice, Hebrew only, no assumed member, never claim what is not so, under 18), and SCOPE.md's "Not now".
+- **Rules.** The ones that still hold: no secrets (8), never claim what is not so (12), members under 18 (13), and the build rules that keep the app sound (one writer, closed by default, a pure domain). Every other limit, including SCOPE.md's "Not now", is reviewed: where the design breaks one, say which and why it is worth it.
 - **Feasible for one owner and 12 members.** Hosting cost, the moving parts, what breaks at night. Cut what does not earn its place.
 
 ## Part D: build the new design

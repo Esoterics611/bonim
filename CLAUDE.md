@@ -2,6 +2,10 @@
 
 An online network based on knowledge, skills, community and building. Members work in pairs and crews, build real things, publish them, and explain them without help. One web app serves phone and computer.
 
+## The biggest rule (owner, 2026-12-22)
+
+**Do not stifle creativity.** This overrides everything below. Think big and design the best thing you can. The limits in this file and in `atlas/SCOPE.md` (the scope lists, the word list, the MVP cuts) are reviewed when we get there; they are not a reason to drop an idea now. Propose it, say what it costs, and build it when it earns its place. Three rules still hold because they keep people safe and the product honest: no secrets in the repo (8), never claim what is not so (12), and members under 18 (13).
+
 ## What the business needs now
 
 **A real cohort of about 12 finishing a course.** Earlier versions of this platform were rebuilt several times and grew before one cohort ran. So:
@@ -58,7 +62,7 @@ Read only what the phase names. Do not re-derive the system each session.
 7. **The name is in one place:** `src/lib/config/brand.ts`.
 8. **No secrets in the repo.** `.env` is local. In the cloud, secrets live in Secret Manager.
 9. **No blockchain in the platform.** No wallet, token or on-chain record. The blockchain course uses test networks in its own repos.
-10. **A network, not a school.** Never call it an academy, school, college or program of study, and never use student, teacher, class, grade, degree, diploma or credits in copy or in the names we choose in code. Programming terms keep their meaning (a Python class, a TLS certificate). Use the word list in `atlas/DESIGN.md`. Older repos use those words. Do not carry them over.
+10. **Words** (owner, 2026-12-22). Inside the product we may call it an academy, or a better word if we find one. Never in marketing material. The word list in `atlas/DESIGN.md` (members, guides, cohorts, crews) is the current voice, not a cage: change it when a better word serves the people using it.
 11. **No assumed member.** We do not know who members are. We ask one thing, whether someone is 18 or over, because the rules in `atlas/IN_YOUR_CORNER.md` depend on it. Nothing in copy, data, features or sample content may assume age, stage of life, occupation, background, religion, gender or country. See `atlas/PRODUCT.md`.
 12. **Never claim what is not so.** Never say a recording is private from people who can see it.
 13. **Members under 18.** No adult alone with one of them, no private channel, nothing without both yeses. The server enforces it. `UNDER_18_OPEN` stays off until the owner turns it on.

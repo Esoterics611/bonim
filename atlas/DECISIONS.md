@@ -292,6 +292,14 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 5 | At most three toasts; many new points become one toast | Four toasts covered the board |
 | 6 | `design/*.png` stay the structure; the finish follows `DESIGN.md` "The look" | The owner asked for a modern finish after the designs were drawn |
 
+## The biggest rule (owner, 2026-12-22)
+
+| # | Choice | Why |
+|---|---|---|
+| 1 | "Do not stifle creativity" overrides the rest of CLAUDE.md; limits and SCOPE.md are reviewed when we reach them | Owner, 2026-12-22: "this is the biggest overriding rule" |
+| 2 | Inside the product it may be called an academy, or a better word; never in marketing material. The word list is the current voice, not a cage | Owner, 2026-12-22 |
+| 3 | Rules 8 (no secrets), 12 (never claim what is not so) and 13 (members under 18) still hold | They keep people safe and the product honest; the owner asked to free creativity, not safety |
+
 ## Phase 17 (2026-12-22)
 
 | # | Choice | Why |
