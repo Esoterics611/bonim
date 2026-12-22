@@ -1,6 +1,6 @@
 # Progress
 
-**Open phase:** 18, the school redesigned (`prompts/18-the-school-redesigned.md`, owner 2026-12-22). A next-generation learning experience: an entirely new user experience on the functionality the app already has. First the report: the best alternatives to university and high school in the AI age, with a design brief of how each works. Then three complete design ideas based on it. Then building the one the owner picks. **Next: the report.** Only first-pass notes exist (`atlas/research/schools-first-pass-2026-12-22.md`). Phases 13 to 17 are built.
+**Open phase:** 18, the school redesigned (`prompts/18-the-school-redesigned.md`, owner 2026-12-22). A next-generation learning experience: an entirely new user experience on the functionality the app already has. First the report: the best alternatives to university and high school in the AI age, with a design brief of how each works. Then three complete design ideas based on it. Then building the one the owner picks. **The report is made** (`atlas/research/schools-report-2026-12-22.md`; the page with pictures is linked there). **Next: the owner's answer to it**, then the three design ideas. Phases 13 to 17 are built.
 
 **On this branch and not approved:** an experiment in the lesson page (`src/lib/app/lesson/play/`) and a sample statistics course. Known fault: the wheel lesson leaves an empty strip on a computer. Do not merge to `main` before the owner decides.
 
