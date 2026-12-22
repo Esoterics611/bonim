@@ -17,8 +17,11 @@ How to read the marks:
 
 - "Written work no longer certifies that a student understands it: a polished analysis now says little about who did the thinking. Oral examinations restore that evidentiary link, but they have never scaled." [NYU study of oral exams held by a voice AI](https://arxiv.org/abs/2603.18221). A machine can now ask the questions and grade the answers for about a dollar an exam, plus a voice subscription. What they cannot do is care about the answer.
 - AI risks "creating a gap between the edge of what you can produce and what you can understand." [Recurse Center on AI, July 2025](https://www.recurse.com/blog/191-developing-our-position-on-ai)
-- 52 engineers learned a new library, half of them with AI. The AI group scored 50% on the quiz and the others 67%. Inside the AI group, the ones who asked for explanations and ideas did best and the ones who handed the work over did worst, but these groups were tiny (2 to 7 people) and prove no cause. [Anthropic, January 2026](https://www.anthropic.com/research/AI-assistance-coding-skills)
-- AI helped learners most when it helped **the human beside them**. In a trial with 900 tutors and 1,800 students, tutors with an AI helper got 4 points more mastery, and the weaker tutors 9 points more, because they asked more and told less. It cost about $20 a tutor a year. [Tutor CoPilot](https://arxiv.org/abs/2410.03017)
+- **On average, having AI helps people learn a little.** Fifteen randomized trials gave learners AI and then tested them without it. In the newest, 211 students scored 7 points higher right away and 4 points higher a week later. Across the 14 others the average gain was 0.19 standard deviations; good human tutoring programs give about 0.29. [Contractor and Reyes, July 2026](https://arxiv.org/abs/2607.08849)
+- **It depends on who does the thinking.** In that trial the gain lasted for students who asked AI to explain, and faded for those who let it write. In four of six other trials, steering people toward the first kind of use raised their later scores. And 52 engineers who learned a new library with AI scored 50% on the quiz, against 67% by hand. [Anthropic, January 2026](https://www.anthropic.com/research/AI-assistance-coding-skills)
+- **AI also helped when it helped the human beside the learner.** With 900 tutors and 1,800 students, students of tutors with an AI helper mastered topics 4 points more often, and 9 points more where the tutor had been rated lower, because the tutors asked more and told less. It cost about $20 a tutor a year. [Tutor CoPilot](https://arxiv.org/abs/2410.03017)
+
+So Bonim should not be afraid of AI, and should say one thing about it early: **let it explain; write your own line first.**
 
 **What is scarce now**, and what Bonim makes:
 
@@ -34,7 +37,7 @@ How to read the marks:
 
 | Limit | Verdict | Why |
 |---|---|---|
-| No AI tutor chat | **Stays out for cohort 1, with a rule for coming back** | A chat pulls the question away from the partner and the page, where it stays for the next cohort. After cohort 1, count the questions still unanswered after 24 hours. If more than a third, add one pencil line that points to where in the lesson or source to look. It points; it does not answer |
+| No AI tutor chat | **Stays out for cohort 1, with a rule for coming back** | Not because AI harms learning: on average it helps a little (above), and members may use any chat they like. Inside the lesson, a chat pulls the question away from the partner and the page, where it stays for the next cohort. After cohort 1, count the questions still unanswered after 24 hours. If more than a third, add one pencil line that points to where in the lesson or source to look. It points; it does not answer |
 | No automatic AI grading | **Stays out** | Nobody wants to be proud in front of a machine. The check is the thing people come for |
 | (new) AI as a pencil | **Comes in** | Section 4. It helps the guide and the pair, it is always visible as a machine's, and nothing it writes counts until a person makes it theirs |
 | Breakout rooms inside the live session | **Already crossed by phase 16, and right** | The pair segment is the best part of the session. The design makes it the centre |
@@ -129,7 +132,7 @@ Ink is people's. A machine writes in **pencil**: grey, dashed, always labelled i
 | 5 | A private rehearsal of the ninety seconds | The writer | Later |
 | 6 | Passages worth defending, suggested in written work. Today places are suggested only when there is a pull request (checked in code: `src/routes/build/Explain.svelte`) | The guide | Maybe |
 
-**Why 1 to 3 first:** they put the machine behind the guide and after the pair, where the evidence says it helps, and none of them can replace a person.
+**Why 1 to 3 first:** they put the machine behind the guide and after the pair. It asks or explains and never writes for anyone, which is the kind of use that lasted in the trials.
 
 **What it needs, honestly:**
 
@@ -368,6 +371,7 @@ Written after the screens were drawn, against my own work. What it changed is ma
 
 - **Other programs.** Every quotation in this document was checked word for word against the saved text of its page. What could not be opened is marked (unchecked) and nothing important rests on it.
 - **Bonim today.** Every claim was checked in the code named beside it. No screenshot was taken yet; that comes with the technical work.
+- **→ The evidence on AI was one-sided.** The first version quoted only a trial where AI hurt. Fifteen others, read later, show a small average gain. Section 1 now says both, and lesson 1 should tell members how to use AI well.
 - **What the evidence does not say.** Committing alone first makes people argue more. No study we opened shows that this step alone makes them learn more. Voice without video helped partners take turns in one study of 99 newly formed pairs in a lab; a chavruta, which goes on for weeks, may be different. We should not sell either as proven.
 - **→ The front page** showed a finished page as if a cohort had made it. It now says "דוגמה".
 - **→ The desk's pencil** said "one in seven wrote nothing". That is a machine telling on people. It now only says which paragraph got no questions.

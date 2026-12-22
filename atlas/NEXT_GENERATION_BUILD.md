@@ -159,6 +159,7 @@ All of it goes through commands in `src/lib/domain`, with a needs function, an a
 - `src/routes/build/+page.svelte` (1,108 lines). My chapter first, then the crew in four lanes: כותבים, מראים, מסבירים, נכרך. The stages in the data do not change: `next` and `building` are both "כותבים"; `shipped` is "נכרך" for written work and "עלה לאוויר" for code.
 - **No key on the screen** for written work. For code the key stays small, beside the branch name, because GitHub needs it. Notices and Today say the title, not the key: check every `{key}` in `he.ts`.
 - **The chapter page** is new: `/build/[key]`, from what is now the card's sheet. GitHub's fields are folded, and appear only when the crew has a repository.
+- **How to use AI well, said once:** in lesson 1's ship box and beside the chapter's AI note: "כל כלי מותר. בקשו ממנו להסביר, ואת השורה שלכם כתבו קודם לבד." (why: `NEXT_GENERATION.md`, section 1).
 - A claim is asked for when handing in, one line. Without it the partner has nothing to check.
 - `Explain.svelte` (428 lines): the member's side becomes a full page while recording. The guide's side moves to the desk (slice 9). For written work, choosing a place to ask about uses the same marking of words.
 
