@@ -20,6 +20,7 @@ Read this before every step, and again when a task gets long.
 - **It is not a Kabbalah school, a Torah school or a text-study site.** It covers academic subjects and concepts of every kind. חכמת הצירוף and the `sefer-forge` texts are one example of source material, nothing more. Never take the product's form, look, words or story from them.
 - Test every screen and idea on an academic subject too (statistics, physics, economics, history, programming), not only on the first course.
 - Show the owner early and small: one screen or a short list, before building on an idea.
+- **`talmud/` is HaDaf, a separate product.** Do not change it, import from it, or take Bonim's design from it.
 
 ## The biggest rule (owner, 2026-12-22)
 

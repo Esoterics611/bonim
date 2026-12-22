@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pitch deck, first draft</title>
+<style>
+@font-face { font-family: 'Frank Ruhl Libre'; src: url(../../screens/fonts/frank-hebrew.woff2); font-weight: 300 900; unicode-range: U+0590-05FF, U+FB1D-FB4F; }
+@font-face { font-family: 'Frank Ruhl Libre'; src: url(../../screens/fonts/frank-latin.woff2); font-weight: 300 900; unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: 'IBM Plex Sans Hebrew'; src: url(../../screens/fonts/plex-hebrew-400.woff2); font-weight: 400; unicode-range: U+0590-05FF, U+FB1D-FB4F; }
+@font-face { font-family: 'IBM Plex Sans Hebrew'; src: url(../../screens/fonts/plex-latin-400.woff2); font-weight: 400; unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: 'IBM Plex Sans Hebrew'; src: url(../../screens/fonts/plex-hebrew-600.woff2); font-weight: 600; unicode-range: U+0590-05FF, U+FB1D-FB4F; }
+@font-face { font-family: 'IBM Plex Sans Hebrew'; src: url(../../screens/fonts/plex-latin-600.woff2); font-weight: 600; unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+* { margin: 0; box-sizing: border-box; font-kerning: none; }
+ul { padding-inline-start: 1.1em; }
+table { border-collapse: collapse; background: #fff; }
+th { font-weight: 400; color: #575d65; background: #dfe2e2; }
+th, td { text-align: left; vertical-align: top; padding: 13px 18px; border: 0 solid #cbd1d1; border-block-end-width: 2px; }
+/* Bonim's own design: print is black, yellow is "now", blue is people, a dashed grey line is a computer's. */
+:root {
+  --ground: #eceeee; --paper: #ffffff; --ink: #14161a; --soft: #33373d; --muted: #575d65; --rule: #cbd1d1; --edge: #7c838a;
+  --tape: #ffce1f; --pale: #fff1b8; --pen: #2437d6; --penweak: #e1e5ff; --pencil: #5a6068; --line: #7f868d;
+}
+body { font-family: 'IBM Plex Sans Hebrew', Arial, sans-serif; color: #14161a; }
+section { background: #eceeee; padding: 112px 128px 150px; display: flex; flex-direction: column; }
+h1, h2, h3 { font-family: 'Frank Ruhl Libre', Georgia, serif; font-weight: 700; color: #14161a; }
+h1 { font-size: 116px; line-height: 1.05; }
+h2 { font-size: 76px; line-height: 1.08; }
+h3 { font-size: 42px; line-height: 1.16; }
+p { font-size: 32px; line-height: 1.42; }
+.big { font-family: 'Frank Ruhl Libre', Georgia, serif; font-weight: 700; font-size: 44px; line-height: 1.25; }
+.soft { color: #33373d; }
+.small { font-size: 24px; line-height: 1.35; color: #575d65; }
+.src { position: absolute; left: 128px; top: 984px; width: 1664px; font-size: 24px; line-height: 1.3; color: #575d65; }
+.tag { position: absolute; font-size: 24px; line-height: 1.2; font-weight: 600; white-space: nowrap; padding: 8px 14px; border-radius: 5px; background: #14161a; color: #ffffff; }
+.tag-g { background: #ffce1f; color: #14161a; border: 2px solid #14161a; }
+.tag-m { background: #2437d6; color: #ffffff; }
+.tag-p { background: #ffffff; color: #5a6068; border: 2px dashed #7f868d; }
+
+/* night slides */
+.night { background: #14161a; }
+.night h1, .night h2, .night h3 { color: #f3f1ea; }
+.night p { color: #cfd1d3; }
+
+/* a picture with a column of words */
+.side { width: 500px; display: flex; flex-direction: column; gap: 28px; }
+.side h2 { margin-bottom: 14px; }
+.shot { position: absolute; left: 692px; top: 128px; width: 1100px; height: 688px; }
+.shot img { border: 2px solid #cbd1d1; }
+
+/* columns */
+.cols { display: flex; gap: 56px; }
+.cols .col { flex: 1; display: flex; flex-direction: column; gap: 16px; }
+table { font-size: 29px; line-height: 1.36; color: #14161a; }
+
+html { background: #0c0d10; height: 100%; }
+body { height: 100%; overflow: hidden; }
+.frame { position: absolute; width: 1920px; height: 1080px; inset-block-start: 50%; inset-inline-start: 50%; transform: translate(-50%, -50%) scale(var(--k, .5)); display: none; }
+.frame.on { display: block; }
+.frame section { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+.bar { position: fixed; z-index: 9; inset-block-end: 10px; inset-inline-end: 12px; display: flex; gap: 6px; align-items: center; font: 14px/1 'IBM Plex Sans Hebrew', Arial, sans-serif; }
+.bar button, .bar a { min-width: 44px; min-height: 40px; border: 0; border-radius: 8px; padding: 0 12px; background: #2a2d33; color: #fff; font: inherit; cursor: pointer; display: grid; place-items: center; text-decoration: none; }
+.bar span { color: #c9cdd2; min-width: 56px; text-align: center; }
+@media print { @page { size: 1920px 1080px; margin: 0; } html, body { height: auto; overflow: visible; } .bar { display: none; } .frame { display: block; position: static; transform: none; break-after: page; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+</style>
+</head>
+<body>
+<div class="frame" id="s1"><section id="cover" class="night">
+<img src="img/shelf.webp" alt="Twelve books bound in cloth of different colours, standing on a white shelf in the dark, with Hebrew titles and names on their spines" style="position:absolute; left:110px; top:404px; width:1700px; height:607px; object-fit:contain">
+<h1 style="width:1420px">Twelve people. One page at a time. A book each.</h1>
+<p style="font-size:36px; margin-top:26px; width:1600px; position:relative">Bonim is a place to learn with other people, now that a machine can do the homework.</p>
+<p lang="he" dir="rtl" style="position:absolute; left:1592px; top:106px; width:200px; font-family:'Frank Ruhl Libre', Georgia, serif; font-weight:900; font-size:64px; line-height:1; color:#ffce1f; text-align:right">בונים</p>
+</section></div>
+<div class="frame" id="s2"><section id="numbers">
+<h2>Anyone can hand in good work now. Almost nobody finishes.</h2>
+<div class="cols" style="gap:64px; margin-top:auto; margin-bottom:auto">
+<div style="flex:1; display:flex; gap:40px">
+<svg width="432" height="432" viewBox="0 0 432 432" aria-label="A grid of one hundred small pages. Ninety-four are filled in grey."><defs><pattern id="a1" patternUnits="userSpaceOnUse" width="44" height="44"><rect x="0" y="0" width="36" height="36" rx="3" fill="#7f868d"/></pattern><pattern id="a2" patternUnits="userSpaceOnUse" width="44" height="44"><rect x="1" y="1" width="34" height="34" rx="3" fill="#ffffff" stroke="#b4babd" stroke-width="2"/></pattern></defs><rect x="0" y="0" width="432" height="396" fill="url(#a1)"/><rect x="0" y="396" width="176" height="36" fill="url(#a1)"/><rect x="176" y="396" width="256" height="36" fill="url(#a2)"/></svg>
+<div style="flex:1; display:flex; flex-direction:column; gap:14px">
+<p style="font-family:'Frank Ruhl Libre', Georgia, serif; font-weight:700; font-size:160px; line-height:1">94%</p>
+<p class="soft">of British students use AI to help with graded work. Two years earlier it was 53%.</p>
+</div>
+</div>
+<div style="flex:1; display:flex; gap:40px">
+<svg width="432" height="432" viewBox="0 0 432 432" aria-label="A grid of one hundred small pages. Three are filled in yellow."><defs><pattern id="b1" patternUnits="userSpaceOnUse" width="44" height="44"><rect x="1.5" y="1.5" width="33" height="33" rx="3" fill="#ffce1f" stroke="#14161a" stroke-width="3"/></pattern><pattern id="b2" patternUnits="userSpaceOnUse" width="44" height="44"><rect x="1" y="1" width="34" height="34" rx="3" fill="#ffffff" stroke="#b4babd" stroke-width="2"/></pattern></defs><rect x="0" y="0" width="132" height="44" fill="url(#b1)"/><rect x="132" y="0" width="300" height="44" fill="url(#b2)"/><rect x="0" y="44" width="432" height="388" fill="url(#b2)"/></svg>
+<div style="flex:1; display:flex; flex-direction:column; gap:14px">
+<p style="font-family:'Frank Ruhl Libre', Georgia, serif; font-weight:700; font-size:160px; line-height:1">3%</p>
+<p class="soft">of the people who start a Harvard or MIT course online finish it. Of those who pay, 46%.</p>
+</div>
+</div>
+</div>
+<p class="src">Higher Education Policy Institute, 2026: 1,054 undergraduates. Reich and Ruipérez-Valiente, Science, 2019: 980,589 starts in 2017 to 2018.</p>
+</section></div>
+<div class="frame" id="s3"><section id="scarce" style="background:#ffce1f; padding:150px 128px 120px; justify-content:space-between">
+<svg width="1920" height="56" viewBox="0 0 1920 56" style="position:absolute; left:0; top:0" data-alt="decorative"><defs><pattern id="t1" patternUnits="userSpaceOnUse" width="24" height="56"><rect x="0" y="0" width="2" height="26" fill="#14161a"/></pattern><pattern id="t2" patternUnits="userSpaceOnUse" width="120" height="56"><rect x="0" y="0" width="3" height="52" fill="#14161a"/></pattern></defs><rect width="1920" height="56" fill="url(#t1)"/><rect width="1920" height="56" fill="url(#t2)"/></svg>
+<p style="font-size:44px; line-height:1.3; font-weight:600">Answers are free now. Three things are still scarce.</p>
+<div style="display:flex; flex-direction:column; gap:26px">
+<h1 style="font-size:148px">Understanding it.</h1>
+<h1 style="font-size:148px">Someone to argue with.</h1>
+<h1 style="font-size:148px">A reason to finish.</h1>
+</div>
+</section></div>
+<div class="frame" id="s4"><section id="old">
+<h2>The best tool for this is old</h2>
+<div style="display:flex; gap:56px; margin-top:34px">
+<div style="position:relative; width:481px; height:680px">
+<img src="img/vilna.webp" alt="The first page of the Talmud. The text is in the middle. Rashi’s commentary is tinted yellow on the inner side, the Tosafot are tinted blue on the outer side and below." style="width:481px; height:680px; object-fit:contain">
+<p class="tag tag-g" style="left:340px; top:262px">Rashi</p>
+<p class="tag" style="left:184px; top:330px">The text</p>
+<p class="tag tag-m" style="left:42px; top:262px">Tosafot</p>
+</div>
+<div style="position:relative; width:999px; height:680px">
+<img src="img/daf.webp" alt="A Bonim lesson in Hebrew, laid out the same way: the source in the middle, the guide’s notes tinted yellow on the inner side, the group’s questions tinted blue on the outer side." style="width:999px; height:680px; object-fit:contain">
+<p class="tag tag-g" style="left:762px; top:330px">The guide</p>
+<p class="tag" style="left:440px; top:578px">The text</p>
+<p class="tag tag-m" style="left:104px; top:330px">The group</p>
+</div>
+</div>
+<p class="small" style="position:absolute; left:128px; top:952px; width:500px">The first page of the Talmud, in the Vilna edition</p>
+<p class="small" style="position:absolute; left:665px; top:952px; width:999px">A Bonim lesson, as it will look after a group has learned it. In Hebrew, because the first group is. The people are samples.</p>
+</section></div>
+<div class="frame" id="s5"><section id="week">
+<h2>One page takes four steps</h2>
+<svg width="1664" height="60" viewBox="0 0 1664 60" style="margin-top:36px" data-alt="decorative"><defs><pattern id="w1" patternUnits="userSpaceOnUse" width="20.8" height="60"><rect x="0" y="0" width="1.6" height="20" fill="#14161a"/></pattern><pattern id="w2" patternUnits="userSpaceOnUse" width="104" height="60"><rect x="0" y="0" width="2" height="32" fill="#14161a"/></pattern><pattern id="w3" patternUnits="userSpaceOnUse" width="416" height="60"><rect x="0" y="0" width="4" height="60" fill="#14161a"/></pattern></defs><rect width="1664" height="60" fill="#ffce1f"/><rect width="1664" height="60" fill="url(#w1)"/><rect width="1664" height="60" fill="url(#w2)"/><rect width="1664" height="60" fill="url(#w3)"/><path d="M0 1H1664M0 59H1664" stroke="#14161a" stroke-width="2"/><path d="M1662 0V60" stroke="#14161a" stroke-width="4"/></svg>
+<div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:44px; margin-top:44px">
+<div style="display:flex; flex-direction:column; gap:14px">
+<svg width="340" height="200" viewBox="0 0 340 200" aria-label="A page. One paragraph in the middle is highlighted in yellow. Short notes stand in the margins on both sides."><rect x="1" y="1" width="306" height="198" fill="#ffffff" stroke="#cbd1d1" stroke-width="2"/><rect x="84" y="84" width="140" height="50" fill="#ffe37a"/><path d="M88 34H220M88 52H200M88 98H220M88 116H214M88 154H220M88 172H176" stroke="#14161a" stroke-width="6"/><path d="M22 96H62M22 110H56M22 124H62" stroke="#c79a00" stroke-width="5"/><path d="M246 40H286M246 54H280M246 150H286M246 164H272" stroke="#2437d6" stroke-width="5"/></svg>
+<h3>Read it together</h3>
+<p style="font-size:29px" class="soft">The page follows the reading. The same lines light up for everyone.</p>
+</div>
+<div style="display:flex; flex-direction:column; gap:14px">
+<svg width="340" height="200" viewBox="0 0 340 200" aria-label="Two blue slips of paper, each with one line of writing, one from each partner."><rect x="0" y="10" width="216" height="80" fill="#d5dbff"/><path d="M22 40H180M22 62H130" stroke="#2437d6" stroke-width="6"/><rect x="92" y="110" width="216" height="80" fill="#d5dbff"/><path d="M114 140H272M114 162H200" stroke="#2437d6" stroke-width="6"/></svg>
+<h3>Argue in twos</h3>
+<p style="font-size:29px" class="soft">Each writes a line alone. Both open at once. Then they write one line for both.</p>
+</div>
+<div style="display:flex; flex-direction:column; gap:14px">
+<svg width="340" height="200" viewBox="0 0 340 200" aria-label="An open booklet with lines of text and a stitched fold, and a partner’s question in blue at its side."><path d="M154 30C116 12 66 12 12 24V184C66 172 116 172 154 190C192 172 242 172 296 184V24C242 12 192 12 154 30Z" fill="#ffffff" stroke="#14161a" stroke-width="5" stroke-linejoin="round"/><path d="M154 48V66M154 92V110M154 136V154" stroke="#14161a" stroke-width="5"/><path d="M40 58H126M40 80H118M40 102H126M40 124H96M182 58H268M182 80H258M182 124H262" stroke="#14161a" stroke-width="6"/><path d="M182 102H232" stroke="#2437d6" stroke-width="6"/><path d="M312 92V116" stroke="#2437d6" stroke-width="8"/></svg>
+<h3>Make a chapter</h3>
+<p style="font-size:29px" class="soft">A few pages or a small program, with any tool. A partner reads it and asks.</p>
+</div>
+<div style="display:flex; flex-direction:column; gap:14px">
+<svg width="340" height="200" viewBox="0 0 340 200" aria-label="A tape measure running back into its case, and one red button."><rect x="66" y="30" width="180" height="60" fill="#ffce1f" stroke="#14161a" stroke-width="3"/><path d="M90 30V48M114 30V58M138 30V48M162 30V58M186 30V48M210 30V58M234 30V48" stroke="#14161a" stroke-width="4"/><rect x="0" y="22" width="76" height="76" rx="15" fill="#14161a"/><circle cx="38" cy="60" r="15" fill="#ffce1f"/><rect x="244" y="22" width="9" height="76" fill="#14161a"/><path d="M262 96H336" stroke="#7c838a" stroke-width="3" stroke-dasharray="4 9"/><circle cx="154" cy="154" r="36" fill="#c2221a"/><rect x="141" y="141" width="26" height="26" rx="4" fill="#ffffff"/></svg>
+<h3>Explain it</h3>
+<p style="font-size:29px" class="soft">One question about your own lines, ninety seconds, no help. Then the chapter counts.</p>
+</div>
+</div>
+<p class="big" style="margin-top:auto">After three weeks there is one evening, and everyone has a book.</p>
+</section></div>
+<div class="frame" id="s6"><section id="page">
+<div class="side">
+<h2>Everyone reads the same page</h2>
+<p class="soft">The lines being read light up for everyone, wherever they are.</p>
+<p class="soft">The guide is one small picture. The text is what people came for.</p>
+<p class="soft">On a weak connection the picture goes and the page stays.</p>
+</div>
+<div class="shot">
+<img src="img/live.webp" alt="A live lesson on a computer, in Hebrew. A yellow tape at the top shows the run of the session. In the text, the paragraph being read is highlighted in yellow. The guide’s small picture and the group’s questions are at the side." style="width:1096px; height:685px; object-fit:contain">
+<p class="tag tag-g" style="left:270px; top:502px">Being read now</p>
+<p class="tag" style="left:20px; top:206px">The guide</p>
+<p class="tag tag-m" style="left:20px; top:384px">Questions from the group</p>
+</div>
+<p class="small" style="position:absolute; left:692px; top:836px; width:1100px">A live lesson, as drawn. It is in Hebrew because the first group is.</p>
+</section></div>
+<div class="frame" id="s7"><section id="pair">
+<div class="side">
+<h2>First alone, then together</h2>
+<p class="soft">Each partner writes one line and closes it like a letter. Both open at once.</p>
+<p class="soft">They talk, by voice only, and leave one line for both.</p>
+<p class="soft">Only then may a computer ask one hard question. It has to quote the page.</p>
+</div>
+<div class="shot">
+<img src="img/pair.webp" alt="The pair’s room, in Hebrew. A tape measure shows the time left. Under the question are two blue boxes with each partner’s line, then their shared line, and a dashed grey box with a computer’s question." style="width:1096px; height:685px; object-fit:contain">
+<p class="tag tag-g" style="left:618px; top:8px">Time left</p>
+<p class="tag tag-m" style="left:516px; top:238px">Your line</p>
+<p class="tag tag-m" style="left:104px; top:238px">Your partner’s line</p>
+<p class="tag" style="left:560px; top:368px">One line for both</p>
+<p class="tag tag-p" style="left:104px; top:368px">A computer’s question</p>
+</div>
+<p class="small" style="position:absolute; left:692px; top:836px; width:1100px">The pair’s room, as drawn. Under the question the pair can answer, leave it open, or say it is beside the point.</p>
+</section></div>
+<div class="frame" id="s8"><section id="explain" class="night">
+<img src="img/explain.webp" alt="A phone at night while a person explains. The guide’s question is in large letters, the person’s own lines are under it with a phrase highlighted, a yellow tape measure shows thirty-seven seconds left, and there is one red button." style="position:absolute; left:1372px; top:84px; width:421px; height:912px; object-fit:cover; border-radius:44px; border:3px solid #3a3f46">
+<h1 style="width:1120px; font-size:128px">Use any AI you like. Then explain it yourself.</h1>
+<p style="width:900px; font-size:40px; margin-top:56px">Ninety seconds, about your own lines, without help. That is when a chapter counts.</p>
+<p style="width:900px; font-size:32px; margin-top:auto">Being asked to explain is also a way to learn. 64 studies with nearly 6,000 people found that it teaches more than being given the explanation.</p>
+<p class="src" style="width:1100px; color:#a5aab0">British Psychological Society, on Bisra and others, 2018. Mostly explaining in writing.</p>
+</section></div>
+<div class="frame" id="s9"><section id="book">
+<div class="side">
+<h2>It ends with a book and an evening</h2>
+<p class="soft">Every chapter a person has explained is bound into their own book.</p>
+<p class="soft">On the last evening each of them shows one page, for three minutes. A knock ends the time, and the partner asks first.</p>
+<p class="soft">People who care about them can come and listen.</p>
+</div>
+<div class="shot">
+<img src="img/siyum.webp" alt="The closing evening on a computer, in Hebrew. A green book cover fills the top with the writer’s small picture. Below is the page being shown, with one passage highlighted, a tape measure with 1:16 left, and a shelf where three of twelve books already stand." style="width:1096px; height:685px; object-fit:contain">
+<p class="tag" style="left:20px; top:210px">Three minutes each</p>
+<p class="tag tag-g" style="left:20px; top:590px">The shelf fills up</p>
+</div>
+<p class="small" style="position:absolute; left:692px; top:836px; width:1100px">The closing evening, as drawn. The writer and the book are samples.</p>
+</section></div>
+<div class="frame" id="s10"><section id="research">
+<h2>What the research says, and how sure we are</h2>
+<table style="margin-top:40px; width:1664px">
+<tr><th style="width:25%">What we do</th><th style="width:50%">What was found</th><th style="width:25%">How sure</th></tr>
+<tr><td><b>Explain it yourself</b></td><td>64 studies, nearly 6,000 people: being asked to explain teaches more than being given the explanation</td><td><b>Fair.</b> Mostly in writing</td></tr>
+<tr><td><b>Write alone, then argue</b></td><td>In a course of 279 students, the time spent on real argument rose by 90%</td><td><b>Fair.</b> No proof yet of more learning</td></tr>
+<tr><td><b>AI explains, people write</b></td><td>15 trials: a small gain from AI on average. It lasts when AI explains and fades when it writes</td><td><b>Strong</b> on the average, fair on the reason</td></tr>
+<tr><td><b>Voice only, in twos</b></td><td>99 pairs working at a distance: seeing each other made no difference to how well they did</td><td><b>Fair.</b> One study, in a lab</td></tr>
+</table>
+<p class="big" style="margin-top:auto">Nobody has tested these together. Our first group is the test.</p>
+<p class="src">Bisra and others, 2018. A review of Peer Instruction, 2015. Contractor and Reyes, 2026, with 14 other trials. Tomprou and others, PLOS ONE, 2021.</p>
+</section></div>
+<div class="frame" id="s11"><section id="better">
+<h2>Every group leaves the page better</h2>
+<div style="display:flex; gap:76px; margin-top:52px">
+<div style="width:1092px; display:grid; grid-template-columns:repeat(3, 1fr); gap:36px">
+<div style="display:flex; flex-direction:column; gap:18px">
+<svg width="336" height="430" viewBox="0 0 336 430" aria-label="A page with a text in the middle and only a few of the guide’s notes, in yellow, on one side."><rect x="1.5" y="1.5" width="333" height="427" fill="#ffffff" stroke="#cbd1d1" stroke-width="3"/><path d="M108 120H228M108 146H228M108 172H228M108 198H228M108 224H228M108 250H228M108 276H228M108 302H180" stroke="#14161a" stroke-width="9"/><path d="M26 122H84M26 140H84M26 158H70M26 226H84M26 244H60" stroke="#e0ad00" stroke-width="8"/></svg>
+<h3 style="font-size:36px">Day one</h3>
+<p style="font-size:28px" class="soft">The text, and the guide’s notes.</p>
+</div>
+<div style="display:flex; flex-direction:column; gap:18px">
+<svg width="336" height="430" viewBox="0 0 336 430" aria-label="The same page with the guide’s notes in yellow on one side and the group’s questions in blue on the other."><rect x="1.5" y="1.5" width="333" height="427" fill="#ffffff" stroke="#cbd1d1" stroke-width="3"/><path d="M108 120H228M108 146H228M108 172H228M108 198H228M108 224H228M108 250H228M108 276H228M108 302H180" stroke="#14161a" stroke-width="9"/><path d="M26 122H84M26 140H84M26 158H70M26 194H84M26 212H76M26 226H84M26 244H60M26 284H84M26 302H84" stroke="#e0ad00" stroke-width="8"/><path d="M252 104H310M252 122H310M252 140H290M252 176H310M252 194H310M252 212H304M252 248H310M252 266H280M252 302H310M252 320H310" stroke="#2437d6" stroke-width="8"/></svg>
+<h3 style="font-size:36px">After one group</h3>
+<p style="font-size:28px" class="soft">Their best questions and answers stay.</p>
+</div>
+<div style="display:flex; flex-direction:column; gap:18px">
+<svg width="336" height="430" viewBox="0 0 336 430" aria-label="The same page after many groups. The notes in yellow and blue wrap all around the text, above it and below it."><rect x="1.5" y="1.5" width="333" height="427" fill="#ffffff" stroke="#cbd1d1" stroke-width="3"/><path d="M108 120H228M108 146H228M108 172H228M108 198H228M108 224H228M108 250H228M108 276H228M108 302H180" stroke="#14161a" stroke-width="9"/><path d="M26 32H160M26 50H160M26 68H160M26 86H84M26 104H84M26 122H84M26 140H84M26 158H84M26 176H84M26 194H84M26 212H84M26 230H84M26 248H84M26 266H84M26 284H84M26 302H84M26 320H84M26 344H160M26 362H160M26 380H160M26 398H110" stroke="#e0ad00" stroke-width="8"/><path d="M176 32H310M176 50H310M176 68H310M252 86H310M252 104H310M252 122H310M252 140H310M252 158H310M252 176H310M252 194H310M252 212H310M252 230H310M252 248H310M252 266H310M252 284H310M252 302H310M252 320H310M176 344H310M176 362H310M176 380H310M176 398H268" stroke="#2437d6" stroke-width="8"/></svg>
+<h3 style="font-size:36px">After many</h3>
+<p style="font-size:28px" class="soft">A page people have argued over for years.</p>
+</div>
+</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:28px">
+<p class="soft">The questions, the answers and the books stay. The next twelve start from there.</p>
+<p class="soft">A guide turns a text into lessons at one desk. AI drafts them and the guide corrects them. What the last group didn’t understand stands beside its paragraph.</p>
+<p style="font-weight:600">This is what grows with use, and it is slow to copy.</p>
+</div>
+</div>
+</section></div>
+<div class="frame" id="s12"><section id="today">
+<h2>What exists today</h2>
+<p style="font-size:34px; margin-top:10px; width:1500px" class="soft">Built in three days, 20 to 22 December 2026, by one person working with AI.</p>
+<div class="cols" style="margin-top:32px">
+<div class="col">
+<div style="height:10px; background:#14161a"></div>
+<h3>Built</h3>
+<ul style="font-size:28px; line-height:1.32; color:#33373d; display:flex; flex-direction:column; gap:10px">
+<li>Lessons with notes and questions</li>
+<li>Live lessons on the page, recorded</li>
+<li>Pairs, chapters and the ninety seconds</li>
+<li>A book for each person, on the web and in print</li>
+<li>A workshop that turns a text into a course, with AI</li>
+<li>The first course: five lessons in Hebrew</li>
+</ul>
+</div>
+<div class="col">
+<div style="height:0px; border-top:5px dashed #7f868d; margin-bottom:5px"></div>
+<h3>Drawn, not built yet</h3>
+<ul style="font-size:28px; line-height:1.32; color:#33373d; display:flex; flex-direction:column; gap:10px">
+<li>The 22 screens in this deck’s style, for phone and computer</li>
+<li>The closed lines, and the computer’s one question</li>
+<li>The lesson as a page of Talmud</li>
+<li>A wall for finished chapters</li>
+<li>The closing evening</li>
+</ul>
+</div>
+<div class="col">
+<div style="height:0px; border-top:2px solid #7c838a; margin-bottom:8px"></div>
+<h3>Not yet</h3>
+<ul style="font-size:28px; line-height:1.32; color:#33373d; display:flex; flex-direction:column; gap:10px">
+<li>One real group that has finished</li>
+<li>Twelve real phones in one live lesson</li>
+<li>A price</li>
+<li>Any income</li>
+</ul>
+</div>
+</div>
+<p class="big" style="margin-top:auto">The next thing we need is twelve people.</p>
+</section></div>
+<div class="frame" id="s13"><section id="first">
+<h2>It starts small, in Hebrew, with one old text</h2>
+<svg width="1664" height="44" viewBox="0 0 1664 44" style="margin-top:56px" data-alt="decorative"><defs><pattern id="f1" patternUnits="userSpaceOnUse" width="20.8" height="44"><rect x="0" y="0" width="1.6" height="14" fill="#14161a"/></pattern><pattern id="f2" patternUnits="userSpaceOnUse" width="104" height="44"><rect x="0" y="0" width="2.4" height="24" fill="#14161a"/></pattern></defs><rect width="1664" height="44" fill="#fff1b8"/><rect width="518" height="44" fill="#ffce1f"/><rect width="1664" height="44" fill="url(#f1)"/><rect width="1664" height="44" fill="url(#f2)"/><path d="M0 1H1664M0 43H1664" stroke="#14161a" stroke-width="2"/><path d="M518 -4V48M1091 0V44" stroke="#14161a" stroke-width="5"/></svg>
+<div class="cols" style="margin-top:40px">
+<div class="col">
+<h3>First: old texts, in pairs</h3>
+<p style="font-family:'Frank Ruhl Libre', Georgia, serif; font-weight:700; font-size:112px; line-height:1.05">775,000</p>
+<p class="soft">people a month visited Sefaria, the free library of Jewish texts, in 2024.</p>
+</div>
+<div class="col">
+<h3>Then: any text, in Hebrew</h3>
+<p style="font-family:'Frank Ruhl Libre', Georgia, serif; font-weight:700; font-size:112px; line-height:1.05">9 million</p>
+<p class="soft">people speak Hebrew. The second course is about building with AI.</p>
+</div>
+<div class="col">
+<h3>After that: any language</h3>
+<p style="font-family:'Frank Ruhl Libre', Georgia, serif; font-weight:700; font-size:112px; line-height:1.05">608,000</p>
+<p class="soft">people in Sweden joined a learning group in 2025. That is about one in seventeen.</p>
+</div>
+</div>
+<p class="big" style="margin-top:auto; width:1500px">These numbers show interest. They are not customers yet.</p>
+<p class="src">Sefaria, About. Wikipedia, Hebrew language. Statistics Sweden, April 2026: study associations, of which 76,000 people in choirs.</p>
+</section></div>
+<div class="frame" id="s14"><section id="others">
+<h2>What others do well, and what is missing</h2>
+<table style="margin-top:44px; width:1664px; font-size:28px">
+<tr><th style="width:27%"></th><th style="width:14.6%">A text in the middle</th><th style="width:14.6%">A partner</th><th style="width:14.6%">You make something</th><th style="width:14.6%">You explain it, unaided</th><th style="width:14.6%">It has an ending</th></tr>
+<tr><td><b>Open online courses</b><br>such as edX</td><td>Mostly video</td><td>No</td><td>Sometimes</td><td>No</td><td>For 3 in 100</td></tr>
+<tr><td><b>A chat with an AI tutor</b></td><td>Sometimes</td><td>A machine</td><td>Sometimes</td><td>No</td><td>No</td></tr>
+<tr><td><b>Live group courses</b><br>such as those on Maven</td><td>Rarely</td><td>Sometimes</td><td>Yes</td><td>Rarely</td><td>Often</td></tr>
+<tr><td><b>Study houses on video</b><br>such as SVARA or Drisha</td><td>Yes</td><td>Yes</td><td>Rarely</td><td>Rarely</td><td>The last session</td></tr>
+<tr style="background:#ffe37a"><td><b>Bonim, as designed</b></td><td><b>Yes</b></td><td><b>Yes</b></td><td><b>Yes</b></td><td><b>Yes</b></td><td><b>An evening and a book</b></td></tr>
+</table>
+<p style="margin-top:auto; width:1500px" class="soft">Each of these does its own part better than we do today. Minerva’s online classroom, for one, has worked for years. Ours has not been tried by a real group.</p>
+<p class="src">From public descriptions, December 2026. We have not used these programs from the inside.</p>
+</section></div>
+<div class="frame" id="s15"><section id="money">
+<h2>A group of twelve costs little to run</h2>
+<div style="display:flex; gap:88px; margin-top:44px">
+<div style="width:760px; display:flex; flex-direction:column; gap:26px">
+<table style="width:760px; font-size:30px">
+<tr><th style="width:62%">For one group of twelve</th><th style="width:38%; text-align:right">About</th></tr>
+<tr><td>AI, for five lessons</td><td style="text-align:right">$5</td></tr>
+<tr><td>Live sound and picture, one month</td><td style="text-align:right">$50</td></tr>
+<tr><td>Servers, at this size</td><td style="text-align:right">a few dollars</td></tr>
+<tr><td>Twelve printed books, one of each</td><td style="text-align:right">€150 to €220</td></tr>
+</table>
+<p style="font-family:'Frank Ruhl Libre', Georgia, serif; font-weight:700; font-size:112px; line-height:1.05">$25 a person</p>
+<p class="soft">for everything except people’s time. So most of what a member pays can go to the guide.</p>
+</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:24px">
+<h3>An example, at $300 a seat</h3>
+<div style="display:flex; width:816px; height:120px; border:3px solid #14161a">
+<div style="width:67px; background:#7f868d"></div>
+<div style="width:521px; background:#ffce1f; border-left:3px solid #14161a; padding:32px 24px; box-sizing:border-box"><p style="font-size:34px; font-weight:600">The guide, $2,310</p></div>
+<div style="width:222px; background:#ffffff; border-left:3px solid #14161a; padding:38px 14px; box-sizing:border-box"><p style="font-size:28px; font-weight:600; white-space:nowrap">Bonim, $990</p></div>
+</div>
+<p class="small">Grey is machines and books, $300. Together it is $3,600.</p>
+<p class="soft">This only shows the shape. We have not set a price or a split. Live group courses elsewhere are reported at $800 to $2,450 a seat.</p>
+<p class="soft">Some seats should be free. The groups that can pay make that possible.</p>
+</div>
+</div>
+<p class="src">Our own estimates from list prices, December 2026; books from Pixartprinting. Course prices: a third party quoting Maven.</p>
+</section></div>
+<div class="frame" id="s16"><section id="risks">
+<h2>What could go wrong</h2>
+<div style="display:grid; grid-template-columns:600px 1fr; column-gap:72px; margin-top:44px">
+<div style="grid-column:1 / 3; height:3px; background:#14161a; margin-bottom:26px"></div>
+<h3>We build and nobody finishes</h3>
+<p class="soft">It has happened to us. Earlier versions grew, and no group ever finished a course. So nothing new gets built until twelve people do.</p>
+<div style="grid-column:1 / 3; height:2px; background:#cbd1d1; margin-top:26px; margin-bottom:26px"></div>
+<h3>The sound fails in the first week</h3>
+<p class="soft">We rehearse on real phones before the first day, and an ordinary group call stands ready. The page works without either.</p>
+<div style="grid-column:1 / 3; height:2px; background:#cbd1d1; margin-top:26px; margin-bottom:26px"></div>
+<h3>It all depends on one person</h3>
+<p class="soft">Today it does. A second guide with their own text is the very next step after the first group.</p>
+<div style="grid-column:1 / 3; height:2px; background:#cbd1d1; margin-top:26px; margin-bottom:26px"></div>
+<h3>People think it is only for one kind of reader</h3>
+<p class="soft">The page looks old, and the first text is old. The second course is about building with AI, to show that the form holds anything.</p>
+<div style="grid-column:1 / 3; height:2px; background:#cbd1d1; margin-top:26px"></div>
+</div>
+</section></div>
+<div class="frame" id="s17"><section id="plan">
+<h2>The plan has gates, not dates</h2>
+<div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:36px; margin-top:40px">
+<div style="display:flex; flex-direction:column; gap:16px">
+<div style="height:44px; background:#ffce1f; border:3px solid #14161a; box-sizing:border-box"></div>
+<p style="font-size:28px; font-weight:600; color:#6a5100">Now</p>
+<h3>Build the approved screens</h3>
+<p style="font-size:29px" class="soft">The design is done and the build plan is written, in fourteen steps.</p>
+</div>
+<div style="display:flex; flex-direction:column; gap:16px">
+<div style="height:44px; background:#fff1b8; border:3px solid #14161a; box-sizing:border-box"></div>
+<p style="font-size:28px; font-weight:600; color:#575d65">Group one</p>
+<h3>Twelve people, five lessons, one evening</h3>
+<p style="font-size:29px" class="soft">The founder guides it.</p>
+</div>
+<div style="display:flex; flex-direction:column; gap:16px">
+<div style="height:44px; background:#fff1b8; border:3px solid #14161a; box-sizing:border-box"></div>
+<p style="font-size:28px; font-weight:600; color:#575d65">Groups two and three</p>
+<h3>A second guide and another text</h3>
+<p style="font-size:29px" class="soft">The guide makes the course in the workshop.</p>
+</div>
+<div style="display:flex; flex-direction:column; gap:16px">
+<div style="height:44px; background:#fff1b8; border:3px solid #14161a; box-sizing:border-box"></div>
+<p style="font-size:28px; font-weight:600; color:#575d65">After that</p>
+<h3>Open it to guides with their own texts</h3>
+<p style="font-size:29px" class="soft">In Hebrew first, then in other languages.</p>
+</div>
+</div>
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:36px; margin-top:36px">
+<div style="background:#ffffff; border:2px solid #14161a; padding:30px 34px; display:flex; flex-direction:column; gap:10px">
+<p style="font-size:30px; font-weight:600">Gate one: most of the first group finish</p>
+<p style="font-size:28px" class="soft">We will also count whether pairs leave a question open, and whether people ask about each other’s chapters.</p>
+</div>
+<div style="background:#ffffff; border:2px solid #14161a; padding:30px 34px; display:flex; flex-direction:column; gap:10px">
+<p style="font-size:30px; font-weight:600">Gate two: it works without the founder</p>
+<p style="font-size:28px" class="soft">A guide we have trained runs a group from the first page to the last evening.</p>
+</div>
+</div>
+<p class="big" style="margin-top:auto">If a gate stays shut, we stop and fix it. We don’t grow around it.</p>
+</section></div>
+<div class="frame" id="s18"><section id="who">
+<h2>Who is building it</h2>
+<div style="display:flex; gap:80px; margin-top:56px">
+<div style="width:420px; height:520px; box-sizing:border-box; border:3px dashed #7f868d; display:flex; flex-direction:column; justify-content:center; padding:0 40px">
+<p style="font-size:30px; color:#5a6068; text-align:center">[Your photo]</p>
+</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:26px">
+<h3 style="font-size:56px">[Your name]</h3>
+<p style="font-size:36px" class="soft">Teaches, writes the courses, and will guide the first group.</p>
+<p style="font-size:36px" class="soft">Built this version in three days, working with Claude, an AI.</p>
+<p style="font-size:36px" class="soft">[One or two lines about what you have taught, written or built before]</p>
+<div style="background:#ffffff; border:2px solid #cbd1d1; padding:34px 38px; display:flex; flex-direction:column; gap:12px; margin-top:22px">
+<p style="font-family:'Frank Ruhl Libre', Georgia, serif; font-weight:700; font-size:40px; line-height:1.25">Bonim means builders.</p>
+<p style="font-size:30px" class="soft">An old reading of a verse about children who learn: don’t read “your children”, read “your builders”.</p>
+</div>
+</div>
+</div>
+<p class="src">Babylonian Talmud, Berakhot 64a.</p>
+</section></div>
+<div class="frame" id="s19"><section id="ask" style="background:#ffce1f; padding:150px 128px 120px">
+<svg width="1920" height="56" viewBox="0 0 1920 56" style="position:absolute; left:0; top:0" data-alt="decorative"><defs><pattern id="k1" patternUnits="userSpaceOnUse" width="24" height="56"><rect x="0" y="0" width="2" height="26" fill="#14161a"/></pattern><pattern id="k2" patternUnits="userSpaceOnUse" width="120" height="56"><rect x="0" y="0" width="3" height="52" fill="#14161a"/></pattern></defs><rect width="1920" height="56" fill="url(#k1)"/><rect width="1920" height="56" fill="url(#k2)"/></svg>
+<h1>Help twelve people finish</h1>
+<div class="cols" style="gap:52px; margin-top:auto">
+<div class="col" style="gap:20px">
+<div style="height:4px; background:#14161a"></div>
+<h3 style="font-size:48px">Back the first three groups</h3>
+<p style="font-size:44px; line-height:1.2; font-weight:600">[Amount]</p>
+<p style="font-size:32px">It pays the guides, gives free seats to people who can’t pay, and prints thirty-six books.</p>
+</div>
+<div class="col" style="gap:20px">
+<div style="height:4px; background:#14161a"></div>
+<h3 style="font-size:48px">Bring a text and a guide</h3>
+<p style="font-size:32px">You know a page that deserves twelve readers, and someone who loves teaching it. They would lead group two.</p>
+</div>
+<div class="col" style="gap:20px">
+<div style="height:4px; background:#14161a"></div>
+<h3 style="font-size:48px">Come to the first evening</h3>
+<p style="font-size:32px">Twelve people, three minutes each, on the books they wrote. Come and listen. Then decide.</p>
+</div>
+</div>
+</section></div>
+<div class="frame" id="s20"><section id="close" class="night">
+<svg width="1700" height="607" viewBox="0 0 1700 607" style="position:absolute; left:110px; top:404px" aria-label="The same shelf as on the first slide, with twelve empty places marked by dashed lines"><g fill="none" stroke="#6b727a" stroke-width="3" stroke-dasharray="10 9"><rect x="156" y="92" width="105" height="504"/><rect x="273" y="92" width="105" height="504"/><rect x="390" y="92" width="105" height="504"/><rect x="506" y="92" width="105" height="504"/><rect x="623" y="92" width="105" height="504"/><rect x="740" y="92" width="105" height="504"/><rect x="856" y="92" width="105" height="504"/><rect x="973" y="92" width="105" height="504"/><rect x="1089" y="92" width="105" height="504"/><rect x="1206" y="92" width="105" height="504"/><rect x="1323" y="92" width="105" height="504"/><rect x="1439" y="92" width="105" height="504"/></g><rect x="40" y="598" width="1620" height="9" fill="#eceae4"/></svg>
+<h1 style="width:1420px">The shelf is still empty</h1>
+<p style="font-size:40px; margin-top:26px; width:1300px">Help us put the first twelve books on it.</p>
+<p style="font-size:32px; margin-top:20px; width:1300px">[Your name]   [Your email]</p>
+<p lang="he" dir="rtl" style="position:absolute; left:1592px; top:106px; width:200px; font-family:'Frank Ruhl Libre', Georgia, serif; font-weight:900; font-size:64px; line-height:1; color:#ffce1f; text-align:right">בונים</p>
+</section></div>
+<nav class="bar" aria-label="Slides"><a href="../../">Home</a><button data-d="-1" aria-label="Previous slide">‹</button><span id="n"></span><button data-d="1" aria-label="Next slide">›</button></nav>
+<script>
+const all = [...document.querySelectorAll('.frame')];
+let at = Math.min(all.length, Math.max(1, parseInt(location.hash.slice(2)) || 1)) - 1;
+const show = (i) => { at = Math.min(all.length - 1, Math.max(0, i)); all.forEach((f, k) => f.classList.toggle('on', k === at)); document.getElementById('n').textContent = `${at + 1} / ${all.length}`; history.replaceState(null, '', `#s${at + 1}`); };
+const fit = () => document.body.style.setProperty('--k', Math.min(innerWidth / 1920, innerHeight / 1080));
+addEventListener('keydown', (e) => { const d = { ArrowRight: 1, PageDown: 1, ' ': 1, ArrowLeft: -1, PageUp: -1 }[e.key]; if (d) { e.preventDefault(); show(at + d); } });
+document.querySelectorAll('[data-d]').forEach((b) => (b.onclick = () => show(at + +b.dataset.d)));
+addEventListener('resize', fit); fit(); show(at);
+</script>
+</body>
+</html>
