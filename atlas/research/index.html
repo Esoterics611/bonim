@@ -22,7 +22,7 @@
 :root[data-theme='dark'] { color-scheme: dark; }
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 html { scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-body { margin: 0; background: var(--ground); color: var(--ink); font: 400 19px/1.62 var(--page); overflow-x: clip; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 19px/1.62 var(--page); font-kerning: none; overflow-x: clip; } /* this letter's kerning swallows the space before a w */
 h1, h2, h3, p, ul, ol, figure, table, dl, dd { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 h1, h2 { font-weight: 700; text-wrap: balance; letter-spacing: -0.008em; }
@@ -42,16 +42,15 @@ b { font-weight: 700; }
 .top { padding-block: clamp(28px, 4.5vw, 60px) clamp(22px, 2.6vw, 36px); }
 .top .small { margin-block-end: 14px; }
 .lead { font-size: clamp(19px, 1.8vw, 23px); line-height: 1.5; color: var(--soft); max-width: 46ch; margin-block-start: 16px; }
-.hero { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-end; }
+.hero { display: grid; gap: 22px; }
 .hero > div { position: relative; }
-.hero .old { flex: 572 1 220px; } /* widths in proportion, so both pages stand equally high */
-.hero .new { flex: 1187 1 440px; }
+@media (min-width: 620px) { .hero { grid-template-columns: minmax(0, 7079fr) minmax(0, 14701fr); } } /* the pages' own proportions, so both stand equally high */
 .hero svg { width: 100%; box-shadow: 0 0 0 1px var(--rule); background: #fff; }
 .hero polygon { mix-blend-mode: multiply; }
 .tag { position: absolute; transform: translate(-50%, -50%); background: var(--black); color: #fff; font: 600 13px/1.25 var(--ui); padding: 5px 9px; border-radius: 3px; text-align: center; white-space: nowrap; }
 .tag.g { background: var(--tape); color: var(--black); box-shadow: 0 0 0 1.5px var(--black); }
 .tag.m { background: #2437d6; }
-.hero figcaption { flex: 1 1 100%; max-width: 92ch; }
+.hero figcaption { grid-column: 1 / -1; max-width: 92ch; }
 
 /* ---------- way around ---------- */
 .toc { margin-block-start: clamp(28px, 4vw, 52px); border-block: 1px solid var(--rule); background: var(--ground); }
@@ -77,10 +76,10 @@ b { font-weight: 700; }
 .nine { padding-block-start: clamp(12px, 2vw, 24px); }
 .nine > header { display: grid; gap: 14px 64px; padding-block-end: 34px; }
 .key { display: flex; flex-wrap: wrap; gap: 8px 26px; font: 400 15px/1.45 var(--ui); color: var(--soft); }
-.key span { display: inline-flex; align-items: center; gap: 9px; }
+.key > span { display: inline-flex; align-items: center; gap: 9px; }
 .f { position: relative; display: grid; gap: 26px 60px; padding-block: 44px 60px; padding-inline-start: 34px; }
 .f::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: 18px; border-inline: 1.5px solid var(--black);
-	background: repeating-linear-gradient(var(--black) 0 1.5px, transparent 1.5px 70px) right top / 62% 100% no-repeat, repeating-linear-gradient(var(--black) 0 1px, transparent 1px 14px) right top / 32% 100% no-repeat, var(--tape); }
+	background: repeating-linear-gradient(var(--black) 0 1.5px, transparent 1.5px 70px) right top / 56% 100% no-repeat, repeating-linear-gradient(var(--black) 0 1px, transparent 1px 14px) right top / 32% 100% no-repeat, var(--tape); }
 .f .n { display: none; }
 .f + .f { border-block-start: 1px solid var(--rule); }
 .f > header { grid-column: 1 / -1; }
@@ -93,11 +92,12 @@ b { font-weight: 700; }
 .lv i.on { background: var(--tape); }
 .say h3 { margin-block: 24px 5px; }
 .say h3:first-child { margin-block-start: 0; }
+.say h3.us { color: var(--ink); }
+.say h3.us::before { content: ''; display: inline-block; width: 15px; height: 9px; margin-inline-end: 8px; background: var(--tape); border: 1.5px solid var(--black); }
 .say p + p { margin-block-start: 13px; }
-.say .bonim { border-inline-start: 0; }
 .aside { font: 400 16px/1.5 var(--ui); color: var(--soft); }
 .pics { display: grid; gap: 28px; align-content: start; }
-.pics figcaption, .wide figcaption { margin-block-start: 10px; }
+.shot figcaption { margin-block-start: 10px; }
 .shot img { width: 100%; border: 1px solid var(--rule); background: #fff; }
 .phone { max-width: 300px; }
 .phone img { border-radius: 22px; }
@@ -107,7 +107,8 @@ b { font-weight: 700; }
 @media (min-width: 940px) {
 	.f { grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr); padding-inline-start: 96px; padding-block: 60px 76px; }
 	.f::before { width: 46px; }
-	.f .n { display: block; position: absolute; inset-inline-start: 0; inset-block-start: 62px; width: 46px; padding-inline-start: 7px; font: 600 22px/1 var(--ui); color: var(--black); }
+	.f .n { display: block; position: absolute; inset-inline-start: 0; inset-block-start: 80px; width: 46px; padding-inline-start: 6px; font: 600 24px/1 var(--ui); color: var(--black); }
+	.pics { position: sticky; top: 74px; align-self: start; } /* the picture stays beside the text about it */
 	.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.nine > header { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: end; }
 }
@@ -125,6 +126,7 @@ b { font-weight: 700; }
 .bar.ai i { background: var(--pencil-line); }
 .bar.pen i { background: var(--pen); }
 .split td > div { position: relative; }
+.split .bar b { position: relative; z-index: 1; font-weight: 600; background: var(--paper); padding-inline: 3px; }
 .split td > div::after { content: ''; position: absolute; inset-block: -6px; inset-inline-start: calc((100% - 52px) * 0.5); border-inline-start: 1.5px dashed var(--muted); }
 .chart figcaption { margin-block-start: 14px; }
 
@@ -133,7 +135,7 @@ b { font-weight: 700; }
 .steps ol { display: grid; gap: 24px; }
 .steps li { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 2px 18px; align-items: start; font: 400 15px/1.5 var(--ui); color: var(--soft); }
 .steps svg { width: 112px; grid-row: span 2; }
-.steps b { font: 700 20px/1.25 var(--page); color: var(--ink); }
+.steps b { font: 700 19px/1.25 var(--page); color: var(--ink); }
 .steps figcaption { margin-block-start: 18px; }
 .steps text { font: 600 13px var(--ui); }
 @media (min-width: 940px) {
@@ -151,7 +153,8 @@ b { font-weight: 700; }
 .set .small { margin-block-start: auto; }
 
 /* ---------- tables that fold on a phone ---------- */
-.sec { padding-block: clamp(44px, 5.5vw, 80px); border-block-start: 1px solid var(--rule); }
+.sec { position: relative; padding-block: clamp(44px, 5.5vw, 80px); }
+.sec::before { content: ''; position: absolute; inset: 0 max(5vw, 20px) auto; border-block-start: 1px solid var(--rule); }
 .sec h2 { margin-block-end: 16px; }
 .sec > p { max-width: 62ch; }
 .cmp { width: 100%; border-collapse: collapse; margin-block-start: 28px; font: 400 16px/1.5 var(--ui); }
@@ -259,7 +262,7 @@ b { font-weight: 700; }
 			<p>The Recurse Center, a retreat for programmers, sees the same danger inside the person. AI can open “<a href="https://www.recurse.com/blog/191-developing-our-position-on-ai">a gap between the edge of what you can produce and what you can understand</a>”.</p>
 			<h3>What it means</h3>
 			<p>A certificate, a handed-in text and a working app will each prove less every year. Explaining keeps its value, because it happens now and it is about your own work. A machine can already ask the questions. What it can't do is care about the answer. We think that is what people come for.</p>
-			<h3>In Bonim</h3>
+			<h3 class="us">In Bonim</h3>
 			<p>Every week each member explains their chapter for ninety seconds, without help. The guide picks one question. Your own lines are on the screen, and a tape measure runs out under them. Only the guide and the people who read the chapter can hear it. No machine grades anything.</p>
 		</div>
 		<div class="pics"><figure class="shot phone"><img src="img/explain.webp" width="760" height="1645" loading="lazy" alt="Phone screen: a question from the guide in large letters, the member's own lines with a phrase highlighted, a yellow tape measure with 37 seconds left, and one red button."><figcaption>Ninety seconds. The question, your own lines, the time left, one button.</figcaption></figure></div>
@@ -278,7 +281,7 @@ b { font-weight: 700; }
 			<p class="aside">We nearly got this wrong. Our first draft quoted only the trial where AI did harm.</p>
 			<h3>What it means</h3>
 			<p>Fear of AI is the wrong place to start, and so is handing it the pen. What counts is who does the thinking.</p>
-			<h3>In Bonim</h3>
+			<h3 class="us">In Bonim</h3>
 			<p>Any tool is welcome, and lesson 1 says how to use it: let it explain, and write your own line first. Inside the lesson AI writes in pencil: grey, dashed, always labelled as a computer's. It explains hard words, once the guide has approved them. It shows the guide where people disagreed this week. And after a pair has written its own line, it asks them one hard question. The question must quote the page word for word. If the quote isn't really there, nothing appears.</p>
 			<p>There is no AI tutor to chat with, and harm is not the reason. A question asked in a private chat leaves the page. Asked on the page, the partner, the guide and the next cohort can all answer it.</p>
 		</div>
@@ -312,7 +315,7 @@ b { font-weight: 700; }
 		<div class="say">
 			<h3>What it means</h3>
 			<p>The alone step protects the quieter of the two. It also keeps you honest: you can see what you thought before you heard the other person.</p>
-			<h3>In Bonim</h3>
+			<h3 class="us">In Bonim</h3>
 			<p>Today the pair shares one box, and nobody writes alone first. In the new design each partner writes a line and closes it like a letter. Then this happens:</p>
 		</div>
 		<figure class="steps">
@@ -342,10 +345,10 @@ b { font-weight: 700; }
 			<p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7971580">99 pairs</a> solved problems together at a distance, half with video and half with sound only. Seeing each other made no difference to how well they did. The pairs without video kept better time with each other, in their voices and in taking turns, and pairs who kept better time did better.</p>
 			<h3>What it means</h3>
 			<p>When two people are looking at a page, a camera asks for attention and bandwidth and may give little back.</p>
-			<h3>In Bonim</h3>
+			<h3 class="us">In Bonim</h3>
 			<p>The pair's room opens with sound only, so the question and both lines have the whole screen. The camera is one tap away. On a weak connection this is also the version that keeps working.</p>
 		</div>
-		<div class="pics"><figure class="shot"><img src="img/pair.webp" width="1400" height="1197" loading="lazy" alt="Computer screen: a tape measure with 3:42 left, two people joined by a line, one of them speaking, the question, and the two opened lines side by side in blue."><figcaption>The pair's room. The ring shows who is speaking.</figcaption></figure></div>
+		<div class="pics"><figure class="shot"><img src="img/pair.webp" width="1500" height="1130" loading="lazy" alt="Computer screen: a tape measure with 3:42 left, two people joined by a line, one of them speaking, the question, and the two opened lines side by side in blue."><figcaption>The pair's room. The ring shows who is speaking.</figcaption></figure></div>
 	</article>
 
 	<article class="f" id="f5"><span class="n" aria-hidden="true">5</span>
@@ -360,7 +363,7 @@ b { font-weight: 700; }
 			<p>The researcher Andy Matuschak says why one shared text matters at all. In any field there are key texts that everyone can refer to, and “<a href="https://andymatuschak.org/hmwl/">they form common ground for the culture</a>”.</p>
 			<h3>What it means</h3>
 			<p>Reading one page together needs very little bandwidth. And what people say about it can stay on it, for whoever comes next.</p>
-			<h3>In Bonim</h3>
+			<h3 class="us">In Bonim</h3>
 			<p>In the live lesson the text is the stage. The paragraph being read is highlighted for everyone, and the guide is a small round picture. Anyone may stay where they are. When the lesson is over it closes into one page: the source in the middle, the guide inside, the members outside, with names only for those who agreed. The next cohort starts from that page.</p>
 		</div>
 		<div class="pics"><figure class="shot phone"><img src="img/live.webp" width="760" height="1645" loading="lazy" alt="Phone screen during a live lesson: the run of the session as a tape at the top, the guide as a small round picture, and the text with the paragraph being read highlighted in yellow."><figcaption>The live lesson on a phone. The tape at the top is the whole session, and the needle is now.</figcaption></figure></div>
@@ -376,7 +379,7 @@ b { font-weight: 700; }
 			<p><a href="https://ia.net/writer/support/editor/authorship">iA Writer</a> is a writing app, and its answer to AI is colour. Your own words look normal. Other people's words appear in quiet tones, a machine's in a colourful gradient, and quoted material is dimmed. You say where a passage came from when you paste it, and the file remembers.</p>
 			<h3>What it means</h3>
 			<p>Honesty about AI can be part of how a page looks. It needs no detector and no ban.</p>
-			<h3>In Bonim</h3>
+			<h3 class="us">In Bonim</h3>
 			<p>Ink belongs to people and pencil to the machine. Pencil is never printed, counted or quoted until a person has gone over it. The last page of every book says who wrote it, who read it, and what AI did in it.</p>
 			<figure class="shot" style="margin-block-start:28px"><img src="img/colophon.webp" width="1120" height="380" loading="lazy" alt="The last page of a book in Hebrew: by Noam; read by Eden, Yael and Roni; AI checked the lists in chapter 3 and wrote the skeleton of the software in chapter 2; every chapter was explained out loud, without help."><figcaption>The last page of a member's book. It says: “AI checked the lists in chapter 3 and wrote the skeleton of the software in chapter 2. Every chapter was explained out loud, without help.” A sample.</figcaption></figure>
 		</div>
@@ -393,7 +396,7 @@ b { font-weight: 700; }
 			<p><a href="https://linear.app/now/behind-the-latest-design-refresh">Linear</a> makes a planning tool for software teams. This year it spent a whole redesign on making itself quieter. The side menu became “a few notches dimmer”, the icons fewer and smaller, the lines between areas softer. Two rules led the work: “Don't compete for attention you haven't earned” and “Structure should be felt not seen”.</p>
 			<h3>What it means</h3>
 			<p>On a computer, every screen of Bonim has a yellow side rail today. The first screen also shows a greeting, the week, notices, four steps and a crew bar. All of them ask to be looked at, and the lesson has to compete.</p>
-			<h3>In Bonim</h3>
+			<h3 class="us">In Bonim</h3>
 			<p>The menu takes the colour of the wall. Yellow means one thing: now. The first screen shows the thing itself: tonight's page, who is already in the room, one button.</p>
 		</div>
 		<div class="pics"><figure class="shot theirs"><img src="theirs/linear.webp" width="1500" height="784" loading="lazy" alt="Linear's side menu before and after the redesign: smaller icons, muted text for items that are not active, more space between lines." onerror="this.parentNode.classList.add('gone')"><figcaption>Linear's side menu, before and after. The same words, said more quietly. Picture: <a href="https://linear.app/now/behind-the-latest-design-refresh">Linear</a></figcaption></figure></div>
@@ -412,7 +415,7 @@ b { font-weight: 700; }
 			<p>And finishing a tractate of Talmud ends with a party, and with a promise to the book: “<a href="https://en.wikipedia.org/wiki/Hadran_(Talmud)">you won't forget us and we won't forget you</a>”.</p>
 			<h3>What it means</h3>
 			<p>We read it this way: people finish when they can see the end from the start, when others have already seen the work, and when someone is coming.</p>
-			<h3>In Bonim</h3>
+			<h3 class="us">In Bonim</h3>
 			<p>The book exists from the day you join, with your name on it and nothing in it. Finished chapters hang on a wall, and each week everyone reads two and leaves a question on each. On the last evening each person has three minutes on their own page. A wooden knock ends it, the partner asks first, and supporters may listen. The evening closes by naming the next cohort.</p>
 		</div>
 		<div class="pics">
@@ -437,18 +440,18 @@ b { font-weight: 700; }
 			<p>Direction is harder. <a href="https://developer.apple.com/design/human-interface-guidelines/right-to-left">Apple</a> says to turn progress around for Hebrew, and never the digits themselves. But Ben-Gurion University <a href="https://arxiv.org/abs/2101.08070">asked 234 people</a>, nearly all native Hebrew speakers. For graphs, sliders and ranges most of them wanted left to right. Only a week with Hebrew letters leaned the other way.</p>
 			<h3>What it means</h3>
 			<p>Translating the words and mirroring the screen is not enough.</p>
-			<h3>In Bonim</h3>
+			<h3 class="us">In Bonim</h3>
 			<p>Sources are set line by line, by sense, and larger than the lesson. There are no italics. Days and weeks run from right to left. The tape that counts down the minutes runs from left to right, like any tape measure. We had drawn it the other way round, and this survey changed it.</p>
 		</div>
 		<div class="pics">
 			<figure class="chart split">
 				<table>
 					<caption>Which way should it run? <small>Share of 234 people who chose left to right</small></caption>
-					<tr><th scope="row">A graph over time</th><td><div class="bar pen" style="--v:.91"><i></i>91%</div></td></tr>
-					<tr><th scope="row">A slider</th><td><div class="bar pen" style="--v:.9"><i></i>90%</div></td></tr>
-					<tr><th scope="row">A range of years</th><td><div class="bar pen" style="--v:.87"><i></i>87%</div></td></tr>
-					<tr><th scope="row">A timeline</th><td><div class="bar pen" style="--v:.69"><i></i>69%</div></td></tr>
-					<tr><th scope="row">A week with Hebrew letters</th><td><div class="bar pen" style="--v:.46"><i></i>46%</div></td></tr>
+					<tr><th scope="row">A graph over time</th><td><div class="bar pen" style="--v:.91"><i></i><b>91%</b></div></td></tr>
+					<tr><th scope="row">A slider</th><td><div class="bar pen" style="--v:.9"><i></i><b>90%</b></div></td></tr>
+					<tr><th scope="row">A range of years</th><td><div class="bar pen" style="--v:.87"><i></i><b>87%</b></div></td></tr>
+					<tr><th scope="row">A timeline</th><td><div class="bar pen" style="--v:.69"><i></i><b>69%</b></div></td></tr>
+					<tr><th scope="row">A week with Hebrew letters</th><td><div class="bar pen" style="--v:.46"><i></i><b>46%</b></div></td></tr>
 				</table>
 				<figcaption>The dashed line is an even split. For the week, the survey found no clear preference. Source: Goldenberg and Tractinsky, CHI 2021.</figcaption>
 			</figure>
@@ -509,9 +512,9 @@ b { font-weight: 700; }
 		<li><a href="https://arxiv.org/abs/2603.18221">Ipeirotis and Rizakos, Oral assessments using voice AI</a>, 2026. 73 students.</li>
 		<li><a href="https://www.recurse.com/blog/191-developing-our-position-on-ai">Recurse Center, Developing our position on AI</a>, July 2025.</li>
 		<li><a href="https://arxiv.org/abs/2411.02263">Sarkar, AI should challenge, not obey</a>. An opinion: AI as a provocateur that “does not complete your report”. The pencil's one question comes from here.</li>
-		<li><a href="https://arxiv.org/html/2503.14263v1">Lee and others, AI as devil's advocate</a>, 2025. 48 people. It helped the quieter ones, and should be rare.</li>
-		<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4353089/">A review of Peer Instruction</a>, 2015.</li>
-		<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7971580">Tomprou and others, Speaking out of turn: video and collective intelligence</a>, 2021. 99 pairs.</li>
+		<li><a href="https://arxiv.org/html/2503.14263v1">Lee and others, Conversational agents as catalysts for critical thinking</a>, 2025. AI argues the other side in 12 groups. It helped the quieter ones, and should be rare.</li>
+		<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4353089/">Research-based implementation of Peer Instruction: a literature review</a>, 2015.</li>
+		<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7971580">Tomprou and others, Speaking out of turn: How video conferencing reduces vocal synchrony and collective intelligence</a>, 2021. 99 pairs.</li>
 		<li><a href="https://www.recurse.com/social-rules">Recurse Center, Social rules</a>. Four small rules that make pairing safe. Already in Bonim's Hall, in our words.</li>
 		<li><a href="https://help.figma.com/hc/en-us/articles/360040322673">Figma, Present with spotlight</a>.</li>
 		<li><a href="https://andymatuschak.org/hmwl/">Matuschak, How might we learn?</a>, 2024.</li>
