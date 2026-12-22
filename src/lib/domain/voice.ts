@@ -25,14 +25,14 @@ export function voiceNeeds(cmd: VoiceCommand, actor: Actor, read?: Docs): string
 	if (cmd.type === 'removeVoice') return [`cohorts/${c}/members/${actor.uid}`, voicePath(c, cmd.id)];
 	if (cmd.type === 'thankVoice') return [voicePath(c, cmd.id), `cohorts/${cmd.from}`, `cohorts/${cmd.from}/members/${actor.uid}`, `cohorts/${cmd.from}/reading/${actor.uid}`];
 	const lessonId = (read?.[cardPath(c, cmd.key)] as Card | null | undefined)?.lessonId;
-	return [`users/${actor.uid}`, `cohorts/${c}/members/${actor.uid}`, cardPath(c, cmd.key), voicePath(c, voiceId(cmd.key, cmd.q)), ...(lessonId ? lessonDocPaths(...(lessonId.split('/') as [string, string])) : [])];
+	return [`cohorts/${c}`, `users/${actor.uid}`, `cohorts/${c}/members/${actor.uid}`, cardPath(c, cmd.key), voicePath(c, voiceId(cmd.key, cmd.q)), ...(lessonId ? lessonDocPaths(...(lessonId.split('/') as [string, string])) : [])];
 }
 
 /** Whether a voice reaches this listener: who they are, in the cohort they listen from. */
-export function mayHear(v: Voice, cohortId: string, from: Pick<Cohort, 'id' | 'courseIds'>, me: Pick<Member, 'active' | 'userId'> | null | undefined, reading: Pick<Reading, 'tries'> | null | undefined): boolean {
+export function mayHear(v: Voice, cohortId: string, from: Pick<Cohort, 'id' | 'courseIds' | 'startsOn'>, me: Pick<Member, 'active' | 'userId'> | null | undefined, reading: Pick<Reading, 'tries'> | null | undefined): boolean {
 	if (!me?.active) return false;
 	if (v.userId === me.userId) return true;
-	if (cohortId !== from.id && !(v.keep === 'course' && from.courseIds.includes(v.stop.split('/')[0]))) return false;
+	if (cohortId !== from.id && !(v.keep === 'course' && from.startsOn > v.since && from.courseIds.includes(v.stop.split('/')[0]))) return false;
 	return !!reading?.tries?.[v.stop]?.said;
 }
 
@@ -72,7 +72,7 @@ export function applyVoice(state: Docs, actor: Actor, cmd: VoiceCommand, now: st
 	const id = voiceId(cmd.key, cmd.q);
 	const was = state[voicePath(c, id)] as Voice | null;
 	const same = was?.audioPath === answer.audioPath;
-	return { docs: { [voicePath(c, id)]: { id, userId: actor.uid, cardKey: cmd.key, stop: stop.key, question, audioPath: answer.audioPath, at: same ? was!.at : now, keep: cmd.keep, thanks: same ? was!.thanks : [] } satisfies Voice }, events: [] };
+	return { docs: { [voicePath(c, id)]: { id, userId: actor.uid, cardKey: cmd.key, stop: stop.key, question, audioPath: answer.audioPath, at: same ? was!.at : now, keep: cmd.keep, since: (state[`cohorts/${c}`] as Cohort).startsOn, thanks: same ? was!.thanks : [] } satisfies Voice }, events: [] };
 }
 
 export function parseVoice(c: Record<string, unknown>, bad: () => never): VoiceCommand | null {

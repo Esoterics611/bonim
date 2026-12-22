@@ -382,6 +382,10 @@ Proposed in the design study (now HaDaf's, in `talmud/documents/design/`: a sepa
 | 6 | The stop to fix is where two or more stand now, with what members wrote about its lesson | Nothing is measured about time |
 | 7 | Reports and applications also show as rows in "מחכים לך" | Behind a button they could be missed |
 
+**For the owner:** someone who listens to an open evening also sees the draft on the table and its notes, as in `people.png` ("חי עכשיו, העבודה של טל"). Its writer showed it to the team. Is that right, or should a listener only hear?
+
+**Before under 18 opens:** a live evening still needs the rule that no adult is alone with one member; opening it to listeners is refused there already.
+
 ## Phase 22 (2026-12-22)
 
 | # | Choice | Why |

@@ -194,6 +194,8 @@ export function applyLive(state: Docs, actor: Actor, cmd: LiveCommand, now: stri
 		}
 		case 'allowShare': {
 			guide();
+			// Whoever only listens to a workshop's evening is never given a microphone.
+			if (live.workshopId && !cohort.crews.some((c) => c.workshopId === live.workshopId && c.memberIds.includes(cmd.userId))) throw new Refused('refused.notSeated');
 			const others = live.sharers.filter((u) => u !== cmd.userId);
 			return write({ ...live, sharers: cmd.allowed ? [...others, cmd.userId] : others });
 		}

@@ -45,7 +45,11 @@
 			ev = d.evening;
 			lost = false;
 		});
-		events.onerror = () => (lost = true);
+		events.onerror = () => {
+			lost = true;
+			// A listener's door closed: the sound goes with it.
+			if (data.listener) void room.leave();
+		};
 		return () => {
 			clearTimeout(settle);
 			clearInterval(tick);

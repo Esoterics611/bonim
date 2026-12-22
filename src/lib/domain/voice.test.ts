@@ -8,9 +8,11 @@ const member = (userId: string) => ({ userId, name: userId, role: 'member', leve
 function world(ageBand = 'adult') {
 	const docs: Docs = {
 		'users/noam': { id: 'noam', name: 'noam', ageBand },
-		'cohorts/a': { id: 'a', courseIds: ['stat'], crews: [{ id: 'x', memberIds: ['noam'] }], timeZone: 'UTC' },
-		'cohorts/b': { id: 'b', courseIds: ['stat'], crews: [] },
-		'cohorts/z': { id: 'z', courseIds: ['econ'], crews: [] },
+		'cohorts/a': { id: 'a', startsOn: '2027-01-10', courseIds: ['stat'], crews: [{ id: 'x', memberIds: ['noam'] }], timeZone: 'UTC' },
+		'cohorts/b': { id: 'b', startsOn: '2027-06-10', courseIds: ['stat'], crews: [] },
+		'cohorts/early': { id: 'early', startsOn: '2026-06-10', courseIds: ['stat'], crews: [] },
+		'cohorts/early/members/before': member('before'),
+		'cohorts/z': { id: 'z', startsOn: '2027-06-10', courseIds: ['econ'], crews: [] },
 		'cohorts/a/members/noam': member('noam'),
 		'cohorts/a/members/gal': member('gal'),
 		'cohorts/b/members/later': member('later'),
@@ -61,6 +63,8 @@ describe('voices at a stop', () => {
 		expect(x.thank('later', 'b')).toBe('refused.notFound');
 		x.leave('course');
 		expect(x.thank('later', 'b')).toBe('done');
+		x.said('early', 'before');
+		expect(x.thank('before', 'early')).toBe('refused.notFound');
 		expect(x.thank('other', 'z')).toBe('refused.notFound');
 		// Listening from a cohort one is not in.
 		expect(x.thank('other', 'b')).toBe('refused.notFound');

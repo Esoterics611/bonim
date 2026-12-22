@@ -12,6 +12,10 @@ import { db } from '#lib/server/firebase.ts';
 import { renderMarkdown } from '#lib/server/render.ts';
 import { findWorkshop, openNow, pickable, seen, wordsShown } from '#lib/server/workshop.ts';
 
+/** What a listener's page draws of the session, and nothing about who did or did not speak. */
+const forListener = (x: LiveSession | null) =>
+	x && { id: x.id, courseId: x.courseId, lessonId: x.lessonId, guideId: x.guideId, startsAt: x.startsAt, minutes: x.minutes, state: x.state, workshopId: x.workshopId, open: x.open, plan: x.plan, planAt: x.planAt, onTable: x.onTable, tables: x.tables, tablesUntil: x.tablesUntil, floor: x.floor, hands: [], marks: [], sharers: [] };
+
 export const GET: RequestHandler = async ({ params, url, locals, request }) => {
 	const f = await findWorkshop(locals, params.course, params.workshop, url.searchParams.get('c'));
 	const seated = !!f?.w && (f.guide || f.w.memberIds.includes(f.uid));
@@ -64,14 +68,14 @@ export const GET: RequestHandler = async ({ params, url, locals, request }) => {
 					table: card ? { key: card.key, title: card.title, owner: face(card.ownerId ?? ''), until: live!.onTable!.until, pick: live!.onTable!.pick ?? null, html: card.piece?.md && wordsShown(card) ? pickable(renderMarkdown(card.piece.md), live!.onTable!.pick) : '', pr: card.pr?.url ?? '', notes: (card.notes ?? []).map((n) => ({ id: n.id, kind: n.kind, text: n.text, name: names[n.by] ?? '', i: w.memberIds.indexOf(n.by) })) } : null,
 					works: f.guide ? cards.filter((x) => x.ownerId && seen(x)).map((x) => ({ key: x.key, title: x.title, name: names[x.ownerId!] ?? '' })) : []
 				};
-				const said = JSON.stringify({ live, chat: seated ? chat : [], names, voices, evening });
+				const said = JSON.stringify({ live: seated ? live : forListener(live), chat: seated ? chat : [], names, voices, evening });
 				if (said !== last) push(`event: evening\ndata: ${(last = said)}\n\n`);
 			};
 			const follow = () => {
 				// The one on now, or the next; when all are over, none.
 				// A listener is here while the evening is on and open, and no longer.
 				if (!seated && !evenings.some((e) => e.state === 'live' && e.open)) return end();
-				const next = evenings.find((e) => e.state === 'live') ?? evenings.find((e) => e.state === 'planned') ?? null;
+				const next = evenings.find((e) => e.state === 'live' && (seated || e.open)) ?? evenings.find((e) => e.state === 'planned') ?? null;
 				if (next?.id !== live?.id) {
 					stopChat();
 					chat = [];

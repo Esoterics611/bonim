@@ -438,7 +438,8 @@ export function applyHall(state: Docs, actor: Actor, cmd: HallCommand, now: stri
 			guide();
 			const path = livePath(cmd.cohortId, cmd.liveId);
 			const live = read<LiveSession>(path);
-			if (!live.workshopId || live.state === 'ended') throw new Refused('refused.badInput');
+			// Under 18, an evening is its team's only.
+			if (!live.workshopId || live.state === 'ended' || (cmd.on && cohort.ages === 'under18')) throw new Refused('refused.badInput');
 			return { docs: { [path]: { ...live, open: cmd.on } }, events: [] };
 		}
 		case 'sendToTables': {

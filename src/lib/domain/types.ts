@@ -655,6 +655,8 @@ export interface Voice {
 	at: string;
 	/** Who may hear it: this cohort, or later cohorts of the course too. */
 	keep: 'cohort' | 'course';
+	/** When its cohort began: `course` reaches the cohorts that began after it. */
+	since: string;
 	/** Who said it helped. The speaker sees how many, not who. */
 	thanks: string[];
 }

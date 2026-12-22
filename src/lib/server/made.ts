@@ -34,8 +34,10 @@ export interface Made {
 }
 
 export async function madeBy(db: Firestore, user: User) {
+	const cohortIn = new Map<string, boolean>();
 	const seats = (await Promise.all(user.cohortIds.map(async (id) => {
 		const [co, me] = await db.getAll(db.doc(`cohorts/${id}`), db.doc(`cohorts/${id}/members/${user.id}`));
+		cohortIn.set(id, (me.data() as Member | undefined)?.active === true);
 		return co.exists && (me.data() as Member | undefined)?.role === 'member' ? (co.data() as Cohort) : null;
 	}))).filter((c) => !!c);
 	const all = await Promise.all(seats.map(async (cohort) => {
@@ -66,7 +68,8 @@ export async function madeBy(db: Firestore, user: User) {
 			works: shipped.map((x): Made => ({
 				key: x.key, cohortId: cohort.id, title: x.title, why: x.why, at: x.movedAt,
 				field: field.get(x.lessonId?.split('/')[0] ?? cohort.courseIds[0]) ?? 'stat',
-				reader: String(members.docs.find((d) => d.id === (x.reviewerId ?? x.pr?.approvedBy))?.get('name') ?? '').split(/\s+/)[0],
+				// Someone who left keeps their work, without the others' names.
+				reader: !cohortIn.get(cohort.id) ? '' : String(members.docs.find((d) => d.id === (x.reviewerId ?? x.pr?.approvedBy))?.get('name') ?? '').split(/\s+/)[0],
 				voiced: Object.keys(x.explanation?.answers ?? {}).length > 0,
 				thumb: thumbOf(x), tries: 0,
 				address: work?.on && work.chapters.includes(x.key) ? `/w/${work.link}` : user.record?.on ? `/r/${user.record.address}` : (x.pr?.url ?? null)

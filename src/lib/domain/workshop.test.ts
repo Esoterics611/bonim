@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { needs, parseCommand, type Docs, type Result } from './commands.ts';
+import { applyCommand, needs, parseCommand, type Docs, type Result } from './commands.ts';
 import { applyWorkshop, mayRead, workshopNeeds, type WorkshopCommand } from './workshop.ts';
 import { liveGrant } from './live.ts';
 import { Refused } from './types.ts';
@@ -198,11 +198,15 @@ describe('the evening', () => {
 
 describe('looking into an evening (phase 23)', () => {
 	it('lets others of the cohort in only while it is on and opened, and only to listen', () => {
-		const x = world(1);
+		const x = world();
 		x.sit('noam');
 		const enter = (live: Partial<LiveSession>) => liveGrant({ cohort: x.docs['cohorts/c'] as Cohort, member: x.docs['cohorts/c/members/eden'] as never, live: { ...x.live(), ...live }, lesson }, { uid: 'eden', owner: false }, NOW);
 		expect(why(() => enter({ state: 'live' }))).toBe('refused.notSeated');
 		expect(why(() => enter({ state: 'planned', open: true }))).toBe('refused.notSeated');
 		expect(enter({ state: 'live', open: true })).toMatchObject({ sources: [], admin: false });
+		// Whoever only listens is never given a microphone.
+		const docs = { ...x.docs, [`cohorts/c/live/${x.evening()}`]: { ...x.live(), state: 'live', open: true } };
+		const share = (userId: string) => why(() => applyCommand(docs, G, { type: 'allowShare', cohortId: 'c', liveId: x.evening(), userId, allowed: false }, NOW, () => 'id'));
+		expect([share('eden'), share('noam')]).toEqual(['refused.notSeated', 'allowed']);
 	});
 });

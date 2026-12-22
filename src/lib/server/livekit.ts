@@ -77,6 +77,19 @@ export async function afterCommand(cmd: Command, by: string): Promise<void> {
 		case 'cancelLive':
 			await quiet(rooms().deleteRoom(roomName(cmd.cohortId, cmd.liveId)));
 			return;
+		case 'openEvening': {
+			// Closed again: whoever only listened is out of the sound at once.
+			if (cmd.on) return;
+			const room = roomName(cmd.cohortId, cmd.liveId);
+			const workshopId = (await db.doc(`cohorts/${cmd.cohortId}/live/${cmd.liveId}`).get()).get('workshopId') as string;
+			const seated = ((await db.doc(`cohorts/${cmd.cohortId}/workshops/${workshopId}`).get()).get('memberIds') as string[] | undefined) ?? [];
+			const revokeTokenTs = BigInt(Math.floor(Date.now() / 1000));
+			for (const uid of (await inRoom(room)).filter((u) => !seated.includes(u))) {
+				const m = await db.doc(`cohorts/${cmd.cohortId}/members/${uid}`).get();
+				if (m.get('role') === 'member') await quiet(rooms().removeParticipant(room, uid, { revokeTokenTs }));
+			}
+			return;
+		}
 		case 'leaveSeat':
 		case 'seatMember': {
 			// Out of the workshop's evenings and its table, not only out of its pages.
