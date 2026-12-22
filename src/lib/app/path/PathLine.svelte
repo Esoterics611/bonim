@@ -26,7 +26,6 @@
 			{const s = $derived(m.stop)}
 			<g transform="translate({m.x} {m.y})" style:--f="var(--f-{s.field})" style:--on="var(--f-{s.field}-on)" style:--pale="var(--f-{s.field}-pale)">
 				{#if s.state === 'now'}
-					<circle r="32.3" class="gap" />
 					<circle r="32.3" class="halo" />
 					{#if away}
 						<circle r="19" class="ring" />
@@ -86,6 +85,8 @@
 		inline-size: 390px;
 		/* Narrower or wider than the drawing: it stays in the middle, and only the dots reach the edges. */
 		margin-inline: calc(50% - 195px);
+		/* A short future: now still stands a little below the middle. */
+		margin-block-start: max(0px, calc(53.5dvh - 110px - var(--now)));
 	}
 	svg {
 		position: absolute;
@@ -99,13 +100,20 @@
 		inset-inline-start: calc(195px - 50vw);
 		inline-size: 100vw;
 		block-size: 2px;
+	}
+	/* The dots stop short of the circle, as in home.png; the path itself runs through. */
+	.dots::before,
+	.dots::after {
+		content: '';
+		position: absolute;
+		inset-block: 0;
+		left: 0;
+		inline-size: calc(50vw - 73px);
 		background: repeating-linear-gradient(to left, var(--p-ink) 0 2px, transparent 2px 8px);
 	}
-	/* The dots stop short of the circle. */
-	.gap {
-		fill: var(--p-ground);
-		stroke: var(--p-ground);
-		stroke-width: 44;
+	.dots::after {
+		left: calc(50vw + 39px);
+		inline-size: calc(50vw - 39px);
 	}
 	.halo {
 		fill: var(--pale);

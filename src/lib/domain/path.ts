@@ -222,6 +222,13 @@ function aheadOf(works: Work[], x: PathInput): Work[] {
 /** The order ahead, for Bend to start from. */
 export const orderOf = (x: PathInput): string[] => aheadOf(worksOf(x), x).map((w) => w.key);
 
+/** Three workshops at most, and a lab as the end of the line. */
+function shownOf(ahead: Work[]): Work[] {
+	const lab = ahead.find((w) => w.w.kind === 'lab');
+	const rest = ahead.filter((w) => w.w.kind !== 'lab').slice(0, AHEAD);
+	return !lab ? rest : ahead[0] === lab ? [lab, ...rest] : [...rest, lab];
+}
+
 const answersLeft: Act[] = ['live', 'soon', 'sentBack', 'explain', 'read'];
 
 /** The path, from what is behind (first) to what is furthest ahead (last). Exactly one stop is now. */
@@ -253,7 +260,7 @@ export function pathOf(x: PathInput): Stop[] {
 
 	// Ahead: the rest of each workshop's tries, then the workshop.
 	const next: Stop[] = [];
-	for (const w of ahead.slice(0, AHEAD)) {
+	for (const w of shownOf(ahead)) {
 		for (const t of w.tries) {
 			if (!t.done && t.key !== now.key) next.push({ kind: 'try', key: t.key, of: w.key, field: w.field, title: t.title, lesson: t.lesson, minutes: t.minutes, state: 'next', open: t.open, lessonKey: t.lessonKey, block: t.at, with: [] });
 		}

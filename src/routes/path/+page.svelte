@@ -37,6 +37,7 @@
 		if (s.missing) return s.missing === 1 && s.of === now?.of && now?.act === 'try' ? t('path.opensAfterThis') : s.missing > 1 ? t('path.opensAfter', { n: s.missing }) : undefined;
 		return s.open ? t(s.cardKey ? 'path.making' : 'path.openNow') : undefined;
 	}
+	const hello = $derived(data.greeting ? t(k(`today.hello.${data.greeting.part}`), { name: data.greeting.name }) : '');
 	const now = $derived(data.stops?.find((s) => s.state === 'now'));
 	const stops = $derived((data.stops ?? []).map((s) => ({ ...s, title: s.state === 'now' ? what(s) : s.title, note: note(s) })));
 
@@ -64,7 +65,7 @@
 			<div class="in">
 				<div>
 					<p>{weekday(data.greeting.today)}</p>
-					<h1 dir="auto">{t(k(`today.hello.${data.greeting.part}`), { name: data.greeting.name })}</h1>
+					<h1 dir="auto" class={{ long: hello.length > 14 }}>{hello}</h1>
 				</div>
 				{#if !data.away && !data.seat.guide}
 					<form method="POST" action="?/pause" {@attach send}>
@@ -164,6 +165,10 @@
 	h1 {
 		font-size: 29px;
 		line-height: 1.1;
+	}
+	/* A longer greeting stays on one line beside the button. */
+	h1.long {
+		font-size: 24px;
 	}
 	.pause {
 		min-block-size: 44px;

@@ -31,15 +31,15 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		db.collection(`users/${uid}/notices`).where('at', '>', since).get(),
 		db.collection(`cohorts/${cohort.id}/notices`).where('at', '>', since).get()
 	]);
+	const stops = stopsFor(read, cohort, seats.length > 1);
+	const at = stops.find((s) => s.state === 'now')!;
 	const notices = news
 		.flatMap((n) => n.docs.map((d) => d.data() as Notice))
-		.filter((n) => n.by !== uid)
+		.filter((n) => n.by !== uid && n.href !== at.href) // what the sheet already says is not said twice
 		.sort((a, b) => b.at.localeCompare(a.at))
 		.slice(0, 5)
 		.map(({ id, text, vars, href }) => ({ id, text, vars, href }));
 
-	const stops = stopsFor(read, cohort, seats.length > 1);
-	const at = stops.find((s) => s.state === 'now')!;
 	const hour = Number(wallTime(Date.parse(now), cohort.timeZone).slice(11, 13));
 	return {
 		requestId,

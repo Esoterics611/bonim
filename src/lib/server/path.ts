@@ -41,7 +41,7 @@ export async function readPath(db: Firestore, cohort: Cohort, uid: string, now: 
 				const pages = lessons.filter((l) => l.locale === 'he' || !lessons.some((o) => o.id === l.id && o.locale === 'he'));
 				return {
 					course,
-					tries: Object.fromEntries(pages.map((l) => [l.id, triesOf(l)])),
+					tries: Object.fromEntries(pages.map((l) => [l.id, triesOf({ ...l, title: course.lessons.find((x) => x.id === l.id)?.title ?? l.title })])),
 					open: pages.filter((l) => isLessonOpen(cohort, id, l, now)).map((l) => l.id)
 				};
 			})
