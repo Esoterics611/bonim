@@ -29,7 +29,8 @@ body { margin: 0; background: var(--ground); color: var(--ink); font: 400 20px/1
 h1, h2, h3, p, ul, ol, figure, table { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 h1, h2, h3 { font-family: var(--page); font-weight: 700; font-kerning: none; text-wrap: balance; }
-h1 { font-size: clamp(38px, 6vw, 76px); line-height: 1.03; letter-spacing: -0.012em; max-width: 14em; }
+h1 { font-size: clamp(37px, 5vw, 64px); line-height: 1.06; letter-spacing: -0.012em; }
+@media (min-width: 900px) { h1 span { display: block; } }
 h2 { font-size: clamp(32px, 4.2vw, 52px); line-height: 1.08; letter-spacing: -0.008em; }
 h3 { font-size: clamp(24px, 2.5vw, 31px); line-height: 1.18; }
 p { text-wrap: pretty; }
@@ -39,6 +40,7 @@ a:hover { color: var(--pen); }
 :focus-visible { outline: 2px solid var(--pen); outline-offset: 3px; border-radius: 2px; }
 img, svg { max-width: 100%; height: auto; display: block; }
 b { font-weight: 700; }
+sup { line-height: 0; }
 sup a { font: 600 0.72em/1 var(--ui); text-decoration: none; padding: 0.35em 0.2em; }
 .wrap { max-width: 1240px; margin-inline: auto; padding-inline: max(5vw, 20px); }
 .sec { padding-block: clamp(64px, 9vw, 136px); }
@@ -49,7 +51,7 @@ sup a { font: 600 0.72em/1 var(--ui); text-decoration: none; padding: 0.35em 0.2
 /* ---------- top ---------- */
 .mast { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding-block: 26px 0; font: 400 15px/1.4 var(--ui); color: var(--muted); }
 .mast b { font: 900 34px/1 var(--page); color: var(--ink); }
-.top { padding-block: clamp(34px, 6vw, 84px) clamp(30px, 4vw, 56px); }
+.top { padding-block: clamp(34px, 4.6vw, 64px) clamp(28px, 3.4vw, 46px); }
 .top .lead { margin-block-start: 24px; }
 
 /* ---------- the page of Talmud ---------- */
@@ -74,10 +76,12 @@ sup a { font: 600 0.72em/1 var(--ui); text-decoration: none; padding: 0.35em 0.2
 	.daf { position: relative; }
 	.daf.set { overflow: hidden; }
 	.daf.set .d-main, .daf.set .d-inner, .daf.set .d-outer { position: absolute; top: 0; left: 0; pointer-events: none; }
-	.daf.set .d-t { pointer-events: auto; text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+	.daf.set .d-t { pointer-events: auto; text-align: justify; }
+	.daf.set :is(.d-inner, .d-outer) .d-t { hyphens: auto; -webkit-hyphens: auto; }
+	.daf .on { hyphens: none; -webkit-hyphens: none; }
 	.daf.set .d-main .d-t { padding-block: 10px 12px; }
 	.daf.set .who { display: none; }
-	.daf.set .d-inner, .daf.set .d-outer { font-size: 15.5px; line-height: 1.46; }
+	.daf.set .d-inner, .daf.set .d-outer { font-size: 16.5px; line-height: 1.46; }
 	.daf.set .note { display: inline; }
 }
 @media (max-width: 999px) { .crown span { display: none; } .crown { grid-template-columns: 1fr; } }
@@ -193,7 +197,7 @@ figcaption { margin-block-start: 12px; }
 <header class="wrap">
 	<div class="mast"><b lang="he">בונים</b><span>Bonim. Research and design, December 2026</span></div>
 	<div class="top">
-		<h1>A machine can do the homework now. Learning still takes people.</h1>
+		<h1><span>A machine can do the homework now.</span> <span>Learning still takes people.</span></h1>
 		<p class="lead">Bonim is a place where twelve people read one hard page a week together, and each leaves with a book they wrote. This is what we read before designing it, what we drew, and what we got wrong.</p>
 	</div>
 </header>
@@ -204,21 +208,20 @@ figcaption { margin-block-start: 12px; }
 		<div class="crown" aria-hidden="true"><span>What we read</span><b>The text</b><span>What people ask</span></div>
 		<div class="daf" id="daf">
 			<div class="d-main"><div class="d-t">
-				<p><span class="cap" aria-hidden="true">A</span><span class="sr">A</span> machine can <mark data-w="do">do the homework</mark> now. It writes the essay, solves the problem and builds the app. So the work you hand in <mark data-w="shows">no longer shows</mark> what you understand.</p>
-				<p>What still shows it is old and simple. Read something hard <mark data-w="person">with another person</mark>. Argue about it. Make something from it. Then <mark data-w="explain">explain it</mark>, out loud, to someone who asks.</p>
-				<p>Bonim is a place to do that. <mark data-w="twelve">Twelve people</mark> read one page a week together. Each of them leaves with <mark data-w="book">a book they wrote</mark>.</p>
+				<p><span class="cap" aria-hidden="true">A</span><span class="sr">A</span> machine can <mark data-w="do">do the homework</mark> now. It writes the essay and builds the app, so the work you hand in <mark data-w="shows">no longer shows</mark> what you understand. What still shows it is old and simple: read something hard <mark data-w="person">with another person</mark>, argue about it, <mark data-w="make">make something</mark> from it, and <mark data-w="explain">explain it</mark> out loud to someone who asks. Bonim is a place to do that. <mark data-w="twelve">Twelve people</mark> read one page a week together, and each leaves with <mark data-w="book">a book they wrote</mark>.</p>
 			</div></div>
 			<div class="d-inner"><p class="who">What we read</p><div class="d-t">
 				<p class="note" data-w="do"><b class="on">Do the homework.</b> Of 1,054 students asked in Britain, 94% use AI to help with graded work. Two years earlier it was 53%.<sup><a href="#s1">1</a></sup> </p>
-				<p class="note" data-w="shows"><b class="on">No longer shows.</b> In a trial with 211 students, those who let AI write handed in better essays. A week later they wrote alone, and the advantage was gone.<sup><a href="#s2">2</a></sup> </p>
+				<p class="note" data-w="shows"><b class="on">No longer shows.</b> In a trial with 211 students, those who let AI write handed in better-rated essays. A week later they wrote alone, and the advantage was gone.<sup><a href="#s2">2</a></sup> </p>
 				<p class="note" data-w="person"><b class="on">With another person.</b> When students answer alone first and only then talk, they argue more: in one physics course, 90% more time spent on real argument.<sup><a href="#s3">3</a></sup> </p>
 				<p class="note" data-w="explain"><b class="on">Explain it.</b> 64 studies, nearly 6,000 people: being asked to explain something teaches you more than being given the explanation.<sup><a href="#s4">4</a></sup> </p>
 				<p class="note" data-w="book"><b class="on">A book they wrote.</b> People need a finish. In one year Harvard and MIT’s online courses were started 980,589 times, and 3% were finished. Among people who had paid, 46%.<sup><a href="#s5">5</a></sup></p>
 			</div></div>
 			<div class="d-outer"><p class="who">What people ask</p><div class="d-t">
 				<p class="note" data-w="do"><b class="on">Do the homework.</b> Then why learn at all? Because someone still has to know whether the answer is right. And because understanding a thing is one of the pleasures of being alive. </p>
-				<p class="note" data-w="shows"><b class="on">No longer shows.</b> Is AI bad for learning, then? No. Fifteen trials found a small gain. It lasts when AI explains and fades when it writes.<sup><a href="#s2">2</a></sup> So every tool is welcome here. </p>
+				<p class="note" data-w="shows"><b class="on">No longer shows.</b> Is AI bad for learning, then? No. Fifteen trials found a small gain. It lasts when AI explains and fades when it writes.<sup><a href="#s2">2</a></sup> </p>
 				<p class="note" data-w="person"><b class="on">With another person.</b> Two people can be wrong together. They can. That is why there is a page between them and a guide beside it. </p>
+				<p class="note" data-w="make"><b class="on">Make something.</b> With AI? Yes, with any tool. The last page of your book says what it did. </p>
 				<p class="note" data-w="twelve"><b class="on">Twelve people.</b> Why so few? Because in a group of twelve someone notices when you are missing. </p>
 				<p class="note" data-w="book"><b class="on">A book they wrote.</b> Has anyone done it yet? No. The first group has not started. Below we say what is built, what is only drawn, and what we don’t know.</p>
 			</div></div>
@@ -291,7 +294,7 @@ figcaption { margin-block-start: 12px; }
 		<div><p class="lead">It is yours from the first day, with your name on it and nothing in it. Every chapter you explain is bound in.</p>
 		<p style="margin-block-start:18px;max-width:34em">After the last week there is one evening. Each person gets three minutes on a page of their own book. The knock ends it, your partner asks first, and people who care about you may come and listen. Then the books go up on the shelf, and the next twelve start from the page you left.</p></div>
 	</div>
-	<figure><img src="img/shelf-night.webp" width="2200" height="838" loading="lazy" alt="Twelve books bound in cloth of different colours, standing on a shelf in the dark. Titles and names are on their spines, in Hebrew. All are equally wide."><figcaption>Twelve sample books. The real shelf is empty until the first group finishes.</figcaption></figure>
+	<figure><img src="img/shelf-night.webp" width="2200" height="802" loading="lazy" alt="Twelve books bound in cloth of different colours, standing on a shelf in the dark. Titles and names are on their spines, in Hebrew. All are equally wide."><figcaption>Twelve sample books. The real shelf is empty until the first group finishes.</figcaption></figure>
 </div></section>
 
 <section class="sec wrap">
@@ -342,10 +345,11 @@ figcaption { margin-block-start: 12px; }
 
 <section class="wrap" style="padding-block-end:clamp(64px,9vw,136px)">
 	<h2>Where it stands</h2>
+	<p class="lead" style="margin-block-start:18px">On 22 December 2026.</p>
 	<div class="stand">
-		<div><h3>Built, on a test site</h3><ul>
+		<div><h3>Built, and waiting for people</h3><ul>
 			<li>Lessons with notes and questions beside each paragraph</li><li>Live lessons on the page, with recording</li><li>Pairs, and one shared line for each pair</li><li>Chapters, a partner’s reading, and the ninety seconds</li><li>A book for each person, on the web and in print</li><li>A workshop where a guide makes a course from a text, with AI</li><li>The first course: five lessons in Hebrew</li></ul></div>
-		<div class="draw"><h3>Drawn, being built next</h3><ul>
+		<div class="draw"><h3>Drawn, and being built next</h3><ul>
 			<li>Everything pictured on this page</li><li>The closed lines, and the pencil’s one question</li><li>The lesson as a page of Talmud</li><li>The wall</li><li>The closing evening</li></ul></div>
 		<div class="not"><h3>Not yet</h3><ul>
 			<li>One real group that has finished</li><li>Twelve real phones in one live lesson</li><li>Proof that these parts work together. We found no study of this mix, so the first group is the test</li></ul></div>
@@ -407,20 +411,26 @@ figcaption { margin-block-start: 12px; }
 		all.forEach((e) => (e.style.cssText = ''));
 		if (!matchMedia('(min-width: 1000px)').matches) return;
 		daf.classList.add('set');
-		const W = daf.clientWidth, gap = 30, side = Math.round(W * 0.262), half = Math.round((W - gap) / 2);
-		const lh = parseFloat(getComputedStyle(inner).lineHeight), start = Math.round(lh * 5);
+		const W = daf.clientWidth, gap = 28, side = Math.round(W * 0.245), half = Math.round((W - gap) / 2);
+		const lh = parseFloat(getComputedStyle(inner).lineHeight), start = Math.round(lh * 4);
 		all.forEach((e) => (e.style.width = W + 'px'));
 		main.style.paddingInline = side + gap + 'px';
 		main.style.top = start + 'px';
-		const mid = main.offsetHeight;
+		let mid = 0;
 		const put = (el, float, list) => {
 			$$('.sp', el).forEach((s) => s.remove());
 			list.slice().reverse().forEach(([w, h]) => { const d = document.createElement('div'); d.className = 'sp'; d.style.cssText = `float:${float};clear:${float};width:${w}px;height:${Math.max(0, h)}px`; el.prepend(d); });
 		};
 		const tall = (el) => { const t = el.getBoundingClientRect().top; return Math.max(...$$('.note', el).flatMap((n) => [...n.getClientRects()].map((r) => r.bottom - t))); };
 		const set = (li, lo) => { put(inner, 'right', [[W - half, start], [W - side, mid], [W - half, li]]); put(outer, 'left', [[W - half, start], [W - side, mid], [W - half, lo]]); };
-		set(4000, 4000);
-		const hi = tall(inner), ho = tall(outer), end = Math.max(0, Math.ceil((Math.min(hi, ho) - start - mid) / lh) * lh);
+		let hi = 0, ho = 0;
+		for (let size = 29; size >= 20; size -= 0.5) { // the middle shrinks until both margins run on beneath it
+			main.style.fontSize = size + 'px';
+			mid = main.offsetHeight;
+			set(4000, 4000); hi = tall(inner); ho = tall(outer);
+			if (Math.min(hi, ho) > start + mid + lh * 1.5) break;
+		}
+		const end = Math.max(0, Math.ceil((Math.min(hi, ho) - start - mid) / lh) * lh);
 		set(hi > ho ? end : 4000, ho > hi ? end : 4000); // when one margin ends, the other takes the whole width
 		daf.style.height = Math.ceil(Math.max(tall(inner), tall(outer), start + mid)) + 4 + 'px';
 	};
@@ -510,7 +520,7 @@ figcaption { margin-block-start: 12px; }
 		} else if (step === 1) {
 			after.append(el('joint', para([strong('We said: '), 'some things the hands know better than the words.']), para([strong('Still open: '), 'is that understanding?'])));
 			go.disabled = true; await wait(1100);
-			after.append(el('pencil', by('A hard question, written by a computer, about your line'), para([strong('“What still shows it is old and simple.”'), ' If riding a bicycle can’t be explained, how would you show someone that you understand it?'])));
+			after.append(el('pencil', by('A hard question, written by a computer, about your line'), para([strong('“explain it out loud to someone who asks”.'), ' If riding a bicycle can’t be explained, how would you show someone that you understand it?'])));
 			go.textContent = 'Start again'; step = 2;
 		} else { mine.innerHTML = form; theirs.replaceChildren(); after.replaceChildren(); go.textContent = 'Close my line'; step = 0; $('#line').focus(); }
 		go.disabled = false;
