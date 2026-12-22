@@ -5,13 +5,14 @@ import type { Actions, PageServerLoad } from './$types';
 import { parseCommand } from '#lib/domain/commands.ts';
 import { wallTime } from '#lib/domain/live.ts';
 import { localDate } from '#lib/domain/page.ts';
-import { isFirstDay } from '#lib/domain/path.ts';
+import { BANDS } from '#lib/app/path/draw.ts';
+import { fieldOf, isFirstDay, offersOf } from '#lib/domain/path.ts';
 import type { Notice } from '#lib/domain/types.ts';
 import { act, isFailed } from '#lib/server/actions.ts';
 import { newId } from '#lib/server/commands.ts';
 import { db } from '#lib/server/firebase.ts';
 import { seatsOf } from '#lib/server/lessons.ts';
-import { readPath, stopsFor } from '#lib/server/path.ts';
+import { meetingOf, readPath, stopsFor, theirsFor } from '#lib/server/path.ts';
 
 const DAY = 86_400_000;
 
@@ -40,6 +41,11 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		.slice(0, 5)
 		.map(({ id, text, vars, href }) => ({ id, text, vars, href }));
 
+	// My partner's line beside mine: the first of them, when we are three.
+	const other = read.input.partners[0];
+	const theirs = other ? theirsFor(await readPath(db, cohort, other, now), stops) : null;
+	const meet = theirs && !read.input.away ? meetingOf(theirs, stops) : undefined;
+	const taught = new Set(read.input.courses.map((x) => fieldOf(x.course)));
 	const hour = Number(wallTime(Date.parse(now), cohort.timeZone).slice(11, 13));
 	return {
 		requestId,
@@ -48,8 +54,13 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		stops,
 		first: isFirstDay(stops),
 		away: read.input.away,
+		// One workshop left: there is no order to bend, only another try to choose.
+		oneLeft: offersOf(read.input).length === 1,
 		faces: at.with.map((u) => read.names[u] ?? '').filter(Boolean),
 		who: at.who ? (read.names[at.who] ?? '') : '',
+		inNow: read.inNow,
+		bands: BANDS.filter((f) => taught.has(f)),
+		partner: other ? { name: read.names[other] ?? '', stops: theirs!, weekly: read.pair?.weekly ?? null, meet: meet?.title ?? '' } : null,
 		pairId: read.pair?.id ?? null,
 		notices
 	};

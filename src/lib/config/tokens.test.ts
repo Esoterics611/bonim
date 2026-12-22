@@ -34,7 +34,7 @@ const PAIRS = [
 	['on-live', 'live'], ['paper', 'ink'],
 	// The Path: text on the ground, a card and the pill, and on each field, its pale and its second button.
 	['p-ink', 'p-ground'], ['p-ink', 'p-card'], ['p-on-ink', 'p-ink'],
-	...FIELDS.flatMap((f) => [[`f-${f}-on`, `f-${f}`], [`f-${f}-on`, `f-${f}-soft`], ['p-ink', `f-${f}-pale`]])
+	...FIELDS.flatMap((f) => [[`f-${f}-on`, `f-${f}`], [`f-${f}-on`, `f-${f}-soft`], ['p-ink', `f-${f}-pale`], [`f-${f}-ink`, 'p-ground'], [`f-${f}-ink`, `f-${f}-pale`]])
 ];
 
 describe.each([['day', day], ['night', night]])('colours, %s', (_name, t) => {

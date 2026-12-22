@@ -5,6 +5,7 @@ import type { Firestore, Timestamp } from 'firebase-admin/firestore';
 import { isLessonOpen, lessonKey, localDate } from '#lib/domain/page.ts';
 import { pairOn } from '#lib/domain/pairs.ts';
 import { pathOf, pathPath, sessionLike, triesOf, type PathInput, type Stop } from '#lib/domain/path.ts';
+import type { TheirStop } from '#lib/app/path/draw.ts';
 import { courseWeek, isAway } from '#lib/domain/today.ts';
 import { workPath } from '#lib/domain/work.ts';
 import type { Card, Cohort, Course, Lesson, LiveSession, Member, MemberPrivate, Pair, PairLine, PathChoice, Reading } from '#lib/domain/types.ts';
@@ -16,6 +17,8 @@ export interface PathRead {
 	input: PathInput;
 	names: Record<string, string>;
 	pair: Pair | null;
+	/** How many are in now, the one whose path it is among them. */
+	inNow: number;
 }
 
 /** Everything one member's path needs. The caller has checked who may see it. */
@@ -53,9 +56,9 @@ export async function readPath(db: Firestore, cohort: Cohort, uid: string, now: 
 
 	// Who is where now: on a lesson's page, and at which of its tries.
 	const here: Record<string, string[]> = {};
-	for (const d of beats.docs) {
-		const at = (d.get('at') as Timestamp | undefined)?.toMillis?.() ?? 0;
-		if (d.id === uid || Date.parse(now) - at > GONE) continue;
+	const fresh = beats.docs.filter((d) => Date.parse(now) - ((d.get('at') as Timestamp | undefined)?.toMillis?.() ?? 0) <= GONE);
+	for (const d of fresh) {
+		if (d.id === uid) continue;
 		const m = /^\/learn\/([a-z0-9-]+)\/([a-z0-9-]+)(?:#b-([a-z0-9-]+))?$/.exec(String(d.get('where') ?? ''));
 		if (!m) continue;
 		const key = lessonKey(m[1], m[2]);
@@ -71,6 +74,7 @@ export async function readPath(db: Firestore, cohort: Cohort, uid: string, now: 
 	return {
 		names: Object.fromEntries(members.map((m) => [m.userId, m.name])),
 		pair,
+		inNow: new Set([uid, ...fresh.map((d) => d.id)]).size,
 		input: {
 			me: uid,
 			now,
@@ -100,4 +104,36 @@ export function stopsFor(read: PathRead, cohort: Cohort, many: boolean): (Stop &
 		return '/learn';
 	};
 	return pathOf(read.input).map((s) => ({ ...s, href: href(s) }));
+}
+
+/**
+ * My partner's path as I may see it (atlas/PATH.md 6.10): where it runs, by field, and which stops
+ * are also mine. Not their titles, their work, or what they were sent back; what they chose stays theirs.
+ */
+export function theirsFor(partner: PathRead, mine: Stop[]): TheirStop[] {
+	const keys = new Set(mine.filter((s) => s.kind !== 'step').map((s) => s.key));
+	return pathOf(partner.input).map(({ kind, state, field, key }) => ({ kind: kind === 'step' ? 'try' : kind, state, field, ...(keys.has(key) ? { shared: key } : {}) }));
+}
+
+/** The first stop still ahead of both of us. */
+export const meetingOf = (theirs: TheirStop[], mine: Stop[]): Stop | undefined => mine.find((s) => s.state !== 'past' && theirs.some((t) => t.state !== 'past' && t.shared === s.key));
+
+/**
+ * What Bend works with in the browser, where the same rule redraws the path at once. Only what
+ * the rule reads: my own cards and the ones waiting for me, with none of what is written in them.
+ */
+export function forBrowser(x: PathInput): PathInput {
+	const waits = new Set(pathOf(x).filter((s) => s.act === 'read').map((s) => s.cardKey));
+	const bare = ({ key, crewId, title, stage, ownerId, reviewerId, lessonId, createdAt, movedAt, notYet, explanation }: Card): Card => ({
+		key, crewId, title, why: '', stage, createdAt, movedAt,
+		...(ownerId ? { ownerId } : {}), ...(reviewerId ? { reviewerId } : {}), ...(lessonId ? { lessonId } : {}),
+		...(ownerId === x.me && notYet ? { notYet: { why: '', by: '', at: notYet.at } } : {}),
+		...(ownerId === x.me && explanation ? { explanation } : {})
+	});
+	return {
+		...x,
+		cards: x.cards.filter((c) => c.ownerId === x.me || waits.has(c.key) || (c.stage === 'next' && !c.ownerId)).map(bare),
+		pairLines: x.pairLines.map(({ courseId, lessonId, blockId, at, memberIds }) => ({ courseId, lessonId, blockId, at, memberIds })),
+		reading: x.reading ? { done: x.reading.done, tries: Object.fromEntries(Object.entries(x.reading.tries ?? {}).map(([k, v]) => [k, { at: v.at }])) } : undefined
+	};
 }

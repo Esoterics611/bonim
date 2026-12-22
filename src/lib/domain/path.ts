@@ -219,8 +219,27 @@ function aheadOf(works: Work[], x: PathInput): Work[] {
 	return defaultOrder(works, x.me);
 }
 
-/** The order ahead, for Bend to start from. */
-export const orderOf = (x: PathInput): string[] => aheadOf(worksOf(x), x).map((w) => w.key);
+/** The order ahead, for Bend to start from: what the path shows. */
+export const orderOf = (x: PathInput): string[] => shownOf(aheadOf(worksOf(x), x)).map((w) => w.key);
+
+export interface Offer {
+	key: string;
+	field: Field;
+	title: string;
+	/** It has at least one try that is written. */
+	written: boolean;
+}
+
+/** Every workshop I have not finished, in the courses' order: what Bend can bring in. */
+export const offersOf = (x: PathInput): Offer[] => worksOf(x).filter((w) => !w.shipped).map((w) => ({ key: w.key, field: w.field, title: w.w.title, written: w.tries.length > 0 }));
+
+/** A field's button: take the field off the path, or bring its next workshop in, first. */
+export function pressField(order: string[], offers: Offer[], field: Field): Bend | null {
+	const mine = offers.filter((o) => o.field === field);
+	if (mine.some((o) => order.includes(o.key))) return { kind: 'off', key: mine.filter((o) => order.includes(o.key)).map((o) => o.key) };
+	const next = mine.find((o) => o.written) ?? mine[0];
+	return next ? { kind: 'in', key: next.key } : null;
+}
 
 /** Three workshops at most, and a lab as the end of the line. */
 function shownOf(ahead: Work[]): Work[] {
@@ -232,7 +251,7 @@ function shownOf(ahead: Work[]): Work[] {
 const answersLeft: Act[] = ['live', 'soon', 'sentBack', 'explain', 'read'];
 
 /** The path, from what is behind (first) to what is furthest ahead (last). Exactly one stop is now. */
-export function pathOf(x: PathInput): Stop[] {
+export function pathOf(x: PathInput, whole = false): Stop[] {
 	const works = worksOf(x);
 	const ahead = aheadOf(works, x);
 	const here = (key?: string) => (key && x.here?.[key]) || [];
@@ -279,8 +298,8 @@ export function pathOf(x: PathInput): Stop[] {
 		});
 	}
 	const all = [...past, now, ...next];
-	// The first day: one circle, and one line up to the workshop it leads to.
-	if (!past.length && now.act === 'try') return [now, ...next.filter((s) => s.kind !== 'try' && s.of === now.of)];
+	// The first day (`whole` shows all of it, for Bend): one circle, and one line up to the workshop it leads to.
+	if (!whole && !past.length && now.act === 'try') return [now, ...next.filter((s) => s.kind !== 'try' && s.of === now.of)];
 	return all;
 }
 
@@ -323,23 +342,26 @@ function nowOf(x: PathInput, ahead: Work[], inLesson: (key?: string) => Work | u
 
 // ── Bending ─────────────────────────────────────────────────────────
 
-export type Bend = { kind: 'in' | 'off' | 'earlier' | 'later'; key: string } | { kind: 'to'; key: string; at: number };
+export type Bend = { kind: 'in' | 'earlier' | 'later'; key: string } | { kind: 'off'; key: string | string[] } | { kind: 'to'; key: string; at: number };
 
 /**
  * Change what comes next, and nothing else. `moved` are the workshops that now come later than
  * they did, so the screen can say it. What comes in goes first: it is what pulls right now.
  */
 export function bend(order: string[], change: Bend): { order: string[]; moved: string[] } {
+	if (change.kind === 'off') {
+		const next = order.filter((k) => ![change.key].flat().includes(k));
+		return { order: next.length ? next : order, moved: [] }; // a path always leads somewhere
+	}
 	const at = order.indexOf(change.key);
 	const without = order.filter((k) => k !== change.key);
 	const put = (i: number) => {
 		const to = Math.max(0, Math.min(without.length, i));
 		return [...without.slice(0, to), change.key, ...without.slice(to)];
 	};
-	let next = order;
+	let next: string[];
 	if (change.kind === 'in') next = put(0);
 	else if (at < 0) return { order, moved: [] };
-	else if (change.kind === 'off') next = order.length > 1 ? without : order; // a path always leads somewhere
 	else if (change.kind === 'to') next = put(change.at);
 	else next = put(at + (change.kind === 'earlier' ? -1 : 1));
 	return { order: next, moved: order.filter((k) => next.indexOf(k) > order.indexOf(k)) };

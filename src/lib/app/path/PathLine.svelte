@@ -6,25 +6,67 @@
 	import { t } from '#lib/app/i18n.ts';
 	import type { Key } from '#lib/i18n/index.ts';
 	import type { Stop } from '#lib/domain/path.ts';
-	import { drawUp, PHONE } from './draw.ts';
+	import { drawUp, PHONE, type Mark } from './draw.ts';
 
 	type Shown = Stop & { href: string; note?: string };
-	let { stops, faces = [], first = false, away = false }: { stops: Shown[]; faces?: string[]; first?: boolean; away?: boolean } = $props();
+	let {
+		stops,
+		faces = [],
+		first = false,
+		away = false,
+		bend
+	}: {
+		stops: Shown[];
+		faces?: string[];
+		first?: boolean;
+		away?: boolean;
+		/** Changing direction: workshops ahead are picked or dragged, and nothing is a link. */
+		bend?: { picked?: string; pick: (key: string) => void; drag: (key: string, over: string) => void };
+	} = $props();
+
+	let stage: HTMLElement | undefined = $state();
+	let dragging = $state('');
+	let moved = false; // a drag is not also a press
+	const moves = (s: Stop) => !!bend && s.state === 'next' && s.kind !== 'try';
+	/** With a mouse: a workshop dragged past another takes its place, and the path redraws. */
+	function dragged(e: PointerEvent, key: string) {
+		if (dragging !== key || !stage) return;
+		const y = e.clientY - stage.getBoundingClientRect().top - d.nowY;
+		const all = d.marks.filter((m) => moves(m.stop));
+		const over = all.reduce((a, b) => (Math.abs(b.y - y) < Math.abs(a.y - y) ? b : a));
+		if (over.stop.key === key) return;
+		moved = true;
+		bend!.drag(key, over.stop.key);
+	}
 
 	const d = $derived(drawUp(stops));
+	// The line turns to the side of the tag: the tag steps aside.
+	const turns = $derived((d.marks[d.marks.findIndex((m) => m.stop.state === 'now') + 1]?.x ?? 0) > PHONE.lanes[1]);
 	const said = (s: Stop) => t(`path.${s.state}` as Key);
 	const field = (s: Stop) => t(`field.${s.field}` as Key);
 </script>
 
-<div class="stage" style:height="{d.height}px" style:--now="{d.nowY}px">
-	<div class="dots" id="now" aria-hidden="true"></div>
-	<svg viewBox="0 0 {PHONE.width} {d.height}" width={PHONE.width} height={d.height} aria-hidden="true" focusable="false">
-		{#each d.lines as l, i (i)}
-			<path d={l.d} fill="none" stroke-width={PHONE.line} stroke-linecap="round" style:stroke="var(--f-{l.field}{l.ahead ? '-pale' : ''})" />
+{#snippet words(m: Mark)}
+	{const s = $derived(m.stop as Shown)}
+	<span class="hit"></span>
+	<span class="sr">{said(s)}: {s.kind === 'try' || s.kind === 'step' ? '' : `${t(`path.kind.${s.kind}`)}, `}{field(s)}. {#if !m.label || m.label.text !== s.title}{s.title}{/if}</span>
+	{#if m.label}
+		<span class={['label', m.side, s.kind]} style:width="{m.label.width}px" style:top="{m.label.dy}px">
+			<span class="name" dir="auto">{s.kind === 'workshop' && s.state === 'next' ? t('path.workshop', { title: m.label.text }) : m.label.text}</span>
+			{#if s.note}<span class="note">{s.note}</span>{/if}
+		</span>
+	{/if}
+{/snippet}
+
+<div class={['stage', { bending: !!bend }]} bind:this={stage} style:height="{d.height}px" style:--now="{d.nowY}px">
+	<div class={['dots', { none: !!bend }]} id="now" aria-hidden="true"></div>
+	<svg width={PHONE.width} height="1" aria-hidden="true" focusable="false">
+		{#each d.lines as l (l.key)}
+			<path d={l.d} style:d="path('{l.d}')" fill="none" stroke-width={PHONE.line} stroke-linecap="round" style:stroke="var(--f-{l.field}{l.ahead ? '-pale' : ''})" />
 		{/each}
 		{#each d.marks as m (m.stop.key)}
 			{const s = $derived(m.stop)}
-			<g transform="translate({m.x} {m.y})" style:--f="var(--f-{s.field})" style:--on="var(--f-{s.field}-on)" style:--pale="var(--f-{s.field}-pale)">
+			<g style:transform="translate({m.x}px, {m.y}px)" style:--f="var(--f-{s.field})" style:--on="var(--f-{s.field}-on)" style:--pale="var(--f-{s.field}-pale)">
 				{#if s.state === 'now'}
 					<circle r="32.3" class="halo" />
 					{#if away}
@@ -53,22 +95,34 @@
 	<ol aria-label={t('path.list')}>
 		{#each d.marks as m (m.stop.key)}
 			{const s = $derived(m.stop as Shown)}
-			<li style:inset-inline-start="{PHONE.width - m.x}px" style:top="{m.y}px" aria-current={s.state === 'now' ? 'step' : undefined}>
-				<a href={s.href} data-kind={s.kind}>
-					<span class="hit"></span>
-					<span class="sr">{said(s)}: {s.kind === 'try' || s.kind === 'step' ? '' : `${t(`path.kind.${s.kind}`)}, `}{field(s)}. {#if !m.label || m.label.text !== s.title}{s.title}{/if}</span>
-					{#if m.label}
-						<span class={['label', m.side, s.kind]} style:width="{m.label.width}px" style:top="{m.label.dy}px">
-							<span class="name" dir="auto">{s.kind === 'workshop' && s.state === 'next' ? t('path.workshop', { title: m.label.text }) : m.label.text}</span>
-							{#if s.note}<span class="note">{s.note}</span>{/if}
-						</span>
-					{/if}
-				</a>
+			<li style:inset-inline-start="{PHONE.width - m.x}px" style:top="calc(var(--now) + {m.y}px)" aria-current={s.state === 'now' ? 'step' : undefined}>
+				{#if moves(s)}
+					<button
+						type="button"
+						data-kind={s.kind}
+						aria-pressed={bend!.picked === s.key}
+						class={{ dragging: dragging === s.key }}
+						onclick={() => !moved && bend!.pick(s.key)}
+						onpointerdown={(e) => {
+							moved = false;
+							if (e.pointerType !== 'mouse') return;
+							dragging = s.key;
+							e.currentTarget.setPointerCapture(e.pointerId);
+						}}
+						onpointermove={(e) => dragged(e, s.key)}
+						onpointerup={() => (dragging = '')}
+						onpointercancel={() => (dragging = '')}>{@render words(m)}</button
+					>
+				{:else if bend}
+					<span class="still" data-kind={s.kind}>{@render words(m)}</span>
+				{:else}
+					<a href={s.href} data-kind={s.kind}>{@render words(m)}</a>
+				{/if}
 			</li>
 		{/each}
 	</ol>
 
-	{#if !away}<b class="tag" aria-hidden="true">{t('path.now')}</b>{/if}
+	{#if !away && !bend}<b class={['tag', { far: turns }]} aria-hidden="true">{t('path.now')}</b>{/if}
 	{#if faces.length}
 		<a class="faces" href="/hall" aria-label={t('path.alsoHere', { names: faces.join(', ') })}>
 			<span class="heads" aria-hidden="true">
@@ -89,10 +143,22 @@
 		margin-block-start: max(0px, calc(53.5dvh - 110px - var(--now)));
 	}
 	svg {
+		/* The drawing's middle is now. */
 		position: absolute;
-		inset: 0;
+		inset-inline: 0;
+		inset-block-start: var(--now);
 		display: block;
 		max-inline-size: none;
+		overflow: visible;
+	}
+	/* Bending: the stops slide along (260 ms). Off under reduced motion, in layout.css. */
+	.bending svg :is(g, path),
+	.bending li {
+		transition:
+			transform 260ms var(--ease),
+			d 260ms var(--ease),
+			inset-inline-start 260ms var(--ease),
+			top 260ms var(--ease);
 	}
 	.dots {
 		position: absolute;
@@ -157,7 +223,26 @@
 	li {
 		position: absolute;
 	}
-	li a {
+	li button {
+		padding: 0;
+		border: 0;
+		background: none;
+		font: inherit;
+		cursor: pointer;
+	}
+	li button[aria-pressed='true'] .hit {
+		outline: 3px solid var(--p-ink);
+		outline-offset: 5px;
+	}
+	@media (hover: hover) {
+		li button {
+			cursor: grab;
+		}
+		li button.dragging {
+			cursor: grabbing;
+		}
+	}
+	li :is(a, button, .still) {
 		color: var(--p-ink);
 		text-decoration: none;
 	}
@@ -178,10 +263,10 @@
 		inset-block-start: -43px;
 		block-size: 86px;
 	}
-	li a:focus-visible {
+	li :is(a, button):focus-visible {
 		outline: none;
 	}
-	li a:focus-visible .hit {
+	li :is(a, button):focus-visible .hit {
 		outline: 3px solid var(--p-ink);
 		outline-offset: 3px;
 	}
@@ -242,6 +327,12 @@
 		color: var(--p-on-ink);
 		font-size: 15px;
 		line-height: 1.2;
+	}
+	.tag.far {
+		left: 318px;
+	}
+	.dots.none {
+		visibility: hidden;
 	}
 	.faces {
 		position: absolute;

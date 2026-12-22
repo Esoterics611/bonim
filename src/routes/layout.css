@@ -97,10 +97,17 @@
 	/* The Path's look (atlas/PATH.md section 7), beside the old one until phase 24.
 	   A field has four: its colour, the text on it, its pale (what is ahead), and a second
 	   button on it. */
+	/* and its name's colour, on the ground. */
 	--p-ground: #ffffff;
 	--p-card: #f0eff5;
 	--p-ink: #15131f;
 	--p-on-ink: #ffffff;
+	--f-stat-ink: #1b3bd6;
+	--f-phys-ink: #b3301a;
+	--f-econ-ink: #0a6b45;
+	--f-hist-ink: #5f2bc4;
+	--f-code-ink: #7a5200;
+	--f-write-ink: #a3245f;
 	--f-stat: #2b50ff;
 	--f-stat-on: #ffffff;
 	--f-stat-pale: #d3dbff;
@@ -151,6 +158,12 @@
 		--p-card: #221f30;
 		--p-ink: #f5f3fb;
 		--p-on-ink: #15131f;
+		--f-stat-ink: #a9b8ff;
+		--f-phys-ink: #ff9a87;
+		--f-econ-ink: #5fd3a1;
+		--f-hist-ink: #c3a4ff;
+		--f-code-ink: #ffc94d;
+		--f-write-ink: #ff9cc4;
 		--f-stat-pale: #1b2359;
 		--f-phys-pale: #522425;
 		--f-econ-pale: #122f2c;

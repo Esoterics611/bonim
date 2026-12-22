@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyPath, bend, isFirstDay, orderOf, pathOf, triesOf, workshopsOf, type PathInput, type Stop } from './path.ts';
+import { applyPath, bend, isFirstDay, offersOf, orderOf, pressField, pathOf, triesOf, workshopsOf, type PathInput, type Stop } from './path.ts';
 import type { Block, Card, Course, PathChoice } from './types.ts';
 
 const NOW = '2027-01-12T18:00:00.000Z';
@@ -123,6 +123,12 @@ describe('bending', () => {
 		expect(bend(order, { kind: 'earlier', key: 'b/1' })).toEqual({ order: ['b/1', 'a/1', 'c/1'], moved: ['a/1'] });
 		expect(bend(order, { kind: 'later', key: 'c/1' })).toEqual({ order, moved: [] });
 		expect(bend(['a/1'], { kind: 'off', key: 'a/1' }).order).toEqual(['a/1']);
+	});
+	it('a field takes its workshops off, or brings its next one in first', () => {
+		const offers = offersOf(input());
+		expect(pressField(['stat/lies', 'econ/l1', 'econ/l2'], offers, 'econ')).toEqual({ kind: 'off', key: ['econ/l1', 'econ/l2'] });
+		expect(pressField(['stat/lies'], offers, 'econ')).toEqual({ kind: 'in', key: 'econ/l1' });
+		expect(pressField(['stat/lies'], offers, 'hist')).toBeNull();
 	});
 	it('starts from the order the path had', () => {
 		expect(orderOf(input())).toEqual(['stat/lies', 'econ/l1', 'econ/l2']);

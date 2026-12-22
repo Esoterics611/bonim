@@ -8,9 +8,11 @@
 	import PlaceTitle from '#lib/app/PlaceTitle.svelte';
 	import PathLine from '#lib/app/path/PathLine.svelte';
 	import Pill from '#lib/app/path/Pill.svelte';
+	import { fieldName, inWords, timeOf, titleOf } from '#lib/app/path/words.ts';
 	import { locale, t } from '#lib/app/i18n.ts';
 	import type { Key } from '#lib/i18n/index.ts';
 	import type { Stop } from '#lib/domain/path.ts';
+	import Wide from './Wide.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import State from '#lib/ui/State.svelte';
 	const k = (s: string) => s as Key;
@@ -23,27 +25,17 @@
 	let ran = $state(false);
 	$effect(() => void (ran = true));
 	const zone = $derived(ran ? undefined : data.seat?.timeZone);
-	const time = (iso: string) => new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-digit', timeZone: zone }).format(new Date(iso));
-	const evening = (iso: string) => new Intl.DateTimeFormat(locale(), { weekday: 'long', hour: '2-digit', minute: '2-digit', timeZone: zone }).format(new Date(iso));
+	const time = (iso: string) => timeOf(iso, zone);
 	const weekday = (date: string) => new Intl.DateTimeFormat(locale(), { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`));
 
-	/** The quiet line under a workshop's name. */
-	function note(s: Stop): string | undefined {
-		if (s.kind === 'try' || s.kind === 'step') return undefined;
-		if (s.left) return t('path.left');
-		if (s.state === 'past') return undefined;
-		if (s.kind === 'lab') return t('path.lab');
-		if (s.evening) return evening(s.evening);
-		if (s.missing) return s.missing === 1 && s.of === now?.of && now?.act === 'try' ? t('path.opensAfterThis') : s.missing > 1 ? t('path.opensAfter', { n: s.missing }) : undefined;
-		return s.open ? t(s.cardKey ? 'path.making' : 'path.openNow') : undefined;
-	}
 	const hello = $derived(data.greeting ? t(k(`today.hello.${data.greeting.part}`), { name: data.greeting.name }) : '');
 	const now = $derived(data.stops?.find((s) => s.state === 'now'));
-	const stops = $derived((data.stops ?? []).map((s) => ({ ...s, title: s.state === 'now' ? what(s) : s.title, note: note(s) })));
+	const stops = $derived(inWords(data.stops ?? [], zone));
 
 	/** What kind of step, and its title: the sheet. */
 	const kind = (s: Stop) => (data.first ? t('path.do.first', { n: s.minutes ?? 0 }) : t(k(`path.do.${s.act}`), { n: s.minutes ?? 0, time: s.startsAt ? time(s.startsAt) : '', who: data.who ?? '' }));
-	const what = (s: Stop) => (s.act === 'away' ? t('path.waits') : s.act === 'rest' || s.act === 'publish' ? t(k(`path.what.${s.act}`)) : s.title);
+	const what = titleOf;
+	const full = (s: Stop) => `${kind(s)}${s.act === 'try' ? ` · ${fieldName(s.field)}` : ''}`;
 
 	// The page opens with now a little below the middle: the future above, the past under the sheet.
 	const TO_NOW = `(function(){var n=document.getElementById('now');if(n)scrollTo(0,n.getBoundingClientRect().top+scrollY-innerHeight*.535)})()`;
@@ -55,11 +47,34 @@
 
 {#snippet toDesk()}<Button tone="main" href="/desk">{t('desk.title')}</Button>{/snippet}
 
+{#snippet pause()}
+	<form method="POST" action="?/pause" {@attach send}>
+		<input type="hidden" name="requestId" value={data.requestId} />
+		<input type="hidden" name="cohortId" value={data.seat?.cohortId} />
+		<button class="pause">{t('today.pause')}</button>
+	</form>
+{/snippet}
+{#snippet back()}
+	<form class="go" method="POST" action="?/back" {@attach send}>
+		<input type="hidden" name="requestId" value={data.requestId} />
+		<input type="hidden" name="cohortId" value={data.seat?.cohortId} />
+		{#if data.pairId}<input type="hidden" name="pairId" value={data.pairId} />{/if}
+		<button class="main return">{t('today.back')}</button>
+	</form>
+{/snippet}
+{#snippet seen()}
+	<form method="POST" action="?/seen" {@attach send}>
+		<input type="hidden" name="requestId" value={data.requestId} />
+		<button class="seen">{t('today.seen')}</button>
+	</form>
+{/snippet}
+
 <PlaceTitle title={t('path.title')} />
 
 {#if !data.seat || !now}
 	<div class="none"><State kind="empty" text={t('today.empty')} action={page.data.me?.owner ? toDesk : undefined} /></div>
 {:else}
+	<div class="on-wide"><Wide {data} {zone} kind={full(now)} {pause} {back} {seen} /></div>
 	<div class="home">
 		<header>
 			<div class="in">
@@ -67,13 +82,7 @@
 					<p>{weekday(data.greeting.today)}</p>
 					<h1 dir="auto" class={{ long: hello.length > 14 }}>{hello}</h1>
 				</div>
-				{#if !data.away && !data.seat.guide}
-					<form method="POST" action="?/pause" {@attach send}>
-						<input type="hidden" name="requestId" value={data.requestId} />
-						<input type="hidden" name="cohortId" value={data.seat.cohortId} />
-						<button class="pause">{t('today.pause')}</button>
-					</form>
-				{/if}
+				{#if !data.away && !data.seat.guide}{@render pause()}{/if}
 			</div>
 		</header>
 
@@ -94,29 +103,20 @@
 							{#each data.notices.slice(1) as n (n.id)}<a href={n.href}>{t(k(n.text), n.vars)}</a>{/each}
 						</details>
 					{/if}
-					<form method="POST" action="?/seen" {@attach send}>
-						<input type="hidden" name="requestId" value={data.requestId} />
-						<button>{t('today.seen')}</button>
-					</form>
+					{@render seen()}
 				</section>
 			{/if}
 			<section class={['sheet', { away: data.away }]} aria-labelledby="now-title" style:--f="var(--f-{now.field})" style:--on="var(--f-{now.field}-on)" style:--soft="var(--f-{now.field}-soft)">
 				{#if data.away}
 					<h2 id="now-title">{t('path.waits')}</h2>
 					<p class="after">{t('path.waitsSub')}</p>
-					<form class="go" method="POST" action="?/back" {@attach send}>
-						<input type="hidden" name="requestId" value={data.requestId} />
-						<input type="hidden" name="cohortId" value={data.seat.cohortId} />
-						{#if data.pairId}<input type="hidden" name="pairId" value={data.pairId} />{/if}
-						<button class="main">{t('today.back')}</button>
-					</form>
+					{@render back()}
 				{:else}
-					<p>{kind(now)}{now.act === 'try' ? ` · ${t(k(`field.${now.field}`))}` : ''}</p>
+					<p>{full(now)}</p>
 					<h2 id="now-title" dir="auto">{what(now)}</h2>
 					<div class="go">
 						{#if now.act !== 'rest'}<a class="main" href={now.href}>{t(k(`path.go.${now.act}`))}</a>{/if}
-						<!-- Opens Bend, once it is built (phase 19, step 7). Until then, every course and lesson. -->
-						<a class={now.act === 'rest' ? 'main' : 'other'} href="/learn">{t('path.other')}</a>
+						{#if !data.seat.guide}<a class={now.act === 'rest' ? 'main' : 'other'} href="/path/bend">{t(data.oneLeft ? 'path.otherTry' : 'path.other')}</a>{/if}
 					</div>
 				{/if}
 				<Pill />
@@ -245,7 +245,7 @@
 		background: #ffffff;
 		color: #15131f;
 	}
-	.away .main {
+	.return {
 		background: var(--p-ink);
 		color: var(--p-on-ink);
 	}
@@ -253,7 +253,7 @@
 		background: var(--soft);
 		color: var(--on);
 	}
-	:is(.main, .other, .pause, .news a, .news button):focus-visible {
+	:is(.main, .other, .pause, .news a, .seen):focus-visible {
 		outline: 3px solid var(--p-ink);
 		outline-offset: 2px;
 		border-radius: 27px;
@@ -280,7 +280,7 @@
 	.news details a {
 		display: block;
 	}
-	.news button,
+	.seen,
 	.news summary {
 		min-block-size: 44px;
 		align-content: center;
@@ -289,6 +289,22 @@
 		color: inherit;
 		font: 700 15px var(--font-ui);
 		cursor: pointer;
+	}
+	/* A computer has its own layout; between the two, the phone's in a column. */
+	.on-wide {
+		display: none;
+	}
+	@media (min-width: 1000px) {
+		.on-wide {
+			display: block;
+		}
+		.home {
+			display: none;
+		}
+		.on-wide .go {
+			max-inline-size: 180px;
+			margin: 0;
+		}
 	}
 	@media (min-width: 760px) {
 		.sheet {
