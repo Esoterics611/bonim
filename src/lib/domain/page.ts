@@ -29,8 +29,11 @@ const memberPath = (c: string, uid: string) => `cohorts/${c}/members/${uid}`;
 const questionPath = (c: string, q: string) => `cohorts/${c}/questions/${q}`;
 const notePath = (c: string, n: string) => `cohorts/${c}/pageNotes/${n}`;
 const readingPath = (c: string, uid: string) => `cohorts/${c}/reading/${uid}`;
-/** The English document: every lesson has one, and both languages share block ids. */
-export const lessonDocPath = (courseId: string, lessonId: string) => `courses/${courseId}/lessons/${lessonId}_en`;
+/** Where a lesson's page can be, first the one to use. Lessons are written in Hebrew and an English copy is optional; both share block ids. */
+export const lessonDocPaths = (courseId: string, lessonId: string) => (['he', 'en'] as const).map((l) => `courses/${courseId}/lessons/${lessonId}_${l}`);
+/** The lesson among the documents read: the Hebrew page, or the English one when that is all there is. */
+export const lessonIn = (state: Docs, courseId: string, lessonId: string): Lesson | null =>
+	lessonDocPaths(courseId, lessonId).map((p) => state[p] as Lesson | null | undefined).find(Boolean) ?? null;
 export const keptPath = (courseId: string, cohortId: string, questionId: string) => `courses/${courseId}/kept/${cohortId}_${questionId}`;
 export const lessonKey = (courseId: string, lessonId: string) => `${courseId}/${lessonId}`;
 
@@ -60,7 +63,7 @@ export function pageNeeds(cmd: PageCommand, actor: Actor): string[] {
 	const me = memberPath(cmd.cohortId, actor.uid);
 	switch (cmd.type) {
 		case 'askQuestion':
-			return [cohortPath(cmd.cohortId), me, lessonDocPath(cmd.courseId, cmd.lessonId)];
+			return [cohortPath(cmd.cohortId), me, ...lessonDocPaths(cmd.courseId, cmd.lessonId)];
 		case 'answerQuestion':
 		case 'setResolved':
 			return [me, questionPath(cmd.cohortId, cmd.questionId)];
@@ -69,9 +72,9 @@ export function pageNeeds(cmd: PageCommand, actor: Actor): string[] {
 		case 'setNameInPrint':
 			return [cohortPath(cmd.cohortId), me, questionPath(cmd.cohortId, cmd.questionId), keptPath(cmd.courseId, cmd.cohortId, cmd.questionId)];
 		case 'savePageNote':
-			return [cohortPath(cmd.cohortId), me, lessonDocPath(cmd.courseId, cmd.lessonId), ...(cmd.noteId ? [notePath(cmd.cohortId, cmd.noteId)] : [])];
+			return [cohortPath(cmd.cohortId), me, ...lessonDocPaths(cmd.courseId, cmd.lessonId), ...(cmd.noteId ? [notePath(cmd.cohortId, cmd.noteId)] : [])];
 		case 'openLesson':
-			return [cohortPath(cmd.cohortId), me, lessonDocPath(cmd.courseId, cmd.lessonId)];
+			return [cohortPath(cmd.cohortId), me, ...lessonDocPaths(cmd.courseId, cmd.lessonId)];
 		case 'saveReadingPlace':
 			return [me, readingPath(cmd.cohortId, actor.uid)];
 	}
@@ -127,7 +130,7 @@ function text(body: string): string {
 /** The lesson, taken by this cohort, with this block. */
 function mustBlock(state: Docs, cohort: Cohort | null, courseId: string, lessonId: string, blockId: string): Lesson {
 	if (!cohort) throw new Refused('refused.noCohort');
-	const lesson = read<Lesson>(state, lessonDocPath(courseId, lessonId));
+	const lesson = lessonIn(state, courseId, lessonId);
 	if (!lesson || !cohort.courseIds.includes(courseId)) throw new Refused('refused.noLesson');
 	if (!lesson.blocks.some((b) => b.id === blockId && b.kind !== 'guide')) throw new Refused('refused.noBlock');
 	return lesson;
@@ -259,7 +262,7 @@ function openLesson(state: Docs, actor: Actor, cmd: Of<'openLesson'>): Result {
 	mustGuide(state, actor, cmd.cohortId);
 	const cohort = read<Cohort>(state, cohortPath(cmd.cohortId));
 	if (!cohort) throw new Refused('refused.noCohort');
-	if (!read<Lesson>(state, lessonDocPath(cmd.courseId, cmd.lessonId)) || !cohort.courseIds.includes(cmd.courseId)) {
+	if (!lessonIn(state, cmd.courseId, cmd.lessonId) || !cohort.courseIds.includes(cmd.courseId)) {
 		throw new Refused('refused.noLesson');
 	}
 	const key = lessonKey(cmd.courseId, cmd.lessonId);

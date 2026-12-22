@@ -50,4 +50,4 @@ Place by place in the running app, showing each to the owner. Workflows in `atla
 
 ## Already here
 
-The app, phases 0 to 17 (`atlas/PROGRESS.md`). One experiment, not approved and not for `main`: `src/lib/app/lesson/play/` and `courses/statistics/`. An earlier design study, rejected as the direction, kept as research: `atlas/research/design-study-2026-12-22/`.
+The app, phases 0 to 17 (`atlas/PROGRESS.md`). One experiment, not approved: `src/lib/app/lesson/play/` and `courses/statistics/`, on `main` but shown only with `npm run dev`. The earlier design study, rejected as the direction, is now HaDaf's (`talmud/`), a separate product.
