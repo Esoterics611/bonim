@@ -32,7 +32,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 		if (member?.active && url.searchParams.get('step') === 'github') {
 			return { ...base, step: 'github' as const, problem: null };
 		}
-		if (member?.active) redirect(303, '/today');
+		if (member?.active) redirect(303, '/path');
 		if (member) return { ...base, step: 'problem' as const, problem: 'join.removed' };
 	}
 
@@ -85,6 +85,6 @@ export const actions: Actions = {
 		if (isFailed(ran)) {
 			return fail(ran.status, { ...ran.data, about: true, name: String(form.get('name') ?? ''), locale: isLocale(locale) ? locale : null });
 		}
-		redirect(303, githubLogin || locals.user?.githubLogin ? '/today' : `${url.pathname}?step=github`);
+		redirect(303, githubLogin || locals.user?.githubLogin ? '/path' : `${url.pathname}?step=github`);
 	}
 };

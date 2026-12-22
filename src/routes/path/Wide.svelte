@@ -3,12 +3,14 @@
 	import type { Snippet } from 'svelte';
 	import type { PageProps } from './$types';
 	import PathAcross from '#lib/app/path/PathAcross.svelte';
+	import Quiet from './Quiet.svelte';
+	import Top from '#lib/app/path/Top.svelte';
 	import { inWords, titleOf } from '#lib/app/path/words.ts';
 	import { locale, t } from '#lib/app/i18n.ts';
 	import type { Key } from '#lib/i18n/index.ts';
 
 	type Data = Extract<PageProps['data'], { stops: unknown }>;
-	let { data, zone, kind, pause, back, seen }: { data: Data; zone?: string; kind: string; pause: Snippet; back: Snippet; seen: Snippet } = $props();
+	let { data, zone, kind, pause, back, seen, problems, today }: { data: Data; zone?: string; kind: string; pause: Snippet; back: Snippet; seen: Snippet; problems: Snippet; today: Snippet } = $props();
 	const k = (s: string) => s as Key;
 	const stops = $derived(inWords(data.stops, zone));
 	const now = $derived(data.stops.find((s) => s.state === 'now')!);
@@ -20,14 +22,7 @@
 </script>
 
 <div class="wide">
-	<header>
-		<h1 dir="auto">{t('path.of', { name: data.greeting.name })}</h1>
-		<nav aria-label={t('nav.label')}>
-			<a href="/hall">{t('path.hereNow', { n: data.inNow })}</a>
-			<a href="/me">{t('path.place.made')}</a>
-			{#if data.seat.guide}<a href="/desk">{t('path.desk')}</a>{/if}
-		</nav>
-		<span class="space"></span>
+	<Top title={t('path.of', { name: data.greeting.name })} inNow={data.inNow} desk={data.seat.guide}>
 		{#if data.partner}
 			<span class="legend"><svg width="44" height="8" aria-hidden="true"><path d="M3 4H42" /></svg>{t('path.of', { name: data.partner.name })}</span>
 		{/if}
@@ -35,7 +30,8 @@
 			<a class="turn" href="/path/bend">{t(data.oneLeft ? 'path.otherTry' : 'path.bend')}</a>
 			{#if !data.away}{@render pause()}{/if}
 		{/if}
-	</header>
+	</Top>
+	<div class="said">{@render problems()}{@render today()}</div>
 
 	<PathAcross {stops} bands={data.bands} theirs={data.partner?.stops} away={data.away} first={data.first} />
 
@@ -46,6 +42,7 @@
 				<p>{t('path.waitsSub')}</p>
 				{@render back()}
 			</section>
+			<section class="list"><h2>{t('today.quiet')}</h2><Quiet {data} /></section>
 		{:else}
 			<section style:--f="var(--f-{now.field})" style:--on="var(--f-{now.field}-on)">
 				<p class="kind">{kind}</p>
@@ -80,46 +77,27 @@
 		background: var(--p-ground);
 		color: var(--p-ink);
 	}
-	header {
-		display: flex;
-		align-items: center;
-		gap: 22px;
-		min-block-size: 92px;
-		padding: 0 28px;
+	.said {
+		display: grid;
+		padding-inline: 12px;
 	}
-	h1,
 	h2 {
 		font-family: var(--font-ui);
 		font-weight: 900;
 		letter-spacing: 0;
 	}
-	h1 {
-		font-size: 30px;
-	}
-	nav {
-		display: flex;
-		gap: 6px;
-	}
-	nav a,
 	.turn {
 		display: grid;
 		place-items: center;
 		min-block-size: 46px;
-		padding-inline: 16px;
+		padding-inline: 22px;
 		border-radius: 23px;
-		background: var(--p-card);
+		background: var(--p-ink);
+		color: var(--p-on-ink);
 		font-size: 16px;
 		font-weight: 700;
 		text-decoration: none;
 		white-space: nowrap;
-	}
-	.turn {
-		padding-inline: 22px;
-		background: var(--p-ink);
-		color: var(--p-on-ink);
-	}
-	.space {
-		flex: 1;
 	}
 	.legend {
 		display: flex;
@@ -160,6 +138,11 @@
 	.news {
 		--f: var(--f-phys-pale);
 		--on: var(--p-ink);
+	}
+	.list {
+		--f: var(--p-ground);
+		--on: var(--p-ink);
+		border: 2px solid var(--p-ink);
 	}
 	.waits {
 		--f: var(--p-card);

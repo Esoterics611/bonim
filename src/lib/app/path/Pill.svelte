@@ -3,17 +3,15 @@
 	import { page } from '$app/state';
 	import { t } from '#lib/app/i18n.ts';
 
-	// Who is here opens the hall, and What I made opens Me, until phases 22 and 23.
-	const PLACES = [
-		{ key: 'path.place.path', href: '/path' },
-		{ key: 'path.place.here', href: '/hall' },
-		{ key: 'path.place.made', href: '/me' }
-	] as const;
-	const on = (href: string) => page.url.pathname === href || page.url.pathname.startsWith(`${href}/`);
+	import { isOn, PLACES } from './places.ts';
+
+	/** Guides also have the desk. */
+	let { desk = false }: { desk?: boolean } = $props();
 </script>
 
 <nav aria-label={t('nav.label')}>
-	{#each PLACES as p (p.href)}<a href={p.href} aria-current={on(p.href) ? 'page' : undefined}>{t(p.key)}</a>{/each}
+	{#each PLACES as p (p.href)}<a href={p.href} aria-current={isOn(p.href, page.url.pathname) ? 'page' : undefined}>{t(p.key)}</a>{/each}
+	{#if desk}<a href="/desk" aria-current={isOn('/desk', page.url.pathname) ? 'page' : undefined}>{t('path.desk')}</a>{/if}
 </nav>
 
 <style>

@@ -12,7 +12,7 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 	laptopOnly();
 	const form = await request.formData();
 	const uid = String(form.get('uid') ?? '');
-	const back = String(form.get('back') ?? '/today');
+	const back = String(form.get('back') ?? '/path');
 
 	// "A new person": a fresh account with nothing yet, to try an invite link the way a newcomer does.
 	if (uid === 'new') {

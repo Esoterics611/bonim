@@ -17,7 +17,7 @@ export const GET: RequestHandler = ({ params }) => {
 			short_name: name,
 			lang: params.locale,
 			dir: dirOf(params.locale),
-			start_url: '/today',
+			start_url: '/path',
 			scope: '/',
 			display: 'standalone',
 			background_color: '#FFFFFF',

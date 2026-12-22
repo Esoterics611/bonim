@@ -12,14 +12,27 @@
 	import { locale, t } from '#lib/app/i18n.ts';
 	import type { Key } from '#lib/i18n/index.ts';
 	import type { Stop } from '#lib/domain/path.ts';
+	import { online } from 'svelte/reactivity/window';
+	import AskPush from './AskPush.svelte';
+	import Quiet from './Quiet.svelte';
 	import Wide from './Wide.svelte';
+	import Sheet from '#lib/ui/Sheet.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import State from '#lib/ui/State.svelte';
 	const k = (s: string) => s as Key;
 
 	let { data, form }: PageProps = $props();
 
-	const send = fromAction(enhance);
+	let pausing = $state(false);
+	let earlier = $state(false);
+	let failed = $state(false);
+	/** A form that cannot arrive says so here and changes nothing: no error page over the path. */
+	const send = fromAction(enhance, () => () => async ({ result, update }) => {
+		failed = result.type === 'error';
+		if (failed) return;
+		pausing = false;
+		await update();
+	});
 
 	// The cohort's clock on the server, the reader's own once the page runs.
 	let ran = $state(false);
@@ -48,10 +61,11 @@
 {#snippet toDesk()}<Button tone="main" href="/desk">{t('desk.title')}</Button>{/snippet}
 
 {#snippet pause()}
-	<form method="POST" action="?/pause" {@attach send}>
+	<!-- With script it opens the sheet Today had (from when, whose cards); without, it pauses at once. -->
+	<form method="POST" action="?/pause">
 		<input type="hidden" name="requestId" value={data.requestId} />
 		<input type="hidden" name="cohortId" value={data.seat?.cohortId} />
-		<button class="pause">{t('today.pause')}</button>
+		<button class="pause" onclick={(e) => (e.preventDefault(), (pausing = true))}>{t('today.pause')}</button>
 	</form>
 {/snippet}
 {#snippet back()}
@@ -69,12 +83,22 @@
 	</form>
 {/snippet}
 
+{#snippet problems()}
+	{#if form && 'error' in form}<p class="news" role="alert">{form.error}</p>{/if}
+	{#if failed}<p class="news" role="alert">{t('path.notSent')}</p>{/if}
+	{#if online.current === false && !failed}<p class="news" role="status">{t('path.offline')}</p>{/if}
+{/snippet}
+{#snippet today()}
+	{#if data.seat && data.pairToday}<p class="news"><a href="/hall#partner-title">{t('today.pairToday', data.pairToday)}</a></p>{/if}
+	{#if data.seat && data.askPush && !data.away}<AskPush key={data.askPush} requestId={data.requestId} />{/if}
+{/snippet}
+
 <PlaceTitle title={t('path.title')} />
 
 {#if !data.seat || !now}
 	<div class="none"><State kind="empty" text={t('today.empty')} action={page.data.me?.owner ? toDesk : undefined} /></div>
 {:else}
-	<div class="on-wide"><Wide {data} {zone} kind={full(now)} {pause} {back} {seen} /></div>
+	<div class="on-wide"><Wide {data} {zone} kind={full(now)} {pause} {back} {seen} {problems} {today} /></div>
 	<div class="home">
 		<header>
 			<div class="in">
@@ -93,7 +117,8 @@
 		{@html `<script>${TO_NOW}</` + 'script>'}
 
 		<div class="dock">
-			{#if form && 'error' in form}<p class="news" role="alert">{form.error}</p>{/if}
+			{@render problems()}
+			{@render today()}
 			{#if data.notices.length && !data.away}
 				<section class="news" aria-label={t('today.notices')}>
 					<a href={data.notices[0].href}>{t(k(data.notices[0].text), data.notices[0].vars)}</a>
@@ -111,6 +136,7 @@
 					<h2 id="now-title">{t('path.waits')}</h2>
 					<p class="after">{t('path.waitsSub')}</p>
 					{@render back()}
+					<details class="quiet"><summary>{t('today.quiet')}</summary><Quiet {data} /></details>
 				{:else}
 					<p>{full(now)}</p>
 					<h2 id="now-title" dir="auto">{what(now)}</h2>
@@ -119,10 +145,29 @@
 						{#if !data.seat.guide}<a class={now.act === 'rest' ? 'main' : 'other'} href="/path/bend">{t(data.oneLeft ? 'path.otherTry' : 'path.other')}</a>{/if}
 					</div>
 				{/if}
-				<Pill />
+				<Pill desk={data.seat.guide} />
 			</section>
 		</div>
 	</div>
+
+	<Sheet bind:open={pausing} title={t('today.pauseTitle')} closeLabel={t('app.close')}>
+		<form class="pausing" method="POST" action="?/pause" {@attach send}>
+			<input type="hidden" name="requestId" value={data.requestId} />
+			<input type="hidden" name="cohortId" value={data.seat.cohortId} />
+			<p>{t('today.pauseSays')}</p>
+			<label class="check"><input type="checkbox" bind:checked={earlier} /> {t('today.pauseEarlier')}</label>
+			{#if earlier}
+				<label class="field">{t('today.pauseFrom')}<input type="date" name="fromDay" min={data.earliestPause} max={data.greeting.today} value={data.greeting.today} required /></label>
+			{/if}
+			{#if data.myCards.length}
+				<fieldset>
+					<legend>{t('today.handPick')}</legend>
+					{#each data.myCards as c (c.key)}<label class="check"><input type="checkbox" name="handOver" value={c.key} /> <span dir="ltr">{c.key}</span> <span dir="auto">{c.title}</span></label>{/each}
+				</fieldset>
+			{/if}
+			<Button type="submit" tone="main" wide>{t('today.pauseGo')}</Button>
+		</form>
+	</Sheet>
 {/if}
 
 <style>
@@ -269,6 +314,41 @@
 		border-radius: 22px;
 		background: var(--p-ground);
 		font-size: 15px;
+	}
+	.quiet {
+		margin-block: -16px 18px;
+		max-block-size: 34dvh;
+		overflow-y: auto;
+	}
+	.quiet summary {
+		min-block-size: 44px;
+		align-content: center;
+		font-size: 15px;
+		font-weight: 700;
+		cursor: pointer;
+	}
+	.pausing,
+	.pausing fieldset {
+		display: grid;
+		gap: 12px;
+	}
+	.pausing fieldset {
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+	.pausing p {
+		margin: 0;
+	}
+	.check {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		min-block-size: 44px;
+	}
+	.field {
+		display: grid;
+		gap: 6px;
 	}
 	.news a {
 		flex: 1;

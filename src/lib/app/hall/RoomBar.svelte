@@ -118,7 +118,7 @@
 	}
 	@media (min-width: 760px) {
 		.bar {
-			inset-inline-start: calc(var(--rail) + 16px);
+			inset-inline-start: 16px;
 			inset-inline-end: 16px;
 			inset-block-end: 16px;
 			max-width: 40rem;

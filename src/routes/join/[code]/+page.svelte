@@ -25,7 +25,7 @@
 		const { connectGitHub } = await import('#lib/app/auth.ts');
 		githubProblem = await connectGitHub(data.config, pageLocale());
 		busy = false;
-		if (!githubProblem) location.replace('/today');
+		if (!githubProblem) location.replace('/path');
 	}
 </script>
 
@@ -101,7 +101,7 @@
 		<p class="hint">{t('join.githubHint')}</p>
 		<div class="row">
 			<Button tone="main" onclick={connect} disabled={busy}>{t('me.githubConnect')}</Button>
-			<Button tone="quiet" href="/today">{t('join.later')}</Button>
+			<Button tone="quiet" href="/path">{t('join.later')}</Button>
 		</div>
 		{#if githubProblem && githubProblem !== 'cancelled'}
 			<p class="said refused" role="alert">{t(`signIn.problem.${githubProblem}`)}</p>

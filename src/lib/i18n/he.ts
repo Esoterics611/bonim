@@ -509,7 +509,7 @@ export const he = {
 	'error.notFound': 'אין דף בכתובת הזאת.',
 	'error.generic': 'משהו נכשל אצלנו. אפשר לנסות שוב בעוד דקה.',
 	'error.busy': 'יותר מדי שינויים באותו רגע. אפשר לנסות שוב.',
-	'error.backToToday': 'מעבר להיום',
+	'error.backToToday': 'למסלול',
 
 	// The course workshop at the desk (owner only). Hebrew only: en.ts falls back to these.
 	'desk.courses': 'קורסים',
@@ -1579,6 +1579,10 @@ export const he = {
 	'path.go.publish': 'לחיבור שלי',
 	'path.waits': 'המסלול מחכה',
 	'path.waitsSub': 'שום דבר לא באיחור.',
+	'path.offline': 'אין חיבור. זה המסלול כמו שנשמר, ומה שכבר נפתח עדיין נקרא.',
+	'path.notSent': 'לא נשלח, כנראה אין חיבור. אפשר לנסות שוב.',
+	'path.openTheirs': 'המסלול',
+	'path.readOnly': 'כך המסלול נראה אצלם. לקריאה בלבד.',
 	'path.of': 'המסלול של {name}',
 	'path.hereNow': 'מי כאן: {n}',
 	'path.thenOpens': 'אחריו נפתחת הסדנה.',

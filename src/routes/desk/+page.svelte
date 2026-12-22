@@ -209,6 +209,7 @@
 								<Button type="submit" tone="now">{t('desk.raise', { level: t(`level.${m.raise}`) })}</Button>
 							</form>
 						{/if}
+						{#if m.role === 'member'}<Button href="/desk/path/{m.userId}?c={cid}" aria-label={t('path.of', { name: m.name })}>{t('path.openTheirs')}</Button>{/if}
 						<details class="edit">
 						<summary>{t('desk.change')}</summary>
 						<div class="row">

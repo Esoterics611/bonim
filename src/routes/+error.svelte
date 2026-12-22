@@ -10,7 +10,7 @@
 
 <PlaceTitle title={String(page.status)} />
 <PlaceHeader eyebrow={String(page.status)} title={words} />
-<p class="next"><Button tone="main" href="/today">{t('error.backToToday')}</Button></p>
+<p class="next"><Button tone="main" href="/path">{t('error.backToToday')}</Button></p>
 
 <style>
 	.next {

@@ -20,7 +20,7 @@
 		<p class="sub">{t('front.sub')}</p>
 		<div class="go">
 			<Button tone="main" href="/apply">{t('front.apply')}</Button>
-			<Button href="/sign-in?next=/today">{t('front.signIn')}</Button>
+			<Button href="/sign-in?next=/path">{t('front.signIn')}</Button>
 		</div>
 	</header>
 

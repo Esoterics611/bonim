@@ -81,6 +81,8 @@
 			</ol>
 		</div>
 	</div>
+	<!-- Before the first paint and before any other script: now in the middle. -->
+	{@html '<script>(function(){var s=document.currentScript.previousElementSibling;while(s&&s.className.indexOf("scroll")<0)s=s.previousElementSibling;if(s)s.scrollLeft=(s.scrollWidth-s.clientWidth)/2})()</' + 'script>'}
 </div>
 
 <style>

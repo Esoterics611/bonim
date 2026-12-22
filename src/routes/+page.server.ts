@@ -9,7 +9,7 @@ import { renderBlock } from '#lib/server/render.ts';
 // three minutes. It shows the opening of a real lesson, and claims nothing we cannot show.
 // Someone signed in goes straight to Today.
 export const load: PageServerLoad = async ({ locals, setHeaders }) => {
-	if (locals.actor) redirect(307, '/today');
+	if (locals.actor) redirect(307, '/path');
 	let sample: { course: string; title: string; blocks: string[] } | null = null;
 	// The page stands without the sample: a stranger must always see it.
 	try {

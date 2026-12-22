@@ -88,12 +88,12 @@ self.addEventListener('push', (event) => {
 			return { body: event.data?.text() };
 		}
 	})();
-	event.waitUntil(self.registration.showNotification(data?.title ?? 'בונים', { body: data?.body ?? '', data: { href: data?.href ?? '/today' }, icon: '/icons/icon-192.png', lang: 'he', dir: 'rtl' }));
+	event.waitUntil(self.registration.showNotification(data?.title ?? 'בונים', { body: data?.body ?? '', data: { href: data?.href ?? '/path' }, icon: '/icons/icon-192.png', lang: 'he', dir: 'rtl' }));
 });
 
 self.addEventListener('notificationclick', (event) => {
 	event.notification.close();
-	const href = (event.notification.data as { href?: string } | undefined)?.href ?? '/today';
+	const href = (event.notification.data as { href?: string } | undefined)?.href ?? '/path';
 	event.waitUntil(
 		self.clients.matchAll({ type: 'window' }).then((open) => {
 			const tab = open.find((c) => new URL(c.url).origin === self.location.origin) as WindowClient | undefined;

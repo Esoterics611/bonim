@@ -8,7 +8,7 @@
 	import type { Stop } from '#lib/domain/path.ts';
 	import { drawUp, PHONE, type Mark } from './draw.ts';
 
-	type Shown = Stop & { href: string; note?: string };
+	type Shown = Stop & { href?: string; note?: string };
 	let {
 		stops,
 		faces = [],
@@ -113,7 +113,7 @@
 						onpointerup={() => (dragging = '')}
 						onpointercancel={() => (dragging = '')}>{@render words(m)}</button
 					>
-				{:else if bend}
+				{:else if bend || !s.href}
 					<span class="still" data-kind={s.kind}>{@render words(m)}</span>
 				{:else}
 					<a href={s.href} data-kind={s.kind}>{@render words(m)}</a>

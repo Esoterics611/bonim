@@ -3,13 +3,15 @@
 
 import type { Actions, PageServerLoad } from './$types';
 import { parseCommand } from '#lib/domain/commands.ts';
-import { wallTime } from '#lib/domain/live.ts';
-import { localDate } from '#lib/domain/page.ts';
+import { attendancePath, wallTime } from '#lib/domain/live.ts';
+import { lessonKey, localDate } from '#lib/domain/page.ts';
 import { BANDS } from '#lib/app/path/draw.ts';
-import { fieldOf, isFirstDay, offersOf } from '#lib/domain/path.ts';
-import type { Notice } from '#lib/domain/types.ts';
+import { fieldOf, isFirstDay, offersOf, type PathCourse, type Stop } from '#lib/domain/path.ts';
+import { PAUSE } from '#lib/domain/today.ts';
+import type { Attendance, LiveSession, MemberPrivate, Notice } from '#lib/domain/types.ts';
 import { act, isFailed } from '#lib/server/actions.ts';
 import { newId } from '#lib/server/commands.ts';
+import { pushKey } from '#lib/server/push.ts';
 import { db } from '#lib/server/firebase.ts';
 import { seatsOf } from '#lib/server/lessons.ts';
 import { meetingOf, readPath, stopsFor, theirsFor } from '#lib/server/path.ts';
@@ -27,12 +29,14 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 	// Notices of the last week, not yet seen: mine and the cohort's, never about my own acts.
 	const since = new Date(Math.max(Date.parse(now) - 7 * DAY, Date.parse(locals.user.noticesSeenAt ?? '1970-01-01'))).toISOString();
-	const [read, ...news] = await Promise.all([
+	const [read, ended, ...news] = await Promise.all([
 		readPath(db, cohort, uid, now),
+		db.collection(`cohorts/${cohort.id}/live`).where('state', '==', 'ended').get().then((s) => s.docs.map((d) => d.data() as LiveSession)),
 		db.collection(`users/${uid}/notices`).where('at', '>', since).get(),
 		db.collection(`cohorts/${cohort.id}/notices`).where('at', '>', since).get()
 	]);
-	const stops = stopsFor(read, cohort, seats.length > 1);
+	const many = seats.length > 1;
+	const stops = stopsFor(read, cohort, many);
 	const at = stops.find((s) => s.state === 'now')!;
 	const notices = news
 		.flatMap((n) => n.docs.map((d) => d.data() as Notice))
@@ -46,11 +50,16 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const theirs = other ? theirsFor(await readPath(db, cohort, other, now), stops) : null;
 	const meet = theirs && !read.input.away ? meetingOf(theirs, stops) : undefined;
 	const taught = new Set(read.input.courses.map((x) => fieldOf(x.course)));
+	// Notices on the screen are asked for only after a first live session.
+	const attended = ended.length > 0 && (await db.getAll(...ended.map((s) => db.doc(attendancePath(cohort.id, s.id, uid))))).some((d) => ((d.data() as Attendance | undefined)?.liveSeconds ?? 0) > 0 || !!d.get('joinedAt'));
+	const myCards = read.input.cards.filter((x) => x.ownerId === uid && (x.stage === 'next' || x.stage === 'building')).map((x) => ({ key: x.key, title: x.title }));
+	const today = localDate(now, cohort.timeZone);
+	const weekly = read.pair?.weekly;
 	const hour = Number(wallTime(Date.parse(now), cohort.timeZone).slice(11, 13));
 	return {
 		requestId,
 		seat: { cohortId: cohort.id, guide: seat.guide, timeZone: cohort.timeZone },
-		greeting: { name: locals.user.name, part: hour < 5 ? 'night' : hour < 12 ? 'morning' : hour < 17 ? 'noon' : hour < 21 ? 'evening' : 'night', today: localDate(now, cohort.timeZone) },
+		greeting: { name: locals.user.name, part: hour < 5 ? 'night' : hour < 12 ? 'morning' : hour < 17 ? 'noon' : hour < 21 ? 'evening' : 'night', today },
 		stops,
 		first: isFirstDay(stops),
 		away: read.input.away,
@@ -62,22 +71,49 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		bands: BANDS.filter((f) => taught.has(f)),
 		partner: other ? { name: read.names[other] ?? '', stops: theirs!, weekly: read.pair?.weekly ?? null, meet: meet?.title ?? '' } : null,
 		pairId: read.pair?.id ?? null,
-		notices
+		notices,
+		quiet: read.input.away ? await quietOf(uid, cohort.id, ended, read.input.courses, stops, many) : null,
+		myCards,
+		// The pair's weekly half hour, when it is today.
+		pairToday: weekly && other && !read.input.away && new Date(`${today}T00:00:00Z`).getUTCDay() === weekly.day ? { name: read.names[other] ?? '', time: weekly.time } : null,
+		askPush: attended ? pushKey() : '',
+		earliestPause: new Date(Date.parse(`${today}T00:00:00Z`) - PAUSE.backDays * DAY).toISOString().slice(0, 10)
 	};
 };
+
+/** While away: the newest recording, the page I stopped at, and what was missed since. */
+async function quietOf(uid: string, c: string, ended: LiveSession[], courses: PathCourse[], stops: (Stop & { href: string })[], many: boolean) {
+	const priv = (await db.doc(`cohorts/${c}/private/${uid}`).get()).data() as MemberPrivate | undefined;
+	const from = priv?.pauses.find((p) => !p.to)?.from ?? '';
+	const titles = new Map(courses.flatMap((x) => x.course.lessons.map((l) => [lessonKey(x.course.id, l.id ?? ''), l.title] as const)));
+	const title = (s: LiveSession) => titles.get(lessonKey(s.courseId, s.lessonId)) ?? '';
+	const done = [...ended].sort((a, b) => (b.endedAt ?? '').localeCompare(a.endedAt ?? ''));
+	const heard = done.find((s) => s.recording?.state === 'ready');
+	const page = stops.find((s) => s.state === 'next' && s.kind === 'try' && s.open);
+	return {
+		sound: heard ? { href: `/learn/${heard.courseId}/${heard.lessonId}${many ? `?cohort=${c}` : ''}`, title: title(heard), minutes: Math.round((heard.recording?.seconds ?? 0) / 60) } : null,
+		page: page ? { href: page.href, title: page.title } : null,
+		missed: done.filter((s) => s.missed && (s.endedAt ?? '') >= from).slice(0, 4).map((s) => ({ title: title(s), text: s.missed!.text }))
+	};
+}
 
 const form = (data: FormData, k: string) => String(data.get(k) ?? '');
 
 export const actions: Actions = {
 	pause: async ({ request, locals }) => {
 		const f = await request.formData();
-		const ran = await act(locals, f, () => parseCommand({ type: 'pause', cohortId: form(f, 'cohortId') }));
+		const ran = await act(locals, f, () => parseCommand({ type: 'pause', cohortId: form(f, 'cohortId'), ...(form(f, 'fromDay') ? { fromDay: form(f, 'fromDay') } : {}), ...(f.getAll('handOver').length ? { handOver: f.getAll('handOver').map(String) } : {}) }));
 		return isFailed(ran) ? ran : { paused: true };
 	},
 	back: async ({ request, locals }) => {
 		const f = await request.formData();
 		const ran = await act(locals, f, () => parseCommand({ type: 'back', cohortId: form(f, 'cohortId'), ...(form(f, 'pairId') ? { pairId: form(f, 'pairId') } : {}) }));
 		return isFailed(ran) ? ran : { back: true };
+	},
+	handOver: async ({ request, locals }) => {
+		const f = await request.formData();
+		const ran = await act(locals, f, () => parseCommand({ type: 'handOver', cohortId: form(f, 'cohortId'), keys: f.getAll('keys').map(String) }));
+		return isFailed(ran) ? ran : { handed: true };
 	},
 	seen: async ({ request, locals }) => {
 		const f = await request.formData();
