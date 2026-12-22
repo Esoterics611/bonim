@@ -5,7 +5,7 @@ import type { Firestore } from 'firebase-admin/firestore';
 import { inviteProblem } from '#lib/domain/doors.ts';
 import { askPath, groupState, isGroup, seatProblem, seatsLeft, weekNow, type Group } from '#lib/domain/groups.ts';
 import { fieldOf, triesOf } from '#lib/domain/path.ts';
-import type { Cohort, Course, Door, Field, GroupAsk, Invite, LiveSession, Member, Reading } from '#lib/domain/types.ts';
+import type { Cohort, Course, Door, Field, GroupAsk, Invite, LiveSession, Member, MemberPrivate, Reading } from '#lib/domain/types.ts';
 import { CODE, hashOf } from './codes.ts';
 import { lessonsOf } from './kept-lessons.ts';
 
@@ -75,9 +75,13 @@ export interface GroupView {
 	card: GroupCard;
 	guide: { name: string; line: string };
 	/** Where I stand: not in, waiting for an answer, refused, at the table, or guiding it. */
-	me: 'out' | 'asked' | 'no' | 'in' | 'guide';
+	me: 'out' | 'asked' | 'no' | 'line' | 'in' | 'guide';
+	/** In the line of a full group: my place in it. With a free seat I may sit, and this says why I was called. */
+	place: number;
 	/** Why nobody can sit now, as a dictionary key. */
 	problem: string | null;
+	/** For whoever is in: the address their calendar follows, without the site's own. */
+	calendar: { path: string; evenings: string[] } | null;
 	/** They came with an invite that works: the door is open to them. */
 	key: string;
 	/** At the table: everyone's letter, my place, and what there is to do until the first evening. */
@@ -102,12 +106,16 @@ export async function groupView(db: Firestore, id: string, uid: string | null, c
 	const key = !!invite && invite.cohortId === id && invite.role === 'member' && !inviteProblem(invite, now);
 	if (!mine && !key && c.door === 'link') return { hidden: { courseId: course.id, title: course.title.he ?? course.title.en } };
 	const ask = askDoc?.data() as GroupAsk | undefined;
-	const me = mine ? (mine.role === 'member' ? 'in' : 'guide') : ask?.state === 'new' ? 'asked' : ask?.state === 'no' && !key ? 'no' : 'out';
+	const place = uid ? (c.waiting?.indexOf(uid) ?? -1) + 1 : 0;
+	const me = mine ? (mine.role === 'member' ? 'in' : 'guide') : ask?.state === 'new' ? 'asked' : ask?.state === 'no' && !key ? 'no' : place && !seatsLeft(c) ? 'line' : 'out';
+	const own = mine ? ((await db.doc(`cohorts/${id}/private/${uid}`).get()).data() as MemberPrivate | undefined)?.calendar : undefined;
+	const ahead = own ? (await db.collection(`cohorts/${id}/live`).where('state', '==', 'planned').get()).docs.map((d) => d.data() as LiveSession).filter((s) => s.startsAt > now && !s.workshopId).map((s) => s.startsLocal).sort() : [];
 	const card = cardOf(c, course, members, now);
 	// At the table everyone knows everyone.
 	if (mine) card.letters = c.seated.map((u) => letterOf(members.find((m) => m.userId === u)?.name ?? ''));
 	return {
-		card, me, key: key ? code! : '',
+		card, me, place, key: key ? code! : '',
+		calendar: own ? { path: `/calendar/${id}/${uid}/${own}.ics`, evenings: ahead } : null,
 		guide: { name: members.find((m) => m.userId === c.guideId)?.name ?? '', line: c.line ?? '' },
 		problem: me === 'out' ? seatProblem(c, now, key) : null,
 		inside: me === 'in' ? await insideOf(db, c, course, mine!, now) : null
@@ -136,3 +144,9 @@ async function insideOf(db: Firestore, c: Group, course: Course, me: Member, now
 /** Requests that wait for a guide's answer, oldest first. */
 export const asksOf = async (db: Firestore, c: string): Promise<GroupAsk[]> =>
 	(await db.collection(`cohorts/${c}/asks`).where('state', '==', 'new').get()).docs.map((d) => d.data() as GroupAsk).sort((a, b) => a.at.localeCompare(b.at));
+/** Who waits in the line of a full group, in order, for its guide. */
+export async function lineOf(db: Firestore, c: Cohort): Promise<{ userId: string; name: string; email: string }[]> {
+	if (!c.waiting?.length) return [];
+	const users = await db.getAll(...c.waiting.map((u) => db.doc(`users/${u}`)));
+	return users.filter((u) => u.exists).map((u) => ({ userId: u.id, name: String(u.get('name') ?? ''), email: String(u.get('email') ?? '') }));
+}

@@ -31,6 +31,9 @@ export const GET: RequestHandler = async ({ locals }) => {
 	const copy = {
 		madeAt: new Date().toISOString(),
 		user: locals.user,
+		// What I asked for and wait for: groups I asked to join, and courses with no group yet.
+		asks: await Promise.all(((await one(`users/${uid}`))?.asks as string[] | undefined ?? []).map((c) => one(`cohorts/${c}/asks/${uid}`))),
+		waits: await all(db.collection('waits').where('userId', '==', uid)),
 		notices: await all(db.collection(`users/${uid}/notices`)),
 		// A device's address is a key to send to it: only when it was added.
 		devices: (await db.collection(`users/${uid}/push`).get()).docs.map((d) => ({ id: d.id, at: d.get('at') })),

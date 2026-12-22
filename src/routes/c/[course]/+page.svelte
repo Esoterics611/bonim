@@ -38,7 +38,7 @@
 		<form method="POST" action="?/choose"><input type="hidden" name="requestId" value={data.requestId} /><button class="go">{t('see.choose')}</button></form>
 	{:else if data.way === 'go'}<a class="go" href="/courses">{t('see.goOn')}</a>
 	{:else if data.way === 'groups'}<a class="go" href={free.length === 1 ? `/g/${free[0].id}` : '#groups'}>{t(free.length === 1 ? 'group.see' : 'group.choose')}</a>
-	{:else}<a class="go" href="/apply?course={c.id}">{t('see.ask')}</a>{/if}
+	{:else}<a class="go" href="/c/{c.id}/wait">{t('wait.go')}</a>{/if}
 {/snippet}
 
 <div class={['course', tone.class]} style={tone.style}>
@@ -94,10 +94,13 @@
 			</ol>
 		</section>
 
-		{#if data.groups.length}
+		{#if data.way !== 'go' && (data.groups.length || data.way === 'wait')}
 			<section id="groups" aria-labelledby="groups-h">
-				<h2 id="groups-h">{t('group.list')}</h2>
-				<ul class="groups">{#each data.groups as g, i (g.id)}<li><GroupRow {g} mark={i === 0 && g.left > 0} /></li>{/each}</ul>
+				<h2 id="groups-h">{t(data.groups.length ? 'group.list' : 'wait.none')}</h2>
+				<ul class="groups">
+					{#each data.groups as g, i (g.id)}<li><GroupRow {g} mark={i === 0 && g.left > 0} /></li>{/each}
+					<li><a class="hours" href="/c/{c.id}/wait"><b>{t(data.groups.length ? 'wait.noHour' : 'wait.first')}</b><span>{t('wait.leave')}{#if data.waiting > 2}{' '}{t('wait.count', { n: data.waiting })}{/if}</span></a></li>
+				</ul>
 			</section>
 		{/if}
 
@@ -373,6 +376,18 @@
 		margin: 0;
 		padding: 0;
 		list-style: none;
+	}
+	.hours {
+		display: grid;
+		gap: 2px;
+		padding: 16px 20px;
+		border: 3px dashed var(--rule-strong);
+		border-radius: 24px;
+		color: inherit;
+		text-decoration: none;
+	}
+	.hours b {
+		font-size: 18px;
 	}
 	.note {
 		margin: 0 0 16px;

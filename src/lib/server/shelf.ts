@@ -11,6 +11,7 @@ import type { Work } from '#lib/domain/work.ts';
 import type { PageData } from '#lib/app/lesson/types.ts';
 import { isGroup } from '#lib/domain/groups.ts';
 import { groupsOn, type GroupCard } from './groups.ts';
+import { coursesWaited } from './waits.ts';
 import { lessonsOf } from './kept-lessons.ts';
 import type { Seat } from './lessons.ts';
 import { readPath } from './path.ts';
@@ -134,7 +135,7 @@ export interface MyCourse {
 	library: { link: string; title: string; author: string; chapters: number }[];
 }
 /** My courses, whole, and the others: first those open to my group. */
-export async function coursesInside(db: Firestore, seats: Seat[], uid: string, now: string): Promise<{ mine: MyCourse[]; more: (PosterData & { ours: boolean; next?: GroupCard })[] }> {
+export async function coursesInside(db: Firestore, seats: Seat[], uid: string, now: string): Promise<{ mine: MyCourse[]; more: (PosterData & { ours: boolean; next?: GroupCard; waits?: boolean })[] }> {
 	const many = seats.length > 1;
 	const mine: MyCourse[] = [];
 	const ours: Course[] = [];
@@ -151,9 +152,9 @@ export async function coursesInside(db: Firestore, seats: Seat[], uid: string, n
 		}
 	}
 	const have = new Set(mine.map((m) => m.poster.id));
-	const [shelf, groups] = await Promise.all([shelfOf(db), groupsOn(db, now)]);
+	const [shelf, groups, waited] = await Promise.all([shelfOf(db), groupsOn(db, now), coursesWaited(db, uid)]);
 	const mineToo = ours.filter((c) => !have.has(c.id)).sort((a, b) => (a.face?.order ?? 99) - (b.face?.order ?? 99)).map((c) => ({ ...posterOf(c), ours: true }));
-	return { mine, more: [...mineToo, ...shelf.filter((p) => !have.has(p.id) && !mineToo.some((o) => o.id === p.id)).map((p) => ({ ...p, ours: false, next: groups.find((g) => g.courseId === p.id) }))] };
+	return { mine, more: [...mineToo, ...shelf.filter((p) => !have.has(p.id) && !mineToo.some((o) => o.id === p.id)).map((p) => ({ ...p, ours: false, next: groups.find((g) => g.courseId === p.id), waits: waited.includes(p.id) }))] };
 }
 
 async function myCourse(db: Firestore, seat: Seat, now: string, input: PathInput, { course, tries, open }: PathInput['courses'][number], many: boolean): Promise<MyCourse> {

@@ -7,9 +7,9 @@
 	import { toneOf } from './tone.ts';
 	import { dayOf, seatsWord } from './when.ts';
 
-	/** `next`: its nearest group with a free seat. */
+	/** `next`: its nearest group with a free seat. With none, how many wait for one; `mine`: I am one of them. */
 	/** `small`: in a row of others, inside. Without `href` it only shows how it will look. */
-	let { c, href, small = false, next }: { c: PosterData; href?: string; small?: boolean; next?: GroupCard } = $props();
+	let { c, href, small = false, next, waiting = 0, mine = false }: { c: PosterData; href?: string; small?: boolean; next?: GroupCard; waiting?: number; mine?: boolean } = $props();
 	const tone = $derived(toneOf(c));
 </script>
 
@@ -18,7 +18,8 @@
 	<strong>{c.question}</strong>
 	{#if c.question !== c.title}<span class="title"><bdi>{c.title}</bdi></span>{/if}
 	{#if small && next}<span class="facts"><i class="door">{next.week ? t('group.week', { n: next.week }) : dayOf(next.startsOn)}, {seatsWord(next.left)}</i></span>{/if}
-	{#if !small}<span class="facts">{#if next}<i class="door">{next.week ? t('group.week', { n: next.week }) : t('group.starts', { date: dayOf(next.startsOn) })}, {seatsWord(next.left)}</i>{/if}<i>{t('see.weeks', { n: c.weeks })}</i>{#if c.english}<i>{t('see.english')}</i>{/if}</span>{/if}
+	{#if small && !next && mine}<span class="facts"><i>{t('wait.mine')}</i></span>{/if}
+	{#if !small}<span class="facts">{#if next}<i class="door">{next.week ? t('group.week', { n: next.week }) : t('group.starts', { date: dayOf(next.startsOn) })}, {seatsWord(next.left)}</i>{:else if waiting > 2}<i class="door">{t('wait.countShort', { n: waiting })}</i>{/if}<i>{t('see.weeks', { n: c.weeks })}</i>{#if c.english}<i>{t('see.english')}</i>{/if}</span>{/if}
 </svelte:element>
 
 <style>

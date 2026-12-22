@@ -18,12 +18,16 @@
 	let courseId = $state(g?.courseId ?? data.wanted[0]?.id ?? data.courses[0]?.id ?? '');
 	let first = $state(g?.firstEvening ?? '');
 	let time = $state(g?.time ?? '20:00');
+	let minutes = $state(g?.minutes ?? 90);
+	let line = $state(g?.line ?? '');
 	let seats = $state(g?.seats ?? 12);
 	let door = $state<Door>(g?.door ?? 'ask');
 	let busy = $state(false);
+	/** Those who wait for this course hear of it, unless the group is behind a link. */
+	const tells = $derived(door === 'link' ? 0 : (data.wanted.find((w) => w.id === courseId)?.n ?? 0));
 	const course = $derived(data.courses.find((c) => c.id === courseId));
 	const day = $derived(/^\d{4}-\d{2}-\d{2}$/.test(first) ? new Date(`${first}T00:00:00Z`).getUTCDay() : null);
-	const next = $derived(course && day !== null ? { id: '', courseId, title: course.title, question: '', field: course.field, tone: course.tone, day, time, minutes: 90, startsOn: first, week: 0, seats, left: Math.max(0, seats - (g?.taken ?? 0)), state: 'open' as const, door, letters: [] } : undefined);
+	const next = $derived(course && day !== null ? { id: '', courseId, title: course.title, question: '', field: course.field, tone: course.tone, day, time, minutes, startsOn: first, week: 0, seats, left: Math.max(0, seats - (g?.taken ?? 0)), state: 'open' as const, door, letters: [] } : undefined);
 	const send = fromAction(enhance, () => () => {
 		busy = true;
 		return async ({ update }) => {
@@ -44,7 +48,7 @@
 			{#if data.wanted.length}
 				<section class="wanted" aria-labelledby="wanted-h">
 					<h2 id="wanted-h">{t('groups.wanted')}</h2><p>{t('groups.wantedSub')}</p>
-					{#each data.wanted as w (w.id)}<button type="button" aria-pressed={w.id === courseId} onclick={() => (courseId = w.id)}><bdi>{w.title}</bdi><b>{w.n}</b></button>{/each}
+					{#each data.wanted as w (w.id)}<button type="button" aria-pressed={w.id === courseId} onclick={() => (courseId = w.id)}><span><bdi>{w.title}</bdi>{#if w.hours.length || w.days.length}<small>{t('groups.most', { when: [w.days.map(weekday).join(', '), w.hours.map((h) => t(`wait.${h}`)).join(', ')].filter(Boolean).join('. ') })}</small>{/if}{#if w.asked}<small>{t('groups.askedToo', { n: w.asked })}</small>{/if}</span><b>{w.n}</b></button>{/each}
 				</section>
 			{/if}
 			<form method="POST" {@attach send}>
@@ -54,18 +58,18 @@
 				<div class="row">
 					<label>{t('groups.first')}<input type="date" name="firstEvening" required readonly={g?.began} bind:value={first} /></label>
 					<label>{t('groups.time')}<input type="time" name="time" required bind:value={time} /></label>
-					<label>{t('groups.minutes')}<input type="number" name="minutes" min="15" max="240" step="15" required value={g?.minutes ?? 90} /></label>
+					<label>{t('groups.minutes')}<input type="number" name="minutes" min="15" max="240" step="15" required bind:value={minutes} /></label>
 					<label>{t('groups.seats')}<input type="number" name="seats" min={GROUP.minSeats} max={GROUP.maxSeats} required bind:value={seats} /></label>
 				</div>
 				{#if day !== null && course}<p class="hint" role="status">{t('groups.evenings', { n: course.weeks, day: weekday(day), time })}</p>{/if}
 				{#if !g}<label>{t('groups.guide')}<select name="guideId" value={data.uid}>{#each data.users as u (u.id)}<option value={u.id}>{u.name}</option>{/each}</select></label>{/if}
-				<label>{t('groups.line')}<input name="line" maxlength={GROUP.line} dir="auto" value={g?.line ?? ''} /><small>{t('groups.lineHint')}</small></label>
+				<label>{t('groups.line')}<input name="line" maxlength={GROUP.line} dir="auto" bind:value={line} /><small>{t('groups.lineHint')}</small></label>
 				<fieldset>
 					<legend>{t('groups.door')}</legend>
 					{#each ['open', 'ask', 'link'] as const as d (d)}<label class="door"><input type="radio" name="door" value={d} bind:group={door} /><span><b>{t(`groups.door.${d}`)}</b>{t(`groups.door.${d}Sub`)}</span></label>{/each}
 				</fieldset>
 				{#if form && 'error' in form}<p class="bad" role="alert">{form.error}</p>{/if}
-				<button class="go" disabled={busy}>{t(g ? 'groups.save' : 'groups.open')}</button>
+				<button class="go" disabled={busy}>{g ? t('groups.save') : tells ? t(tells === 1 ? 'groups.openTell1' : 'groups.openTell', { n: tells }) : t('groups.open')}</button>
 			</form>
 			{#if course}<section class="look" aria-labelledby="look-h"><h2 id="look-h">{t('groups.look')}</h2><Poster c={course} {next} /></section>{/if}
 		</div>
@@ -222,6 +226,13 @@
 	}
 	.wanted button[aria-pressed='true'] {
 		border-color: var(--p-ink);
+	}
+	.wanted small {
+		display: block;
+		margin-block-start: 2px;
+	}
+	.wanted button {
+		padding-block: 12px;
 	}
 	.wanted b {
 		font-size: 25px;

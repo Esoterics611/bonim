@@ -6,6 +6,7 @@ import type { Work } from '#lib/domain/work.ts';
 import { db } from '#lib/server/firebase.ts';
 import { thumbOf, type Thumb } from '#lib/server/made.ts';
 import { groupsOn, type GroupCard } from '#lib/server/groups.ts';
+import { waitCounts } from '#lib/server/waits.ts';
 import { shelfOf, type PosterData } from '#lib/server/shelf.ts';
 
 // The public page (atlas/ONBOARDING.md, screen 1): what one can learn here, each course by its question,
@@ -18,7 +19,7 @@ export const load: PageServerLoad = async ({ locals, setHeaders }) => {
 	const [courses, works, groups] = (await Promise.all([shelfOf(db), made(), groupsOn(db, new Date().toISOString())].map((p) => (p as Promise<unknown[]>).catch((e) => (console.error('[front]', (e as Error)?.name), []))))) as [PosterData[], Shown[], GroupCard[]];
 	// Seats change: the page is kept for a minute.
 	setHeaders({ 'cache-control': 'public, max-age=60' });
-	return { courses, works, groups };
+	return { courses, works, groups, waiting: await waitCounts(db).catch(() => ({}) as Record<string, number>) };
 };
 
 interface Shown {

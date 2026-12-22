@@ -675,3 +675,17 @@ Try it in the demo: choose "אף אחד" in the Demo bar, open `/`, press a grou
 | 10 | Two people | Press for the last seat at once: one sits, the other is told and offered the other groups | `/g/<group>/sit` | works, and has a test on the database |
 | 11 | Guide | Changes the evening, the seats or the door | Desk → "לערוך את הקבוצה" | works; the evenings ahead move, and members are told |
 | 12 | Under 18 | "עוד לא" leads to the page that exists, and leaves no account | `/g/<group>/sit` → `/join/not-yet` | works |
+
+# The way in, step 3: waiting, and the calendar (`atlas/ONBOARDING.md`)
+
+| # | Who | What | Where | State |
+|---|---|---|---|---|
+| 1 | Stranger | Asks to be told when a course has a group: address, days, hours, no account | `/c/<course>` → "להודיע לי כשתיפתח קבוצה" | works |
+| 2 | The same person | Comes back, changes it, or stops waiting and erases the address | `/c/<course>/wait`, same browser | works |
+| 3 | Member | Waits for another course, and sees it on its poster | `/courses` | works |
+| 4 | Owner | Sees who waits for what and when, and opens a group for them | Desk → "לפתוח קבוצה", "מי מחכה למה" | works |
+| 5 | Owner, guide | Writes one letter to all who waited, and erases the addresses | Desk → הזמנה ואנשים → "לכתוב לכולם", "כתבתי להם" | works; the letter opens in the guide's own mail program |
+| 6 | Stranger, member | Enters the line of a full group, sees their place, leaves it | `/g/<group>` → "להיכנס לתור" | works |
+| 7 | In the line | Is told when a seat is free, and sits | `/path`, `/g/<group>` | works |
+| 8 | Guide | Gives a free seat to someone in the line | Desk → "בתור למקום" → "לתת מקום" | works |
+| 9 | Member, guide | Puts all the evenings in a calendar | `/g/<group>` → "להכניס ליומן" | the file was read by another calendar library; not tried in Google, on an iPhone or in Outlook |

@@ -76,7 +76,7 @@
 	{#if others.length}
 		<section aria-labelledby="others-h">
 			<h2 id="others-h">{t(others.some((c) => c.next) ? 'mine.join' : 'mine.outside')}</h2>
-			<ul class="posters two">{#each others as c (c.id)}<li><Poster {c} href="/c/{c.id}" small next={c.next} /></li>{/each}</ul>
+			<ul class="posters two">{#each others as c (c.id)}<li><Poster {c} href="/c/{c.id}" small next={c.next} mine={c.waits} /></li>{/each}</ul>
 		</section>
 	{/if}
 </div>

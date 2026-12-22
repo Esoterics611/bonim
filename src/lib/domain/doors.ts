@@ -13,6 +13,7 @@ import type {
 	Locale,
 	Member,
 	MemberPrivate,
+	Notice,
 	Rate,
 	User,
 	Workshop
@@ -328,6 +329,14 @@ export function standUp(state: Docs, cohortId: string, them: Member): Result['do
 	}
 	return docs;
 }
+/** A seat was freed in a full group: everyone in its line is told. The first to sit has it. */
+export function seatFreed(was: Cohort | null, next: Cohort | null, actor: Actor, now: string, newId: () => string): Result['docs'] {
+	if (!was?.seats || !next?.seats || !next.waiting?.length || (was.seated?.length ?? 0) < was.seats || (next.seated?.length ?? 0) >= next.seats) return {};
+	return Object.fromEntries(next.waiting.map((uid) => {
+		const id = newId();
+		return [`users/${uid}/notices/${id}`, { id, kind: 'answer', cohortId: next.id, text: 'notice.seatFree', vars: { group: next.name }, href: `/g/${next.id}`, at: now, by: actor.uid } satisfies Notice];
+	}));
+}
 /** A seat for someone who comes in by an invite or by the owner's hand: a group with seats is never over full. */
 function seatIn(cohort: Cohort, uid: string, role: Member['role']): Result['docs'] {
 	if (!cohort.seats || role !== 'member' || cohort.seated?.includes(uid)) return {};
@@ -342,8 +351,9 @@ function removeMember(state: Docs, actor: Actor, cmd: Of<'removeMember'>, now: s
 	if (them.role !== 'member' && !owner) throw new Refused('refused.notOwner');
 	if (cmd.userId === actor.uid) throw new Refused('refused.notSelf');
 	if (!them.active) return { docs: {}, events: [] };
+	const docs = standUp(state, cmd.cohortId, them);
 	return {
-		docs: standUp(state, cmd.cohortId, them),
+		docs: { ...docs, ...seatFreed(read<Cohort>(state, at(cmd.cohortId)), (docs[at(cmd.cohortId)] as Cohort | undefined) ?? null, actor, now, newId) },
 		events: [{ cohortId: cmd.cohortId, event: event(newId(), actor, 'member_removed', now, { userId: cmd.userId }) }]
 	};
 }

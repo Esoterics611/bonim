@@ -2,7 +2,7 @@
 
 Owner, 2026-12-22: "We got to plan the whole onboarding and showing the courses. In terms of a student coming in: someone got a link, and let's see all the beautiful groups I can join and the beautiful things that I can learn."
 
-**Steps 1 and 2 are built (2026-12-22, at the owner's yes). Step 3 waits.** The pictures are in `design/onboarding/`; `node design/onboarding/draw.mjs` draws them again.
+**Steps 1 and 2 are built, and of step 3 the waiting lists and the calendar (2026-12-22, at the owner's yes).** The pictures are in `design/onboarding/`; `node design/onboarding/draw.mjs` draws them again.
 
 ## 1. The goal
 
@@ -183,6 +183,16 @@ Each step is worth having alone.
 - **Changed from the pictures:** "להכניס ליומן" waits for step 3, and the voice question stands in its place. "להגיד שלום" opens the group's talk. The left column of "לפתוח קבוצה" shows requests that came through `/apply`, until there are waiting lists.
 - **Not there yet:** nobody is told by email. Someone who asked sees the answer on the same page, and on their phone if they turned notices on. The desk has a link that opens a letter to them.
 - **By hand:** Google sign-in must be turned on in Firebase (`atlas/DEPLOY.md`, 2b).
+
+### Step 3, as built: waiting lists and the calendar
+
+- **Waiting for a course** (21, 34): `/c/<course>/wait` takes an address, good days and hours, with no account. It is what a course with no group offers, and stands under the groups of one that has them ("אף ערב לא מתאים?"). The person sees it again in the same browser, changes it, or erases it. `src/lib/domain/waits.ts`.
+- **The desk says who waits for what**, and which days and hours suit at least half. Opening a group tells whoever has an account, and makes one letter to everyone, with nobody's address shown to the others. "כתבתי להם" erases the addresses. A group behind a link tells nobody.
+- **A full group has a line** (22). When a seat is freed, by getting up, by the guide or by adding seats, everyone in the line is told in the app, and the first to sit has it. The guide can give a free seat to one of them.
+- **The calendar** (26): Google's own page with a repeating evening; an address that iPhone, Mac and Outlook follow, where an evening that moves also moves; or a file. Each has a reminder an hour before. The address is secret, one for each person, made when they sit, and empty once they get up.
+- **A poster with no group** says how many wait, from three up. Fewer is nobody's business.
+- **Not built from step 3:** the line to the group (25) stays a link to its talk; messages by email (27), which need a mail service; the picture in a chat (8).
+- **To know:** the app sends no email. "נכתוב לכם" is kept by the guide, who presses "לכתוב לכולם". In Google Calendar an evening that moves does not move by itself: members are told in the app.
 
 ## 12. How we will know
 

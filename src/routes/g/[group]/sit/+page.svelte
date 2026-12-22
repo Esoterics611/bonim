@@ -11,6 +11,13 @@
 
 	let { data, form }: PageProps = $props();
 	let busy = $state(false);
+	// Bound, and not set from outside: what was typed before the script arrived stays (a slow phone).
+	// svelte-ignore state_referenced_locally
+	let name = $state(form?.name ?? '');
+	// svelte-ignore state_referenced_locally
+	let words = $state(form?.words ?? '');
+	/** The group is full, or was when I pressed: the button leads to its line. */
+	const line = $derived(data.line || (!!form && 'key' in form && form.key === 'group.full'));
 	const send = fromAction(enhance, () => () => {
 		busy = true;
 		return async ({ update }) => {
@@ -30,7 +37,7 @@
 		<input type="hidden" name="k" value={data.key} />
 		{#if !data.known}
 			<h1><label for="name">{t('group.name')}</label></h1>
-			<input id="name" name="name" class="text" required maxlength="80" autocomplete="name" value={form?.name ?? ''} aria-describedby="name-h" />
+			<input id="name" name="name" class="text" required maxlength="80" autocomplete="name" bind:value={name} aria-describedby="name-h" />
 			<p class="hint" id="name-h">{t('group.nameSub')}</p>
 			<label class="check"><input type="checkbox" name="letter" value="yes" />{t('group.letter')}</label>
 			<fieldset>
@@ -41,7 +48,7 @@
 		{/if}
 		{#if data.asks}
 			{#if data.known}<h1><label for="words">{t('group.why')}</label></h1>{:else}<label class="q" for="words">{t('group.why')}</label>{/if}
-			<textarea id="words" name="words" class="text" rows="3" required maxlength={GROUP.words} dir="auto" aria-describedby="words-h">{form?.words ?? ''}</textarea>
+			<textarea id="words" name="words" class="text" rows="3" required maxlength={GROUP.words} dir="auto" aria-describedby="words-h" bind:value={words}></textarea>
 			<p class="hint" id="words-h">{t('group.whySub')}</p>
 			{#if data.known}<label class="check"><input type="checkbox" name="letter" value="yes" />{t('group.letter')}</label>{/if}
 		{/if}
@@ -52,7 +59,8 @@
 		{/if}
 		<div class="bottom">
 			{#if form && 'error' in form}<p role="alert">{form.error}{#if form.key === 'group.full'} <a href="/c/{data.card.courseId}">{t('group.others')}</a>{/if}</p>{/if}
-			<button class="go" disabled={busy}>{t(data.asks ? (data.known ? 'group.sendAsk' : 'group.agreeAsk') : 'group.agree')}</button>
+			{#if line}<p>{t('line.why')}</p>{/if}
+			<button class="go" name={line ? 'line' : undefined} value={line ? 'yes' : undefined} disabled={busy}>{t(line ? 'line.agree' : data.asks ? (data.known ? 'group.sendAsk' : 'group.agreeAsk') : 'group.agree')}</button>
 		</div>
 	</form>
 </div>

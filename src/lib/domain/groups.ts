@@ -7,11 +7,12 @@
 // the `email` of whoever sits (from their verified sign-in).
 
 import { Refused } from './types.ts';
-import type { Cohort, Course, Door, Event, GroupAsk, Invite, LiveSession, Locale, Member, MemberPrivate, Notice, User } from './types.ts';
+import type { Cohort, Course, Door, Event, GroupAsk, Invite, LiveSession, Locale, Member, MemberPrivate, Notice, User, Wait } from './types.ts';
 import type { Actor, Docs, Result } from './commands.ts';
-import { ID, inviteProblem, mustGuide, seatsOfMember, standUp } from './doors.ts';
+import { ID, inviteProblem, mustGuide, seatFreed, seatsOfMember, standUp } from './doors.ts';
 import { LIVE_LIMITS, LIVE_TIME_ZONE, livePath, wallTime, zonedToUtc } from './live.ts';
 import { localDate } from './page.ts';
+import { WAIT, waitPath } from './waits.ts';
 
 interface Details {
 	/** What the app calls it inside, written by the server from the course and the evening. */
@@ -26,7 +27,7 @@ interface Details {
 	line?: string;
 }
 export type GroupCommand =
-	| ({ type: 'openGroup'; courseId: string; guideId: string } & Details)
+	| ({ type: 'openGroup'; courseId: string; guideId: string; /** Who waits for this course, found by the server: they are told. */ tell?: string[] } & Details)
 	| ({ type: 'changeGroup'; cohortId: string } & Details)
 	| {
 			type: 'sitDown';
@@ -38,6 +39,8 @@ export type GroupCommand =
 			adult: boolean;
 			/** The first letter of my name may be shown to those who have not joined. */
 			letter: boolean;
+			/** The group is full: wait for a seat in it. */
+			line?: boolean;
 			/** For a door that asks: a line about why. */
 			words?: string;
 			email?: string;
@@ -95,7 +98,7 @@ export function groupNeeds(cmd: GroupCommand, actor: Actor, read?: Docs): string
 	const me = `users/${actor.uid}`;
 	switch (cmd.type) {
 		case 'openGroup':
-			return [me, `users/${cmd.guideId}`, `courses/${cmd.courseId}`];
+			return [me, `users/${cmd.guideId}`, `courses/${cmd.courseId}`, ...(cmd.tell ?? []).slice(0, WAIT.atOnce).map(waitPath)];
 		case 'changeGroup': {
 			const base = [at(cmd.cohortId), memberPath(cmd.cohortId, actor.uid)];
 			const c = read && get<Cohort>(read, at(cmd.cohortId));
@@ -109,7 +112,7 @@ export function groupNeeds(cmd: GroupCommand, actor: Actor, read?: Docs): string
 		case 'answerAsk':
 			return [at(cmd.cohortId), memberPath(cmd.cohortId, actor.uid), askPath(cmd.cohortId, cmd.userId), `users/${cmd.userId}`, memberPath(cmd.cohortId, cmd.userId), privatePath(cmd.cohortId, cmd.userId)];
 		case 'takeBackAsk':
-			return [me, askPath(cmd.cohortId, actor.uid)];
+			return [me, at(cmd.cohortId), askPath(cmd.cohortId, actor.uid)];
 		case 'getUp':
 			return [at(cmd.cohortId), memberPath(cmd.cohortId, actor.uid), ...(read ? seatsOfMember(read, cmd.cohortId, actor.uid) : [])];
 		case 'chooseGroup':
@@ -130,8 +133,10 @@ export function applyGroup(state: Docs, actor: Actor, cmd: GroupCommand, now: st
 		case 'takeBackAsk': {
 			const me = get<User>(state, `users/${actor.uid}`);
 			const ask = get<GroupAsk>(state, askPath(cmd.cohortId, actor.uid));
-			if (!me || ask?.state !== 'new') return { docs: {}, events: [] };
-			return { docs: { [askPath(cmd.cohortId, actor.uid)]: null, [`users/${actor.uid}`]: withoutAsk(me, cmd.cohortId) }, events: [] };
+			const c = get<Cohort>(state, at(cmd.cohortId));
+			const inLine = !!c?.waiting?.includes(actor.uid);
+			if (!me || (ask?.state !== 'new' && !inLine)) return { docs: {}, events: [] };
+			return { docs: { ...(ask?.state === 'new' ? { [askPath(cmd.cohortId, actor.uid)]: null } : {}), ...(inLine ? { [at(c!.id)]: outOfLine(c!, actor.uid) } : {}), [`users/${actor.uid}`]: withoutAsk(me, cmd.cohortId) }, events: [] };
 		}
 		case 'getUp': {
 			const me = get<Member>(state, memberPath(cmd.cohortId, actor.uid));
@@ -139,6 +144,7 @@ export function applyGroup(state: Docs, actor: Actor, cmd: GroupCommand, now: st
 			if (me.role !== 'member') throw new Refused('group.guideStays');
 			const docs = standUp(state, cmd.cohortId, me);
 			docs[memberPath(cmd.cohortId, actor.uid)] = { ...(docs[memberPath(cmd.cohortId, actor.uid)] as Member), left: now };
+			Object.assign(docs, seatFreed(get<Cohort>(state, at(cmd.cohortId)), (docs[at(cmd.cohortId)] as Cohort | undefined) ?? null, actor, now, newId));
 			return { docs, events: [{ cohortId: cmd.cohortId, event: event(newId(), actor, 'member_left', now, { userId: actor.uid }) }] };
 		}
 		case 'chooseGroup': {
@@ -150,6 +156,11 @@ export function applyGroup(state: Docs, actor: Actor, cmd: GroupCommand, now: st
 }
 
 const first = (ids: string[] | undefined, id: string) => [id, ...(ids ?? []).filter((x) => x !== id)];
+function outOfLine<T extends Cohort>(c: T, uid: string): T {
+	const { waiting, ...rest } = c;
+	const left = (waiting ?? []).filter((x) => x !== uid);
+	return (left.length ? { ...rest, waiting: left } : rest) as T;
+}
 function withoutAsk(u: User, c: string): User {
 	const { asks, ...rest } = u;
 	const left = (asks ?? []).filter((x) => x !== c);
@@ -202,11 +213,20 @@ function openGroup(state: Docs, actor: Actor, cmd: Of<'openGroup'>, now: string,
 	const docs: Result['docs'] = { [at(id)]: cohort };
 	for (const [u, role] of guide.id === me.id ? [[me, 'owner'] as const] : [[me, 'owner'] as const, [guide, 'guide'] as const]) {
 		docs[memberPath(id, u.id)] = { userId: u.id, name: u.name, role, level: 'apprentice', away: false, active: true } satisfies Member;
-		docs[privatePath(id, u.id)] = { userId: u.id, paid: false, pauses: [] } satisfies MemberPrivate;
+		docs[privatePath(id, u.id)] = { userId: u.id, paid: false, pauses: [], calendar: newId() } satisfies MemberPrivate;
 		// Last on their list: what they look at now does not change.
 		docs[`users/${u.id}`] = { ...u, cohortIds: [...new Set([...(u.cohortIds ?? []), id])] };
 	}
 	for (const e of evenings) docs[livePath(id, eveningId(e.week))] = { ...eveningAt(details, e.week), id: eveningId(e.week), courseId: course.id, lessonId: e.lessonId, guideId: guide.id, timeZone: LIVE_TIME_ZONE, state: 'planned', marks: [], hands: [], sharers: [] } satisfies LiveSession;
+	// Those who waited for this course: marked for the letter, and told in the app when they have an account.
+	// A group behind a link is not for everyone who waits.
+	for (const w of cmd.door === 'link' ? [] : (cmd.tell ?? []).map((x) => get<Wait>(state, waitPath(x)))) {
+		if (!w || w.told || w.courseId !== course.id) continue;
+		docs[waitPath(w.id)] = { ...w, told: { cohortId: id, at: now } };
+		if (!w.userId) continue;
+		const n = newId();
+		docs[`users/${w.userId}/notices/${n}`] = { id: n, kind: 'answer', cohortId: id, text: 'notice.groupOpened', vars: { group: details.name }, href: `/g/${id}`, at: now, by: actor.uid } satisfies Notice;
+	}
 	return { docs, events: [{ cohortId: id, event: event(newId(), actor, 'cohort_created', now) }] };
 }
 
@@ -238,6 +258,7 @@ function changeGroup(state: Docs, actor: Actor, cmd: Of<'changeGroup'>, now: str
 			docs[`cohorts/${was.id}/notices/${id}`] = { id, kind: 'waits', cohortId: was.id, text: 'notice.groupMoved', vars: { group: next.name }, href: `/g/${was.id}`, at: now, by: actor.uid } satisfies Notice;
 		}
 	}
+	Object.assign(docs, seatFreed(was, next, actor, now, newId));
 	return { docs, events: [] };
 }
 
@@ -267,8 +288,9 @@ function sitDown(state: Docs, actor: Actor, cmd: Of<'sitDown'>, now: string, new
 	const wrong = !cmd.codeHash ? null : invite?.cohortId === c.id && invite.role === 'member' ? (inviteProblem(invite, now) ?? (invite.email && invite.email !== cmd.email?.trim().toLowerCase() ? 'invite.otherEmail' : null)) : 'invite.unknown';
 	const key = !!cmd.codeHash && !wrong;
 	const problem = seatProblem(c, now, key);
+	const waits = problem === 'group.full' && cmd.line === true;
 	// A link that no longer works says so, when it was the only way in.
-	if (problem) throw new Refused(problem === 'group.onlyLink' && wrong ? wrong : problem);
+	if (problem && !waits) throw new Refused(problem === 'group.onlyLink' && wrong ? wrong : problem);
 
 	const name = cmd.name.trim();
 	if (!me && (!name || name.length > GROUP.name)) throw new Refused('refused.badName', { max: GROUP.name });
@@ -281,6 +303,10 @@ function sitDown(state: Docs, actor: Actor, cmd: Of<'sitDown'>, now: string, new
 				ageBand: 'adult', cohortIds: [], ...(cmd.githubLogin ? { githubLogin: cmd.githubLogin } : {}), createdAt: now
 			};
 
+	if (waits) {
+		if (c.waiting?.includes(actor.uid)) return { docs: {}, events: [] };
+		return { docs: { [at(c.id)]: { ...c, waiting: [...(c.waiting ?? []), actor.uid] }, [`users/${actor.uid}`]: { ...user, asks: [...new Set([...(user.asks ?? []), c.id])] } }, events: [] };
+	}
 	if (c.door === 'ask' && !key) {
 		const ask = get<GroupAsk>(state, askPath(c.id, actor.uid));
 		if (ask?.state === 'new') return { docs: {}, events: [] };
@@ -297,19 +323,19 @@ function sitDown(state: Docs, actor: Actor, cmd: Of<'sitDown'>, now: string, new
 		return { docs, events: [] };
 	}
 
-	const docs = seat(state, c, user, was, cmd.letter);
+	const docs = seat(state, c, user, was, cmd.letter, newId());
 	if (key && invite) docs[`invites/${cmd.codeHash}`] = { ...invite, uses: [...invite.uses, { userId: actor.uid, name: user.name, at: now }] };
 	return { docs, events: [{ cohortId: c.id, event: event(newId(), actor, 'member_joined', now, { userId: actor.uid }) }] };
 }
 
 /** Everything that changes when someone sits. The group they join is the one their pages show. */
-function seat(state: Docs, c: Group, user: User, was: Member | null, letter: boolean): Result['docs'] {
+function seat(state: Docs, c: Group, user: User, was: Member | null, letter: boolean, code: string): Result['docs'] {
 	const { left: _left, letter: _letter, ...kept } = was ?? { level: 'apprentice' as const, away: false };
 	const docs: Result['docs'] = {
-		[at(c.id)]: { ...c, seated: [...c.seated.filter((u) => u !== user.id), user.id] },
+		[at(c.id)]: { ...outOfLine(c, user.id), seated: [...c.seated.filter((u) => u !== user.id), user.id] },
 		[`users/${user.id}`]: { ...withoutAsk(user, c.id), cohortIds: first(user.cohortIds, c.id) },
 		[memberPath(c.id, user.id)]: { ...kept, userId: user.id, name: user.name, role: 'member', active: true, ...(letter ? { letter: true } : {}) } as Member,
-		[privatePath(c.id, user.id)]: get<MemberPrivate>(state, privatePath(c.id, user.id)) ?? { userId: user.id, paid: false, pauses: [] }
+		[privatePath(c.id, user.id)]: { ...(get<MemberPrivate>(state, privatePath(c.id, user.id)) ?? { userId: user.id, paid: false, pauses: [] }), calendar: code }
 	};
 	const ask = get<GroupAsk>(state, askPath(c.id, user.id));
 	if (ask) docs[askPath(c.id, user.id)] = null;
@@ -320,17 +346,22 @@ function answerAsk(state: Docs, actor: Actor, cmd: Of<'answerAsk'>, now: string,
 	mustGuide(state, actor, cmd.cohortId);
 	const c = get<Cohort>(state, at(cmd.cohortId));
 	const ask = get<GroupAsk>(state, askPath(cmd.cohortId, cmd.userId));
-	if (!isGroup(c) || !ask) throw new Refused('group.noAsk');
-	if (ask.state !== 'new') throw new Refused('apply.decided');
+	// Someone in the line of a full group asked already: the guide may give them a seat that is free.
+	const inLine = isGroup(c) && !!c.waiting?.includes(cmd.userId);
+	if (!isGroup(c) || (!ask && !inLine)) throw new Refused('group.noAsk');
+	if (ask && ask.state !== 'new' && !inLine) throw new Refused('apply.decided');
 	const user = get<User>(state, `users/${cmd.userId}`);
-	if (!cmd.accept) return { docs: { [askPath(c.id, cmd.userId)]: { ...ask, state: 'no', by: actor.uid } }, events: [] };
+	if (!cmd.accept) {
+		if (!ask) throw new Refused('group.noAsk');
+		return { docs: { [askPath(c.id, cmd.userId)]: { ...ask, state: 'no', by: actor.uid } }, events: [] };
+	}
 	if (!user) throw new Refused('group.noAsk');
 	if (!seatsLeft(c)) throw new Refused('group.fullGuide');
 	const was = get<Member>(state, memberPath(c.id, cmd.userId));
 	const id = newId();
 	return {
 		docs: {
-			...seat(state, c, user, was, ask.letter),
+			...seat(state, c, user, was, !!ask?.letter, newId()),
 			[`users/${user.id}/notices/${id}`]: { id, kind: 'answer', cohortId: c.id, text: 'notice.groupYes', vars: { group: c.name }, href: `/g/${c.id}`, at: now, by: actor.uid } satisfies Notice
 		},
 		events: [{ cohortId: c.id, event: event(newId(), actor, 'member_joined', now, { userId: user.id }) }]

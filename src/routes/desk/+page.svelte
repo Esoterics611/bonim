@@ -80,7 +80,7 @@
 
 	{#if data.cohort}
 	{#if show === 'invite'}
-		{#if data.cohort.door}<Group c={data.cohort} asks={data.asks} requestId={data.requestId} action={act('ask')} />{/if}
+		{#if data.cohort.door}<Group c={data.cohort} asks={data.asks} line={data.line} told={data.told} requestId={data.requestId} action={act('ask')} written={act('written')} />{/if}
 		<section class="block" id="s-applications" aria-labelledby="applications-title">
 			<h2 id="applications-title">{t('desk.applications')}</h2>
 			{#if !data.applications.length}<p class="hint">{t('desk.noApplications')}</p>{/if}

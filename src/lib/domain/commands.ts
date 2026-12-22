@@ -29,6 +29,7 @@ import { applyNight, NIGHT_TYPES, nightNeeds, parseNight, type GuestCommand, typ
 import { applyVoice, parseVoice, VOICE_TYPES, voiceNeeds, type VoiceCommand } from './voice.ts';
 import { applyWorkshop, parseWorkshop, WORKSHOP_TYPES, workshopNeeds, type WorkshopCommand } from './workshop.ts';
 import { applyGroup, GROUP_TYPES, groupNeeds, parseGroup, type GroupCommand } from './groups.ts';
+import { applyWait, parseWait, WAIT_TYPES, waitNeeds, type WaitCommand } from './waits.ts';
 import { applyFinish, FINISH_TYPES, finishNeeds, parseFinish, type FinishCommand } from './finish.ts';
 
 export type Command =
@@ -62,7 +63,8 @@ export type Command =
 	| GuestCommand
 	| WorkshopCommand
 	| FinishCommand
-	| GroupCommand;
+	| GroupCommand
+	| WaitCommand;
 
 export type CommandType = Command['type'];
 
@@ -96,6 +98,7 @@ export function needs(cmd: Command, actor: Actor, read?: Docs): string[] {
 		case 'setVoice':
 			return [`users/${actor.uid}`];
 		default:
+			if (isWait(cmd)) return waitNeeds(cmd, actor);
 			if (isGroupCmd(cmd)) return groupNeeds(cmd, actor, read);
 			if (isToday(cmd)) return todayNeeds(cmd, actor);
 			if (isCorner(cmd)) return cornerNeeds(cmd, actor);
@@ -143,6 +146,7 @@ function applyOne(state: Docs, actor: Actor, cmd: Command, now: string, newId: (
 			return { docs: { [`users/${actor.uid}`]: { ...user, voiceMayBeRecorded: cmd.voiceMayBeRecorded, voiceSaidAt: now } }, events: [] };
 		}
 		default:
+			if (isWait(cmd)) return applyWait(state, actor, cmd, now, newId);
 			if (isGroupCmd(cmd)) return applyGroup(state, actor, cmd, now, newId);
 			if (isToday(cmd)) return applyToday(state, actor, cmd, now, newId);
 			if (isCorner(cmd)) return applyCorner(state, actor, cmd, now, newId);
@@ -241,6 +245,7 @@ const isPair = (cmd: Command): cmd is PairCommand => PAIR_TYPES.has(cmd.type);
 const isWorkshop = (cmd: Command): cmd is WorkshopCommand => WORKSHOP_TYPES.has(cmd.type);
 const isSmall = (cmd: Command): cmd is SmallCommand => SMALL_TYPES.has(cmd.type);
 const isNight = (cmd: Command): cmd is NightCommand | GuestCommand => NIGHT_TYPES.has(cmd.type);
+const isWait = (cmd: Command): cmd is WaitCommand => WAIT_TYPES.has(cmd.type);
 const isGroupCmd = (cmd: Command): cmd is GroupCommand => GROUP_TYPES.has(cmd.type);
 const isVoice = (cmd: Command): cmd is VoiceCommand => VOICE_TYPES.has(cmd.type);
 const isPath = (cmd: Command): cmd is PathCommand => PATH_TYPES.has(cmd.type);
@@ -305,6 +310,6 @@ export function parseCommand(x: unknown): Command {
 		case 'setVoice':
 			return typeof c.voiceMayBeRecorded === 'boolean' ? { type: 'setVoice', voiceMayBeRecorded: c.voiceMayBeRecorded } : bad();
 		default:
-			return parseDoors(c, bad) ?? parsePage(c, bad) ?? parseLive(c, bad) ?? parseRecording(c, bad) ?? parseHall(c, bad) ?? parseBoard(c, bad) ?? parseToday(c, bad) ?? parseCorner(c, bad) ?? parseRecord(c, bad) ?? parseWork(c, bad) ?? parsePair(c, bad) ?? parsePath(c, bad) ?? parseVoice(c, bad) ?? parseNight(c, bad) ?? parseSmall(c, bad) ?? parseWorkshop(c, bad) ?? parseFinish(c, bad) ?? parseGroup(c, bad) ?? bad();
+			return parseDoors(c, bad) ?? parsePage(c, bad) ?? parseLive(c, bad) ?? parseRecording(c, bad) ?? parseHall(c, bad) ?? parseBoard(c, bad) ?? parseToday(c, bad) ?? parseCorner(c, bad) ?? parseRecord(c, bad) ?? parseWork(c, bad) ?? parsePair(c, bad) ?? parsePath(c, bad) ?? parseVoice(c, bad) ?? parseNight(c, bad) ?? parseSmall(c, bad) ?? parseWorkshop(c, bad) ?? parseFinish(c, bad) ?? parseGroup(c, bad) ?? parseWait(c, bad) ?? bad();
 	}
 }

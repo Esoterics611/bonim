@@ -28,7 +28,8 @@ import { lessonIdsOf } from '#lib/domain/workshop.ts';
 import { goneQuiet } from '#lib/domain/today.ts';
 import { nowOf } from '#lib/server/night.ts';
 import { overview } from '#lib/server/desk.ts';
-import { asksOf } from '#lib/server/groups.ts';
+import { asksOf, lineOf } from '#lib/server/groups.ts';
+import { toldOf } from '#lib/server/waits.ts';
 import { Refused } from '#lib/domain/types.ts';
 import type { Work } from '#lib/domain/work.ts';
 
@@ -64,7 +65,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		samples: locals.stage === 'laptop',
 		cohorts: cohorts.map(({ id, name }) => ({ id, name }))
 	};
-	if (!cohort) return { ...base, cohort: null, overview: null, members: [], others: [], invites: [], asks: [] as GroupAsk[], applications: [], lessons: [], workshops: { can: [], run: [] } as Awaited<ReturnType<typeof workshopsFor>>, nights: { list: [], works: [] } as Awaited<ReturnType<typeof nightsFor>>, printable: [] as { id: string; title: string; lessons: { id: string; n: number; title: string }[] }[], works: [] as { link: string; title: string; author: string; on: boolean; chapters: number }[], live: [], ended: [], rounds: [], nextRound: null, reports: [], canMakeRecordings: false };
+	if (!cohort) return { ...base, cohort: null, overview: null, members: [], others: [], invites: [], asks: [] as GroupAsk[], line: [] as Awaited<ReturnType<typeof lineOf>>, told: { ids: [], emails: [] } as Awaited<ReturnType<typeof toldOf>>, applications: [], lessons: [], workshops: { can: [], run: [] } as Awaited<ReturnType<typeof workshopsFor>>, nights: { list: [], works: [] } as Awaited<ReturnType<typeof nightsFor>>, printable: [] as { id: string; title: string; lessons: { id: string; n: number; title: string }[] }[], works: [] as { link: string; title: string; author: string; on: boolean; chapters: number }[], live: [], ended: [], rounds: [], nextRound: null, reports: [], canMakeRecordings: false };
 
 	const [members, privates, invites, applications, live, taken, rounds, reports, tallyDoc] = await Promise.all([
 		docs<Member>(`cohorts/${cohort.id}/members`),
@@ -129,6 +130,9 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		others,
 		// Who asks for a seat in this group.
 		asks: cohort.door ? await asksOf(db, cohort.id) : [],
+		// Who waits for a seat in it, and who waited for its course and should be written to.
+		line: await lineOf(db, cohort),
+		told: cohort.door ? await toldOf(db, cohort.id) : { ids: [], emails: [] },
 		applications: await Promise.all(applications.docs.map((d) => d.data() as Application).sort((a, b) => a.at.localeCompare(b.at)).map(async (a) => ({ ...a, course: a.courseId ? (((await db.doc(`courses/${a.courseId}`).get()).data() as Course | undefined)?.title.he ?? '') : '' }))),
 		// Lessons that have a page, for planning a live session.
 		// Each member's חיבור in this cohort, published or still a draft (phase 12).
@@ -203,6 +207,7 @@ const ID = /^[A-Za-z0-9-]{1,128}$/;
 const cohortId = (f: FormData) => s(f, 'cohortId');
 
 export const actions: Actions = {
+	written: (e) => desk(e, (f) => ({ type: 'forgetWaits', cohortId: cohortId(f), ids: f.getAll('id').map(String) })),
 	ask: (e) => desk(e, (f) => ({ type: 'answerAsk', cohortId: cohortId(f), userId: s(f, 'userId'), accept: f.get('accept') === 'yes' })),
 	invite: (e) =>
 		desk(

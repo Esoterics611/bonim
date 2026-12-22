@@ -51,6 +51,17 @@
 </svelte:head>
 <PlaceTitle title={g?.title ?? t('group.one')} />
 
+{#snippet calendar()}
+	{#if data.calendar}
+		<div class="ways">
+			{#if data.calendar.google}<a href={data.calendar.google} target="_blank" rel="noopener noreferrer">Google</a>{/if}
+			<a href={data.calendar.follow}>{t('calendar.follow')}</a>
+			<a href={data.calendar.file} download="bonim.ics">{t('calendar.file')}</a>
+		</div>
+		<small>{t('calendar.moves')}</small>
+	{/if}
+{/snippet}
+
 {#if !v || !g}
 	<div class="group plain">
 		<h1>{t('group.onlyLinkTitle')}</h1>
@@ -71,6 +82,7 @@
 			<ol>
 				{#if inside.first}<li class={{ done: inside.first.done, now: !inside.first.done }}><a href={inside.first.href}><b>{t('group.readFirst')}</b><span>{inside.first.minutes === 1 ? t('group.minute1') : t('group.minutes', { n: inside.first.minutes })}, <bdi>{inside.first.title}</bdi></span></a></li>{/if}
 				<li><a href="/hall/cohort?c={g.id}"><b>{t('group.hello')}</b><span>{t('group.helloSub')}</span></a></li>
+				{#if data.calendar?.n}<li><b>{t('calendar.title')}</b><span>{t(data.calendar.n === 1 ? 'calendar.one' : 'calendar.all', { n: data.calendar.n })}</span>{@render calendar()}</li>{/if}
 				<li class={{ done: data.voiceSaid }}>
 					<b>{t('group.voice')}</b><span>{data.voiceSaid ? t(data.voice ? 'group.voiceIsYes' : 'group.voiceIsNo') : t('group.voiceSub')}</span>
 					<form method="POST" action="?/voice" {@attach send}>
@@ -105,13 +117,23 @@
 			{#if form && 'up' in form}<p class="said" role="status">{t('group.gotUp')}</p>{/if}
 			{#if v.me === 'guide'}
 				<a class="go" href="/desk?c={g.id}&show=invite">{t('group.toDesk')}</a><small>{t('group.guideSees')}</small>
+				{#if data.calendar?.n}<details class="mine"><summary>{t('calendar.title')}</summary>{@render calendar()}</details>{/if}
 			{:else if v.me === 'asked'}
 				<p class="said" role="status"><b>{t('group.asked')}</b> {t('group.askedSub')}</p>
 				<form method="POST" action="?/takeBack" {@attach send}><input type="hidden" name="requestId" value={data.requestId} /><button class="quiet">{t('group.takeBack')}</button></form>
+			{:else if v.me === 'line'}
+				<p class="said" role="status"><b>{t(v.place === 1 ? 'line.first' : 'line.at', { n: v.place })}</b> {t('line.sub')}</p>
+				<form method="POST" action="?/takeBack" {@attach send}><input type="hidden" name="requestId" value={data.requestId} /><button class="quiet">{t('line.leave')}</button></form>
+			{:else if v.problem === 'group.full'}
+				<p class="said" role="status">{t('line.why')}</p>
+				{#if data.signedIn}<form method="POST" action="?/sit" {@attach send}><input type="hidden" name="requestId" value={data.requestId} /><input type="hidden" name="k" value={v.key} /><input type="hidden" name="line" value="yes" /><button class="go">{t('line.enter')}</button></form>
+				{:else}<a class="go" href={sit}>{t('line.enter')}</a>{/if}
+				<a class="other" href="/c/{g.courseId}">{t('group.others')}</a>
 			{:else if v.me === 'no' || v.problem}
 				<p class="said" role="status">{t((v.me === 'no' ? 'group.saidNo' : v.problem) as Key)}</p>
 				<a class="go" href="/c/{g.courseId}">{t('group.others')}</a>
 			{:else}
+				{#if v.place}<p class="said" role="status"><b>{t('line.free')}</b></p>{/if}
 				{#if press}<form method="POST" action="?/sit" {@attach send}><input type="hidden" name="requestId" value={data.requestId} /><input type="hidden" name="k" value={v.key} /><button class="go">{t('group.sit')}</button></form>
 				{:else}<a class="go" href={sit}>{t(g.door === 'ask' && !v.key ? 'group.askSeat' : 'group.sit')}</a>{/if}
 				<small>{t(g.door === 'ask' && !v.key ? 'group.asksSub' : 'group.canGetUp')}</small>
@@ -365,8 +387,42 @@
 		background: var(--p-ink);
 		color: var(--p-ground);
 	}
+	.ways {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-block: 8px 6px;
+	}
+	.ways a {
+		flex: 1 0 auto;
+		display: grid;
+		place-items: center;
+		min-block-size: 44px;
+		box-sizing: border-box;
+		padding-inline: 16px;
+		border-radius: 22px;
+		background: var(--p-card);
+		color: inherit;
+		font-size: 16px;
+		font-weight: 500;
+		text-decoration: none;
+	}
+	li small {
+		display: block;
+		line-height: 1.3;
+	}
+	.other {
+		display: grid;
+		place-items: center;
+		min-block-size: 44px;
+		color: inherit;
+		font-weight: 500;
+	}
 	details {
 		margin-block-start: 14px;
+	}
+	.mine {
+		margin: 0;
 	}
 	summary {
 		display: grid;

@@ -150,6 +150,9 @@ async function seedGroups(db: Firestore) {
 			else batch.delete(db.doc(path));
 		await batch.commit();
 	};
+	// People who wait for a course with no group: made up, with addresses that lead nowhere.
+	const waits: [string, number[], ('morning' | 'evening')[]][] = [['stat-arb', [2, 3], ['evening']], ['stat-arb', [3], ['evening']], ['stat-arb', [3, 5], ['evening', 'morning']], ['stat-arb', [], []], [BANKING, [0, 2], ['evening']], [BANKING, [2], ['evening']], [BANKING, [5], ['morning']]];
+	for (const [i, [courseId, days, hours]] of waits.entries()) await run({ uid: 'visitor-demo', owner: false }, { type: 'waitFor', courseId, email: `demo-${i + 1}@example.test`, days, hours, keyHash: '0'.repeat(64) }, () => `demo-wait-${i + 1}`);
 	const names = ['נועה', 'עומר', 'דניאל', 'טליה', 'אסף', 'שיר', 'ליאור', 'גיא', 'מיכל', 'איתי', 'רותם', 'יונתן'];
 	const groups = [
 		{ id: 'demo-making', courseId: 'market-making', first: ahead(3, 0), time: '20:30', seats: 12, door: 'open' as const, day: 'ראשון', line: 'קוראים יחד, ומתווכחים על המחיר.', sit: [0, 1, 2, 3, 4, 5, 6] },

@@ -147,12 +147,18 @@ describe('groups', () => {
 			await setDoc(doc(c.firestore(), 'cohorts/g1'), { id: 'g1', door: 'ask', seats: 12, seated: [NOAM] });
 			await setDoc(doc(c.firestore(), `cohorts/g1/members/${NOAM}`), { userId: NOAM, name: 'Noam', role: 'member', active: true });
 			await setDoc(doc(c.firestore(), `cohorts/g1/asks/${EDEN}`), { userId: EDEN, email: 'e@example.test', words: 'x', state: 'new' });
+			await setDoc(doc(c.firestore(), 'waits/w1'), { id: 'w1', courseId: 'x', email: 'w@example.test', userId: NOAM });
+			await setDoc(doc(c.firestore(), `cohorts/g1/private/${NOAM}`), { userId: NOAM, calendar: 'secret' });
 		});
 		for (const who of [null, NOAM, EDEN]) {
 			await assertFails(getDoc(doc(as(who), 'cohorts/g1')));
 			await assertFails(getDoc(doc(as(who), `cohorts/g1/asks/${EDEN}`)));
 			await assertFails(getDocs(collection(as(who), 'cohorts/g1/asks')));
 			await assertFails(updateDoc(doc(as(who), 'cohorts/g1'), { door: 'open' }));
+			// Who waits for a course, and the secret end of a calendar's address.
+			await assertFails(getDoc(doc(as(who), 'waits/w1')));
+			await assertFails(getDocs(collection(as(who), 'waits')));
+			await assertFails(getDoc(doc(as(who), `cohorts/g1/private/${NOAM}`)));
 			await assertFails(setDoc(doc(as(who), `cohorts/g1/asks/${EDEN}`), { userId: EDEN, state: 'yes' }));
 		}
 	});

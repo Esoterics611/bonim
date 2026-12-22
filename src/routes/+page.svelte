@@ -53,7 +53,7 @@
 				</nav>
 			{/if}
 			{#if data.courses.length}
-				<ul class="posters">{#each shown as c (c.id)}<li><Poster {c} href="/c/{c.id}" next={data.groups.find((g) => g.courseId === c.id)} /></li>{/each}</ul>
+				<ul class="posters">{#each shown as c (c.id)}<li><Poster {c} href="/c/{c.id}" next={data.groups.find((g) => g.courseId === c.id)} waiting={data.waiting[c.id]} /></li>{/each}</ul>
 			{:else}<p>{t('see.none')}</p>{/if}
 		</section>
 

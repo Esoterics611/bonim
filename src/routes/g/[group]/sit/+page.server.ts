@@ -19,11 +19,13 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 	const view = await groupView(db, params.group, locals.actor.uid, code, new Date().toISOString());
 	if (!view) error(404, { message: translate(locals.locale, 'group.unknown') });
 	// Already in, waiting, or no way to sit now: the group's own page says it.
-	if ('hidden' in view || view.me !== 'out' || view.problem) redirect(303, here);
-	const asks = view.card.door === 'ask' && !view.key;
+	// A full group: the same page, for a place in its line.
+	const line = !('hidden' in view) && view.me === 'out' && view.problem === 'group.full';
+	if ('hidden' in view || view.me !== 'out' || (view.problem && !line)) redirect(303, here);
+	const asks = view.card.door === 'ask' && !view.key && !line;
 	// Nothing is left to ask someone with an account: one press on the group's page.
 	if (locals.user && !asks) redirect(303, `${here}${view.key ? `?k=${view.key}` : ''}`);
-	return { requestId: newId(), card: view.card, key: view.key, asks, known: locals.user?.name ?? '' };
+	return { requestId: newId(), card: view.card, key: view.key, asks, line, known: locals.user?.name ?? '' };
 };
 
 export const actions: Actions = {
@@ -42,7 +44,7 @@ export const actions: Actions = {
 		const githubLogin = await githubLoginOf(auth, locals.actor.uid).catch(() => undefined);
 		const code = said('k', 64);
 		const ran = await act(locals, form, () => ({
-			type: 'sitDown', cohortId: params.group, name: said('name', 200), locale: locals.locale, agree: true, adult: true, letter: form.get('letter') === 'yes', words: said('words', 2000),
+			type: 'sitDown', cohortId: params.group, name: said('name', 200), locale: locals.locale, agree: true, adult: true, letter: form.get('letter') === 'yes', ...(form.get('line') === 'yes' ? { line: true } : {}), words: said('words', 2000),
 			...(CODE.test(code) ? { codeHash: hashOf(code) } : {}),
 			...(account?.email && account.emailVerified ? { email: account.email } : {}),
 			...(githubLogin ? { githubLogin } : {})

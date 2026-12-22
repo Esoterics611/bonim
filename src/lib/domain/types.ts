@@ -24,7 +24,7 @@ export interface User {
   turns18On?: string;
   /** Cohorts joined. Access still depends on the member document being active. */
   cohortIds: string[];
-  /** Groups they asked to join and have no answer from. */
+  /** Groups they asked to join, or wait in the line of. */
   asks?: string[];
   /** When they answered about their voice. Until then it is no. */
   voiceSaidAt?: string;
@@ -110,6 +110,8 @@ export interface Cohort {
   seats?: number;
   /** Who sits, in the order they came. Members only; guides are not counted. */
   seated?: string[];
+  /** Who waits for a seat in a full group, in the order they came. */
+  waiting?: string[];
   /** 0 is Sunday. The time is Jerusalem's. */
   evening?: { day: number; time: string; minutes: number };
   guideId?: string;
@@ -119,6 +121,24 @@ export interface Cohort {
 
 /** Who may take a seat: anyone; anyone the guide says yes to; only with a link. */
 export type Door = 'open' | 'ask' | 'link';
+
+/** waits/{id}. Someone who wants a course and has no group for it yet. Server only. Erased once they were written to. */
+export interface Wait {
+  id: string;
+  courseId: string;
+  email: string;
+  /** Good days, 0 is Sunday. Empty: any. */
+  days: number[];
+  hours: Hours[];
+  at: string;
+  /** With an account: whose. */
+  userId?: string;
+  name?: string;
+  /** Without one: the hash of a code their browser keeps. */
+  keyHash?: string;
+  /** A group was opened, and it is time to write to them. */
+  told?: { cohortId: string; at: string };
+}
 
 /** cohorts/{id}/asks/{uid}. Someone who asked for a seat, and has an account. Guides and that person only, through the server. */
 export interface GroupAsk {
@@ -185,6 +205,8 @@ export interface MemberPrivate {
   pauses: PausePeriod[];
   /** "Ask this at home", changed by the member, by `${courseId}/${lessonId}`. */
   homeQuestions?: Record<string, string>;
+  /** The secret end of the address their calendar follows (/calendar/…). */
+  calendar?: string;
 }
 
 /** cohorts/{id}/guideNotes/{uid}. Guides only. The member cannot read it. */

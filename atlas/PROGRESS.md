@@ -15,7 +15,7 @@
 
 Another book: the `course-from-book` skill. Not done: nobody has read them in the app from end to end; facts that have aged are listed, not changed (`npm run book:check -- <course> --dates`); not on a real phone; publishing to staging waits for its key file. Playwright is left out for now (owner).
 
-**The way in, steps 1 and 2, are built** (2026-12-22). A stranger sees the courses and the groups, sits at a table or asks for a seat, and reads the first section within minutes. The owner opens a group at the desk with its evenings, seats and door. `atlas/ONBOARDING.md` says what each step holds. Step 3 waits: waiting for a group, the calendar, messages by email, a picture in a chat.
+**The way in is built, but for its messages** (2026-12-22): courses as posters, groups with an evening, seats and a door, waiting lists, and the evenings in a calendar. `atlas/ONBOARDING.md` says what each step holds. Left from step 3: emails (they need a mail service), a line to the group on its own page, a picture in a chat.
 
 **For the owner:** turn on Google sign-in (`atlas/DEPLOY.md`, 2b). Then open the first real group: the course, the evening and who may join are yours to say. Not tried on a real phone, nor with real Google or email accounts.
 

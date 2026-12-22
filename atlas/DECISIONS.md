@@ -532,6 +532,10 @@ Everything in the demo is made up, anyone can be anyone there, and it starts ove
 | 2026-12-22 | Opening a group plans all of its evenings, so the evening it promises is one that exists |
 | 2026-12-22 | A new group's door starts at "after the guide says yes". The owner has not answered yet who may join |
 | 2026-12-22 | The first letter of a name is shown to strangers only when its owner ticked it. Everyone else is a taken seat |
+| 2026-12-22 | Waiting for a course needs an address and no account. It is erased once a letter was written, or when they ask |
+| 2026-12-22 | In the line of a full group everyone is told at once and the first to sit has the seat. Holding it for one person would need a clock that runs by itself; the guide can give the seat by hand |
+| 2026-12-22 | A calendar follows a secret address, one for each person, because a calendar cannot sign in |
+| 2026-12-22 | **A form is bound to its values, never set from outside**: on a slow phone the script arrived after the name was typed and wiped it |
 
 ## Open
 
