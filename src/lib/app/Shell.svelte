@@ -9,6 +9,8 @@
 	import Top from './path/Top.svelte';
 	import HandTab from './hall/HandTab.svelte';
 	import ReportSheet from './hall/ReportSheet.svelte';
+	import SoundCheck from '#lib/app/live/SoundCheck.svelte';
+	import { soundCheck } from '#lib/app/live/sound.svelte.ts';
 	import RoomBar from './hall/RoomBar.svelte';
 	import { seat } from './hall/seat.svelte.ts';
 	import { beat } from './hall/presence.svelte.ts';
@@ -37,6 +39,7 @@
 
 <!-- The table I sit at stays while I move between pages. -->
 <div class={['table-bar', { path }]}><RoomBar /></div>
+{#if soundCheck.open}<SoundCheck />{/if}
 <ReportSheet />
 {#if !corner}<HandTab />{/if}
 

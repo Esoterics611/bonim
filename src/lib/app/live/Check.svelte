@@ -5,6 +5,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { t } from '#lib/app/i18n.ts';
+	import { loudness, playNotes } from './sound.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
 
@@ -20,11 +21,16 @@
 	let useCam = $state(true);
 	let denied = $state(false);
 	let stream: MediaStream | null = null;
+	let level = $state(0);
+	let quiet = () => {};
 	let preview: HTMLVideoElement | undefined = $state();
 
 	const device = /iPhone|iPad/.test(globalThis.navigator?.userAgent ?? '') ? 'iphone' : /Android/.test(globalThis.navigator?.userAgent ?? '') ? 'android' : 'computer';
 
 	function stop() {
+		quiet();
+		quiet = () => {};
+		level = 0;
 		stream?.getTracks().forEach((tr) => tr.stop());
 		stream = null;
 	}
@@ -49,25 +55,12 @@
 			return;
 		}
 		if (preview) preview.srcObject = useCam ? stream : null;
+		if (stream.getAudioTracks().length) quiet = loudness(stream, (l) => (level = l));
 		const all = await navigator.mediaDevices.enumerateDevices();
 		mics = all.filter((d) => d.kind === 'audioinput' && d.deviceId);
 		cams = all.filter((d) => d.kind === 'videoinput' && d.deviceId);
 		mic ||= stream.getAudioTracks()[0]?.getSettings().deviceId ?? '';
 		cam ||= stream.getVideoTracks()[0]?.getSettings().deviceId ?? '';
-	}
-
-	/** A short, quiet tone, so they know the sound reaches them. */
-	function test() {
-		const ctx = new AudioContext();
-		const tone = ctx.createOscillator();
-		const level = ctx.createGain();
-		level.gain.setValueAtTime(0.15, ctx.currentTime);
-		level.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
-		tone.frequency.value = 523;
-		tone.connect(level).connect(ctx.destination);
-		tone.start();
-		tone.stop(ctx.currentTime + 0.8);
-		tone.onended = () => void ctx.close();
 	}
 
 	function join() {
@@ -98,6 +91,7 @@
 			</div>
 		{:else}
 			<label class="tick"><input type="checkbox" bind:checked={useMic} onchange={look} />{t('live.useMic')}</label>
+			{#if useMic}<div class="meter" aria-hidden="true"><span style:inline-size="{Math.round(level * 100)}%"></span></div>{/if}
 			{#if useMic && mics.length > 1}
 				<label class="pick">{t('live.micFrom')}
 					<select bind:value={mic} onchange={look}>{#each mics as d (d.deviceId)}<option value={d.deviceId}>{d.label || d.deviceId.slice(0, 8)}</option>{/each}</select>
@@ -114,7 +108,7 @@
 			<label class="tick"><input type="checkbox" checked={voice} onchange={onvoice} />{t('live.voice')}</label>
 			<p class="hint">{t('live.voiceNote')}</p>
 		{/if}
-		<Button onclick={test}>{t('live.test')}</Button>
+		<Button onclick={playNotes}>{t('live.test')}</Button>
 		<Button tone="main" wide onclick={join}>{t('live.enter')}</Button>
 	</div>
 </Sheet>
@@ -147,6 +141,19 @@
 	.tick input {
 		width: 22px;
 		height: 22px;
+	}
+	/* It moves when I speak: my microphone hears me. */
+	.meter {
+		block-size: 12px;
+		overflow: hidden;
+		border-radius: 6px;
+		background: var(--sunk);
+	}
+	.meter span {
+		display: block;
+		block-size: 100%;
+		border-radius: 6px;
+		background: var(--f-econ);
 	}
 	.hint {
 		margin: -6px 0 0;

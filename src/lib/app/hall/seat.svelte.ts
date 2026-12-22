@@ -8,6 +8,7 @@ import type { Room } from 'livekit-client';
 import { goto } from '$app/navigation';
 import { t } from '#lib/app/i18n.ts';
 import { toast } from '#lib/app/toast.svelte.ts';
+import { micTrouble, type MicTrouble } from '#lib/app/live/sound.svelte.ts';
 import { beat } from './presence.svelte.ts';
 
 export interface Sitter {
@@ -38,6 +39,12 @@ class Seat {
 	closesAt = $state(0);
 	/** The browser held back sound until a tap. */
 	muted = $state(false);
+	/** Why my microphone is not on, when it should be. */
+	trouble = $state<'' | MicTrouble>('');
+	/** The microphone is on and picks up nothing at all. */
+	silent = $state(false);
+	/** The line dropped and is being found again. */
+	again = $state(false);
 	me = '';
 
 	#room: Room | null = null;
@@ -66,6 +73,7 @@ class Seat {
 		const E = lk.RoomEvent;
 		const refresh = () => {
 			const speaking = new Set(r.activeSpeakers.map((p) => p.identity));
+			if (speaking.has(this.me)) this.silent = false;
 			this.people = [r.localParticipant, ...r.remoteParticipants.values()].map((p) => ({ id: p.identity, name: p.name || '', speaking: speaking.has(p.identity), mic: p.isMicrophoneEnabled }));
 			if (this.lead && !this.people.some((p) => p.id === this.lead)) this.lead = '';
 		};
@@ -98,8 +106,15 @@ class Seat {
 				}
 				if (topic === 'follow' && from) this.#heard(data as Follow, from.identity);
 			})
-			.on(E.Disconnected, () => {
-				if (this.#room === r) this.#reset();
+			.on(E.LocalAudioSilenceDetected, () => (this.silent = true))
+			.on(E.Reconnecting, () => (this.again = true))
+			.on(E.Reconnected, () => ((this.again = false), refresh()))
+			.on(E.Disconnected, (why) => {
+				if (this.#room !== r) return;
+				this.#reset();
+				// Never out in silence: one person sits in one place, and a lost line says so.
+				if (why === lk.DisconnectReason.DUPLICATE_IDENTITY) toast(t('room.elsewhere'), 'refused', 12_000);
+				else if (why !== lk.DisconnectReason.CLIENT_INITIATED && why !== lk.DisconnectReason.ROOM_DELETED) toast(t('room.dropped'), 'refused', 9000);
 			});
 		this.#room = r;
 		if (!this.#listening) {
@@ -124,8 +139,9 @@ class Seat {
 			try {
 				await r.localParticipant.setMicrophoneEnabled(true);
 				this.mic = true;
-			} catch {
+			} catch (e) {
 				this.mic = false;
+				this.trouble = micTrouble(e);
 			}
 		}
 		refresh();
@@ -148,6 +164,8 @@ class Seat {
 		this.people = [];
 		this.lead = '';
 		this.mic = false;
+		this.trouble = '';
+		this.silent = this.again = false;
 		this.notice = '';
 		this.closesAt = 0;
 		beat.sit('');
@@ -159,10 +177,19 @@ class Seat {
 		try {
 			await r.localParticipant.setMicrophoneEnabled(!this.mic);
 			this.mic = !this.mic;
-		} catch {
+			this.trouble = '';
+			this.silent = false;
+		} catch (e) {
 			this.mic = false;
-			toast(t('build.noMic'), 'refused', 7000);
+			this.trouble = micTrouble(e);
 		}
+	}
+
+	/** After something else used the microphone: take it again. */
+	async freshMic() {
+		if (!this.#room || !this.mic) return;
+		const mine = [...this.#room.localParticipant.audioTrackPublications.values()][0]?.audioTrack;
+		await mine?.restartTrack().catch((e: unknown) => ((this.mic = false), (this.trouble = micTrouble(e))));
 	}
 
 	async hear() {

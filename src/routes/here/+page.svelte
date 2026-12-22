@@ -14,6 +14,7 @@
 	import { toast } from '#lib/app/toast.svelte.ts';
 	import { channelLabel, list, nameOf, tableLabel } from '#lib/app/hall/names.ts';
 	import { beat, Presence } from '#lib/app/hall/presence.svelte.ts';
+	import { soundCheck } from '#lib/app/live/sound.svelte.ts';
 	import { seat } from '#lib/app/hall/seat.svelte.ts';
 	import { Channel, readUntil } from '#lib/app/hall/talk.svelte.ts';
 	import { hall } from '#lib/app/hall/firebase.ts';
@@ -301,6 +302,7 @@
 				>
 				{t('hall.sitWith', { names: partnerNames })}
 			</button>
+			<button type="button" class="link" onclick={() => (soundCheck.open = true)}>{t('sound.before')}</button>
 			<div class="weekly" data-pair-time>
 				{#if setting}
 					<div class="when">
@@ -336,6 +338,7 @@
 			<summary>{t('here.more')}</summary>
 			<div class="talks">
 				{#each tables as x (x.room)}<button onclick={() => sit(x.room)} aria-pressed={seat.room === x.room}><b dir="auto">{tableLabel(h, x.room)}</b><span>{x.who.length ? list(x.who.map((p) => nameOf(h, p.uid) || h.me.name)) : x.hint || t('hall.nobody')}</span></button>{/each}
+				<button onclick={() => (soundCheck.open = true)}><b>{t('sound.title')}</b><span>{t('sound.sub')}</span></button>
 				<button onclick={startSomething}><b>{t('hall.emptyTable')}</b><span>{t('hall.startSomething')}</span></button>
 			</div>
 		</details>

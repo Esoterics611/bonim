@@ -2,6 +2,9 @@
 // LiveKit room. LiveKit's script loads only when someone joins, so the page stays light, and the
 // page, chat and hands keep working if video never arrives.
 
+import { MIC_SAYS, micTrouble } from './sound.svelte.ts';
+import { t } from '#lib/app/i18n.ts';
+import { toast } from '#lib/app/toast.svelte.ts';
 import { working } from '#lib/app/press.ts';
 import type { Room, RemoteTrack, RemoteTrackPublication, Track } from 'livekit-client';
 import { send } from '#lib/app/send.ts';
@@ -210,6 +213,7 @@ export class LiveRoom {
 				this.#room = null;
 				void this.recorder?.stop();
 				const final = [lk.DisconnectReason.CLIENT_INITIATED, lk.DisconnectReason.ROOM_DELETED, lk.DisconnectReason.PARTICIPANT_REMOVED, lk.DisconnectReason.DUPLICATE_IDENTITY];
+				if (reason === lk.DisconnectReason.DUPLICATE_IDENTITY) toast(t('room.elsewhere'), 'refused', 12_000);
 				if (this.#leaving || (reason !== undefined && final.includes(reason))) {
 					this.#reset();
 					return;
@@ -226,12 +230,23 @@ export class LiveRoom {
 		this.#tries = 0;
 		this.phase = 'in';
 		// Sound first: a camera that fails must not keep anyone out.
-		if (devices.useMic) this.mic = await this.#enable(() => room.localParticipant.setMicrophoneEnabled(true));
+		if (devices.useMic) this.mic = await this.#sound(() => room.localParticipant.setMicrophoneEnabled(true));
 		if (devices.useCam) this.cam = await this.#enable(() => room.localParticipant.setCameraEnabled(true));
 		if (this.soundOnly) this.setSoundOnly(true);
 		refresh();
 		// Back after a reload, a crash or a lost connection: the recording goes on in a new segment.
 		if (this.recorder && this.live?.state === 'live' && (this.#wantRecording || this.live.recording?.on) && !this.recordedByOther) await this.startRecording();
+	}
+
+	/** The microphone, and never a silent failure: the words say what to do. */
+	async #sound(on: () => Promise<unknown>): Promise<boolean> {
+		try {
+			await on();
+			return true;
+		} catch (e) {
+			toast(t(MIC_SAYS[micTrouble(e)]), 'refused', 9000);
+			return false;
+		}
 	}
 
 	async #enable(on: () => Promise<unknown>): Promise<boolean> {
@@ -275,7 +290,7 @@ export class LiveRoom {
 
 	async toggleMic() {
 		const p = this.#room?.localParticipant;
-		if (p) this.mic = (await this.#enable(() => p.setMicrophoneEnabled(!this.mic))) ? !this.mic : false;
+		if (p) this.mic = (await this.#sound(() => p.setMicrophoneEnabled(!this.mic))) ? !this.mic : false;
 	}
 
 	async toggleCam() {

@@ -8,6 +8,7 @@
 	import Avatar from '#lib/ui/Avatar.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import { report } from './report.svelte.ts';
+	import { MIC_SAYS, soundCheck } from '#lib/app/live/sound.svelte.ts';
 	import { seat } from './seat.svelte.ts';
 
 	let now = $state(Date.now());
@@ -20,6 +21,19 @@
 	const others = $derived(seat.people.filter((p) => p.id !== seat.me));
 	/** At a stop everyone's hands are on their own page: no one leads. */
 	const side = $derived(seat.room.startsWith('try-'));
+	const deaf = $derived(others.filter((p) => !p.mic).map((p) => p.name));
+	/** What stands between us and hearing each other, the nearest first. */
+	const sound = $derived(
+		seat.phase !== 'in' || seat.muted ? ''
+		: seat.again ? t('room.again')
+		: seat.trouble ? t(MIC_SAYS[seat.trouble])
+		: !others.length ? t('room.waiting')
+		: seat.silent && seat.mic ? t('room.silent')
+		: !seat.mayTalk ? ''
+		: deaf.length ? t('room.theirMicOff', { names: deaf.join(', ') })
+		: !seat.mic ? t('room.myMicOff')
+		: t('room.allOn')
+	);
 	const door = $derived(seat.room.startsWith('crew-') || seat.room.startsWith('pair-'));
 </script>
 
@@ -37,6 +51,7 @@
 			<p class="door">{t('room.guidesMayCome')}</p>
 		{/if}
 		{#if seat.muted}<Button tone="main" onclick={() => seat.hear()}>{t('room.hear')}</Button>{/if}
+		{#if sound}<p class="sound" role="status">{sound}</p>{/if}
 		{#if !side}<p class="lead" role="status" data-lead={seat.lead || 'none'}>
 			{#if seat.leading}{t('room.leading')}{:else if seat.lead}{t('room.following', { name: seat.name(seat.lead) })}{:else if others.length}{t('room.noLead')}{/if}
 		</p>{/if}
@@ -55,6 +70,7 @@
 					<Button tone="quiet" aria-pressed={seat.following} onclick={() => seat.setFollowing(!seat.following)}>{seat.following ? t('room.stopFollowing') : t('room.follow')}</Button>
 				{/if}
 			{/if}
+			{#if seat.phase === 'in'}<Button tone="quiet" onclick={() => (soundCheck.open = true)}>{t('sound.cantHear')}</Button>{/if}
 			<Button tone="quiet" onclick={() => report(seat.cohortId, 'room', seat.room, t('report.room'))}>{t('talk.report')}</Button>
 			<Button tone="quiet" onclick={() => seat.getUp()}>{t('room.leave')}</Button>
 		</div>
@@ -103,6 +119,9 @@
 	.notice {
 		border-inline-start: 4px solid var(--live);
 		padding-inline-start: 8px;
+		font-weight: 600;
+	}
+	.sound {
 		font-weight: 600;
 	}
 	.door,

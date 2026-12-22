@@ -432,6 +432,7 @@ Also possible, already listed post-MVP: demo night with supporters and its scori
 ## For QA later (owner, 2026-12-22: "worry about it later, keep coding")
 
 - **Sound between two people on the demo.** A phone and a computer, microphones and speakers on: nothing was heard. Known so far: LiveKit accepts the demo's keys, and the same steps carry sound both ways between two browsers against a LiveKit server run in the cloud session (`livekit-server --dev`, simulated microphones). Not known: whether both circles showed in the bar, whether "לדבר" was pressed on both, and any message. Start there.
+  **2026-12-22, later:** two silent faults found and given words: a microphone that did not start, and the same person sitting from two devices (the second put the first out). A sound check (`/here`, and "לא שומעים?" at a table) tries the microphone, the speaker and the line to LiveKit from the device itself, and ends with one line to send. Walked against a LiveKit server on the laptop stage: both hear each other. **Still to do: the owner runs the check on the phone and the computer on the demo**, whose LiveKit cannot be reached from a cloud session.
 - A real microphone when explaining, a workshop evening with sound, pictures and recording, and every screen on a real phone.
 
 ## Known problems
