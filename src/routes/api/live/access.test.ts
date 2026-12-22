@@ -3,7 +3,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Actor } from '#lib/domain/commands.ts';
 import { livePath } from '#lib/domain/live.ts';
-import { lessonDocPath as pagePath } from '#lib/domain/page.ts';
+import { lessonDocPaths } from '#lib/domain/page.ts';
+
+/** The Hebrew page, the only one most lessons have. */
+const pagePath = (course: string, lesson: string) => lessonDocPaths(course, lesson)[0];
 
 const docs: Record<string, unknown> = {};
 const fake = vi.hoisted(() => ({
@@ -70,6 +73,14 @@ describe('POST /api/command, a repeated request id', () => {
 });
 
 describe('POST /api/live/token', () => {
+	it('gives a token for a lesson written in Hebrew only', async () => {
+		docs[pagePath('tz', 'gates')] = { id: 'gates', week: 1, blocks: [] };
+		docs[livePath('c1', 'l1')] = { id: 'l1', courseId: 'tz', lessonId: 'gates', state: 'live', startsAt: new Date().toISOString(), startedAt: new Date().toISOString(), marks: [], hands: [], sharers: [] };
+		const { POST } = await import('./token/+server.ts');
+		const r: Response = await POST(post({ cohortId: 'c1', liveId: 'l1' }));
+		expect(await r.json()).toMatchObject({ ok: true, token: 'room-token' });
+	});
+
 	it('gives no token for a session on a lesson that is still closed to the member', async () => {
 		docs[pagePath('tz', 'later')] = { id: 'later', week: 9, blocks: [] };
 		docs[livePath('c1', 'l1')] = { id: 'l1', courseId: 'tz', lessonId: 'later', state: 'live', startsAt: new Date().toISOString(), startedAt: new Date().toISOString(), marks: [], hands: [], sharers: [] };

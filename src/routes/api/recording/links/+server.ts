@@ -7,7 +7,7 @@ import { livePath } from '#lib/domain/live.ts';
 import { isGuide, isLessonOpen } from '#lib/domain/page.ts';
 import type { Cohort, LiveSession, Member } from '#lib/domain/types.ts';
 import { db } from '#lib/server/firebase.ts';
-import { readLesson } from '#lib/server/lessons.ts';
+import { anyLesson } from '#lib/server/lessons.ts';
 import { linksFor } from '#lib/server/recordings.ts';
 
 const ID = /^[A-Za-z0-9-]{1,128}$/;
@@ -25,7 +25,7 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 	const guide = isGuide(member, locals.actor);
 	if (!cohort.exists || (!guide && !member?.active) || !live || live.state !== 'ended' || live.recording?.state !== 'ready') missing();
 	if (!guide) {
-		const lesson = (await readLesson(db, live!.courseId, live!.lessonId, 'he'))?.lesson;
+		const lesson = await anyLesson(db, live!.courseId, live!.lessonId);
 		if (!lesson || !isLessonOpen(cohort.data() as Cohort, live!.courseId, lesson, new Date().toISOString())) missing();
 	}
 	return json(linksFor(locals.actor.uid, cohortId, live!, Math.floor(Date.now() / 1000)), { headers: { 'cache-control': 'private, no-store' } });

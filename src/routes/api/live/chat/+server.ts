@@ -11,7 +11,7 @@ import { Refused, type Cohort, type LiveSession, type Member, type Message } fro
 import { translate } from '#lib/i18n/index.ts';
 import { newId } from '#lib/server/commands.ts';
 import { db } from '#lib/server/firebase.ts';
-import { readLesson } from '#lib/server/lessons.ts';
+import { anyLesson } from '#lib/server/lessons.ts';
 
 export const POST: RequestHandler = async ({ request, locals }) => {
 	const refuse = (status: number, key: string, vars?: Record<string, number>) => json({ ok: false, error: key, message: translate(locals.locale, key, vars) }, { status });
@@ -29,7 +29,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	const guide = isGuide(me, locals.actor);
 	if (!cohort || !live || (!me?.active && !guide)) return refuse(403, 'refused.notInCohort');
 	if (!guide) {
-		const lesson = (await readLesson(db, live.courseId, live.lessonId, 'he'))?.lesson;
+		const lesson = await anyLesson(db, live.courseId, live.lessonId);
 		if (!lesson || !isLessonOpen(cohort, live.courseId, lesson, new Date().toISOString())) return refuse(403, 'refused.lessonClosed');
 	}
 	if (live.state === 'ended') return refuse(403, 'refused.liveEnded');

@@ -4,7 +4,6 @@
 // Attendance is added up from these, in a transaction per person. Hall rooms are watched too.
 
 import { text } from '@sveltejs/kit';
-import { readLesson } from '#lib/server/lessons.ts';
 import type { RequestHandler } from './$types';
 import { attend, attendancePath, liveGrant, livePath, type Grant } from '#lib/domain/live.ts';
 import { award, awardNeeds } from '#lib/domain/points.ts';
@@ -12,6 +11,7 @@ import { showingUp } from '#lib/domain/recording.ts';
 import { Refused, type Attendance, type Cohort, type LiveSession, type Member } from '#lib/domain/types.ts';
 import { auth, db } from '#lib/server/firebase.ts';
 import { roomEntry, watchRoom } from '#lib/server/hall.ts';
+import { anyLesson } from '#lib/server/lessons.ts';
 import { holdToRules, livekitReady, receiveWebhook } from '#lib/server/livekit.ts';
 
 const ROOM = /^live_([A-Za-z0-9-]{1,128})_([A-Za-z0-9-]{1,128})$/;
@@ -53,7 +53,7 @@ export const POST: RequestHandler = async ({ request }) => {
 	const live = l.data() as LiveSession | undefined;
 	if (what === 'joined') {
 		const cohort = c.data() as Cohort | undefined;
-		const lesson = live ? ((await readLesson(db, live.courseId, live.lessonId, 'he'))?.lesson ?? null) : null;
+		const lesson = live ? (await anyLesson(db, live.courseId, live.lessonId)) : null;
 		let grant: Grant | null = null;
 		try {
 			// The owner's claim is not known here; an owner is always a member of the cohorts they lead.

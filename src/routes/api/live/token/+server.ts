@@ -8,7 +8,7 @@ import { liveGrant, livePath } from '#lib/domain/live.ts';
 import { Refused, type Cohort, type LiveSession, type Member } from '#lib/domain/types.ts';
 import { translate } from '#lib/i18n/index.ts';
 import { db } from '#lib/server/firebase.ts';
-import { readLesson } from '#lib/server/lessons.ts';
+import { anyLesson } from '#lib/server/lessons.ts';
 import { livekitReady, livekitUrl, roomToken } from '#lib/server/livekit.ts';
 
 export const POST: RequestHandler = async ({ request, locals }) => {
@@ -26,7 +26,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	// The same answer for "no such session" and "not yours".
 	if (!cohort || !live) return refuse(403, 'refused.notInCohort');
 	try {
-		const lesson = (await readLesson(db, live.courseId, live.lessonId, 'he'))?.lesson ?? null;
+		const lesson = await anyLesson(db, live.courseId, live.lessonId);
 		const grant = liveGrant({ cohort, member: (m.data() as Member | undefined) ?? null, live, lesson }, locals.actor, new Date().toISOString());
 		return json({ ok: true, url: livekitUrl, token: await roomToken(grant, locals.user?.name ?? '') });
 	} catch (e) {

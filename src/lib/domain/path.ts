@@ -5,7 +5,7 @@
 import { Refused } from './types.ts';
 import type { Card, Cohort, Course, CourseWorkshop, Field, Lesson, LiveSession, Member, Pair, PairLine, PathChoice, Reading } from './types.ts';
 import type { Actor, Docs, Result } from './commands.ts';
-import { isLessonOpen, lessonDocs, lessonIn } from './page.ts';
+import { isLessonOpen, lessonDocPaths, lessonIn } from './page.ts';
 import { pairLinePath, pairPath } from './pairs.ts';
 import { stepsFor, type SessionLike, type Step } from './today.ts';
 
@@ -383,7 +383,7 @@ const MAX = 60;
 
 export function pathNeeds(cmd: PathCommand, actor: Actor): string[] {
 	if (cmd.type === 'finishTry') {
-		return [`cohorts/${cmd.cohortId}`, `cohorts/${cmd.cohortId}/members/${actor.uid}`, `cohorts/${cmd.cohortId}/reading/${actor.uid}`, ...lessonDocs(cmd.courseId, cmd.lessonId), ...(cmd.pair ? [pairPath(cmd.cohortId, cmd.pair.id), pairLinePath(cmd.cohortId, cmd.lessonId, cmd.pair.ask, cmd.pair.id)] : [])];
+		return [`cohorts/${cmd.cohortId}`, `cohorts/${cmd.cohortId}/members/${actor.uid}`, `cohorts/${cmd.cohortId}/reading/${actor.uid}`, ...lessonDocPaths(cmd.courseId, cmd.lessonId), ...(cmd.pair ? [pairPath(cmd.cohortId, cmd.pair.id), pairLinePath(cmd.cohortId, cmd.lessonId, cmd.pair.ask, cmd.pair.id)] : [])];
 	}
 	const courses = [...new Set(cmd.order.map((k) => k.split('/')[0]))];
 	return [`cohorts/${cmd.cohortId}`, `cohorts/${cmd.cohortId}/members/${actor.uid}`, pathPath(cmd.cohortId, actor.uid), ...courses.map((id) => `courses/${id}`)];

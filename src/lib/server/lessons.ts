@@ -40,14 +40,16 @@ export function seatFor(seats: Seat[], courseId: string, cohortId?: string | nul
 	return taking.find((s) => s.cohort.id === cohortId) ?? taking[0] ?? null;
 }
 
-/** A lesson in the reader's language, or in English when it is not written yet. */
+/** A lesson in the reader's language, or in the other one when that is all there is. `fallback`: English shown to a Hebrew reader. */
 export async function readLesson(db: Firestore, courseId: string, lessonId: string, locale: Locale): Promise<{ lesson: Lesson; fallback: boolean } | null> {
 	const own = (await db.doc(`courses/${courseId}/lessons/${lessonId}_${locale}`).get()).data() as Lesson | undefined;
 	if (own) return { lesson: own, fallback: false };
-	if (locale === 'en') return null;
-	const en = (await db.doc(`courses/${courseId}/lessons/${lessonId}_en`).get()).data() as Lesson | undefined;
-	return en ? { lesson: en, fallback: true } : null;
+	const other = (await db.doc(`courses/${courseId}/lessons/${lessonId}_${locale === 'he' ? 'en' : 'he'}`).get()).data() as Lesson | undefined;
+	return other ? { lesson: other, fallback: locale === 'he' } : null;
 }
+
+/** The lesson, whoever reads it: for what is the same in both languages (its week, its blocks). */
+export const anyLesson = async (db: Firestore, courseId: string, lessonId: string): Promise<Lesson | null> => (await readLesson(db, courseId, lessonId, 'he'))?.lesson ?? null;
 
 /** Everything the lesson page shows, or null when this person may not see it. */
 export async function lessonPage(

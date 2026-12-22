@@ -4,7 +4,7 @@
 
 import { award, awardNeeds, pointId, reverse } from './points.ts';
 import { Refused } from './types.ts';
-import type { Cohort, KeptQuestion, Lesson, Member, PageNote, Question, Reading, Locale } from './types.ts';
+import type { Cohort, KeptQuestion, Lesson, Member, PageNote, Question, Reading } from './types.ts';
 import type { Actor, Docs, Result } from './commands.ts';
 import { ID } from './doors.ts';
 
@@ -29,12 +29,11 @@ const memberPath = (c: string, uid: string) => `cohorts/${c}/members/${uid}`;
 const questionPath = (c: string, q: string) => `cohorts/${c}/questions/${q}`;
 const notePath = (c: string, n: string) => `cohorts/${c}/pageNotes/${n}`;
 const readingPath = (c: string, uid: string) => `cohorts/${c}/reading/${uid}`;
-/** A lesson's documents, the Hebrew one first. It may have only one; both languages share block ids. */
-export const lessonDocPath = (courseId: string, lessonId: string, locale: Locale = 'he') => `courses/${courseId}/lessons/${lessonId}_${locale}`;
-export const lessonDocs = (courseId: string, lessonId: string) => [lessonDocPath(courseId, lessonId, 'he'), lessonDocPath(courseId, lessonId, 'en')];
-/** The lesson from what a command read: the Hebrew copy, or the English one when there is no other. */
+/** Where a lesson's page can be, first the one to use. Lessons are written in Hebrew and an English copy is optional; both share block ids. */
+export const lessonDocPaths = (courseId: string, lessonId: string) => (['he', 'en'] as const).map((l) => `courses/${courseId}/lessons/${lessonId}_${l}`);
+/** The lesson among the documents read: the Hebrew page, or the English one when that is all there is. */
 export const lessonIn = (state: Docs, courseId: string, lessonId: string): Lesson | null =>
-	(lessonDocs(courseId, lessonId).map((path) => state[path]).find(Boolean) as Lesson | undefined) ?? null;
+	lessonDocPaths(courseId, lessonId).map((p) => state[p] as Lesson | null | undefined).find(Boolean) ?? null;
 export const keptPath = (courseId: string, cohortId: string, questionId: string) => `courses/${courseId}/kept/${cohortId}_${questionId}`;
 export const lessonKey = (courseId: string, lessonId: string) => `${courseId}/${lessonId}`;
 
@@ -64,7 +63,7 @@ export function pageNeeds(cmd: PageCommand, actor: Actor): string[] {
 	const me = memberPath(cmd.cohortId, actor.uid);
 	switch (cmd.type) {
 		case 'askQuestion':
-			return [cohortPath(cmd.cohortId), me, ...lessonDocs(cmd.courseId, cmd.lessonId)];
+			return [cohortPath(cmd.cohortId), me, ...lessonDocPaths(cmd.courseId, cmd.lessonId)];
 		case 'answerQuestion':
 		case 'setResolved':
 			return [me, questionPath(cmd.cohortId, cmd.questionId)];
@@ -73,9 +72,9 @@ export function pageNeeds(cmd: PageCommand, actor: Actor): string[] {
 		case 'setNameInPrint':
 			return [cohortPath(cmd.cohortId), me, questionPath(cmd.cohortId, cmd.questionId), keptPath(cmd.courseId, cmd.cohortId, cmd.questionId)];
 		case 'savePageNote':
-			return [cohortPath(cmd.cohortId), me, ...lessonDocs(cmd.courseId, cmd.lessonId), ...(cmd.noteId ? [notePath(cmd.cohortId, cmd.noteId)] : [])];
+			return [cohortPath(cmd.cohortId), me, ...lessonDocPaths(cmd.courseId, cmd.lessonId), ...(cmd.noteId ? [notePath(cmd.cohortId, cmd.noteId)] : [])];
 		case 'openLesson':
-			return [cohortPath(cmd.cohortId), me, ...lessonDocs(cmd.courseId, cmd.lessonId)];
+			return [cohortPath(cmd.cohortId), me, ...lessonDocPaths(cmd.courseId, cmd.lessonId)];
 		case 'saveReadingPlace':
 			return [me, readingPath(cmd.cohortId, actor.uid)];
 	}

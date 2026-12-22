@@ -5,7 +5,7 @@ import { Refused } from './types.ts';
 import type { Attendance, Cohort, Lesson, LiveSession, Member } from './types.ts';
 import type { Actor, Docs, Result } from './commands.ts';
 import { ID } from './doors.ts';
-import { isGuide, isLessonOpen, lessonDocs, lessonIn } from './page.ts';
+import { isGuide, isLessonOpen, lessonDocPaths, lessonIn } from './page.ts';
 import { endRecording } from './recording.ts';
 
 export type LiveCommand =
@@ -115,9 +115,9 @@ export function liveNeeds(cmd: LiveCommand, actor: Actor): string[] {
 	const base = [`cohorts/${cmd.cohortId}`, memberPath(cmd.cohortId, actor.uid)];
 	switch (cmd.type) {
 		case 'planLive':
-			return [...base, ...lessonDocs(cmd.courseId, cmd.lessonId), ...(cmd.liveId ? [livePath(cmd.cohortId, cmd.liveId)] : [])];
+			return [...base, ...lessonDocPaths(cmd.courseId, cmd.lessonId), ...(cmd.liveId ? [livePath(cmd.cohortId, cmd.liveId)] : [])];
 		case 'setNow':
-			return [...base, livePath(cmd.cohortId, cmd.liveId), ...lessonDocs(cmd.courseId, cmd.lessonId)];
+			return [...base, livePath(cmd.cohortId, cmd.liveId), ...lessonDocPaths(cmd.courseId, cmd.lessonId)];
 		default:
 			return [...base, livePath(cmd.cohortId, cmd.liveId)];
 	}
