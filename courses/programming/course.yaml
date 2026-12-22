@@ -1,0 +1,12 @@
+id: programming
+title: { he: 'תכנות: לחשוב בצעדים', en: 'Programming: thinking in steps' }
+field: code
+weeks: 1
+for: מי שעוד לא כתב תוכנה, ורוצה להבין איך אומרים למחשב מה לעשות. לא צריך להתקין כלום.
+ends_with: הוראות כתובות שאדם אחר מצליח לבצע בלי לשאול אף שאלה.
+teaches: קודם מסדרים צעדים ביד, אחר כך בודקים מה נשבר, ורק אז רואים את הקוד.
+# A sample academic lesson, written with AI for the Path (2026-12-22). The owner has not checked it.
+lessons:
+  - { n: 1, week: 1, title: למצוא את הגדול ביותר, ship: הוראות למציאת הקטן ביותר שמישהו אחר ביצע בלי לשאול, status: draft }
+workshops:
+  - { id: no-questions, title: הוראות בלי שאלות, makes: הוראות שאדם אחר ביצע עד הסוף בלי לשאול, lessons: [1] }

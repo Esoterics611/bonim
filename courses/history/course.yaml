@@ -1,0 +1,12 @@
+id: history
+title: { he: 'היסטוריה: מי מספר', en: 'History: who is telling' }
+field: hist
+weeks: 1
+for: מי שרוצה לדעת איך יודעים מה קרה, כששני אנשים שהיו שם מספרים דברים שונים.
+ends_with: עמוד על אירוע אחד משני מקורות, שאומר במה הם מסכימים ומה נשאר פתוח.
+teaches: קודם משווים מקורות, אחר כך שואלים מי כתב ולמי, ורק אז מספרים מה קרה.
+# A sample academic lesson, written with AI for the Path (2026-12-22). The owner has not checked it.
+lessons:
+  - { n: 1, week: 1, title: שני מכתבים על אותו לילה, ship: השוואה של שני דיווחים אמיתיים על אותו אירוע, status: draft }
+workshops:
+  - { id: two-letters, title: שני מכתבים, makes: עמוד על אירוע אחד משני מקורות שלא מסכימים, lessons: [1] }

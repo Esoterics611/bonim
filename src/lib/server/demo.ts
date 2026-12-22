@@ -9,8 +9,8 @@ import { lessonPath, readCourseDir } from './courses.ts';
 import type { Card, Cohort, KeptQuestion, Locale, Member, PageNote, Question, Sprint, User } from '#lib/domain/types.ts';
 
 export const DEMO_COHORT = 'demo-cohort';
-/** Two small academic courses in two fields, so a path has somewhere to turn; then the first two courses. */
-const COURSES = ['statistics', 'economics', 'build-with-ai', 'chochmat-hatzeruf'];
+/** Five small academic courses in five fields, each with one of the five tools; then the first two courses. */
+const COURSES = ['statistics', 'economics', 'physics', 'programming', 'history', 'build-with-ai', 'chochmat-hatzeruf'];
 const AT = '2026-12-01T09:00:00.000Z';
 
 export interface DemoPerson {
@@ -87,9 +87,9 @@ export async function seedDemo(db: Firestore, auth: Auth): Promise<'seeded' | 'a
 	);
 	const cohort = made.docs[`cohorts/${DEMO_COHORT}`] as Cohort;
 	cohort.crews = CREWS.map((c) => ({ id: c.id, name: c.name, memberIds: c.members.map(uidOf) }));
-	// The cohort starts later; the guide has opened every lesson of the two small courses early, and
+	// The cohort starts later; the guide has opened every lesson of the small courses early, and
 	// the first of each of the others.
-	cohort.opened = courses.flatMap(({ course }) => course.lessons.filter((l) => l.id && (['statistics', 'economics'].includes(course.id) || l.n === 1)).map((l) => `${course.id}/${l.id}`));
+	cohort.opened = courses.flatMap(({ course }) => course.lessons.filter((l) => l.id && (['statistics', 'economics', 'physics', 'programming', 'history'].includes(course.id) || l.n === 1)).map((l) => `${course.id}/${l.id}`));
 	const board = demoBoard(cohort);
 	for (const [path, doc] of Object.entries(made.docs)) batch.set(db.doc(path), doc!);
 	for (const { cohortId, event } of made.events) batch.set(db.doc(`cohorts/${cohortId}/events/${event.id}`), event);

@@ -9,6 +9,7 @@
 	import type { Key } from '#lib/i18n/index.ts';
 	import PlaceTitle from '#lib/app/PlaceTitle.svelte';
 	import { fixLessonPrompt, writeLessonPrompt } from '#lib/config/prompts.ts';
+	import Tool from '#lib/app/path/play/Tool.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import FilePick from '#lib/ui/FilePick.svelte';
 	import PlaceHeader from '#lib/ui/PlaceHeader.svelte';
@@ -154,7 +155,7 @@
 						<div class="b kind-{b.kind}">
 							{#if kicker(b.kind)}<p class="kicker">{kicker(b.kind)}</p>{/if}
 							<!-- Rendered on the server from checked Markdown (render.ts allows no raw HTML). -->
-							<div class="md">{@html b.html}</div>
+							{#if b.play}<div class="try-tool"><Tool play={b.play} blockId={b.id} /></div>{:else}<div class="md">{@html b.html}</div>{/if}
 						</div>
 					{/each}
 				</section>
@@ -201,6 +202,17 @@
 </div>
 
 <style>
+	/* A tool in the preview, as it stands in its try. */
+	.try-tool {
+		--f: var(--f-stat);
+		--on: var(--f-stat-on);
+		--pale: var(--f-stat-pale);
+		max-inline-size: 480px;
+		padding: 16px;
+		border-radius: 26px;
+		background: var(--f-stat-pale);
+		color: var(--p-ink);
+	}
 	.course {
 		max-width: 64rem;
 	}

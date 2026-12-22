@@ -48,7 +48,7 @@
 		{#if now}
 			<div class={['choice', 'shown', { mine: now.mine === n }]}>
 				<span class="bar" style:inline-size="{all ? (100 * now.counts[i]) / all : 0}%"></span>
-				<span dir="auto">{c}{#if now.right === n}<b class="tag">{t('try.right')}</b>{/if}{#if now.mine === n}<b class="tag">{t('try.yours')}</b>{/if}</span><b class="n">{now.counts[i]}</b>
+				<span dir="auto">{c}{#if now.right === n || now.mine === n}<b class="tag">{[...(now.right === n ? [t('try.right')] : []), ...(now.mine === n ? [t('try.yours')] : [])].join(' · ')}</b>{/if}</span><b class="n">{now.counts[i]}</b>
 			</div>
 		{:else}<button type="button" class="choice" dir="auto" onclick={() => choose(n)}>{c}</button>{/if}
 	{/each}
@@ -114,7 +114,7 @@
 		position: relative;
 	}
 	.tag {
-		margin-inline-start: 8px;
+		display: block;
 		font-size: 14px;
 		font-weight: 500;
 	}

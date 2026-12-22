@@ -84,6 +84,15 @@ An opening of one to three short paragraphs: why this lesson, and what we will m
 
 ## The first portion's title {#p-first}
 
+Two or three sentences that say what is in front of the reader and what to do with it. {#lead-first}
+
+::: play {#play-first tool=guess}
+ask: a question the reader commits to before reading on
+choices: [one answer, another answer, 'a third, with a comma']
+right: 2
+still: 'what the answer is and why, in one or two sentences'
+:::
+
 A short paragraph that stands on its own. {#some-id}
 
 Another short paragraph. {#another-id}
@@ -116,6 +125,14 @@ The one thing each member makes and shows, and how a partner checks it. The same
 Rules for the file:
 - 3 to 6 portions. Each starts with a line "## title {#p-...}" and ends with one "::: discuss {#d-...}" block.
 - Each portion has 1 to 5 short paragraphs. Every paragraph ends with its own id in braces: {#some-id}. Ids are small English letters, digits and hyphens, unique in the file.
+- Portion titles are short, two to four words: they stand on the member's path.
+- At most one tool in a portion ("::: play {#id tool=...}"), and at least one in the lesson. Choose the tool that lets the hands find the idea before the text explains it. The fields are YAML; quote any value with a comma or a colon. "still" is required and says in words what the tool shows. The five tools:
+  - numbers: values: [list that stays], move: start of the one that moves, from:, to:, label:, show: [mean, median, below]
+  - curve: formula: in x and the dial d (numbers, + - * / ^, sin cos tan sqrt exp log abs min max, rad(d) for degrees), dial: its name, from:, to:, start:, step:, x: width, y: height, xLabel:, yLabel:, show: top or top-at or reach or end, result: words beside the number
+  - order: cards: a list of 3 to 7, in the right order
+  - guess: ask:, choices: [2 to 5], right: number of the right one (leave out if there is none)
+  - compare: a: name, b: name, rows: a list of [what one says, what the other says], differ: [numbers of the rows that matter]
+- Check every number the tool will show against the text.
 - 400 to 900 words in the paragraphs. Titles, notes, questions and code do not count.
 - Guide notes ("::: guide {on=id}") hang on a paragraph or code block above them. Two or three in the lesson is enough.
 - When the lesson reads a text (a verse, a mishnah, a chapter of Tanya or Sefer Yetzirah), quote it in a "::: source {#id} reference" block, with the reference in Hebrew as a library would name it (תניא, ליקוטי אמרים א; ספר יצירה ב, ד). Copy the words exactly from the source pages; if they are not in the pages, leave the block empty and the open library will fill it. Then explain it in your own paragraphs. Source words do not count toward the 400 to 900.

@@ -1,0 +1,12 @@
+id: physics
+title: { he: 'פיזיקה: דברים שזזים', en: 'Physics: things that move' }
+field: phys
+weeks: 1
+for: מי שרוצה להבין לאן יגיע מה שזרקנו, ולמה. מספיק לזכור איך קוראים גרף.
+ends_with: עמוד עם מדידה אחת שעשיתם בעצמכם, והסבר למה היא יצאה כך.
+teaches: קודם מזיזים ורואים, אחר כך שואלים למה, ורק אז כותבים חוק.
+# A sample academic lesson, written with AI for the Path (2026-12-22). The owner has not checked it.
+lessons:
+  - { n: 1, week: 1, title: כמה רחוק מגיע כדור, ship: מדידה של חמש זריקות בזוויות שונות והסבר לתוצאה, status: draft }
+workshops:
+  - { id: five-throws, title: חמש זריקות, makes: עמוד עם חמש מדידות וקו אחד שמסביר אותן, lessons: [1] }

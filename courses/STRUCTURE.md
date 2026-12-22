@@ -96,12 +96,39 @@ The one thing the member makes and shows, with how to check it.
 | Portion (`## title {#id}`) | 3 to 6 | One step. Read together in the live session, or alone, one at a time |
 | Paragraphs in a portion | 1 to 5 | Short, each on its own. Questions hang on them |
 | `::: discuss` | one at the end of each portion | Partners talk it over before going on |
+| `::: play {#id tool=...}` | at most one in a portion | The thing in your hands (below). Two or three sentences before it, the rest of the portion after it |
 | `::: guide {on=id}` | where needed | What the guide adds beside one block. Only guides see it |
 | `::: show {#id}` | optional | What the guide does on the shared screen |
 | `::: source {#id} ספר יצירה ב, ד` | where the lesson reads a text | The words quoted, with what they quote. Empty, it is filled from the open library (Sefaria) at the desk and stored with the lesson. Members ask and note on it. Not counted in the words |
 | Code, pictures | optional | Code runs and its output is pasted as printed. Pictures have words that describe them |
 | `::: ship {#id}` | exactly one | The one thing to make and show |
 | `::: explain` | exactly one, 2 or 3 questions | Asked about the member's own work, not definitions |
+
+### The thing in your hands (phase 20)
+
+A portion is a **try** on the member's path: 8 to 15 minutes, and it opens on something to do. The author picks one of five tools and fills in its fields; nothing is programmed. `still` is required in each: what the tool shows, in words, for a weak connection and for whoever cannot see it. `note` is optional: one quiet line under the result.
+
+| Tool | What the hands do | Fields |
+|---|---|---|
+| `numbers` | Move one value on a line | `values` (those that stay), `move` (where the one that moves starts), `from`, `to`, `label` (what the slider moves), `show: [mean, median, below]` |
+| `curve` | Turn one dial, watch a curve | `formula` in `x` and the dial `d`, `dial`, `from`, `to`, `start`, `step`, `x` and `y` (the size of the drawing), `xLabel`, `yLabel`, `show: top`, `top-at`, `reach` or `end`, `result` (words beside the large number) |
+| `order` | Put cards in order | `cards`: 3 to 7, written in the right order. The page mixes them |
+| `guess` | Commit, then see how the group split | `ask`, `choices` (2 to 5), `right` (the number of the right one; leave out when there is none). Until a person answers, they do not see which was right |
+| `compare` | Mark where two things differ | `a`, `b` (their names), `rows: - [one says, the other says]`, `differ` (the rows that matter) |
+
+```
+::: play {#plank tool=numbers}
+values: [7, 8, 9, 11, 12, 12, 13, 14, 16]
+move: 52
+from: 18
+to: 60
+label: השכר של האדם הכתום, באלפים
+show: [mean, median, below]
+still: הממוצע 15.4 והחציון 12. שמונה מתוך עשרה מתחת לממוצע.
+:::
+```
+
+A formula knows numbers, `x`, `d`, `pi`, `+ - * / ^`, brackets, and `sin cos tan sqrt exp log log2 abs min max rad` (`rad(d)` turns degrees into what `sin` needs). Values with a comma or a colon go in quotes. There is a real example of each: `statistics` 2 (numbers), `physics` 1 (curve), `programming` 1 (order), `economics` 1 (guess), `history` 1 (compare).
 
 ### Rules the checker enforces
 

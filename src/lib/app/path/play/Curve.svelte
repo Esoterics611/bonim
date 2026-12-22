@@ -1,5 +1,6 @@
 <!-- curve: one dial, and the curve it draws. -->
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { curveAt, short, type Curve } from '#lib/domain/play.ts';
 	import Result from './Result.svelte';
 
@@ -7,6 +8,11 @@
 	// svelte-ignore state_referenced_locally
 	let d = $state(play.start);
 	const id = $props.id();
+	// Moved before the script arrived, on a slow connection: take it from where the hand left it.
+	const early = typeof document === 'undefined' ? null : (document.getElementById(id) as HTMLInputElement | null)?.valueAsNumber;
+	onMount(() => {
+		if (early !== null && early !== undefined && Number.isFinite(early)) d = early;
+	});
 	const W = 326;
 	const H = 190;
 	const X = (x: number) => 30 + (x / play.x) * (W - 40);
@@ -26,7 +32,7 @@
 	<svg viewBox="0 0 {W} {H}" direction="ltr" aria-hidden="true" focusable="false">
 		<path d="M30 8V{H - 26}H{W - 8}" class="axes" />
 		<text x="34" y="16">{play.yLabel}</text>
-		<text x={W - 8} y={H - 30} text-anchor="end">{play.xLabel}</text>
+		<text x="34" y={H - 8}>{play.xLabel}</text>
 		<text x="26" y={Y(0) + 4} text-anchor="end">0</text>
 		<text x="26" y={Y(play.y) + 8} text-anchor="end">{short(play.y)}</text>
 		<text x={X(play.x)} y={H - 8} text-anchor="end">{short(play.x)}</text>

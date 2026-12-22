@@ -5,6 +5,7 @@ import { error, redirect } from '@sveltejs/kit';
 import { parse } from 'yaml';
 import { lessonDoc } from '#lib/domain/authoring.ts';
 import { parseCourse } from '#lib/domain/course.ts';
+import type { Play } from '#lib/domain/play.ts';
 import { lessonShape, parseLesson, planPublish, type LessonShape } from '#lib/domain/lesson.ts';
 import type { Course, Lesson } from '#lib/domain/types.ts';
 import { translate } from '#lib/i18n/index.ts';
@@ -32,6 +33,8 @@ export interface PreviewBlock {
 	kind: string;
 	html: string;
 	on?: string;
+	/** A tool, to try in the preview. */
+	play?: Play;
 }
 
 export interface CheckedLesson {
@@ -64,7 +67,7 @@ export async function checkLesson(source: string, course: Course, n: number): Pr
 		lesson,
 		problems: [],
 		shape: lessonShape(lesson),
-		preview: lesson.blocks.map((b) => ({ id: b.id, kind: b.kind, html: renderBlock(b, course.id), ...(b.on ? { on: b.on } : {}) })),
+		preview: lesson.blocks.map((b) => ({ id: b.id, kind: b.kind, html: renderBlock(b, course.id), ...(b.play ? { play: b.play } : {}), ...(b.on ? { on: b.on } : {}) })),
 		removed: planPublish(previous, lesson, []).removed
 	};
 }

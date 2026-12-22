@@ -1,6 +1,8 @@
 <!-- Home: the path. design/path/home.png -->
 <script lang="ts">
-	import { afterNavigate } from '$app/navigation';
+	import { onMount } from 'svelte';
+	import { afterNavigate, invalidateAll } from '$app/navigation';
+	import { flush, waiting } from '#lib/app/send.ts';
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import { fromAction } from 'svelte/attachments';
@@ -52,6 +54,17 @@
 
 	// The page opens with now a little below the middle: the future above, the past under the sheet.
 	const TO_NOW = `(function(){var n=document.getElementById('now');if(n)scrollTo(0,n.getBoundingClientRect().top+scrollY-innerHeight*.535)})()`;
+	// A sentence written with no connection goes when it is back, from here too.
+	const sendWaiting = async () => {
+		if (!navigator.onLine || !waiting().length) return;
+		await flush();
+		await invalidateAll();
+	};
+	onMount(() => {
+		void sendWaiting();
+		window.addEventListener('online', sendWaiting);
+		return () => window.removeEventListener('online', sendWaiting);
+	});
 	afterNavigate(() => {
 		const n = document.getElementById('now');
 		if (n) scrollTo({ top: n.getBoundingClientRect().top + scrollY - innerHeight * 0.535, behavior: 'instant' });

@@ -1,5 +1,6 @@
 <!-- numbers: people on a line, one of them moves. design/path/try.png -->
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { t } from '#lib/app/i18n.ts';
 	import { below, mean, median, rowsOf, short, type Numbers } from '#lib/domain/play.ts';
 	import Result from './Result.svelte';
@@ -7,7 +8,12 @@
 	let { play }: { play: Numbers } = $props();
 	// svelte-ignore state_referenced_locally
 	let v = $state(play.move);
-	const uid = $props.id();
+	const id = $props.id();
+	// Moved before the script arrived, on a slow connection: take it from where the hand left it.
+	const early = typeof document === 'undefined' ? null : (document.getElementById(id) as HTMLInputElement | null)?.valueAsNumber;
+	onMount(() => {
+		if (early !== null && early !== undefined && Number.isFinite(early)) v = early;
+	});
 
 	const W = 326;
 	const LINE = 150;
@@ -50,8 +56,8 @@
 			<text x={avgAt.x} y={LINE + 42} text-anchor={avgAt.anchor} class="avgText">{t('try.meanAt', { n: short(avg) })}</text>
 		{/if}
 	</svg>
-	<label for={uid}>{play.label}</label>
-	<input id={uid} type="range" min={play.from} max={play.to} step="1" bind:value={v} dir="ltr" />
+	<label for={id}>{play.label}</label>
+	<input {id} type="range" min={play.from} max={play.to} step="1" bind:value={v} dir="ltr" />
 </div>
 <Result n={big.n} text={big.text} note={play.note} />
 
