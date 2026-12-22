@@ -1,0 +1,184 @@
+# The way in: choosing what to learn, and with whom
+
+Owner, 2026-12-22: "We got to plan the whole onboarding and showing the courses. In terms of a student coming in: someone got a link, and let's see all the beautiful groups I can join and the beautiful things that I can learn."
+
+**Proposed, not approved and not built.** The pictures are in `design/onboarding/`; `node design/onboarding/draw.mjs` draws them again.
+
+## 1. The goal
+
+**Someone with a link sees what they can learn and with whom, chooses, and has a seat in a group within two minutes.** Before they leave they know when it starts and have one small thing to do.
+
+## 2. What happens today
+
+- A link (`/join/<code>`) leads into one cohort. It never says what will be learned, with whom, or when. Then five steps: sign in, name, rules, GitHub, "what do we start with".
+- That last step shows a card for each workshop of every course, named by its first section: "Part I Overview", "Home", "About This Book". Nobody can choose from that.
+- One cohort holds all eight courses at once. Nothing says which one a person is taking.
+- On a phone the path shows the next sections of one course. The list of courses is a small line at the bottom of "לשנות כיוון".
+- Without a link there is a form (`/apply`) and a wait for an answer.
+
+## 3. The idea underneath
+
+**A course is what. A group is with whom and when.** People choose a course by its question, then a group by its evening and its people.
+
+- A group is today's cohort, with **one** course, a fixed evening, a guide and a number of seats. In the app's words for the public: **קבוצה**, never מחזור.
+- Being in two groups is allowed. Each has its own path.
+- When a course has no group, people can wait for one. The guide sees how many wait and for which hours, and opens the group that already has its people. This is also how the owner learns which course to run first.
+
+## 4. Who arrives, and from where
+
+| | The link | What they see first |
+|---|---|---|
+| 1 | A friend sends a **course**: `/c/<course>` | The course (screen 2), with "גל שלח לכם את זה" |
+| 2 | A guide or a member sends a **group**: `/g/<group>` | The group (screen 3) |
+| 3 | The front page: `/` | All of it (screen 1) |
+| 4 | A member already inside | "קורסים" (screen 6) |
+
+Every link opens without signing in, on a phone, and shows a picture of the course when it is sent in a chat.
+
+## 5. The way, screen by screen
+
+| Screen | Picture | What it is for | The one button |
+|---|---|---|---|
+| 1. The shelf | `1-shelf.png`, `desktop.png` | Groups that start soon, then every course as a poster: one drawing in the app's thick lines, and the question it answers | A poster |
+| 2. A course | `2-course.png` | What you will be able to do, what you will hold at the end, the whole way in parts, one section to read now, and its groups | לבחור קבוצה |
+| 3. A group | `3-group.png` | Twelve seats round a table, who guides, which evening, what a week looks like. One seat is lit for you | לשבת כאן |
+| 4. Who you are | `4a-sign-in.png`, `4b-name.png` | One press to sign in, then a name, 18 or over, and the rules. The chosen group stays on top | מסכימים, ונכנסים |
+| 5. You are in | `5-in.png` | Your seat, filled. When it starts. Three small things until then | להתחיל לקרוא |
+| 6. Courses, from inside | `6-inside.png` | My courses, where I am in each, the whole list of its lessons, and what else there is | להמשיך |
+| The guide opens a group | `desk-open-group.png` | Who waits for what, the group's details, who may come in, and how it will look | לפתוח, ולהודיע למי שמחכים |
+
+## 6. Requirements
+
+**M** must be there for the first real group. **S** soon after. **L** later.
+
+### The shelf and the course
+
+| # | | Requirement |
+|---|---|---|
+| 1 | M | The shelf, a course and a group open to anyone, with no account |
+| 2 | M | A course has a public face: its question (Hebrew, up to 60 letters), a paragraph, what you hold at the end, hours a week, its language, what one needs to know first, and its drawing. A course with no face is not on the shelf |
+| 3 | M | A poster says the truth about its groups: the date and the seats left, or that there is none yet and how many wait |
+| 4 | M | The whole course is shown before joining: its parts and its lessons by name |
+| 5 | M | One section of each course can be read without an account. The author picks it. Everything else stays closed |
+| 6 | M | A course taught in English says so on its page, before anyone joins |
+| 7 | S | Choosing a subject narrows the shelf. With fewer than six courses the buttons are not shown |
+| 8 | S | A link sent in a chat shows the course's drawing and question |
+| 9 | S | Works people made in this course, by their own choice (the public shelf that exists) |
+| 10 | L | "לא מצאתם?": say what you would like to learn |
+
+### Joining
+
+| # | | Requirement |
+|---|---|---|
+| 11 | M | What was chosen is kept through signing in. Nobody chooses twice |
+| 12 | M | Two screens at most between "לשבת כאן" and the seat. Someone with an account: none |
+| 13 | M | Signing in with Google, beside the link by email and GitHub. No password |
+| 14 | M | Asked at the door: a name, 18 or over, and the rules. Nothing else |
+| 15 | M | Whether your voice may be recorded is asked before the first evening. Until answered it is no |
+| 16 | M | GitHub is asked for only by a course that needs it, when it first needs it |
+| 17 | M | The last seat goes to one person. Whoever comes a moment later is told, and offered another group or to wait |
+| 18 | M | Three kinds of door, chosen by the guide: anyone; after the guide says yes; only with a link |
+| 19 | M | Joining a second group takes one press |
+| 20 | M | Getting up from a group frees the seat. What was written stays with its writer |
+| 21 | S | Waiting for a group: a course, good hours, and one message when it opens |
+| 22 | S | A full group has a waiting line of its own |
+
+### The first minutes, and until the first evening
+
+| # | | Requirement |
+|---|---|---|
+| 23 | M | Screen 5 replaces "במה מתחילים?". One thing is first: the opening section, by its real name |
+| 24 | M | Reading is open from the moment of joining, before the group starts |
+| 25 | S | One line to the group: "למה דווקא זה?". The others see it, and may answer |
+| 26 | S | All the evenings go into a calendar at one press |
+| 27 | S | A message a day before the first evening, and an hour before it |
+| 28 | M | The app never shows a section called "Home", "Overview" or "Part I" as the first thing to do. The author names the first section |
+
+### From inside
+
+| # | | Requirement |
+|---|---|---|
+| 29 | M | The bar at the bottom has four places: המסלול, **קורסים**, מי כאן, מה שיצרתי |
+| 30 | M | On a phone, from "קורסים", every lesson of my course is two presses away, with what is done and what is open |
+| 31 | M | In two groups, the path says which one it shows, and changes at one press |
+
+### The guide
+
+| # | | Requirement |
+|---|---|---|
+| 32 | M | Opening a group from the desk: course, first day, evening, seats, guide, door. Its poster is shown as it is filled in |
+| 33 | M | Requests wait at the desk with the person's line, and one press answers |
+| 34 | S | Who waits for what, with the hours they gave |
+| 35 | M | The owner writes a course's public face at the desk, beside its lessons |
+
+## 7. Who sees what
+
+| | Before joining | In the group |
+|---|---|---|
+| A member's name | The first letter only, and only of those who agreed to be shown. Everyone else is a taken seat | The name they chose |
+| Email | Never | Only guides and the owner |
+| The guide's name and line | Yes | Yes |
+| Lessons | Names, and the one open section | All that is open |
+| What people wrote | Only what its maker put on the public shelf | As today |
+
+Under 18: "עוד לא" leads to the page that exists (`/join/not-yet`). Nothing else changes, and `UNDER_18_OPEN` stays off.
+
+## 8. When things go otherwise
+
+- **No course has a group yet.** The shelf shows the courses, and every button is "להודיע לי". It never looks empty.
+- **The group began.** It stays joinable for the first two weeks, and says "בשבוע השני". After that it leaves the shelf.
+- **The link is old, or the group is full.** The course opens, with its other groups. Never a dead end.
+- **They signed in on another device.** The choice travels in the sign-in link.
+- **A weak connection.** The words, dates and seats are in the first answer. The drawings are part of the page, not files.
+- **Too few came.** The guide moves the start or joins two groups. Everyone gets one message, and may get up.
+
+## 9. Three ways to show the courses
+
+| | Picture | For | Against |
+|---|---|---|---|
+| **Posters** (recommended) | `1-shelf.png` | Each course is a question and a drawing. Works with three courses and with thirty. The groups stand on top | Eight courses are a long scroll on a phone |
+| **A map** | `alt-map.png` | The most ours: you stand at the station, each line is a course, and it turns into your path when you choose | Names shrink to one word, and it is full at about eight |
+| **Departures** | `alt-groups.png` | People and dates first. The best page once many groups run | With one group it is a page with one line |
+
+The posters now. The map can be the moment after choosing: the lines fall away and one stays. Departures when there are more than five groups at once.
+
+## 10. On the code
+
+| Needs | There is | To add |
+|---|---|---|
+| A group with one course | `Cohort`, `courseIds`; a person may be in several | On `Cohort`: `door` (open, ask, link), `seats`, `evening` (day, time, minutes). New groups take one course |
+| A public face | `Course.for`, `endsWith`, `field`, `workshops` | `question`, `about`, `hours`, `needs`, `open` (the free section), `drawing`. In `course.yaml` and at the desk |
+| Joining without a code | `joinCohort` by invite; `applyToJoin` | `takeCohortSeat`: checks the door, the seats and 18 in one transaction |
+| Waiting | nothing | `waits/{id}`: course, hours, whom to tell |
+| Reading before joining | `lessonPage` refuses anyone with no seat | One path that renders only the free section, with no questions or names |
+| Signing in with Google | GitHub and email link | The provider in Firebase, and its button |
+| The way in | `/`, `/apply`, `/join`, `/path/first` | `/c/<course>`, `/g/<group>`, `/courses`. `/path/first` goes. `/apply` becomes a request to a group |
+
+Rules to audit when built: what a stranger can read, and the seat count.
+
+## 11. The order
+
+Each step is worth having alone.
+
+1. **See.** The faces of the six books, the shelf, the course page, the free section, and "קורסים" inside with every lesson. Nothing about joining changes.
+2. **Join.** Groups with a door, seats and an evening; opening one at the desk; screens 3, 4 and 5; Google.
+3. **Gather.** Waiting for a group, the line to the group, the calendar, messages, the picture in a chat.
+
+## 12. How we will know
+
+Five people who were never here get a course link on their phone, and nobody helps them.
+
+- They can say what the course is about and when it starts, within a minute.
+- Four of the five have a seat within two minutes of deciding.
+- Nobody asks "what do I press now?".
+
+## 13. For the owner to decide
+
+| | Question | Until you say otherwise |
+|---|---|---|
+| 1 | Posters, map or departures | Posters |
+| 2 | The first groups: open to anyone, or after your yes? | After your yes. You are filling twelve seats and want to know who comes |
+| 3 | Is there a price? | None is mentioned anywhere |
+| 4 | Which course opens first, on which evening, from when? | Only you can say. The dates in the pictures are made up |
+| 5 | The questions on the posters | They are drafts of mine. They are the first thing anyone reads, so they should be yours |
+| 6 | First letters on the seats before joining | Only of those who agree |
