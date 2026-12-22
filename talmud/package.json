@@ -1,0 +1,8 @@
+{
+	"name": "hadaf",
+	"private": true,
+	"version": "0.1.0",
+	"description": "HaDaf (working name): a program for learning Talmud with a partner. A clickable demo, with no dependencies.",
+	"type": "module",
+	"scripts": { "start": "node serve.mjs" }
+}

@@ -4,9 +4,9 @@
 
 **Open phase:** 20, the try. Phase 19 is built and waits for the owner's look (`WORKFLOWS.md`, "Phase 19"). **The Path is the mission** (owner, 2026-12-22): the school's new experience, led by TUMO's personal path, with the best of the other schools inside it, and no AI in anything a student meets. The design is `atlas/PATH.md`, the pictures are in `design/path/`, and six focused sessions build it: `prompts/PATH-START.md` holds the instructions and a ready prompt for each, `prompts/19` to `prompts/24` the detail. Phase 18 is done: the report (`atlas/research/schools-report-2026-12-22.md`) and the design. Phases 13 to 17 are built.
 
-**On this branch and not approved:** an experiment in the lesson page (`src/lib/app/lesson/play/`) and a sample statistics course. Known fault: the wheel lesson leaves an empty strip on a computer. Do not merge to `main` before the owner decides. Phase 20 turns this experiment into the try's tools.
+**On `main`, but shown only with `npm run dev`, and not approved:** an experiment in the lesson page (`src/lib/app/lesson/play/`) and a sample statistics course. Known fault: the wheel lesson leaves an empty strip on a computer. It stays off the live site until the owner approves the screen. Phase 20 turns this experiment into the try's tools; the `import.meta.env.DEV` check in `play/index.ts` stays until then.
 
-**The earlier design study** (a Talmud-page form, rejected as the direction) is kept as research: `atlas/research/design-study-2026-12-22/`. Do not build from it as a plan.
+**HaDaf (`talmud/`) is a separate product.** The earlier design study (a Talmud-page form, rejected as Bonim's direction) moved there. Bonim does not change it, import from it or take its design from it.
 
 **Start here:** `atlas/WORKFLOWS.md`: how to add a course, and every workflow from the owner's, a guide's and a member's side, with what works and what is missing.
 

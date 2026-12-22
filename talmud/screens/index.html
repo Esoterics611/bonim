@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HaDaf: every screen</title>
+<meta name="claude:search" content="A gallery of 22 screens for the redesign of Bonim, a Hebrew learning network: the week, the lesson, the pair, the hall, the book, the desk and the front page. Tap a picture to open the live screen, switch between phone and computer and between day and night, and step to the next one. Also: mockups, design prototype, UI kit.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="next.css">
+<style>
+.wrap { max-width: 78rem; padding-block: 40px 80px; }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px; }
+h1 { font-size: 44px; max-width: 16em; }
+.lead { max-width: 42rem; color: var(--ink-soft); margin-block: 10px 0; }
+.start { margin-block-start: 12px; }
+.start button { border: 0; background: none; padding: 11px 0; margin-inline-end: 24px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+.sw { display: inline-flex; border: 1px solid var(--edge); border-radius: 8px; overflow: hidden; }
+.sw button { border: 0; background: var(--paper); min-height: 44px; padding: 0 18px; }
+.sw button[aria-pressed='true'] { background: var(--ink); color: var(--paper); font-weight: 600; }
+.grp { margin-block-start: 56px; border-block-start: 2px solid var(--ink); padding-block-start: 12px; }
+.grp > h2 { font-size: 30px; margin-block-end: 18px; }
+.set { display: grid; gap: 40px 28px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
+.set h3 { font-size: 23px; }
+.set p { font-size: 15px; color: var(--ink-soft); margin-block: 4px 12px; min-height: 4.2em; }
+.pic { display: grid; grid-template-columns: 112px 1fr; gap: 10px; align-items: start; }
+.pic a { display: block; border: 1px solid var(--rule); overflow: hidden; background: var(--paper); height: 242px; }
+.pic a:hover { border-color: var(--ink); }
+.pic img { display: block; width: 100%; }
+.pic .pc img { height: 100%; object-fit: cover; object-position: 50% 0; }
+
+/* the live screen, over the gallery */
+dialog { border: 0; padding: 0; margin: 0; width: 100%; height: 100%; max-width: none; max-height: none; background: var(--sunk); color: var(--ink); overflow: hidden; }
+dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.over { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 14px; background: #14161a; color: #fff; }
+.over .name { font: 700 21px/1.2 var(--font-page); margin-inline-end: auto; }
+.over small { display: block; font: 400 14px/1.35 var(--font-ui); color: #c9cdd2; }
+.start a { font-weight: 600; }
+.over button { min-height: 44px; border: 0; border-radius: 8px; padding: 0 14px; background: none; color: #fff; font-size: 15px; }
+.over .to { min-width: 44px; padding: 0; font-size: 24px; line-height: 1; }
+.over .out { background: #fff; color: #14161a; font-weight: 600; }
+.over .sw { border-color: #79808a; }
+.over .sw button { border-radius: 0; }
+.over .sw button[aria-pressed='true'] { background: var(--guide); color: #14161a; }
+.over :focus-visible { outline-color: var(--guide); }
+.stage { position: relative; overflow: hidden; }
+.stage iframe { position: absolute; border: 0; background: var(--ground); transform-origin: 0 0; }
+.stage iframe.phone { border-radius: 26px; box-shadow: 0 0 0 7px #14161a; }
+@media (max-width: 600px) {
+	h1 { font-size: 34px; }
+	.over { gap: 6px 8px; padding: 6px 10px; }
+	.over .name { flex: 1 1 60%; font-size: 18px; }
+	.over .size { display: none; }
+	.over .out { margin-inline-start: auto; }
+}
+</style>
+</head>
+<body>
+<main><div class="wrap">
+	<div class="top">
+		<div>
+			<h1>HaDaf, every screen</h1>
+			<p class="lead">Press “Walk through it” and follow the yellow button from screen to screen, or open any picture. People, dates and chapters are samples. The page being learned is real: the first Mishnah of Berakhot, 2a.</p>
+			<p class="start"><button data-open="front">Walk through it</button><button data-open="desk">The teacher’s side</button><button data-open="moments">The moments you can press</button><a class="txt" href="../">Home</a></p>
+		</div>
+		<div class="sw" role="group" aria-label="Light"><button data-l="day">Day</button><button data-l="night">Night</button></div>
+	</div>
+	<div id="all"></div>
+</div></main>
+
+<dialog id="view" aria-labelledby="name">
+	<div class="over">
+		<span class="name"><span id="name"></span><small id="about"></small></span>
+		<button class="to" data-step="-1" aria-label="Previous screen">‹</button><button class="to" data-step="1" aria-label="Next screen">›</button>
+		<div class="sw size" role="group" aria-label="Size"><button data-s="ph">Phone</button><button data-s="pc">Computer</button></div>
+		<div class="sw" role="group" aria-label="Light"><button data-l="day">Day</button><button data-l="night">Night</button></div>
+		<button class="out">Close</button>
+	</div>
+	<div class="stage"><iframe title="The live screen"></iframe></div>
+</dialog>
+
+<script>
+{
+	const groups = [
+		['The walk', [
+			['front', 'The front page', 'It shows a real page before it explains anything.'],
+			['join', 'Joining', 'The last step: your name on an empty book.'],
+			['today', 'היום', 'What do I do now? The thing itself is laid in front of you, and the week is a tape.'],
+			['lesson', 'The lesson, alone', 'Read before we meet. Questions hang on exact words. The line for your partner is sealed.'],
+			['live', 'The lesson, live', 'The text is the stage. The highlighter runs over what is being read; the guide is a small picture.'],
+			['pair', 'The pair', 'Your line, their line, then one line for both. Then one hard question, in pencil.'],
+			['daf', 'הדף שלנו', 'After the session the lesson closes as a page of Talmud: the source, the guide inside, the members outside.'],
+			['build', 'בנייה', "This week's chapter and its four steps. The crew second."],
+			['chapter', 'The chapter', "The same page with margins, for a member's own writing. The partner reads and asks here."],
+			['explain', 'מסבירים', 'Ninety seconds on your own lines, without help.'],
+			['me', 'אני', 'My book, open from the first week.'],
+			['siyum', 'הסיום', 'The closing evening: three minutes each, on your own book.'],
+			['shelf', 'המדף', 'The books, standing.']
+		]],
+		['Also in the program', [
+			['learn', 'לומדים', 'Where are we in the course? Weeks as a tape; each finished lesson is a small picture of the page the cohort made.'],
+			['hall', 'האולם', "Who is here? My table first, then the wall with this week's finished chapters."],
+			['work', 'The published חיבור', 'What anyone with the link reads.'],
+			['corner', 'לצידך', 'For someone who cares: one chapter, one question, one invitation.']
+		]],
+		['The teacher', [
+			['desk', 'שולחן ההנחיה', 'One thing at a time, the next session, and the whole cohort in one look.'],
+			['guide-live', 'The guide, live', 'One big button for what comes next.'],
+			['studio', 'The course studio', 'The real page, with AI in pencil and what the last cohort said beside its paragraph.']
+		]],
+		['How it behaves', [
+			['states', 'The states', 'Empty, loading, failed, offline, paused.'],
+			['moments', 'The moments', 'Press and feel: the highlighter, the sealed lines, the tape and its knock, the binding.']
+		]]
+	];
+	const one = (q) => document.querySelector(q), many = (q) => [...document.querySelectorAll(q)];
+	const picture = (id, name, size, word) => `<a class="${size}" href="${id}.html" data-id="${id}"><img loading="lazy" data-pic="${id}-${size === 'ph' ? 390 : 1280}" alt="${name}, ${word}"></a>`;
+	one('#all').innerHTML = groups.map(([title, list]) => `<section class="grp"><h2>${title}</h2><div class="set">${list.map(([id, name, say]) =>
+		`<article><h3>${name}</h3><p>${say}</p><div class="pic">${picture(id, name, 'ph', 'phone')}${picture(id, name, 'pc', 'computer')}</div></article>`).join('')}</div></section>`).join('');
+
+	const all = groups.flatMap(([, list]) => list), view = one('#view'), stage = one('.stage'), live = one('.stage iframe');
+	let light = 'day', size = 'ph', at = 0, shown = '';
+
+	const press = () => {
+		many('[data-l]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.l === light));
+		many('[data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === size));
+	};
+	// a phone at its own size; a computer at 1280 or more, made smaller when there is less room
+	const fit = () => {
+		const W = stage.clientWidth, H = stage.clientHeight, small = W < 560, phone = size === 'ph';
+		const w = phone ? (small ? W : 390) : Math.max(1280, W), k = phone ? 1 : W / w, h = phone ? (small ? H : Math.min(844, H - 40)) : H / k;
+		live.className = phone && !small ? 'phone' : '';
+		live.style.cssText = `width:${w}px;height:${h}px;transform:scale(${k});left:${(W - w * k) / 2}px;top:${phone && !small ? (H - h) / 2 : 0}px`;
+	};
+	const show = () => {
+		const to = `${all[at][0]}.html#${light}`;
+		one('#name').textContent = all[at][1];
+		press();
+		if (!view.open) view.showModal();
+		fit();
+		if (to !== shown) live.src = shown = to;
+	};
+	// A button inside a screen can lead to another one: the bar above follows it.
+	live.addEventListener('load', () => {
+		const id = live.contentWindow.location.pathname.split('/').pop().replace('.html', ''), i = all.findIndex((x) => x[0] === id);
+		if (i < 0) return;
+		at = i;
+		shown = `${id}.html#${light}`;
+		one('#name').textContent = all[i][1];
+		one('#about').textContent = all[i][2];
+	});
+	const turn = (l) => {
+		light = l;
+		document.documentElement.dataset.theme = l;
+		many('[data-pic]').forEach((i) => (i.src = `png/${i.dataset.pic}-${l}.png`));
+		press();
+	};
+	const find = (id) => all.findIndex((x) => x[0] === id), step = (d) => { at = (at + d + all.length) % all.length; show(); };
+
+	document.addEventListener('click', (e) => {
+		const a = e.target.closest('.pic a'), b = e.target.closest('button');
+		if (a && !e.metaKey && !e.ctrlKey) { e.preventDefault(); at = find(a.dataset.id); size = a.className === 'pc' && innerWidth > 700 ? 'pc' : 'ph'; show(); }
+		if (!b) return;
+		if (b.dataset.open) { at = find(b.dataset.open); size = 'ph'; show(); }
+		if (b.dataset.l) { turn(b.dataset.l); if (view.open) show(); }
+		if (b.dataset.s) { size = b.dataset.s; show(); }
+		if (b.dataset.step) step(+b.dataset.step);
+		if (b.className === 'out') view.close();
+	});
+	view.addEventListener('close', () => { live.src = 'about:blank'; shown = ''; });
+	view.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) step(d); });
+	addEventListener('resize', () => view.open && fit());
+	turn('day');
+	if (location.hash === '#walk') { at = 0; size = innerWidth > 700 ? 'pc' : 'ph'; show(); }
+}
+</script>
+</body>
+</html>

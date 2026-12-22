@@ -45,6 +45,8 @@ Read: `atlas/PATH.md` sections 2, 4, 5, 6.3. Look at `design/path/try.png`. In t
 7. `saveReadingPlace` keeps the stop. The next try opens in one press, with its text already loaded.
 8. The wheel of letters keeps its lesson through the same block, or stays as it is with a note in `DECISIONS.md`. It is one course's tool, not a sixth general one.
 
+9. **The live site.** The hands-on tools show only with `npm run dev`, through the `import.meta.env.DEV` check in `play/index.ts`. Whatever replaces that file keeps the same check until the owner approves this screen, and says so in its report.
+
 ## Not in this phase
 
 Recorded sentences, voices of others, sitting together at a try, workshops.

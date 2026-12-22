@@ -30,7 +30,7 @@ Read: `atlas/PATH.md` sections 6.12, 7, 8, 11, `atlas/IN_YOUR_CORNER.md`. Look a
 5. **What is left:** library, public record, the book on the web, the supporter's week, privacy, terms, errors, printing, the install picture. New look, same function.
 6. **Take the old away.** Old routes send people to the new ones. Remove the old tokens, the old places and what nothing uses. `atlas/DESIGN.md` and `design/README.md` point to the Path; the old pictures move to `design/before/`.
 7. **Walk section 8 of `atlas/PATH.md`, row by row,** in the running app as a member, a guide, the owner, a supporter and a stranger. Mark each: there, there but worse than before, not there.
-8. **The switch.** Tell the owner the state in plain words and ask. If yes: merge to `main`, deploy with the `ship` skill, and check that people already in a cohort land on their path with nothing lost.
+8. **The switch.** Tell the owner the state in plain words, with what changes on the live site (merging to `main` redeploys staging and the public demo, and the demo will also show the sample statistics and economics courses), and ask. If yes: merge to `main`, deploy with the `ship` skill, and check that people already in a cohort land on their path with nothing lost.
 
 ## Not in this phase
 

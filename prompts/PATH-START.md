@@ -32,12 +32,13 @@ Do not merge to main and do not deploy. When you finish, give me the prompt for 
 
 ```text
 Get the latest work first:
-git fetch origin BRANCH-FROM-PHASE-19 && git merge FETCH_HEAD
+git fetch origin claude/busy-knuth-u742g4 && git merge FETCH_HEAD
 Then read the top of CLAUDE.md, atlas/PATH.md sections 2 to 6.3, and prompts/20-the-try.md.
 
 Goal of this session, and nothing else: one idea on one screen, something in my hands, and it ends when I say it to my partner in one sentence.
 
 Match design/path/try.png. Show me the first try running (the average that lies) before you build the other tools.
+Keep the import.meta.env.DEV check on the hands-on tools: they stay off the live site until I approve this screen.
 Do not merge to main and do not deploy. When you finish, give me the prompt for phase 21 with the branch filled in.
 ```
 
@@ -97,6 +98,7 @@ Walk every row of the table in atlas/PATH.md section 8 in the running app and te
 
 ## For the session
 
+- `talmud/` is HaDaf, a separate product. Do not change it, import from it, or take Bonim's design from it.
 - Read only what the phase names. `atlas/PATH.md` is long: read the sections in the prompt, and search the rest when you need it.
 - **First step of every phase:** copy its workflow table into `atlas/WORKFLOWS.md`, and fill in the state as each row works in the running app.
 - Follow the rules in `CLAUDE.md`: one writer, closed by default, the domain is pure, Hebrew only, phone first, the lesson is text.

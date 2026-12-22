@@ -29,7 +29,8 @@ const PLAYS: Record<string, Play> = {
 	}
 };
 
-export const playFor = (courseId: string, lessonId: string): Play | null => PLAYS[`${courseId}/${lessonId}`] ?? null;
+/** On the laptop only, until the owner approves it: the live site keeps the lesson page it has. */
+export const playFor = (courseId: string, lessonId: string): Play | null => (import.meta.env.DEV ? (PLAYS[`${courseId}/${lessonId}`] ?? null) : null);
 
 /** The scene of a paragraph: its own, or the last one before it. */
 export function sceneAt(play: Play, ids: string[], id: string): { scene: Scene; key: string } {

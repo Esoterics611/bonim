@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HaDaf, a walk through the app</title>
+<link rel="stylesheet" href="../screens/next.css">
+<style>
+.g { max-width: 68rem; margin-inline: auto; padding: 48px 24px 96px; }
+.g .mark { font: 900 32px/1 var(--font-page); }
+.g h1 { font-size: clamp(36px, 5.4vw, 58px); line-height: 1.06; margin-block: 22px 12px; max-width: 14em; font-kerning: none; }
+.g h2 { font-size: 34px; margin-block: 84px 6px; font-kerning: none; }
+.g h3 { font-size: 27px; margin: 0; font-kerning: none; }
+.g p { font-size: 18px; line-height: 1.5; margin: 6px 0 0; color: var(--ink-soft); max-width: 40em; }
+.g .do { color: var(--ink); font-weight: 600; }
+.g .do::before { content: '→ '; }
+.g ol, .g .list { list-style: none; margin: 0; padding: 0; }
+.step { padding-block: 40px 0; }
+.step header { display: flex; gap: 18px; align-items: start; margin-block-end: 18px; }
+.n { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--guide); color: #14161a; font: 700 21px/1 var(--font-ui); }
+.two { display: grid; grid-template-columns: minmax(0, 3.46fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.two img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
+.two .ph { border-radius: 14px; }
+.toc { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-block: 24px 0; padding: 0; }
+.toc a { min-height: 36px; display: inline-flex; align-items: center; }
+.g pre { background: #14161a; color: #f3f1ea; padding: 16px 20px; border-radius: 10px; font-size: 16px; overflow-x: auto; }
+.g .facts li { font-size: 18px; line-height: 1.5; padding-block: 10px; border-block-end: 1px solid var(--rule); color: var(--ink-soft); }
+.g .facts b { color: var(--ink); }
+@media (max-width: 640px) { .two { grid-template-columns: 1fr; } .two .ph { width: 62%; } }
+</style>
+</head>
+<body>
+<main class="g">
+	<span class="mark" lang="he">הדף</span>
+	<h1>A walk through the app</h1>
+	<p>HaDaf is a program for learning Talmud with a partner. This follows one person, מיכל, from the front page to a finished book, then shows the teacher’s side. The app is in Hebrew, so each step says what you’re looking at.</p>
+	<nav class="toc" aria-label="On this page"><a href="#learner">The learner</a><a href="#around">Around it</a><a href="#teacher">The teacher</a><a href="#run">Run it yourself</a><a href="#true">What is real</a></nav>
+
+	<h2 id="learner">The learner, step by step</h2>
+	<p>The page they learn is real: the first Mishnah of Berakhot. It asks from when we say the evening Shema, and answers: from when the priests go in to eat. The Gemara asks why it doesn’t just say “when the stars come out.”</p>
+	<ol>
+	<li class="step" id="front"><header><span class="n">1</span><div><h3>The front page</h3><p>A visitor sees a real page before anything is explained: the Mishnah in the middle, and everyone who learned it around it.</p><p class="do">Press the black button to ask to join.</p></div></header><div class="two"><img class="pc" loading="lazy" src="img/front-pc.webp" width="1280" height="800" alt="The front page, on a computer"><img class="ph" loading="lazy" src="img/front-ph.webp" width="560" height="1212" alt="The front page, on a phone"></div></li>
+<li class="step" id="join"><header><span class="n">2</span><div><h3>Your book, on the first day</h3><p>Joining ends with an empty book. Your name goes on the spine as you type it, and you pick the colour of the cloth.</p><p class="do">Type a name, choose a colour, and enter. Both stay with you for the rest of the demo.</p></div></header><div class="two"><img class="pc" loading="lazy" src="img/join-pc.webp" width="1280" height="800" alt="Your book, on the first day, on a computer"><img class="ph" loading="lazy" src="img/join-ph.webp" width="560" height="1212" alt="Your book, on the first day, on a phone"></div></li>
+<li class="step" id="today"><header><span class="n">3</span><div><h3>Today</h3><p>One screen answers “what do I do now?” Tonight’s page is already open on the table, the week runs along a tape measure, and your partner’s line is waiting, still closed.</p><p class="do">Read the page before the meeting.</p></div></header><div class="two"><img class="pc" loading="lazy" src="img/today-pc.webp" width="1280" height="800" alt="Today, on a computer"><img class="ph" loading="lazy" src="img/today-ph.webp" width="560" height="1212" alt="Today, on a phone"></div></li>
+<li class="step" id="lesson"><header><span class="n">4</span><div><h3>The page, alone</h3><p>You read at your own pace. The teacher’s notes stand beside the words they explain, and a question hangs on the exact words someone asked about. The night in the Mishnah is drawn: one beginning, three endings.</p><p class="do">Read down to the question for the pair.</p></div></header><div class="two"><img class="pc" loading="lazy" src="img/lesson-pc.webp" width="1280" height="800" alt="The page, alone, on a computer"><img class="ph" loading="lazy" src="img/lesson-ph.webp" width="560" height="1212" alt="The page, alone, on a phone"></div></li>
+<li class="step" id="seal"><header><span class="n">5</span><div><h3>Your line, closed</h3><p>You answer the question alone, in one line, before hearing anyone. Then you close it. Your partner’s is closed too, and neither of you can peek.</p><p class="do">Write a line and close it. At 20:30 the meeting starts.</p></div></header><div class="two"><img class="pc" loading="lazy" src="img/seal-pc.webp" width="1280" height="800" alt="Your line, closed, on a computer"><img class="ph" loading="lazy" src="img/seal-ph.webp" width="560" height="1212" alt="Your line, closed, on a phone"></div></li>
+<li class="step" id="live"><header><span class="n">6</span><div><h3>The live lesson</h3><p>The text is the stage and the teacher is a small picture. The lines being read now light up on every screen, on any device. On a weak connection the picture goes and the page stays.</p><p class="do">The teacher sends everyone off in pairs.</p></div></header><div class="two"><img class="pc" loading="lazy" src="img/live-pc.webp" width="1280" height="800" alt="The live lesson, on a computer"><img class="ph" loading="lazy" src="img/live-ph.webp" width="560" height="1212" alt="The live lesson, on a phone"></div></li>
+<li class="step" id="pair2"><header><span class="n">7</span><div><h3>Both lines open together</h3><p>Now you’re with your partner, by voice, with the time left on a tape. Your two lines open at the same moment. Here they disagree, so there is something to talk about.</p><p class="do">Argue, then agree on one line.</p></div></header><div class="two"><img class="pc" loading="lazy" src="img/pair2-pc.webp" width="1280" height="800" alt="Both lines open together, on a computer"><img class="ph" loading="lazy" src="img/pair2-ph.webp" width="560" height="1212" alt="Both lines open together, on a phone"></div></li>
+<li class="step" id="pair3"><header><span class="n">8</span><div><h3>One line for both, and one hard question</h3><p>You leave two sentences: what we said, and what is still open. Only then may a computer ask one question, in pencil, and it has to quote the Gemara.</p><p class="do">Answer it, leave it open, or say it’s beside the point.</p></div></header><div class="two"><img class="pc" loading="lazy" src="img/pair3-pc.webp" width="1280" height="800" alt="One line for both, and one hard question, on a computer"><img class="ph" loading="lazy" src="img/pair3-ph.webp" width="560" height="1212" alt="One line for both, and one hard question, on a phone"></div></li>
+<li class="step" id="daf"><header><span class="n">9</span><div><h3>Our page</h3><p>After the meeting the lesson closes into a page of Talmud. The Mishnah is in the middle, Rashi and the teacher on the inner side, and every pair’s words on the outer side, with their names. It’s ready to print, and the next group starts from it.</p><p class="do">Now write about it.</p></div></header><div class="two"><img class="pc" loading="lazy" src="img/daf-pc.webp" width="1280" height="800" alt="Our page, on a computer"><img class="ph" loading="lazy" src="img/daf-ph.webp" width="560" height="1212" alt="Our page, on a phone"></div></li>
+<li class="step" id="build"><header><span class="n">10</span><div><h3>This week’s chapter</h3><p>Each week you make one short chapter. It moves through four steps: write, show, explain, bind. Your crew’s chapters are underneath.</p><p class="do">Open the chapter.</p></div></header><div class="two"><img class="pc" loading="lazy" src="img/build-pc.webp" width="1280" height="800" alt="This week’s chapter, on a computer"><img class="ph" loading="lazy" src="img/build-ph.webp" width="560" height="1212" alt="This week’s chapter, on a phone"></div></li>
+<li class="step" id="chapter"><header><span class="n">11</span><div><h3>The chapter, and its reader</h3><p>Your own writing gets margins too. Your partner reads it and asks beside the exact words. The last line says what AI did.</p><p class="do">A question arrives from the teacher.</p></div></header><div class="two"><img class="pc" loading="lazy" src="img/chapter-pc.webp" width="1280" height="800" alt="The chapter, and its reader, on a computer"><img class="ph" loading="lazy" src="img/chapter-ph.webp" width="560" height="1212" alt="The chapter, and its reader, on a phone"></div></li>
+<li class="step" id="explain"><header><span class="n">12</span><div><h3>Ninety seconds, no help</h3><p>The teacher asks about your own lines. You answer out loud, alone, while the tape runs back into its case. That is when a chapter counts.</p><p class="do">Press the red button when you’re done.</p></div></header><div class="two"><img class="pc" loading="lazy" src="img/explain-pc.webp" width="1280" height="800" alt="Ninety seconds, no help, on a computer"><img class="ph" loading="lazy" src="img/explain-ph.webp" width="560" height="1212" alt="Ninety seconds, no help, on a phone"></div></li>
+<li class="step" id="me"><header><span class="n">13</span><div><h3>Your book</h3><p>The chapter you just explained is bound in. Two pages are still empty.</p><p class="do">Skip ahead to the last evening.</p></div></header><div class="two"><img class="pc" loading="lazy" src="img/me-pc.webp" width="1280" height="800" alt="Your book, on a computer"><img class="ph" loading="lazy" src="img/me-ph.webp" width="560" height="1212" alt="Your book, on a phone"></div></li>
+<li class="step" id="siyum"><header><span class="n">14</span><div><h3>The closing evening</h3><p>Each person gets three minutes on their own book. A wooden knock ends it, and the partner asks first. The people who care about them are listening.</p><p class="do">Put the book on the shelf.</p></div></header><div class="two"><img class="pc" loading="lazy" src="img/siyum-pc.webp" width="1280" height="800" alt="The closing evening, on a computer"><img class="ph" loading="lazy" src="img/siyum-ph.webp" width="560" height="1212" alt="The closing evening, on a phone"></div></li>
+<li class="step" id="shelf"><header><span class="n">15</span><div><h3>The shelf</h3><p>Twelve people, twelve books. Anyone can take one down and read it.</p><p class="do">That is the end of the walk.</p></div></header><div class="two"><img class="pc" loading="lazy" src="img/shelf-pc.webp" width="1280" height="800" alt="The shelf, on a computer"><img class="ph" loading="lazy" src="img/shelf-ph.webp" width="560" height="1212" alt="The shelf, on a phone"></div></li>
+	</ol>
+
+	<h2 id="around">Around it</h2>
+	<ul class="list">
+	<li class="step" id="learn"><header><div><h3>The course</h3><p>Three weeks and five pages, as a tape. A finished page shows as a small picture of what the group made of it.</p></div></header><div class="two"><img class="pc" loading="lazy" src="img/learn-pc.webp" width="1280" height="800" alt="The course, on a computer"><img class="ph" loading="lazy" src="img/learn-ph.webp" width="560" height="1212" alt="The course, on a phone"></div></li>
+<li class="step" id="hall"><header><div><h3>The hall</h3><p>Who is here now, your fixed time with your partner, and the wall where this week’s chapters hang.</p></div></header><div class="two"><img class="pc" loading="lazy" src="img/hall-pc.webp" width="1280" height="800" alt="The hall, on a computer"><img class="ph" loading="lazy" src="img/hall-ph.webp" width="560" height="1212" alt="The hall, on a phone"></div></li>
+<li class="step" id="work"><header><div><h3>A finished book</h3><p>What anyone with the link reads. It opens with a sentence from each reader.</p></div></header><div class="two"><img class="pc" loading="lazy" src="img/work-pc.webp" width="1280" height="800" alt="A finished book, on a computer"><img class="ph" loading="lazy" src="img/work-ph.webp" width="560" height="1212" alt="A finished book, on a phone"></div></li>
+<li class="step" id="corner"><header><div><h3>For someone who cares</h3><p>A friend or relative sees one chapter and one question to ask at home, and gets an invitation to the closing evening.</p></div></header><div class="two"><img class="pc" loading="lazy" src="img/corner-pc.webp" width="1280" height="800" alt="For someone who cares, on a computer"><img class="ph" loading="lazy" src="img/corner-ph.webp" width="560" height="1212" alt="For someone who cares, on a phone"></div></li>
+	</ul>
+
+	<h2 id="teacher">The teacher</h2>
+	<ul class="list">
+	<li class="step" id="desk"><header><div><h3>The teacher’s desk</h3><p>One thing at a time: listen to an explanation and score it. Beside it, what came up this week, collected by a computer in pencil.</p></div></header><div class="two"><img class="pc" loading="lazy" src="img/desk-pc.webp" width="1280" height="800" alt="The teacher’s desk, on a computer"><img class="ph" loading="lazy" src="img/desk-ph.webp" width="560" height="1212" alt="The teacher’s desk, on a phone"></div></li>
+<li class="step" id="guide-live"><header><div><h3>Teaching live</h3><p>One big button for what comes next. The teacher sees which pairs have written their lines, and who wants to speak.</p></div></header><div class="two"><img class="pc" loading="lazy" src="img/guide-live-pc.webp" width="1280" height="800" alt="Teaching live, on a computer"><img class="ph" loading="lazy" src="img/guide-live-ph.webp" width="560" height="1212" alt="Teaching live, on a phone"></div></li>
+<li class="step" id="studio"><header><div><h3>Making a page</h3><p>The teacher sees the page exactly as learners will. What AI wrote waits in pencil until the teacher accepts it, and what the last group didn’t understand stands beside its paragraph.</p></div></header><div class="two"><img class="pc" loading="lazy" src="img/studio-pc.webp" width="1280" height="800" alt="Making a page, on a computer"><img class="ph" loading="lazy" src="img/studio-ph.webp" width="560" height="1212" alt="Making a page, on a phone"></div></li>
+	</ul>
+
+	<h2 id="run">Run it yourself</h2>
+	<p>You need Node, and nothing else to install. In the bonim folder on your computer:</p>
+	<pre>cd talmud
+npm start</pre>
+	<p>Open the address it prints, press “Walk through the demo”, and follow the yellow button. The bar on top switches between phone and computer, day and night.</p>
+
+	<h2 id="true">What is real, and what isn’t yet</h2>
+	<ul class="list facts">
+		<li><b>Real:</b> the text of the Mishnah, the Gemara’s question and answer, and Rashi, each copied from its source. The Mishnah and Gemara follow Hebrew Wikisource (CC BY-SA), and Rashi the Vilna edition, both read through Sefaria.</li>
+		<li><b>Works in the demo:</b> moving through all the steps, your name and book colour, writing and closing your line, the running clocks and the knock, day and night.</li>
+		<li><b>Not real yet:</b> accounts, saving, live sound and picture, recording, AI, and a second person. Your partner, the group and their writing are samples.</li>
+		<li><b>Not checked:</b> no Talmud teacher has read the explanations and questions I wrote around the text. Someone should, before learners see them.</li>
+	</ul>
+</main>
+</body>
+</html>
