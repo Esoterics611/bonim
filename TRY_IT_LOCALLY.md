@@ -1,6 +1,6 @@
 # Try it on your computer
 
-A step-by-step guide to installing Bonim on your own computer and walking through everything built so far (phases 1 to 6), screen by screen.
+A step-by-step guide to installing Bonim on your own computer and walking through phases 1 to 6, screen by screen. For phases 7 to 12 and the design pass, the steps for each workflow (screen and button) are in `atlas/WORKFLOWS.md`.
 
 Everything runs on your machine. Sign-in, data and files use the Firebase emulators, so you need no cloud account and nothing goes online. The data is made up, and it starts fresh every time you start the app.
 

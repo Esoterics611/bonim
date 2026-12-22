@@ -347,3 +347,25 @@ Written before building (2026-12-21), from `VISION_CHECK.md`. The owner: "The ca
 | W-O1 | Every course's last lesson is the publishing lesson | `courses/STRUCTURE.md`, `courses/PROMPTS.md`, `src/lib/config/prompts.ts` | **Done 2026-12-21**: STRUCTURE.md, PROMPTS.md and the planning prompt say every ship is a chapter and the last lesson is the publishing lesson |
 
 **Not in this phase:** editing a shipped piece after scoring (a new card instead), co-written works, ISBN or a printer's file, selling.
+
+# The design pass: walked again on the new screens (2026-12-21)
+
+Clicked through on the laptop (`npm run dev`, phone 390 px and computer 1440 px) after the restyle. All work:
+
+| Workflow | Screen and button | State |
+|---|---|---|
+| Today's next step | Today → the yellow card's black button (Eden: "יש שאלות בשבילך על BON-3" → Build) | works |
+| Open a lesson | Learn → tap the whole lesson row | works |
+| Ask about a paragraph | Lesson → "+ לשאול" under the paragraph → write → לשאול; the guide sees it on the computer | works |
+| Read a guide's note | Lesson → the yellow "הערה אחת" pill opens it in place | works |
+| Change stage on a phone | Build → the stage strip (count over the name) | works; a tap before the page has loaded is ignored |
+| New card | Build → כרטיס חדש → the sheet → הוספה; open the card; the round ✕ closes the sheet | works |
+| Talk | Hall → a conversation → write → the blue לשלוח | works (own messages in blue on the far side) |
+| Sit at a table | Hall → a table | works on the laptop without the voice server only as far as choosing it |
+| Share the record | Me → לשתף את הרשומה → the address field | works |
+| My חיבור | Me → the חיבור card → the editor | works |
+| Pause and come back | Today → הפסקה → להתחיל הפסקה → the paused view → חזרתי | works |
+| The desk | Desk → section cards; on a phone the section bar jumps; the course book opens (200) | works |
+| Live banner | Lesson during a live session → כניסה → the check sheet → the room | works on the laptop (no voice server: "the connection dropped", as expected) |
+| Visitors | `/` and `/sign-in` signed out | works |
+
