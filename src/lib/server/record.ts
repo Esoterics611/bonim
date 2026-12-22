@@ -4,12 +4,15 @@
 // "reviewed by".
 import type { Firestore } from 'firebase-admin/firestore';
 import type { Card, Cohort, Course, Locale, Member, Score, User } from '#lib/domain/types.ts';
+import { finished } from '#lib/domain/finish.ts';
+import { workPath, type Work } from '#lib/domain/work.ts';
 import { escapeHtml } from './render.ts';
 import { translate } from '#lib/i18n/index.ts';
 
 export interface RecordView {
 	name: string;
-	courses: { title: string; cohort: string; from: string; finished: boolean }[];
+	/** finished: the member's חיבור for that course is published (phase 17), and it is linked. */
+	courses: { title: string; cohort: string; from: string; finished: boolean; work: { title: string; link: string } | null }[];
 	shipped: { key: string; title: string; why: string; url: string | null; readBy: string | null; at: string; score: Score | null }[];
 	reviews: number;
 	/** Out of 4, across every mark of every scored card. */
@@ -35,10 +38,12 @@ export async function recordView(db: Firestore, user: User, scores: boolean, loc
 			db.collection(`cohorts/${cid}/members`).get(),
 			...cohort.courseIds.map((c) => db.doc(`courses/${c}`).get())
 		]);
+		const work = (await db.doc(workPath(cid, user.id)).get()).data() as Work | undefined;
 		for (const p of people.docs) names.set(p.id, String(p.get('name') ?? ''));
 		for (const c of cs) {
 			const course = c.data() as Course | undefined;
-			if (course) courses.push({ title: course.title[locale] ?? course.title.he, cohort: cohort.name, from: cohort.startsOn, finished: cohort.status === 'finished' });
+			const done = finished(work) && work!.courseId === course?.id;
+			if (course) courses.push({ title: course.title[locale] ?? course.title.he, cohort: cohort.name, from: cohort.startsOn, finished: done, work: done ? { title: work!.title, link: work!.link } : null });
 		}
 		// A review given: the reader's form sent, or the pull request approved on GitHub.
 		reviews += new Set([...read.docs.filter((d) => (d.data() as Card).review), ...approved.docs].map((d) => d.id)).size;

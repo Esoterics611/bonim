@@ -43,6 +43,8 @@ export interface PageData {
 	pairLines: PairLineView[];
 	/** Names of the people in those lines. */
 	names: Record<string, string>;
+	/** What I said about this lesson (phase 17); members only. */
+	feedback: { unclear: string; worth: 'yes' | 'partly' | 'no' | null } | null;
 }
 
 /** What the page is told about a session's replay. Members never see the worker's errors or claims. */

@@ -6,6 +6,7 @@ import type { Firestore } from 'firebase-admin/firestore';
 import type { Actor } from '#lib/domain/commands.ts';
 import { isGuide, isLessonOpen, lessonKey, lessonOpensOn, localDate } from '#lib/domain/page.ts';
 import { pairOn } from '#lib/domain/pairs.ts';
+import { feedbackPath, type LessonFeedback } from '#lib/domain/finish.ts';
 import type { Cohort, Course, KeptQuestion, Lesson, Locale, Member, Pair, PairLine, PageNote, Question, Reading, User } from '#lib/domain/types.ts';
 import { renderBlock } from './render.ts';
 import { lessonReplay } from './recordings.ts';
@@ -73,17 +74,19 @@ export async function lessonPage(
 		open
 	};
 	// Closed to a member: the title and the date, nothing of the text.
-	if (!open && !guide) return { ...base, blocks: [], notes: [], questions: [], kept: [], place: null, replay: null, pair: null, pairLines: [], names: {} };
+	if (!open && !guide) return { ...base, blocks: [], notes: [], questions: [], kept: [], place: null, replay: null, pair: null, pairLines: [], names: {}, feedback: null };
 
 	const uid = seat.me?.userId ?? null;
-	const [questions, pageNotes, kept, reading, replay, pairs] = await Promise.all([
+	const [questions, pageNotes, kept, reading, replay, pairs, said] = await Promise.all([
 		db.collection(`cohorts/${cohort.id}/questions`).where('lessonId', '==', lesson.id).get(),
 		db.collection(`cohorts/${cohort.id}/pageNotes`).where('lessonId', '==', lesson.id).get(),
 		db.collection(`courses/${course.id}/kept`).where('lessonId', '==', lesson.id).get(),
 		seat.me ? db.doc(`cohorts/${cohort.id}/reading/${seat.me.userId}`).get() : null,
 		lessonReplay(db, cohort.id, course.id, lesson.id, seat.me?.userId ?? null),
-		pairTalk(db, cohort, lesson.id, course.id, uid, guide, now)
+		pairTalk(db, cohort, lesson.id, course.id, uid, guide, now),
+		uid && seat.me?.role === 'member' ? db.doc(feedbackPath(cohort.id, lesson.id, uid)).get() : null
 	]);
+	const mine = said?.data() as LessonFeedback | undefined;
 
 	const notes: LessonNote[] = lesson.blocks
 		.filter((b) => b.kind === 'guide')
@@ -109,7 +112,8 @@ export async function lessonPage(
 			.sort((a, b) => a.at.localeCompare(b.at)),
 		place: ((reading?.data() as Reading | undefined)?.place ?? {})[lessonKey(course.id, lesson.id)] ?? null,
 		replay,
-		...pairs
+		...pairs,
+		feedback: mine ? { unclear: mine.unclear, worth: mine.worth } : null
 	};
 }
 

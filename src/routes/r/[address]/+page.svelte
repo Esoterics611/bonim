@@ -23,7 +23,7 @@
 	{#if r.courses.length}
 		<ul class="courses">
 			{#each r.courses as c (c.cohort + c.title)}
-				<li><strong>{c.title}</strong> · {c.cohort} · {t('record.from', { date: date(c.from) })}{#if c.finished} · <span class="done">{t('record.finished')}</span>{/if}</li>
+				<li><strong>{c.title}</strong> · {c.cohort} · {t('record.from', { date: date(c.from) })}{#if c.finished} · <span class="done">{t('record.finished')}</span>{/if}{#if c.work}<br /><a class="work" href="/w/{c.work.link}" dir="auto">{t('record.work', { title: c.work.title })}</a>{/if}</li>
 			{/each}
 		</ul>
 	{/if}

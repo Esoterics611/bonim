@@ -53,6 +53,12 @@
 		<Button tone="main" href="/apply" wide>{t('front.apply')}</Button>
 	</section>
 
+	<section class="shelf-link" aria-labelledby="shelf-title">
+		<h2 id="shelf-title">{t('front.shelf')}</h2>
+		<p>{t('front.shelfSub')}</p>
+		<Button href="/library">{t('front.shelfOpen')}</Button>
+	</section>
+
 	<footer>
 		<a href="/privacy">{t('front.privacy')}</a>
 		<a href="/terms">{t('front.terms')}</a>
@@ -224,6 +230,20 @@
 	}
 	.facts ul {
 		margin-block-end: 18px;
+	}
+	.shelf-link {
+		margin-top: 18px;
+		padding: 20px;
+		border-radius: var(--r-card);
+		background: var(--paper);
+		box-shadow: var(--sh-1);
+	}
+	.shelf-link h2 {
+		margin: 0 0 6px;
+	}
+	.shelf-link p {
+		margin: 0 0 12px;
+		color: var(--ink-soft);
 	}
 	footer {
 		display: flex;

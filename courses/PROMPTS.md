@@ -18,7 +18,7 @@ Desk, then **Courses** (owner only). With the Claude key set on the server (`atl
 5. **Publish.** It is on the page at once for every cohort that has the course. Lessons open week by week from the cohort's start date. To open one early, open it and press "Open now" on the page.
 6. **Change it later.** The workbench opens with the published text. Change it by hand or with one line, Check, Publish. Keep the ids: questions, notes and recordings hang on them. The checker lists any block you removed. Questions on it are kept, but have no paragraph to sit on.
 
-**Every course ends with the publishing lesson** (owner, 2026-12-21). The planning prompt asks for it: each lesson's ship is a chapter of the member's own חיבור, and the last lesson's ship is the חיבור itself, gathered and published from Me → החיבור שלי. See `STRUCTURE.md` and `atlas/VISION_CHECK.md`.
+**Every course starts the חיבור in lesson 1** (a working title and its question) **and ends with the publishing lesson** (owner, 2026-12-21, 2026-12-22). The planning prompt asks for it: each lesson's ship is a chapter of the member's own חיבור, and the last lesson's ship is the חיבור itself, gathered and published from Me → החיבור שלי. See `STRUCTURE.md` and `atlas/VISION_CHECK.md`.
 
 After Publish, a cohort must have the course. For a new cohort, choose it in "Make a cohort"; for one that exists, press "הוספה למחזור" at the bottom of the course.
 

@@ -52,7 +52,8 @@ export const actions: Actions = {
 				opening: String(form.get('opening') ?? ''),
 				chapters: form.getAll('chapters').map(String),
 				on: form.get('on') === 'true',
-				library: form.get('library') === 'on'
+				library: form.get('library') === 'on',
+				shelf: form.get('shelf') === 'on'
 			})
 		);
 		return isFailed(ran) ? ran : { saved: form.get('on') === 'true' ? 'on' : 'off' };

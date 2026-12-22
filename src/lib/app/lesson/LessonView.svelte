@@ -15,6 +15,7 @@
 	import Notes from './Notes.svelte';
 	import Questions from './Questions.svelte';
 	import PairLine from './PairLine.svelte';
+	import Feedback from './Feedback.svelte';
 	import Live from '../live/Live.svelte';
 	import Replay from './Replay.svelte';
 	import { clock, type ReplayPlayer } from './replay.svelte.ts';
@@ -412,6 +413,7 @@
 				<h2>{t('page.home')}</h2>
 				<p class="home">{page.lesson.home}</p>
 			</section>
+			{#if !page.guide && page.open}<Feedback />{/if}
 		</article>
 
 		<aside class="col members-col wide-only" data-col="members" aria-label={t('page.members')}>

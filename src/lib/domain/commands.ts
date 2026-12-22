@@ -23,6 +23,7 @@ import { applyCorner, CORNER_TYPES, cornerNeeds, parseCorner, type CornerCommand
 import { applyRecord, parseRecord, RECORD_TYPES, recordNeeds, type RecordCommand } from './record.ts';
 import { applyWork, parseWork, WORK_TYPES, workNeeds, type WorkCommand } from './work.ts';
 import { applyPair, PAIR_TYPES, pairNeeds, parsePair, type PairCommand } from './pairs.ts';
+import { applyFinish, FINISH_TYPES, finishNeeds, parseFinish, type FinishCommand } from './finish.ts';
 
 export type Command =
 	| {
@@ -47,7 +48,8 @@ export type Command =
 	| CornerCommand
 	| RecordCommand
 	| WorkCommand
-	| PairCommand;
+	| PairCommand
+	| FinishCommand;
 
 export type CommandType = Command['type'];
 
@@ -83,6 +85,7 @@ export function needs(cmd: Command, actor: Actor): string[] {
 			if (isRecord(cmd)) return recordNeeds(cmd, actor);
 			if (isWork(cmd)) return workNeeds(cmd, actor);
 			if (isPair(cmd)) return pairNeeds(cmd, actor);
+			if (isFinish(cmd)) return finishNeeds(cmd, actor);
 			if (isBoard(cmd)) return boardNeeds(cmd, actor);
 			if (isAuthoring(cmd)) return authoringNeeds(cmd);
 			if (isHall(cmd)) return hallNeeds(cmd, actor);
@@ -123,6 +126,7 @@ function applyOne(state: Docs, actor: Actor, cmd: Command, now: string, newId: (
 			if (isRecord(cmd)) return applyRecord(state, actor, cmd, now);
 			if (isWork(cmd)) return applyWork(state, actor, cmd, now, newId);
 			if (isPair(cmd)) return applyPair(state, actor, cmd, now);
+			if (isFinish(cmd)) return applyFinish(state, actor, cmd, now);
 			if (isBoard(cmd)) return applyBoard(state, actor, cmd, now, newId);
 			if (isAuthoring(cmd)) return applyAuthoring(state, actor, cmd, now);
 			if (isHall(cmd)) return applyHall(state, actor, cmd, now, newId);
@@ -206,6 +210,7 @@ const isCorner = (cmd: Command): cmd is CornerCommand => CORNER_TYPES.has(cmd.ty
 const isRecord = (cmd: Command): cmd is RecordCommand => RECORD_TYPES.has(cmd.type);
 const isWork = (cmd: Command): cmd is WorkCommand => WORK_TYPES.has(cmd.type);
 const isPair = (cmd: Command): cmd is PairCommand => PAIR_TYPES.has(cmd.type);
+const isFinish = (cmd: Command): cmd is FinishCommand => FINISH_TYPES.has(cmd.type);
 
 function event(id: string, actor: Actor, type: string, at: string, refs: Event['refs'] = {}): Event {
 	return { id, actorId: actor.uid, type, refs, at };
@@ -266,6 +271,6 @@ export function parseCommand(x: unknown): Command {
 		case 'setVoice':
 			return typeof c.voiceMayBeRecorded === 'boolean' ? { type: 'setVoice', voiceMayBeRecorded: c.voiceMayBeRecorded } : bad();
 		default:
-			return parseDoors(c, bad) ?? parsePage(c, bad) ?? parseLive(c, bad) ?? parseRecording(c, bad) ?? parseHall(c, bad) ?? parseBoard(c, bad) ?? parseToday(c, bad) ?? parseCorner(c, bad) ?? parseRecord(c, bad) ?? parseWork(c, bad) ?? parsePair(c, bad) ?? bad();
+			return parseDoors(c, bad) ?? parsePage(c, bad) ?? parseLive(c, bad) ?? parseRecording(c, bad) ?? parseHall(c, bad) ?? parseBoard(c, bad) ?? parseToday(c, bad) ?? parseCorner(c, bad) ?? parseRecord(c, bad) ?? parseWork(c, bad) ?? parsePair(c, bad) ?? parseFinish(c, bad) ?? bad();
 	}
 }

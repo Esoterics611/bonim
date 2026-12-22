@@ -26,11 +26,13 @@ export interface Work {
 	on: boolean;
 	/** Also in the course's library, for this and later cohorts. Only while on. */
 	library: boolean;
+	/** Also on Bonim's public shelf (/library), for anyone. Its own choice; only while on (phase 17). */
+	shelf?: boolean;
 	at: string;
 	publishedAt?: string;
 }
 
-export type WorkCommand = { type: 'saveWork'; cohortId: string; courseId: string; title: string; opening: string; chapters: string[]; on: boolean; library: boolean };
+export type WorkCommand = { type: 'saveWork'; cohortId: string; courseId: string; title: string; opening: string; chapters: string[]; on: boolean; library: boolean; shelf?: boolean };
 export const WORK_TYPES = new Set<string>(['saveWork']);
 
 export function workNeeds(cmd: WorkCommand, actor: Actor): string[] {
@@ -64,6 +66,7 @@ export function applyWork(state: Docs, actor: Actor, cmd: WorkCommand, now: stri
 		chapters,
 		on: cmd.on,
 		library: cmd.on && cmd.library,
+		shelf: cmd.on && cmd.shelf === true,
 		at: now,
 		...(publishedAt ? { publishedAt } : {})
 	};
@@ -83,6 +86,7 @@ export function parseWork(c: Record<string, unknown>, bad: () => never): WorkCom
 		opening: str(c.opening ?? '', WORK.opening),
 		chapters,
 		on: c.on === true,
-		library: c.library === true
+		library: c.library === true,
+		shelf: c.shelf === true
 	};
 }

@@ -465,3 +465,28 @@ Spec: `prompts/16-the-pair.md`.
 |---|---|---|
 | G1. See every pair's line under each discussion question, with names | Learn → a lesson (as a guide) | works |
 | G2. Send pairs for N minutes; see the clock; they come back by themselves; call back early if needed | Learn → the lesson, live → "לזוגות" | built; the controls show inside the room, which needs the voice server: not seen on the laptop |
+
+# Phase 17: the finish line
+
+Spec: `prompts/17-the-finish-line.md`.
+
+## A member
+
+| Step | Where | State |
+|---|---|---|
+| M1. At the end of a lesson, say what was unclear (one line) and whether it was worth the time | Learn → a lesson → the end | works |
+| M2. After publishing my חיבור, see "finished" on my record with its title, and the way on | Me; `/r/…` | works |
+| M3. Choose to put my חיבור on the public shelf | Me → החיבור שלי | works |
+
+## The owner (or a guide)
+
+| Step | Where | State |
+|---|---|---|
+| O1. See who finished, the works, and per lesson what members said | Desk → סיכום המחזור | works |
+| O2. Improve a lesson from what members said: one press opens the workbench with their lines in "what to change" | Desk → סיכום המחזור → לשפר את השיעור | works; for a lesson published from the repo the box is empty, so the lines are shown above it until its text is pasted |
+
+## A visitor
+
+| Step | Where | State |
+|---|---|---|
+| V1. Read the works members put on the public shelf | Front page → המדף; `/library` | works |

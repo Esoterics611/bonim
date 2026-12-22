@@ -41,6 +41,18 @@
 		{#snippet end()}<Avatar name={data.me!.name} size={60} />{/snippet}
 	</PlaceHeader>
 	{#if data.record}
+		{#each data.record.courses.filter((c) => c.work) as c (c.cohort + c.title)}
+			<!-- The finish line (phase 17): the course is done, the חיבור is out, and the way on. -->
+			<section class="finished" aria-labelledby="fin-{c.cohort}">
+				<p class="over">{t('me.finishedOver')}</p>
+				<h2 id="fin-{c.cohort}" dir="auto">{t('me.finished', { course: c.title })}</h2>
+				<p dir="auto">{t('me.finishedWork', { title: c.work!.title })}</p>
+				<div class="acts">
+					<Button tone="main" href="/w/{c.work!.link}">{t('me.finishedOpen')}</Button>
+					<Button href="/apply">{t('me.finishedNext')}</Button>
+				</div>
+			</section>
+		{/each}
 		<RecordBody record={data.record} />
 		<section class="work-link" aria-labelledby="work-title">
 			<span class="star" aria-hidden="true">✦</span>
@@ -272,6 +284,42 @@
 		background: var(--paper);
 		border-radius: var(--r-card);
 		box-shadow: var(--sh-1);
+	}
+	.finished {
+		margin: 4px 0 0;
+		padding: 20px;
+		border-radius: var(--r-hero);
+		/* Dark, day and night: the one moment the course is done. */
+		background: #16150f;
+		color: #ffffff;
+		box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08);
+	}
+	.finished .over {
+		color: var(--guide);
+		margin: 0 0 6px;
+	}
+	.finished h2 {
+		margin: 0 0 6px;
+		font-size: 24px;
+		color: inherit;
+	}
+	.finished p {
+		margin: 0;
+	}
+	.finished .acts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-top: 14px;
+	}
+	.finished :global(.btn.main) {
+		background: var(--guide);
+		color: #16150f;
+	}
+	.finished :global(.btn.edge) {
+		background: transparent;
+		color: #ffffff;
+		border-color: rgb(255 255 255 / 0.4);
 	}
 	.work-link {
 		display: flex;

@@ -82,6 +82,7 @@
 			{/if}
 
 			<label class="check"><input type="checkbox" name="library" checked={data.work?.library ?? true} />{t('work.library')}</label>
+			<label class="check"><input type="checkbox" name="shelf" checked={data.work?.shelf ?? false} />{t('work.shelf')}</label>
 
 			<div class="acts">
 				<Button tone="main" type="submit" name="on" value="true">{data.work?.on ? t('work.saveOn') : t('work.publish')}</Button>

@@ -292,6 +292,15 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 5 | At most three toasts; many new points become one toast | Four toasts covered the board |
 | 6 | `design/*.png` stay the structure; the finish follows `DESIGN.md` "The look" | The owner asked for a modern finish after the designs were drawn |
 
+## Phase 17 (2026-12-22)
+
+| # | Choice | Why |
+|---|---|---|
+| 1 | Finished means the member's חיבור for that course is published, not that the cohort ended | Never claim what is not so: the record says what this person did |
+| 2 | The public shelf is its own choice, apart from the course's library | Showing a work to cohorts is not showing it to the world |
+| 3 | Members' lines on a lesson are read by guides and the owner only, as a plain list with a yes/partly/no count, no charts | SCOPE.md keeps analytics dashboards out; the point is to fix the lesson |
+| 4 | "לשפר את השיעור" carries the lines in the link into the workbench's "what to change" | One press from what members said to the AI change, the loop no other program closes (`COMPETITIVE.md` change 11) |
+
 ## Phase 16 (2026-12-22)
 
 | # | Choice | Why |
@@ -302,6 +311,7 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 4 | The pair clock ends by itself on every page; the guide's open page also calls everyone back once | Nobody waits for a guide who forgot; the session is never stuck "at tables" |
 | 5 | A pair's current or next round counts as "my pair" | Before the cohort starts, the first round is already the pair |
 | 6 | The weekly pair time has no notice yet | A scheduled notice needs a worker; Today shows it on the day |
+| 7 | The pair clock is the "go to your tables" button with minutes and the pair's Hall table, not breakout rooms in the session | SCOPE.md keeps breakout rooms out |
 
 ## Phase 15 (2026-12-22)
 

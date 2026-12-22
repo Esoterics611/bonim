@@ -3,6 +3,7 @@
 	(prompt, paste, check, see, publish), the outline itself, and the cohorts that take it.
 -->
 <script lang="ts">
+	import { page } from '$app/state';
 	import type { PageProps } from './$types';
 	import { t } from '#lib/app/i18n.ts';
 	import type { Key } from '#lib/i18n/index.ts';
@@ -93,6 +94,10 @@
 				<input type="hidden" name="n" value={w.n} />
 				<label for="source" class="label">{t('courses.paste')}</label>
 				{#if aiWrote}<p class="said" role="status">{t('courses.aiWrote')}</p>{/if}
+				{#if !source.trim() && page.url.searchParams.get('change')}
+					<!-- From the cohort summary: what members said, kept until the lesson's text is here to change. -->
+					<div class="said" role="status"><p>{t('courses.membersSaid')}</p><p dir="auto">{page.url.searchParams.get('change')}</p></div>
+				{/if}
 				<textarea id="source" name="source" dir="auto" rows="18" required spellcheck="false" bind:value={source}></textarea>
 
 				{#if lessonForm?.problems?.length}
@@ -107,7 +112,7 @@
 				{#if source.trim()}
 					<div class="change">
 						<label for="change" class="label">{t('courses.changeLabel')}</label>
-						<textarea id="change" name="change" dir="auto" rows="2" maxlength="500" placeholder={t('courses.changePlaceholder')} value={lessonForm && 'change' in lessonForm ? String(lessonForm.change) : ''}></textarea>
+						<textarea id="change" name="change" dir="auto" rows="2" maxlength="500" placeholder={t('courses.changePlaceholder')} value={lessonForm && 'change' in lessonForm ? String(lessonForm.change) : (page.url.searchParams.get('change') ?? '')}></textarea>
 						<p class="hint">{t('courses.changeHint')}</p>
 						{#if changeFailed}<p class="said refused" role="alert">{t(`ai.failure.${changeFailed}` as Key)}</p>{/if}
 						{#if working === 'change'}<p class="said" role="status">{t('courses.aiWorking')}</p>{/if}
