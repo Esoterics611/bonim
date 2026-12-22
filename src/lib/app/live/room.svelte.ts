@@ -2,6 +2,7 @@
 // LiveKit room. LiveKit's script loads only when someone joins, so the page stays light, and the
 // page, chat and hands keep working if video never arrives.
 
+import { working } from '#lib/app/press.ts';
 import type { Room, RemoteTrack, RemoteTrackPublication, Track } from 'livekit-client';
 import { send } from '#lib/app/send.ts';
 import type { Command } from '#lib/domain/commands.ts';
@@ -140,11 +141,11 @@ export class LiveRoom {
 
 	async say(body: string, picture?: string): Promise<string | null> {
 		if (!this.live) return null;
-		const r = await fetch('/api/live/chat', {
+		const r = await working(fetch('/api/live/chat', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ cohortId: this.cohortId, liveId: this.live.id, body, ...(picture ? { picture } : {}) })
-		}).catch(() => null);
+		})).catch(() => null);
 		if (!r) return this.offline;
 		return r.ok ? null : ((await r.json().catch(() => ({}))) as { message?: string }).message ?? this.offline;
 	}
@@ -156,11 +157,11 @@ export class LiveRoom {
 		this.#leaving = false;
 		this.phase = this.phase === 'again' ? 'again' : 'joining';
 		this.problem = '';
-		const r = await fetch('/api/live/token', {
+		const r = await working(fetch('/api/live/token', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ cohortId: this.cohortId, liveId: this.live.id })
-		}).catch(() => null);
+		})).catch(() => null);
 		const got = r ? ((await r.json().catch(() => ({}))) as { ok?: boolean; url?: string; token?: string; message?: string }) : null;
 		if (!got?.ok || !got.url || !got.token) {
 			this.problem = got?.message ?? this.offline;

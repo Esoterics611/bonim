@@ -4,6 +4,7 @@
 	Written straight to Firestore under the rules; the words wait here if the connection drops.
 -->
 <script lang="ts">
+	import { working } from '#lib/app/press.ts';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { tick } from 'svelte';
 	import type { PageProps } from './$types';
@@ -98,7 +99,7 @@
 		if (!file) return;
 		// Shrunk on the phone and stripped of its location data by the server.
 		const small = await shrinkPicture(file);
-		const res = await fetch(`/api/picture?cohort=${encodeURIComponent(c)}`, { method: 'POST', headers: { 'content-type': 'image/jpeg' }, body: small });
+		const res = await working(fetch(`/api/picture?cohort=${encodeURIComponent(c)}`, { method: 'POST', headers: { 'content-type': 'image/jpeg' }, body: small }));
 		if (!res.ok) return void toast(t('talk.refused'), 'refused');
 		const { id } = await res.json();
 		files = [...files, { path: `cohorts/${c}/pictures/${id}`, kind: 'image' as const, name: file.name.slice(0, 200) || 'picture.jpg' }].slice(0, 4);
@@ -111,7 +112,7 @@
 		if (!file) return;
 		if (!fileType(file.name)) return void toast(t('talk.badType'), 'refused');
 		if (file.size > FILE_MAX_BYTES) return void toast(t('talk.tooLarge', { mb: FILE_MAX_BYTES / 1_000_000 }), 'refused');
-		const res = await fetch(`/api/file?cohort=${encodeURIComponent(c)}`, { method: 'POST', headers: { 'content-type': 'application/octet-stream', 'x-file-name': encodeURIComponent(file.name) }, body: file });
+		const res = await working(fetch(`/api/file?cohort=${encodeURIComponent(c)}`, { method: 'POST', headers: { 'content-type': 'application/octet-stream', 'x-file-name': encodeURIComponent(file.name) }, body: file }));
 		if (!res.ok) return void toast(t('talk.refused'), 'refused');
 		const { id } = await res.json();
 		files = [...files, { path: `cohorts/${c}/files/${id}`, kind: 'file' as const, name: file.name.slice(0, 200) }].slice(0, 4);

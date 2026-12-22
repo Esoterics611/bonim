@@ -2,6 +2,7 @@
 // after their text. The browser keeps no sign-in of its own: once the server has set
 // the session cookie, the Firebase sign-in in this tab is ended.
 
+import { working } from '#lib/app/press.ts';
 import type { WebConfig } from '#lib/config/web.ts';
 import type { Locale } from '#lib/domain/types.ts';
 
@@ -40,11 +41,11 @@ function problemOf(e: unknown): Problem {
 
 /** Give the server the new sign-in. It answers with the session cookie. */
 async function startSession(idToken: string): Promise<void> {
-	const answer = await fetch('/api/session', {
+	const answer = await working(fetch('/api/session', {
 		method: 'POST',
 		headers: { 'content-type': 'application/json' },
 		body: JSON.stringify({ idToken })
-	});
+	}));
 	if (!answer.ok) throw Object.assign(new Error('session'), { code: answer.status === 401 ? 'again' : 'failed' });
 }
 
@@ -123,13 +124,13 @@ export async function finishEmailLink(config: WebConfig, locale: Locale, email: 
 export async function connectGitHub(config: WebConfig, locale: Locale): Promise<Problem | null> {
 	const { auth, a } = await load(config, locale);
 	try {
-		const answer = await fetch('/api/session/link', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+		const answer = await working(fetch('/api/session/link', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }));
 		if (!answer.ok) return 'again';
 		const { token } = (await answer.json()) as { token: string };
 		const { user } = await a.signInWithCustomToken(auth, token);
 		await a.linkWithPopup(user, new a.GithubAuthProvider());
 		await a.signOut(auth);
-		const saved = await fetch('/api/session/github', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+		const saved = await working(fetch('/api/session/github', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }));
 		return saved.ok ? null : 'failed';
 	} catch (e) {
 		await a.signOut(auth).catch(() => {});

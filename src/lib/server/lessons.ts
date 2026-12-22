@@ -5,6 +5,7 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import type { Actor } from '#lib/domain/commands.ts';
 import { isGuide, isLessonOpen, lessonKey, lessonOpensOn, localDate } from '#lib/domain/page.ts';
+import { fieldOf, triesOf } from '#lib/domain/path.ts';
 import { pairOn } from '#lib/domain/pairs.ts';
 import { feedbackPath, type LessonFeedback } from '#lib/domain/finish.ts';
 import type { Cohort, Course, KeptQuestion, Lesson, Locale, Member, Pair, PairLine, PageNote, Question, Reading, User } from '#lib/domain/types.ts';
@@ -71,6 +72,8 @@ export async function lessonPage(
 		crew: cohort.crews.filter((c) => c.id === seat.me?.crewId).map(({ id, name }) => ({ id, name }))[0] ?? null,
 		course: { id: course.id, title: course.title[locale] ?? course.title.en },
 		guide,
+		field: fieldOf(course),
+		tries: [] as PageData['tries'],
 		lesson: { id: lesson.id, n: lesson.n, week: lesson.week, title: lesson.title, minutes: lesson.minutes, version: lesson.version, home: '', explain: [] as string[] },
 		fallback,
 		opensOn: lessonOpensOn(cohort, lesson.week),
@@ -113,8 +116,10 @@ export async function lessonPage(
 		return { play: { ...play, still: '' }, html: '', ...(split ? { split } : {}) };
 	};
 
+	const mineRead = reading?.data() as Reading | undefined;
 	return {
 		...base,
+		tries: triesOf(lesson).map((t) => ({ at: t.at, title: t.title, minutes: t.minutes, done: !!mineRead?.tries?.[t.key] || !!mineRead?.done?.[t.lessonKey] })),
 		lesson: { ...base.lesson, home: lesson.home, explain: lesson.explain },
 		blocks: lesson.blocks.filter((b) => b.kind !== 'guide' && b.kind !== 'part').map((b) => ({ id: b.id, kind: b.kind, html: renderBlock(b, course.id), ...tool(b) })),
 		notes,

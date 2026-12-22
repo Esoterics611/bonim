@@ -4,6 +4,7 @@
 	dragging, and Alt + arrow on a focused card. Every move is a command, and a refused move says why.
 -->
 <script lang="ts">
+	import { working } from '#lib/app/press.ts';
 	import { page } from '$app/state';
 	import { invalidateAll } from '$app/navigation';
 	import { untrack } from 'svelte';
@@ -187,7 +188,7 @@
 		cite.failure = '';
 		cite.found = null;
 		try {
-			const res = await fetch(`/api/library?ref=${encodeURIComponent(cite.ref.trim())}`);
+			const res = await working(fetch(`/api/library?ref=${encodeURIComponent(cite.ref.trim())}`));
 			const body = await res.json();
 			if (res.ok) cite.found = body;
 			else cite.failure = String(body.failure ?? 'unreachable');

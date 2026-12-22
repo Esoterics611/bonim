@@ -3,6 +3,7 @@
 	An iPhone allows them only from the home screen: there it shows how, with a picture, first.
 -->
 <script lang="ts">
+	import { working } from '#lib/app/press.ts';
 	import { t } from '#lib/app/i18n.ts';
 	import { newRequestId } from '#lib/app/send.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -33,11 +34,11 @@
 			if ((await Notification.requestPermission()) !== 'granted') return void (state = 'blocked');
 			const reg = await navigator.serviceWorker.ready;
 			const sub = (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(key) })).toJSON();
-			const res = await fetch('/api/command', {
+			const res = await working(fetch('/api/command', {
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
 				body: JSON.stringify({ requestId: newRequestId(), command: { type: 'addPushDevice', endpoint: sub.endpoint, p256dh: sub.keys?.p256dh, auth: sub.keys?.auth } })
-			});
+			}));
 			state = res.ok ? 'done' : 'failed';
 		} catch {
 			state = 'failed';

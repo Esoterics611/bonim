@@ -1,5 +1,6 @@
 <!-- The guide on this try, from the lesson's recording: it starts where they spoke about it. -->
 <script lang="ts">
+	import { working } from '#lib/app/press.ts';
 	import { t } from '#lib/app/i18n.ts';
 	import { toast } from '#lib/app/toast.svelte.ts';
 	import { clock } from '../lesson/replay.svelte.ts';
@@ -8,7 +9,7 @@
 	let busy = $state(false);
 	async function open() {
 		busy = true;
-		const r = await fetch(`/api/recording/links?cohort=${cohortId}&live=${liveId}`).catch(() => null);
+		const r = await working(fetch(`/api/recording/links?cohort=${cohortId}&live=${liveId}`)).catch(() => null);
 		const got = r?.ok ? ((await r.json()) as { sound: string | null }) : null;
 		busy = false;
 		if (got?.sound) src = got.sound;

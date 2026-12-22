@@ -3,6 +3,7 @@
 // follow it to the same page and paragraph. Voices only, never recorded. LiveKit's script
 // loads when someone sits down.
 
+import { working } from '#lib/app/press.ts';
 import type { Room } from 'livekit-client';
 import { goto } from '$app/navigation';
 import { t } from '#lib/app/i18n.ts';
@@ -54,7 +55,7 @@ class Seat {
 		await this.getUp();
 		this.me = me;
 		this.phase = 'joining';
-		const res = await fetch('/api/hall/room', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ cohortId, room }) }).catch(() => null);
+		const res = await working(fetch('/api/hall/room', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ cohortId, room }) })).catch(() => null);
 		const got = (await res?.json().catch(() => null)) as { token?: string; url?: string; mic?: boolean; error?: string } | null;
 		if (!res?.ok || !got?.token || !got.url) {
 			this.phase = 'out';

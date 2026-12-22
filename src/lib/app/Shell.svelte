@@ -36,7 +36,7 @@
 </main>
 
 <!-- The table I sit at stays while I move between pages. -->
-<div class={['room', { path }]}><RoomBar /></div>
+<div class={['table-bar', { path }]}><RoomBar /></div>
 <ReportSheet />
 {#if !corner}<HandTab />{/if}
 
@@ -78,10 +78,10 @@
 		display: none;
 	}
 	/* The table I sit at stands above the path's sheet. */
-	.room {
+	.table-bar {
 		display: contents;
 	}
-	.room.path {
+	.table-bar.path {
 		--bar: 250px;
 	}
 
@@ -97,7 +97,7 @@
 		main {
 			padding-block-end: 40px;
 		}
-		.room.path {
+		.table-bar.path {
 			--bar: 0px;
 		}
 	}

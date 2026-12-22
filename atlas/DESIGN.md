@@ -55,3 +55,7 @@ To show where something went and that a press was felt: the page gliding to the 
 ## Every screen has four states
 
 Empty, loading, working, failed. Write the words for all four. Text that was loaded once stays readable offline.
+
+## Every press answers (owner, 2026-12-22)
+
+Send with `act` or `send`, or wrap any other request in `working(...)` from `src/lib/app/press.ts`. The button pressed then shows that it is working and takes no second press. Do not build a separate sign for a screen.

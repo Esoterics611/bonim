@@ -1,5 +1,5 @@
 // What the lesson page receives from the server. Shared by the server and the page.
-import type { Attendance, KeptQuestion, Lesson, LiveSession, PairLine, Question, Recording } from '#lib/domain/types.ts';
+import type { Attendance, Field, KeptQuestion, Lesson, LiveSession, PairLine, Question, Recording } from '#lib/domain/types.ts';
 
 /** What a pair said after a portion (phase 16). A member gets their own pairs' lines; a guide gets every pair's. */
 export type PairLineView = Pick<PairLine, 'blockId' | 'pairId' | 'memberIds' | 'text' | 'by' | 'at'>;
@@ -42,6 +42,9 @@ export interface PageData {
 	crew: { id: string; name: string } | null;
 	course: { id: string; title: string };
 	guide: boolean;
+	field: Field;
+	/** The lesson as stops on the path, and which of them I finished. */
+	tries: { at: string; title: string; minutes: number; done: boolean }[];
 	lesson: Pick<Lesson, 'id' | 'n' | 'week' | 'title' | 'minutes' | 'version' | 'home' | 'explain'>;
 	fallback: boolean;
 	opensOn: string;

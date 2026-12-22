@@ -3,6 +3,7 @@
 	seconds, and nothing else. Starting again costs nothing: only what is sent is kept.
 -->
 <script lang="ts">
+	import { working } from '#lib/app/press.ts';
 	import { onMount } from 'svelte';
 	import type { PageProps } from './$types';
 	import { invalidateAll } from '$app/navigation';
@@ -32,7 +33,7 @@
 	async function send() {
 		if (!take.blob) return;
 		sending = true;
-		const res = await fetch(`/api/explain?cohort=${data.cohortId}&key=${data.key}&q=${at}`, { method: 'POST', headers: { 'content-type': take.blob.type }, body: take.blob }).catch(() => null);
+		const res = await working(fetch(`/api/explain?cohort=${data.cohortId}&key=${data.key}&q=${at}`, { method: 'POST', headers: { 'content-type': take.blob.type }, body: take.blob })).catch(() => null);
 		sending = false;
 		if (!res?.ok) {
 			// It stays here, to send again.

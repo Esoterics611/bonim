@@ -2,6 +2,7 @@
 // no connection wait in this browser and go when it is back: the request id makes a
 // second sending harmless.
 
+import { working } from './press.ts';
 import type { Command } from '#lib/domain/commands.ts';
 
 export type Sent = { ok: true } | { ok: false; queued: true } | { ok: false; queued?: false; message: string };
@@ -38,7 +39,9 @@ async function post(item: Waiting): Promise<Response> {
 }
 
 /** Send now. With `queue`, a missing connection keeps it for later instead of failing. */
-export async function send(command: Command, offlineMessage: string, queue = false): Promise<Sent> {
+export const send = (command: Command, offlineMessage: string, queue = false): Promise<Sent> => working(sendNow(command, offlineMessage, queue));
+
+async function sendNow(command: Command, offlineMessage: string, queue: boolean): Promise<Sent> {
 	const item = { requestId: newRequestId(), command };
 	let res: Response;
 	try {

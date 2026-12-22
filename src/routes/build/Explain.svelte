@@ -4,6 +4,7 @@
 	Built for a phone: scoring is four rows of four buttons and one line.
 -->
 <script lang="ts">
+	import { working } from '#lib/app/press.ts';
 	import { invalidateAll } from '$app/navigation';
 	import { t } from '#lib/app/i18n.ts';
 	import { toast } from '#lib/app/toast.svelte.ts';
@@ -48,7 +49,7 @@
 	let questions: { text: string; file: string; lines: string }[] = $state([{ text: '', file: '', lines: '' }]);
 	let places: Place[] | null = $state(null);
 	async function suggest() {
-		const res = await fetch(`/build/places?c=${cohortId}&key=${c.key}`);
+		const res = await working(fetch(`/build/places?c=${cohortId}&key=${c.key}`));
 		places = res.ok ? (((await res.json()) as { places: Place[] }).places ?? []) : [];
 	}
 	function usePlace(p: Place) {
@@ -86,7 +87,7 @@
 			clearInterval(timer);
 			recording = null;
 			const blob = new Blob(parts, { type: (recorder?.mimeType || type || 'audio/webm').split(';')[0] });
-			const res = await fetch(`/api/explain?cohort=${cohortId}&key=${c.key}&q=${q}`, { method: 'POST', headers: { 'content-type': blob.type }, body: blob });
+			const res = await working(fetch(`/api/explain?cohort=${cohortId}&key=${c.key}&q=${q}`, { method: 'POST', headers: { 'content-type': blob.type }, body: blob }));
 			if (res.ok) {
 				toast(t('build.answerSaved'));
 				await invalidateAll();

@@ -7,6 +7,7 @@
 	Everything except the pictures and the sound works without LiveKit.
 -->
 <script lang="ts">
+	import { working } from '#lib/app/press.ts';
 	import { t } from '#lib/app/i18n.ts';
 	import { toast } from '#lib/app/toast.svelte.ts';
 	import Avatar from '#lib/ui/Avatar.svelte';
@@ -58,7 +59,7 @@
 		const file = picking?.files?.[0];
 		if (!file || !room.live) return;
 		const jpeg = await shrinkPicture(file);
-		const r = await fetch(`/api/picture?cohort=${encodeURIComponent(room.cohortId)}`, { method: 'POST', headers: { 'content-type': 'image/jpeg' }, body: jpeg }).catch(() => null);
+		const r = await working(fetch(`/api/picture?cohort=${encodeURIComponent(room.cohortId)}`, { method: 'POST', headers: { 'content-type': 'image/jpeg' }, body: jpeg })).catch(() => null);
 		const got = r?.ok ? ((await r.json()) as { id: string }) : null;
 		const problem = got ? await room.say('', got.id) : room.offline;
 		if (problem) toast(problem, 'refused');
@@ -257,7 +258,7 @@
 {/if}
 
 {#if live && inside}
-	<aside class="room" aria-label={t('live.session')} data-phase={room.phase}>
+	<aside class="live-room" aria-label={t('live.session')} data-phase={room.phase}>
 		<div class="status">
 			{#if live.state === 'live'}
 				<span class="badge" data-recording={live.recording?.on ? 'yes' : 'no'}><span class="dot on"></span>{live.recording?.on ? t('live.recording') : t('live.live')}</span>
@@ -450,7 +451,7 @@
 	}
 
 	/* Phone first: the LivePhone layout. */
-	.room {
+	.live-room {
 		position: fixed;
 		inset: 0;
 		z-index: 30;
@@ -458,7 +459,7 @@
 		flex-direction: column;
 		pointer-events: none;
 	}
-	.room > * {
+	.live-room > * {
 		pointer-events: auto;
 	}
 	.status {
@@ -573,9 +574,9 @@
 		background: var(--member-weak);
 		border-radius: var(--r-card);
 	}
-	.room > .note,
-	.room > .floor,
-	.room > :global(button) {
+	.live-room > .note,
+	.live-room > .floor,
+	.live-room > :global(button) {
 		margin: 8px 20px 0;
 	}
 	.inline {
@@ -737,18 +738,18 @@
 	}
 
 	/* The page under the phone layout: room for the picture on top and the controls below. */
-	:global(body:has(.room)) {
+	:global(body:has(.live-room)) {
 		padding-block-start: 268px;
 		padding-block-end: 100px;
 	}
 
 	/* Computer: a column on the far side (design/before/Main.png). */
 	@media (min-width: 1180px) {
-		:global(body:has(.room)) {
+		:global(body:has(.live-room)) {
 			padding-block: 0;
 			padding-inline-end: 400px;
 		}
-		.room {
+		.live-room {
 			inset-inline-start: auto;
 			width: 400px;
 			box-sizing: border-box;
@@ -802,9 +803,9 @@
 		.more {
 			display: none;
 		}
-		.room > .note,
-		.room > .floor,
-		.room > :global(button) {
+		.live-room > .note,
+		.live-room > .floor,
+		.live-room > :global(button) {
 			margin: 0;
 		}
 		.queue-wide {

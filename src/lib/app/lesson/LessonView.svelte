@@ -101,6 +101,9 @@
 	// svelte-ignore state_referenced_locally
 	const blocks = page.blocks;
 	const first = blocks[0]?.id;
+	const colours = $derived(`--f:var(--f-${page.field});--on:var(--f-${page.field}-on);--pale:var(--f-${page.field}-pale);--soft:var(--f-${page.field}-soft)`);
+	const tryHref = (at: string) => `/path/${page.course.id}/${page.lesson.id}/${at}?cohort=${page.cohort.id}`;
+	const tryAt = (id: string) => (page.open ? page.tries.find((x) => x.at === id) : undefined);
 	// ── The thing in your hands ─────────────────────────────────────────────
 	// svelte-ignore state_referenced_locally
 	const play = page.open || page.guide ? playFor(page.course.id, page.lesson.id) : null;
@@ -144,6 +147,8 @@
 	let placed = $state(false);
 	/** Unknown until the browser says: the server draws both, the browser keeps one. */
 	let wide: boolean | null = $state(null);
+	/** The first paragraph's questions run over the text once there are some; until then it is asked about like any other. */
+	const membersBand = $derived(!play && wide !== false && !!first && (lesson.countQuestions(first) > 0 || lesson.asking === first));
 
 	function place() {
 		if (!root) return;
@@ -310,10 +315,19 @@
 </script>
 
 {#snippet top()}
-	<header class="head">
+	<header class="head" style={colours}>
 		<div class="words">
+			<a class="to-path" href="/path">{t('try.back')}</a>
 			<p class="eyebrow">{t('page.eyebrow', { course: page.course.title, week: page.lesson.week, n: page.lesson.n })}</p>
 			<h1>{page.lesson.title}</h1>
+			{#if page.tries.length && page.open}
+				<!-- The lesson as it stands on the path: a circle for each try, filled when it is done. -->
+				<ol class="stops" aria-label={t('page.tries')}>
+					{#each page.tries as x (x.at)}
+						<li><a href={tryHref(x.at)} class={{ done: x.done }}><i aria-hidden="true">{#if x.done}<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4.2L18 7.8" /></svg>{/if}</i><span dir="auto">{x.title}</span>{#if x.done}<span class="visually-hidden">{t('path.past')}</span>{/if}</a></li>
+					{/each}
+				</ol>
+			{/if}
 		</div>
 		{#if live && !page.guide}
 			<Button tone={room.following ? 'outline' : 'now'} aria-pressed={room.following} onclick={() => room.setFollowing(!room.following)}>
@@ -346,7 +360,7 @@
 	{/if}
 	{#if lesson.live === 'lost'}<p class="notice" role="status">{t('page.liveLost')}</p>{/if}
 
-	<div class={["lesson", { placed, 'with-play': play }]} bind:this={root} data-live={lesson.live} lang={page.fallback ? 'en' : undefined} dir={page.fallback ? 'ltr' : undefined}>
+	<div class={["lesson", { placed, 'with-play': play }]} style={colours} bind:this={root} data-live={lesson.live} lang={page.fallback ? 'en' : undefined} dir={page.fallback ? 'ltr' : undefined}>
 		{#if play && stage}
 			<div class="stage"><play.tool scene={stage.scene} key={stage.key} ondone={(k) => done.push(k)} /></div>
 		{/if}
@@ -357,7 +371,7 @@
 				<Notes blockId={first} prefix="band" />
 			</section>
 		{/if}
-		{#if !play && wide !== false && first}
+		{#if membersBand}
 			<section class="band members-band wide-only" aria-labelledby="band-members">
 				<h2 class="label members-label" id="band-members">{t('page.members')}</h2>
 				<div id="m-{first}"><Questions blockId={first} prefix="band" /></div>
@@ -404,6 +418,7 @@
 					{#if b.kind === 'ship'}<p class="kicker">{t('page.ship')}</p>{/if}
 					{#if b.kind === 'discuss'}<p class="kicker">{t('page.discuss')}</p>{/if}
 					<div class={['md', { covered: covered(b.id) }]} inert={covered(b.id)}>{#if b.play}<div class="tool"><Tool play={b.play} blockId={b.id} split={b.split} /></div>{:else}{@html b.html}{/if}</div>
+					{#if b.kind === 'portion' && tryAt(b.id)}<a class="to-try" href={tryHref(b.id)}>{t(tryAt(b.id)!.done ? 'page.tryAgain' : 'page.tryThis', { n: tryAt(b.id)!.minutes })}</a>{/if}
 					{#if covered(b.id)}<button type="button" class="uncover" onclick={() => done.push(play!.waits[b.id])}>{t('play.first')}</button>{/if}
 					{#if b.kind === 'discuss' && (page.pair || page.guide)}<PairLine blockId={b.id} />{/if}
 
@@ -441,7 +456,7 @@
 						{/if}
 
 						<!-- Computer: from the paragraph to its notes and questions, by keyboard too. -->
-						{#if i > 0}
+						{#if i > 0 || !membersBand}
 							<div class="to-thread wide-only">
 								{#if lesson.notesFor(b.id).length || lesson.countQuestions(b.id)}<a class="skip" href={lesson.notesFor(b.id).length ? `#g-${b.id}` : `#m-${b.id}`} onclick={follow}>{t('page.toThread')}</a>{/if}
 								<button type="button" class="ask-side" data-ask-side={b.id} onclick={() => (lesson.asking = b.id)}>{t('page.askSend')}</button>
@@ -482,28 +497,104 @@
 		margin: 0;
 	}
 	.tool {
-		--f: var(--f-stat);
-		--on: var(--f-stat-on);
-		--pale: var(--f-stat-pale);
 		padding: 16px;
 		border-radius: 26px;
-		background: var(--f-stat-pale);
+		background: var(--pale);
 		color: var(--p-ink);
 		font-family: var(--font-ui);
 	}
 	.head {
-		padding: 26px var(--gutter) 18px;
+		padding: 14px var(--gutter) 48px;
 		display: flex;
 		align-items: flex-end;
 		justify-content: space-between;
 		gap: 16px;
 		flex-wrap: wrap;
 	}
+	/* The field's colour, as at a workshop's door: this page is the same stop, read whole. */
+	.head {
+		background: var(--f);
+		color: var(--on);
+	}
+	.to-path {
+		display: inline-grid;
+		align-content: center;
+		min-block-size: 44px;
+		color: inherit;
+		font-size: 15.5px;
+		font-weight: 500;
+		text-decoration: none;
+	}
 	.eyebrow {
 		margin: 0 0 4px;
-		font-size: 14px;
+		font-size: 15px;
 		font-weight: 500;
-		color: var(--muted);
+		color: inherit;
+	}
+	.stops {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin: 16px 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	.stops a {
+		display: flex;
+		align-items: center;
+		gap: 9px;
+		min-block-size: 44px;
+		box-sizing: border-box;
+		padding: 5px 16px 5px 7px;
+		padding-inline: 7px 16px;
+		border-radius: 22px;
+		background: var(--soft);
+		color: inherit;
+		font-size: 15.5px;
+		font-weight: 500;
+		text-decoration: none;
+	}
+	.stops i {
+		flex: none;
+		display: grid;
+		place-items: center;
+		inline-size: 28px;
+		block-size: 28px;
+		box-sizing: border-box;
+		border: 4px solid currentcolor;
+		border-radius: 50%;
+	}
+	.stops .done i {
+		background: #ffffff;
+		border-color: #ffffff;
+		color: #15131f;
+	}
+	.stops svg {
+		inline-size: 20px;
+	}
+	.stops path {
+		fill: none;
+		stroke: currentcolor;
+		stroke-width: 3.4;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.to-try {
+		display: inline-grid;
+		place-items: center;
+		min-block-size: 44px;
+		margin-block-start: 8px;
+		padding-inline: 18px;
+		border-radius: 22px;
+		background: var(--f);
+		color: var(--on);
+		font: 700 15.5px var(--font-ui);
+		text-decoration: none;
+	}
+	.head a:focus-visible {
+		outline: 3px solid currentcolor;
+		outline-offset: 2px;
+		border-radius: 22px;
 	}
 	h1 {
 		font-family: var(--font-ui);
@@ -533,7 +624,7 @@
 		padding: 26px 20px 40px;
 		background: var(--paper);
 		border-radius: var(--r-hero) var(--r-hero) 0 0;
-		box-shadow: 0 -1px 0 var(--rule), 0 -8px 24px -12px rgb(22 21 15 / 0.12);
+		margin-block-start: -24px;
 	}
 	.wide-only {
 		display: none;
@@ -868,9 +959,7 @@
 	/* ── Computer: guide, text, members ──────────────────────────── */
 	@media (min-width: 760px) {
 		.head {
-			padding: 40px var(--gutter) 22px;
-			max-inline-size: 44rem;
-			margin-inline: auto;
+			padding: 22px max(var(--gutter), calc(50% - 22rem)) 56px;
 		}
 		h1 {
 			font-size: var(--t-4xl);
@@ -889,10 +978,12 @@
 		}
 	}
 	@media (min-width: 1180px) {
+		/* The words stand over the text's own column. */
 		.head {
-			max-inline-size: none;
-			margin-inline: 0;
-			padding-inline: var(--gutter);
+			padding: 26px calc(var(--gutter) + 268px) 34px;
+		}
+		.lesson {
+			margin-block-start: 26px;
 		}
 		.wide-only {
 			display: revert;
@@ -1068,6 +1159,7 @@
 		inline-size: 100%;
 		padding: 0;
 		background: var(--paper);
+		margin-block-start: 0;
 	}
 	.with-play .stage {
 		position: sticky;
@@ -1083,8 +1175,9 @@
 		padding: 4px 20px 30svh;
 	}
 	.with-play .head {
-		padding: 22px 0 0;
-		margin: 0;
+		padding: 12px 20px 22px;
+		margin: 12px -8px 0;
+		border-radius: 28px;
 		max-inline-size: none;
 	}
 	.with-play .stood {
@@ -1160,6 +1253,7 @@
 	}
 	@media (min-width: 1180px) {
 		.lesson.with-play {
+			margin-block-start: 0;
 			grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
 			column-gap: 0;
 			padding: 0;
@@ -1184,7 +1278,8 @@
 			padding: 40px 40px 45svh;
 		}
 		.with-play .head {
-			padding: 0 0 6px;
+			padding: 16px 24px 26px;
+			margin-inline: -24px;
 		}
 		.with-play .block {
 			scroll-margin-block: 24svh;

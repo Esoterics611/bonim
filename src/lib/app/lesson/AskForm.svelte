@@ -3,6 +3,7 @@
 	once, shown while it goes. With no connection the question waits and goes later.
 -->
 <script lang="ts">
+	import { working } from '#lib/app/press.ts';
 	import { t } from '#lib/app/i18n.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import { shrinkPicture } from './shrink.ts';
@@ -23,11 +24,11 @@
 		const mine = picture;
 		try {
 			const small = await shrinkPicture(file);
-			const res = await fetch(`/api/picture?cohort=${encodeURIComponent(lesson.page.cohort.id)}`, {
+			const res = await working(fetch(`/api/picture?cohort=${encodeURIComponent(lesson.page.cohort.id)}`, {
 				method: 'POST',
 				headers: { 'content-type': 'image/jpeg' },
 				body: small
-			});
+			}));
 			if (!res.ok) throw new Error(String(res.status));
 			const { id } = (await res.json()) as { id: string };
 			if (picture === mine) picture = { ...mine, id, state: 'ready' };
