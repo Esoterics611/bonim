@@ -1,5 +1,7 @@
 # Phase 18: a next-generation school
 
+**Done, 2026-12-22.** The report: `atlas/research/schools-report-2026-12-22.md`. The owner chose the Path, led by TUMO: `atlas/PATH.md`. It is built in phases 19 to 24 (`PATH-START.md`).
+
 **What the owner wants (2026-12-22):** a next-generation learning experience. An entirely new user experience, built on the functionality this app already has. Not new paint on today's screens, and not a different product. It covers academic subjects of every kind.
 
 To get there, first learn from the best alternatives to university and to high school in the AI age: which systems are the best, and how they work.

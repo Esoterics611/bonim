@@ -1,8 +1,10 @@
 # Progress
 
-**Open phase:** 18, the school redesigned (`prompts/18-the-school-redesigned.md`, owner 2026-12-22). A next-generation learning experience: an entirely new user experience on the functionality the app already has. First the report: the best alternatives to university and high school in the AI age, with a design brief of how each works. Then three complete design ideas based on it. Then building the one the owner picks. **The report is made** (`atlas/research/schools-report-2026-12-22.md`; the page with pictures is linked there). **Next: the owner's answer to it**, then the three design ideas. Phases 13 to 17 are built.
+**Branch with the latest work:** `claude/busy-knuth-u742g4` (2026-12-22). Not on `main`.
 
-**On this branch and not approved:** an experiment in the lesson page (`src/lib/app/lesson/play/`) and a sample statistics course. Known fault: the wheel lesson leaves an empty strip on a computer. Do not merge to `main` before the owner decides.
+**Open phase:** 19, the line. **The Path is the mission** (owner, 2026-12-22): the school's new experience, led by TUMO's personal path, with the best of the other schools inside it, and no AI in anything a student meets. The design is `atlas/PATH.md`, the pictures are in `design/path/`, and six focused sessions build it: `prompts/PATH-START.md` holds the instructions and a ready prompt for each, `prompts/19` to `prompts/24` the detail. Nothing of it is built yet. Phase 18 is done: the report (`atlas/research/schools-report-2026-12-22.md`) and the design. Phases 13 to 17 are built.
+
+**On this branch and not approved:** an experiment in the lesson page (`src/lib/app/lesson/play/`) and a sample statistics course. Known fault: the wheel lesson leaves an empty strip on a computer. Do not merge to `main` before the owner decides. Phase 20 turns this experiment into the try's tools.
 
 **The earlier design study** (a Talmud-page form, rejected as the direction) is kept as research: `atlas/research/design-study-2026-12-22/`. Do not build from it as a plan.
 

@@ -57,6 +57,7 @@ Read this before every step, and again when a task gets long.
 
 | For | Read |
 |---|---|
+| **The mission: the Path**, the experience being built, every screen and how it sits on the code | `atlas/PATH.md`, `design/path/`, `prompts/PATH-START.md` |
 | What it is and why | `atlas/PRODUCT.md` |
 | What must work for Gate 1, from each side | `atlas/WORKFLOWS.md` |
 | The shape of a course and a lesson, and the AI prompts | `courses/STRUCTURE.md`, `courses/PROMPTS.md` |

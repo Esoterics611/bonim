@@ -1,5 +1,7 @@
 # Reference screens
 
+**The target now is `path/`** (2026-12-22): twelve screens of the Path, described in `atlas/PATH.md`. The screens below are the look the app has today, until phase 24.
+
 `*.png` show the target. `*.html` hold exact sizes, colours and words. They are pictures of the design, not code to copy into the app.
 
 | File | Screen |

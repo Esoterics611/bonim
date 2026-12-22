@@ -329,6 +329,20 @@ Proposed in the design study (`atlas/research/design-study-2026-12-22/`). **Supe
 | 19 | **The Talmud page is out as the direction** (owner, 2026-12-22). Row 0 no longer holds. What we are building is a **school**, and phase 18 redesigns its existing screens | It was one idea, chosen early and never shown beside others. The study is kept as research to draw on |
 | 17 | Members are told once how to use AI: let it explain, write your own line first | Fifteen trials: a small gain on average, which lasts when AI explains and fades when it writes |
 
+## The Path (2026-12-22)
+
+| # | Choice | Why |
+|---|---|---|
+| 1 | The Path leads, built on TUMO; The Case and The Building are not built, their best parts come inside it | Owner, 2026-12-22: TUMO is the closest to what we are doing |
+| 2 | No AI in anything a student meets. The owner's course-writing tool stays at the desk | Owner, 2026-12-22 |
+| 3 | A try is a portion of a lesson; a workshop is what a lesson makes, with its evenings. Lessons already written work unchanged | Little to rewrite, and little to break |
+| 4 | The path is worked out from what happened. Only the order a member chose is stored | One truth; nothing to repair when a lesson or a card changes |
+| 5 | A workshop makes its own crew; the home crew stays | Cards, tables and repositories already hang on a crew |
+| 6 | Three places instead of five: המסלול, מי כאן, מה שיצרתי | One thing now, the people, and what I made |
+| 7 | Sprints, the crew goal and the week's four steps leave the student's view | The workshop has an end, and the path shows the steps better |
+| 8 | Built on a branch, switched once, in phase 24, with the owner's yes | Real people are testing `main` |
+| 9 | The six open questions have defaults in `PATH.md` section 14 | No session waits for an answer |
+
 ## Phase 17 (2026-12-22)
 
 | # | Choice | Why |
