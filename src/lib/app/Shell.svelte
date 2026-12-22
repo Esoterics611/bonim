@@ -19,6 +19,9 @@
 	// A supporter's pages (/corner), a public record (/r/), pages to print and the public pages are not a member's place: no places to go, no presence.
 	const corner = $derived(/^\/(corner|r|w|print|privacy|terms)(\/|$)/.test(page.url.pathname) || page.url.pathname === '/');
 
+	// The path has its own frame: the black pill (phase 19). The old places keep the old one for now.
+	const path = $derived(/^\/path(\/|$)/.test(page.url.pathname));
+
 	// Where I am, for those who see me in the hall; a lesson adds its paragraph.
 	$effect(() => {
 		const path = page.url.pathname;
@@ -46,14 +49,14 @@
 {/snippet}
 
 <div class="frame">
-	{#if !corner}
+	{#if !corner && !path}
 		<nav class="rail-nav" aria-label={t('nav.label')}>
 			<div class="mark" lang="he" dir="rtl">{brand.mark}</div>
 			{@render links('rail')}
 		</nav>
 	{/if}
 
-	<main id="page" tabindex="-1" class={{ seated: seat.phase !== 'out' }}>
+	<main id="page" tabindex="-1" class={{ seated: seat.phase !== 'out', path }}>
 		{@render children()}
 	</main>
 </div>
@@ -62,7 +65,7 @@
 <RoomBar />
 <ReportSheet />
 
-{#if !corner}
+{#if !corner && !path}
 	<nav class="bar-nav" aria-label={t('nav.label')}>
 		{@render links('bar')}
 	</nav>
@@ -82,6 +85,9 @@
 	}
 	main.seated {
 		padding-block-end: calc(var(--bar) + 200px);
+	}
+	main.path {
+		padding-block-end: 0;
 	}
 	main:focus {
 		outline: none;

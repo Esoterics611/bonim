@@ -1,0 +1,14 @@
+id: economics
+title: { he: 'כלכלה: מי משלם', en: 'Economics: who pays' }
+field: econ
+weeks: 2
+for: מי שרוצה להבין מי משלם בסוף על החלטה, ולא רק מי כתוב בקבלה. לא צריך רקע בכלכלה.
+ends_with: עמוד אחד על מס או מחיר אמיתי, שמראה מי משלם אותו בפועל.
+teaches: קודם מנחשים מי משלם, אחר כך עוקבים אחרי הכסף, ורק אז קוראים את הכלל.
+# A sample academic course, written with AI for the Path (2026-12-22). The owner has not checked it.
+lessons:
+  - { n: 1, week: 1, title: מי משלם את המס, ship: 'עמוד על מחיר אחד שהשתנה: מי שילם את ההפרש', status: draft }
+  - { n: 2, week: 2, title: שאלה מהשטח, ship: תשובה כתובה לשאלה של מישהו שעובד בתחום, status: write }
+workshops:
+  - { id: who-pays, title: שתי קבלות, makes: שתי קבלות זו מול זו שמראות לאן הלך הכסף, lessons: [1] }
+  - { id: open-lab, title: מעבדה פתוחה, makes: תשובה לשאלה של מישהו שעובד בתחום, lessons: [2], kind: lab }

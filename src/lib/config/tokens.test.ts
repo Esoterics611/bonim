@@ -2,6 +2,7 @@
 // in the day and the night version (atlas/DESIGN.md). Reads the tokens from the CSS itself.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { FIELDS } from '#lib/domain/course.ts';
 
 const css = readFileSync('src/routes/layout.css', 'utf8');
 
@@ -30,7 +31,10 @@ const PAIRS = [
 	['ink', 'paper'], ['ink', 'ground'], ['muted', 'paper'], ['muted', 'ground'],
 	['on-guide', 'guide'], ['ink', 'guide-weak'],
 	['on-member', 'member'], ['ink', 'member-weak'], ['member', 'paper'],
-	['on-live', 'live'], ['paper', 'ink']
+	['on-live', 'live'], ['paper', 'ink'],
+	// The Path: text on the ground, a card and the pill, and on each field, its pale and its second button.
+	['p-ink', 'p-ground'], ['p-ink', 'p-card'], ['p-on-ink', 'p-ink'],
+	...FIELDS.flatMap((f) => [[`f-${f}-on`, `f-${f}`], [`f-${f}-on`, `f-${f}-soft`], ['p-ink', `f-${f}-pale`]])
 ];
 
 describe.each([['day', day], ['night', night]])('colours, %s', (_name, t) => {

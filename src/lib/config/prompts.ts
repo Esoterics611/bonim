@@ -23,6 +23,7 @@ Answer with the course outline only: YAML in exactly this shape, and nothing bef
 
 id: a-short-english-id-with-hyphens
 title: the course title in Hebrew
+field: one of stat (statistics, mathematics), phys (physics, engineering), econ (economics, business), code (programming), hist (history, society), write (writing, language, texts)
 weeks: 4
 for: who it is for and what they need, in Hebrew, one or two sentences
 ends_with: what exists at the end that did not exist before, in Hebrew, one sentence
@@ -30,6 +31,8 @@ teaches: the method in one or two sentences, in Hebrew
 lessons:
   - { n: 1, week: 1, title: lesson title in Hebrew, ship: the one thing each member makes and shows, in Hebrew }
   - { n: 2, week: 1, title: ..., ship: ... }
+workshops:
+  - { id: a-short-english-id, title: workshop title in Hebrew, makes: the thing in your hand at the end, in Hebrew, lessons: [1, 2] }
 
 Rules:
 - 3 to 8 weeks, usually two lessons a week. Follow the order of the source, from the easy to the hard.
@@ -37,6 +40,7 @@ Rules:
 - Each ship is something concrete a partner can open and check: a page, a program, a written piece (an insight, a source sheet, an explanation of a passage, a translation), a drawing, a recording. Not "understand X". Each one becomes a chapter of the member's own חיבור, so each must stand on its own.
 - Lesson 1's ship starts the חיבור: a working title and the one question it will answer, in a few lines, so every later ship is a chapter toward it.
 - The last lesson is the publishing lesson: its ship is the member's חיבור, their shipped pieces gathered with a title and an opening, published on the web and as a printed book.
+- Group the lessons into workshops of one to three lessons that lead to one thing made together. Every lesson is in exactly one, and the ship of a workshop's last lesson is its work.
 - Put any value that contains a comma or a colon in single quotes.
 
 ${VOICE}`;

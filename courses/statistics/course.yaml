@@ -1,9 +1,13 @@
 id: statistics
 title: { he: 'סטטיסטיקה: לקרוא מספרים', en: 'Statistics: reading numbers' }
+field: stat
 weeks: 1
 for: מי שרוצה להבין מה מספר בכותרת אומר, ומה הוא מסתיר. לא צריך רקע במתמטיקה.
 ends_with: עמוד אחד על מספר אמיתי מהחדשות, שמסביר מה הוא מראה ומה הוא מסתיר.
 teaches: קודם מנחשים, אחר כך מזיזים את הנתונים בידיים, ורק אז קוראים את הכלל.
-# A sample academic lesson, written with AI for the redesign (2026-12-22). The owner has not checked it.
+# Sample academic lessons, written with AI for the redesign (2026-12-22). The owner has not checked them.
 lessons:
-  - { n: 1, week: 1, title: כשאדם אחד מזיז את הממוצע, ship: עמוד על ממוצע אחד שמצאתם בחדשות ומה הוא מסתיר, status: draft }
+  - { n: 1, week: 1, title: מי שעומד רחוק, ship: רשימה של עשרה מספרים שאספתם וסימון של מי שעומד רחוק, status: draft }
+  - { n: 2, week: 1, title: כשאדם אחד מזיז את הממוצע, ship: עמוד על ממוצע אחד שמצאתם בחדשות ומה הוא מסתיר, status: draft }
+workshops:
+  - { id: data-that-lies, title: נתונים שמשקרים, makes: 'עמוד על מספר אחד מהחדשות: מה הוא מראה ומה הוא מסתיר', lessons: [1, 2], opensAfter: 3 }

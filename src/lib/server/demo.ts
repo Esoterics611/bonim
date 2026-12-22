@@ -9,40 +9,44 @@ import { lessonPath, readCourseDir } from './courses.ts';
 import type { Card, Cohort, KeptQuestion, Locale, Member, PageNote, Question, Sprint, User } from '#lib/domain/types.ts';
 
 export const DEMO_COHORT = 'demo-cohort';
-/** The first real course, then the sample from phase 1. */
-const COURSES = ['chochmat-hatzeruf', 'build-with-ai', 'statistics'];
+/** Two small academic courses in two fields, so a path has somewhere to turn; then the first two courses. */
+const COURSES = ['statistics', 'economics', 'build-with-ai', 'chochmat-hatzeruf'];
 const AT = '2026-12-01T09:00:00.000Z';
 
 export interface DemoPerson {
 	uid: string;
 	name: string;
+	/** The name in English letters: for the address and the GitHub name. */
+	en: string;
 	role: 'owner' | 'member';
 	crew?: string;
 	locale: Locale;
 }
 
 const CREWS = [
-	{ id: 'aleph', name: 'Aleph', members: ['Noam', 'Eden', 'Yael', 'Alex'] },
-	{ id: 'bet', name: 'Bet', members: ['Dani', 'Maya', 'Sam', 'Tal'] },
-	{ id: 'gimel', name: 'Gimel', members: ['Uri', 'Gal', 'Lior', 'Ben'] }
+	{ id: 'aleph', name: 'אלף', members: ['Noam', 'Eden', 'Yael', 'Alex'] },
+	{ id: 'bet', name: 'בית', members: ['Dani', 'Maya', 'Sam', 'Tal'] },
+	{ id: 'gimel', name: 'גימל', members: ['Uri', 'Gal', 'Lior', 'Ben'] }
 ];
 
+/** What people see. The ids, the addresses and the crews' lists stay in English letters. */
+const HE: Record<string, string> = { Ronnie: 'רוני', Noam: 'נועם', Eden: 'עדן', Yael: 'יעל', Alex: 'אלכס', Dani: 'דני', Maya: 'מאיה', Sam: 'סם', Tal: 'טל', Uri: 'אורי', Gal: 'גל', Lior: 'ליאור', Ben: 'בן' };
 const uidOf = (name: string) => `demo-${name.toLowerCase()}`;
 
 /** The guide is also the owner: they made the cohort. Languages alternate so both are on show. */
 export const DEMO_PEOPLE: DemoPerson[] = [
-	{ uid: uidOf('Ronnie'), name: 'Ronnie', role: 'owner', locale: 'en' },
+	{ uid: uidOf('Ronnie'), name: HE.Ronnie, en: 'Ronnie', role: 'owner', locale: 'en' },
 	...CREWS.flatMap((crew) =>
-		crew.members.map((name) => ({ uid: uidOf(name), name, role: 'member' as const, crew: crew.name }))
+		crew.members.map((name) => ({ uid: uidOf(name), name: HE[name], en: name, role: 'member' as const, crew: crew.name }))
 	).map((p, i) => ({ ...p, locale: (i % 2 ? 'he' : 'en') as Locale }))
 ];
 
 const user = (p: DemoPerson): User => ({
 	id: p.uid,
 	name: p.name,
-	email: `${p.name.toLowerCase()}@example.com`,
+	email: `${p.en.toLowerCase()}@example.com`,
 	// So the replayed webhooks (scripts/webhooks) can tell who pushed.
-	githubLogin: `${p.name.toLowerCase()}-demo`,
+	githubLogin: `${p.en.toLowerCase()}-demo`,
 	locale: p.locale,
 	agreedAt: AT,
 	voiceMayBeRecorded: true,
@@ -83,8 +87,9 @@ export async function seedDemo(db: Firestore, auth: Auth): Promise<'seeded' | 'a
 	);
 	const cohort = made.docs[`cohorts/${DEMO_COHORT}`] as Cohort;
 	cohort.crews = CREWS.map((c) => ({ id: c.id, name: c.name, memberIds: c.members.map(uidOf) }));
-	// The cohort starts later; the guide has opened the first lesson of each course early.
-	cohort.opened = courses.map(({ course }) => `${course.id}/${course.lessons[0].id}`);
+	// The cohort starts later; the guide has opened every lesson of the two small courses early, and
+	// the first of each of the others.
+	cohort.opened = courses.flatMap(({ course }) => course.lessons.filter((l) => l.id && (['statistics', 'economics'].includes(course.id) || l.n === 1)).map((l) => `${course.id}/${l.id}`));
 	const board = demoBoard(cohort);
 	for (const [path, doc] of Object.entries(made.docs)) batch.set(db.doc(path), doc!);
 	for (const { cohortId, event } of made.events) batch.set(db.doc(`cohorts/${cohortId}/events/${event.id}`), event);
@@ -92,34 +97,45 @@ export async function seedDemo(db: Firestore, auth: Auth): Promise<'seeded' | 'a
 	// Members join without invitations here, so the demo starts full.
 	for (const crew of CREWS) {
 		for (const name of crew.members) {
-			const member: Member = { userId: uidOf(name), name, role: 'member', crewId: crew.id, level: 'apprentice', away: name === 'Dani', active: true };
+			const member: Member = { userId: uidOf(name), name: HE[name], role: 'member', crewId: crew.id, level: 'apprentice', away: name === 'Dani', active: true };
 			batch.set(db.doc(`cohorts/${DEMO_COHORT}/members/${member.userId}`), member);
 			batch.set(db.doc(`cohorts/${DEMO_COHORT}/private/${member.userId}`), { userId: member.userId, paid: false, pauses: [] });
 		}
 	}
 	for (const [path, doc] of Object.entries(demoPage())) batch.set(db.doc(path), doc);
-	for (const [path, doc] of Object.entries(demoToday(cohort))) batch.set(db.doc(path), doc);
+	for (const [path, doc] of Object.entries(demoToday())) batch.set(db.doc(path), doc);
 	for (const [path, doc] of Object.entries(board)) batch.set(db.doc(path), doc);
 	await batch.commit();
 	return 'seeded';
 }
 
 /**
- * Today for twelve people in different situations (phase 9): Noam has work sent back, Eden has
- * questions to answer, Alex builds, Maya can take a card, Sam reads Tal's change, Uri has nothing
- * waiting, Dani is away, Ben is just back, Gal and Lior have gone quiet, Yael and Tal have a page
- * to read. One session ended two days ago, with "what you missed" written.
+ * Twelve people at different points of their path (phase 19). Noam is in the middle of the
+ * statistics workshop, with Gal for a partner; Eden has work sent back; Alex builds; Sam reads
+ * Tal's change; Maya and Uri are at the start of economics; Dani is away; Ben is just back; Yael,
+ * Lior and Tal are on their first day. One session ended two days ago, with "what you missed".
  */
-function demoToday(cohort: Cohort): Record<string, object> {
+function demoToday(): Record<string, object> {
 	const now = Date.now();
 	const ago = (h: number) => new Date(now - h * 3_600_000).toISOString();
 	const c = `cohorts/${DEMO_COHORT}`;
-	const [first, second] = cohort.opened ?? [];
 	const docs: Record<string, object> = {};
-	const read = (name: string, keys: string[]) =>
-		(docs[`${c}/reading/${uidOf(name)}`] = { userId: uidOf(name), place: {}, done: Object.fromEntries(keys.map((k) => [k, ago(30)])) });
-	for (const name of ['Noam', 'Eden', 'Alex', 'Maya', 'Sam', 'Uri', 'Ben']) read(name, [first, second]);
-	read('Tal', [first]);
+	/** Lessons finished, each with how many hours ago. */
+	const read = (name: string, done: Record<string, number>) =>
+		(docs[`${c}/reading/${uidOf(name)}`] = { userId: uidOf(name), place: {}, done: Object.fromEntries(Object.entries(done).map(([k, h]) => [k, ago(h)])) });
+	const [far, average, tax, site, gates] = ['statistics/the-one-far-away', 'statistics/one-person-moves-the-average', 'economics/who-pays-the-tax', 'build-with-ai/put-your-name-on-the-internet', 'chochmat-hatzeruf/the-231-gates'];
+	read('Noam', { [gates]: 200, [site]: 80, [far]: 26 });
+	read('Gal', { [tax]: 60, [far]: 20 });
+	read('Eden', { [far]: 90, [average]: 40 });
+	read('Alex', { [gates]: 90, [far]: 30 });
+	read('Dani', { [far]: 100 });
+	for (const name of ['Maya', 'Uri']) read(name, { [far]: 50, [average]: 30 });
+	for (const name of ['Sam', 'Ben']) read(name, { [far]: 50 });
+	// The pairs of these two weeks.
+	const day = (d: number) => new Date(now + d * 86_400_000).toISOString().slice(0, 10);
+	const groups = [['Noam', 'Gal'], ['Eden', 'Yael'], ['Sam', 'Tal'], ['Alex', 'Maya'], ['Uri', 'Lior', 'Ben']].map((g) => g.map(uidOf));
+	docs[`${c}/rounds/r1`] = { id: 'r1', n: 1, from: day(-4), to: day(9), state: 'announced', groups: groups.map((memberIds) => ({ memberIds })) };
+	groups.forEach((memberIds, i) => (docs[`${c}/pairs/r1-${i}`] = { id: `r1-${i}`, n: 1, memberIds, from: day(-4), to: day(9), ...(i ? {} : { weekly: { day: 3, time: '21:00' } }) }));
 	// Crew Bet: one card to take, and Tal's change waiting for Sam's reading.
 	const bet = (n: number, title: string, stage: Card['stage'], more: Partial<Card> = {}): Card => ({ key: `BON-${n}`, crewId: 'bet', title, why: '', stage, createdAt: ago(40), movedAt: ago(20), ...more });
 	docs[`${c}/cards/BON-9`] = bet(9, 'רשימת כל השערים לפי האות הראשונה', 'next');
@@ -145,12 +161,12 @@ function demoPage(): Record<string, object> {
 		lessonId: 'the-231-gates',
 		blockId,
 		authorId: uidOf(who),
-		authorName: who,
+		authorName: HE[who],
 		body,
 		answers: answers.map(([name, text], i) => ({
 			id: `${id}-a${i}`,
 			authorId: uidOf(name),
-			authorName: name,
+			authorName: HE[name],
 			guide: name === 'Ronnie',
 			body: text,
 			at: AT
@@ -175,7 +191,7 @@ function demoPage(): Record<string, object> {
 		lessonId: 'the-231-gates',
 		blockId: 'program-intro',
 		authorId: uidOf('Ronnie'),
-		authorName: 'Ronnie',
+		authorName: HE.Ronnie,
 		body: 'Let them run it before reading it. Then read it line by line together.',
 		at: AT
 	};
@@ -225,16 +241,16 @@ function demoBoard(cohort: Cohort): Record<string, object> {
 		key: `BON-${n}`, crewId: 'aleph', title, why: '', stage, createdAt: ago(hours + 24), movedAt: ago(hours), ...more
 	});
 	const cards = [
-		card(1, 'דף שמציג את 22 האותיות', 'shipped', 70, { ownerId: uidOf('Noam'), pr: pr(1, 'merged', uidOf('Alex')), lessonId: 'chochmat-hatzeruf/the-231-gates', score: score(4, 4, 3, 4, 'ברור ונקי. בפעם הבאה: בדיקה לאות שחסרה.') }),
+		card(1, 'דף שמציג את 22 האותיות', 'shipped', 70, { ownerId: uidOf('Noam'), pr: pr(1, 'merged', uidOf('Alex')), lessonId: 'build-with-ai/put-your-name-on-the-internet', score: score(4, 4, 3, 4, 'ברור ונקי. בפעם הבאה: בדיקה לאות שחסרה.') }),
 		card(2, 'תוכנה שמחשבת את 231 הצירופים', 'shipped', 50, { ownerId: uidOf('Alex'), pr: pr(2, 'merged', uidOf('Noam')), score: score(4, 3, 3, 3, 'עובד. כדאי לומר למה דווקא לולאה כפולה.') }),
 		card(3, 'טופס שבודק אם צירוף נמצא בטבלה', 'explain', 3, { ownerId: uidOf('Eden'), reviewerId: uidOf('Yael'), pr: pr(4, 'open', uidOf('Yael')), review: { by: uidOf('Yael'), works: 'הטופס מוצא כל צירוף שניסיתי', question: 'מה קורה עם אות סופית?', suggestion: 'להראות את השער שבו נמצא הצירוף', at: ago(4) }, explanation: { questions: [{ text: 'למה בחרתם לחפש בלולאה ולא בטבלה מוכנה?', file: 'src/gates.js', lines: '12-30' }, { text: 'מה הבדיקה שלכם בודקת, ומה היא לא בודקת?' }], mode: 'recorded', tries: 0, by: uidOf('Ronnie'), at: ago(2) } }),
 		card(4, 'חיפוש צירוף לפי שתי אותיות', 'show', 20, { ownerId: uidOf('Yael'), reviewerId: uidOf('Eden'), pr: pr(5, 'open') }),
 		card(5, 'גלגל שמסובב את האותיות', 'building', 5, { ownerId: uidOf('Alex'), branch: 'BON-5-wheel' }),
-		card(6, 'הסבר קצר בדף על החוק של 22', 'building', 26, { ownerId: uidOf('Noam'), notYet: { why: 'ההסבר נכון, אבל חסרה דוגמה עם אות סופית. הוסיפו אחת ונסו שוב.', by: uidOf('Ronnie'), at: ago(26) } }),
+		card(6, 'הסבר קצר בדף על החוק של 22', 'building', 26, { ownerId: uidOf('Eden'), notYet: { why: 'ההסבר נכון, אבל חסרה דוגמה עם אות סופית. הוסיפו אחת ונסו שוב.', by: uidOf('Ronnie'), at: ago(26) } }),
 		card(7, 'הדפסה של הטבלה בדף אחד', 'next', 30),
 		card(8, 'לשאול שני אנשים מה חסר בדף', 'next', 30),
 		// Written work, no GitHub (phase 12): a shipped insight, and one handed in for its reader.
-		card(11, 'למה 231 ולא 462', 'shipped', 40, {
+		card(11, 'למה 231 ולא 462', 'shipped', 160, {
 			ownerId: uidOf('Noam'),
 			reviewerId: uidOf('Alex'),
 			lessonId: 'chochmat-hatzeruf/the-231-gates',
@@ -248,7 +264,7 @@ function demoBoard(cohort: Cohort): Record<string, object> {
 		}),
 		card(12, 'שער אחד, שני כיוונים: ענג ונגע', 'show', 6, {
 			ownerId: uidOf('Eden'),
-			reviewerId: uidOf('Noam'),
+			reviewerId: uidOf('Alex'),
 			piece: { md: 'ענג ונגע הם אותן שלוש אותיות. בשער אחד יש גם הטוב שבשיאו וגם הרע שבשפלו.\n\nמה שמכריע הוא הכיוון: מאיפה מתחילים לקרוא.', at: ago(6), handedIn: ago(6) }
 		})
 	];
@@ -257,7 +273,7 @@ function demoBoard(cohort: Cohort): Record<string, object> {
 	cohort.nextCardNumber = 13;
 	cohort.crews = cohort.crews.map((c) =>
 		c.id === 'aleph'
-			? { ...c, repo: 'bonim-demo/aleph', sprint: { n: 1, goal, endsOn: sprint.endsOn, target: 6, startedAt: sprint.startedAt }, building: { [uidOf('Alex')]: 'BON-5', [uidOf('Noam')]: 'BON-6' } }
+			? { ...c, repo: 'bonim-demo/aleph', sprint: { n: 1, goal, endsOn: sprint.endsOn, target: 6, startedAt: sprint.startedAt }, building: { [uidOf('Alex')]: 'BON-5', [uidOf('Eden')]: 'BON-6' } }
 			: c
 	);
 	const docs: Record<string, object> = { [`cohorts/${DEMO_COHORT}/sprints/aleph_1`]: sprint };
@@ -274,6 +290,8 @@ function demoBoard(cohort: Cohort): Record<string, object> {
 	}
 	docs[`cohorts/${DEMO_COHORT}/tally/all`] = { users };
 	const ev = (id: string, actorId: string, type: string, refs: object, h: number) => (docs[`cohorts/${DEMO_COHORT}/events/${id}`] = { id, actorId, type, refs: { crewId: 'aleph', ...refs }, at: ago(h) });
+	// The card sent back to Eden, with its notice.
+	docs[`users/${uidOf('Eden')}/notices/demo-n1`] = { id: 'demo-n1', kind: 'answered', cohortId: DEMO_COHORT, text: 'notice.sentBack', vars: { key: 'BON-6' }, href: `/build?c=${DEMO_COHORT}&crew=aleph&card=BON-6`, at: ago(26), by: uidOf('Ronnie') };
 	ev('demo-b1', uidOf('Yael'), 'card_moved', { cardKey: 'BON-3', stage: 'explain' }, 3);
 	ev('demo-b2', 'system', 'card_moved', { cardKey: 'BON-5', stage: 'building' }, 5);
 	ev('demo-b3', uidOf('Yael'), 'pr_linked', { cardKey: 'BON-4', n: 5 }, 20);

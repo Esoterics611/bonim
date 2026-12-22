@@ -1,5 +1,6 @@
 id: build-with-ai
 title: { he: בונים עם AI, en: Build with AI }
+field: code
 weeks: 4
 for: מי שעוד לא העלה תוכנה לאוויר אף פעם. צריך מחשב נייד.
 ends_with: מוצר קטן עם לפחות עשרה משתמשים אמיתיים, שצוות של ארבעה בנה.

@@ -1,5 +1,6 @@
 id: blockchain
 title: { en: Blockchain basics, he: יסודות הבלוקצ׳יין }
+field: code
 weeks: 4
 for: Someone who finished Build with AI.
 ends_with: A small contract on a test network, with tests and a page that uses it.

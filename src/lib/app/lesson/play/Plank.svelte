@@ -1,5 +1,5 @@
 <!--
-	Ten people on a plank (statistics, lesson 1). Move a person: the plank tips, and the average
+	Ten people on a plank (statistics, lesson 2). Move a person: the plank tips, and the average
 	slides to where it balances again. The median stays with the middle person.
 	Circles move with a finger, a mouse, or the arrow keys.
 -->

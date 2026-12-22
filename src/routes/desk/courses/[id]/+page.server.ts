@@ -33,7 +33,7 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 		requestId: newId(),
 		course,
 		// A course published from the repo has no pasted outline: write one from what is stored.
-		outline: course.outline ?? stringify({ id: course.id, title: course.title.he, weeks: course.weeks, for: course.for ?? '', ends_with: course.endsWith ?? '', ...(course.teaches ? { teaches: course.teaches } : {}), lessons: course.lessons.map(({ n, week, title, ship }) => ({ n, week, title, ship })) }),
+		outline: course.outline ?? stringify({ id: course.id, title: course.title.he, ...(course.field ? { field: course.field } : {}), weeks: course.weeks, for: course.for ?? '', ends_with: course.endsWith ?? '', ...(course.teaches ? { teaches: course.teaches } : {}), lessons: course.lessons.map(({ n, week, title, ship }) => ({ n, week, title, ship })), ...(course.workshops ? { workshops: course.workshops } : {}) }),
 		working,
 		published: published ? { source: published.source, at: published.at } : null,
 		cohorts: cohorts.map((c) => ({ id: c.id, name: c.name, has: c.courseIds.includes(course.id) }))

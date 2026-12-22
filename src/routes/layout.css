@@ -5,10 +5,14 @@
    a system font and swaps when the file arrives. */
 @import '@fontsource/rubik/hebrew-400.css';
 @import '@fontsource/rubik/latin-400.css';
+@import '@fontsource/rubik/hebrew-500.css';
+@import '@fontsource/rubik/latin-500.css';
 @import '@fontsource/rubik/hebrew-600.css';
 @import '@fontsource/rubik/latin-600.css';
 @import '@fontsource/rubik/hebrew-700.css';
 @import '@fontsource/rubik/latin-700.css';
+@import '@fontsource/rubik/hebrew-900.css';
+@import '@fontsource/rubik/latin-900.css';
 @import '@fontsource/frank-ruhl-libre/hebrew-400.css';
 @import '@fontsource/frank-ruhl-libre/latin-400.css';
 @import '@fontsource/frank-ruhl-libre/hebrew-700.css';
@@ -89,6 +93,38 @@
 	/* A quoted source: warm paper, a thin gold edge. */
 	--source: #fbf6e7;
 	--source-edge: #b08a3e;
+
+	/* The Path's look (atlas/PATH.md section 7), beside the old one until phase 24.
+	   A field has four: its colour, the text on it, its pale (what is ahead), and a second
+	   button on it. */
+	--p-ground: #ffffff;
+	--p-card: #f0eff5;
+	--p-ink: #15131f;
+	--p-on-ink: #ffffff;
+	--f-stat: #2b50ff;
+	--f-stat-on: #ffffff;
+	--f-stat-pale: #d3dbff;
+	--f-stat-soft: #1b3bd6;
+	--f-phys: #ff5436;
+	--f-phys-on: #15131f;
+	--f-phys-pale: #ffd6cc;
+	--f-phys-soft: #ff8a75;
+	--f-econ: #0a7d50;
+	--f-econ-on: #ffffff;
+	--f-econ-pale: #c9ecda;
+	--f-econ-soft: #075f3d;
+	--f-hist: #8447f5;
+	--f-hist-on: #ffffff;
+	--f-hist-pale: #e3d6ff;
+	--f-hist-soft: #6a30d0;
+	--f-code: #ffb300;
+	--f-code-on: #15131f;
+	--f-code-pale: #ffebb0;
+	--f-code-soft: #ffd166;
+	--f-write: #f0609f;
+	--f-write-on: #15131f;
+	--f-write-pale: #ffd9e9;
+	--f-write-soft: #ff9cc4;
 }
 
 /* Night version */
@@ -111,6 +147,16 @@
 		--source: #24211a;
 		--source-edge: #c9a55a;
 		--on-member: #16150f;
+		--p-ground: #15131f;
+		--p-card: #221f30;
+		--p-ink: #f5f3fb;
+		--p-on-ink: #15131f;
+		--f-stat-pale: #1b2359;
+		--f-phys-pale: #522425;
+		--f-econ-pale: #122f2c;
+		--f-hist-pale: #322157;
+		--f-code-pale: #523d17;
+		--f-write-pale: #4e2740;
 		--sh-1: 0 0 0 1px rgb(255 255 255 / 0.06);
 		--sh-2: 0 0 0 1px rgb(255 255 255 / 0.06), 0 8px 24px rgb(0 0 0 / 0.4);
 		--sh-3: 0 0 0 1px rgb(255 255 255 / 0.08), 0 24px 64px rgb(0 0 0 / 0.6);

@@ -1,10 +1,12 @@
 // A course outline: course.yaml in the repo, or the same text pasted at the desk.
 // Pure: the YAML parser is passed in. The shape is in courses/STRUCTURE.md.
 
-import type { Course, CourseLesson, Locale } from './types.ts';
+import type { Course, CourseLesson, CourseWorkshop, Field, Locale } from './types.ts';
 import type { LessonError } from './lesson.ts';
 
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export const FIELDS: Field[] = ['stat', 'phys', 'econ', 'code', 'hist', 'write'];
 
 export type CourseResult = { ok: true; course: Course } | { ok: false; errors: LessonError[] };
 
@@ -20,7 +22,7 @@ export function parseCourse(source: string, parseYaml: (s: string) => unknown): 
 	} catch (e) {
 		return { ok: false, errors: [{ line: 1, message: `This is not valid YAML: ${(e as Error).message}` }] };
 	}
-	if (typeof raw !== 'object' || Array.isArray(raw)) return { ok: false, errors: [{ line: 1, message: 'The outline is a list of keys: id, title, weeks, for, ends_with, lessons.' }] };
+	if (typeof raw !== 'object' || Array.isArray(raw)) return { ok: false, errors: [{ line: 1, message: 'The outline is a list of keys: id, title, field, weeks, for, ends_with, lessons.' }] };
 
 	const text = (key: string, need = true) => {
 		const v = raw[key];
@@ -47,6 +49,9 @@ export function parseCourse(source: string, parseYaml: (s: string) => unknown): 
 	const endsWith = text('ends_with');
 	const teaches = text('teaches', false);
 
+	const field = text('field') as Field | undefined;
+	if (field && !FIELDS.includes(field)) fail(lineOf('field'), `field is "${field}". It must be one of ${FIELDS.join(', ')}.`);
+
 	const lessons: CourseLesson[] = [];
 	const list = raw.lessons;
 	if (!Array.isArray(list) || !list.length) fail(lineOf('lessons'), 'lessons is missing: one line per lesson, with n, week, title and ship.');
@@ -71,10 +76,49 @@ export function parseCourse(source: string, parseYaml: (s: string) => unknown): 
 		lessons.sort((a, b) => a.n - b.n);
 	}
 
+	// Lessons grouped into workshops. None: each lesson is its own.
+	const workshops: CourseWorkshop[] = [];
+	if (raw.workshops !== undefined && !Array.isArray(raw.workshops)) fail(lineOf('workshops'), 'workshops must be a list: one line per workshop, with id, title, makes and lessons.');
+	else if (Array.isArray(raw.workshops)) {
+		const taken = new Map<number, string>();
+		raw.workshops.forEach((item, i) => {
+			const w = (item ?? {}) as Record<string, unknown>;
+			const at = lineOf('workshops') + 1 + i;
+			const wid = typeof w.id === 'string' ? w.id : '';
+			if (!ID.test(wid)) return fail(at, `Workshop ${i + 1} in the list: its id must be small letters, digits and hyphens.`);
+			if (workshops.some((x) => x.id === wid)) return fail(at, `Workshop "${wid}" is listed twice.`);
+			if (typeof w.title !== 'string' || !w.title.trim()) return fail(at, `Workshop "${wid}": title is missing.`);
+			if (typeof w.makes !== 'string' || !w.makes.trim()) return fail(at, `Workshop "${wid}": makes is missing: the thing in your hand at the end, in one line.`);
+			const ns = Array.isArray(w.lessons) ? (w.lessons as unknown[]) : [];
+			if (!ns.length) return fail(at, `Workshop "${wid}": lessons is missing: the numbers of its lessons, such as [1, 2].`);
+			for (const n of ns) {
+				if (!lessons.some((l) => l.n === n)) return fail(at, `Workshop "${wid}": there is no lesson ${n} in this course.`);
+				if (taken.has(n as number)) return fail(at, `Lesson ${n} is in two workshops: "${taken.get(n as number)}" and "${wid}".`);
+				taken.set(n as number, wid);
+			}
+			for (const k of ['opensAfter', 'evenings', 'seats'] as const) {
+				if (w[k] !== undefined && (!Number.isInteger(w[k]) || (w[k] as number) < 1)) return fail(at, `Workshop "${wid}": ${k} must be a whole number above 0.`);
+			}
+			if (w.kind !== undefined && w.kind !== 'workshop' && w.kind !== 'lab') return fail(at, `Workshop "${wid}": kind must be workshop or lab.`);
+			workshops.push({
+				id: wid,
+				title: w.title.trim(),
+				makes: w.makes.trim(),
+				lessons: ns as number[],
+				...(w.opensAfter ? { opensAfter: w.opensAfter as number } : {}),
+				...(w.evenings ? { evenings: w.evenings as number } : {}),
+				...(w.seats ? { seats: w.seats as number } : {}),
+				...(w.kind === 'lab' ? { kind: 'lab' as const } : {})
+			});
+		});
+		const out = lessons.filter((l) => !taken.has(l.n)).map((l) => l.n);
+		if (!errors.length && out.length) fail(lineOf('workshops'), `No workshop holds lesson ${out.join(', ')}. Every lesson belongs to one.`);
+	}
+
 	if (errors.length) return { ok: false, errors: errors.sort((a, b) => a.line - b.line) };
 	return {
 		ok: true,
-		course: { id, title, weeks: weeks as number, lessons, for: forWhom, endsWith, ...(teaches ? { teaches } : {}) }
+		course: { id, title, weeks: weeks as number, field, ...(workshops.length ? { workshops } : {}), lessons, for: forWhom, endsWith, ...(teaches ? { teaches } : {}) }
 	};
 }
 

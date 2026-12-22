@@ -124,6 +124,13 @@ service cloud.firestore {
       allow delete: if signedIn() && request.auth.uid == uid;
     }
 
+    // What a member chose for their own path (phase 19). Theirs and the guides', never the
+    // cohort's. Written by the server only.
+    match /cohorts/{c}/paths/{uid} {
+      allow get: if (signedIn() && request.auth.uid == uid && inCohort(c)) || guides(c);
+      allow list: if guides(c);
+    }
+
     // Office hours a guide opened. Written by the server only.
     match /cohorts/{c}/tables/{id} {
       allow get, list: if inCohort(c) || guides(c);

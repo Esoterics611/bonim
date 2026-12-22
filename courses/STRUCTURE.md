@@ -11,6 +11,7 @@ A course is one outline (`course.yaml`) and one file per lesson.
 ```yaml
 id: chochmat-hatzeruf          # small letters, digits, hyphens. Never changes.
 title: חכמת הצירוף             # or { he: ..., en: ... }
+field: write                   # the subject and its colour: stat, phys, econ, code, hist, write
 weeks: 3                       # 1 to 52. Lessons open week by week from the cohort's start.
 for: מי שרוצה להבין ...         # who it is for, and what they need (a laptop?)
 ends_with: כל צוות מפרסם ...    # what exists at the end that did not exist before
@@ -18,7 +19,12 @@ teaches: קוראים, עושים ביד ...  # optional: the method, in one or 
 lessons:                       # one line per lesson, in order
   - { n: 1, week: 1, title: 'רל"א שערים', ship: מאגר ציבורי ש... }
   - { n: 2, week: 1, title: בניין המלים, ship: תוכנה ש... }
+workshops:                     # optional: lessons that lead to one thing made together
+  - { id: gates, title: השערים, makes: דף שמצייר את הלוחות, lessons: [1, 2] }
 ```
+
+- **Workshops** (phase 19, `atlas/PATH.md`). `lessons` are lesson numbers; every lesson is in exactly one workshop, and the last one's `ship` is the workshop's work. Optional: `opensAfter` (how many tries open it; the first lesson's when not set), `evenings` (2), `seats` (6), `kind: lab` for a longer one with people from the field. With no `workshops`, each lesson is its own.
+- **A try** is a portion of a lesson, up to its question to discuss. Its title stands on the member's path, so keep it short: two to four words.
 
 - **Two lessons a week** is the usual pace. 3 to 8 weeks, the last week ending with the publishing lesson.
 - Each lesson's `ship` is the one thing a member makes and shows: a page, a program, a written piece (an insight, a source sheet, an explanation of a passage, a translation), a recording. Something a partner can open and check.

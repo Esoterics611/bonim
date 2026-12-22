@@ -378,3 +378,27 @@ describe('phase 6: a cohort under 18', () => {
 		}
 	});
 });
+
+describe('phase 19: what a member chose for their path', () => {
+	const GUIDE = 'u-guide';
+	const MAYA = 'u-maya';
+	const path = `cohorts/c1/paths/${NOAM}`;
+	beforeEach(async () => {
+		await env.withSecurityRulesDisabled(async (ctx) => {
+			const db = ctx.firestore();
+			await setDoc(doc(db, `cohorts/c1/members/${MAYA}`), { userId: MAYA, role: 'member', active: true });
+			await setDoc(doc(db, `cohorts/c1/members/${GUIDE}`), { userId: GUIDE, role: 'guide', active: true });
+			await setDoc(doc(db, path), { userId: NOAM, order: ['statistics/l1'] });
+		});
+	});
+	it('is read by them and by guides', async () => {
+		await assertSucceeds(getDoc(doc(as(NOAM), path)));
+		await assertSucceeds(getDoc(doc(as(GUIDE), path)));
+		await assertSucceeds(getDocs(collection(as(GUIDE), 'cohorts/c1/paths')));
+	});
+	it('is not read by others in the cohort or outside it, and nobody writes it from the browser', async () => {
+		for (const who of [MAYA, EDEN, null]) await assertFails(getDoc(doc(as(who), path)));
+		await assertFails(getDocs(collection(as(NOAM), 'cohorts/c1/paths')));
+		for (const who of [NOAM, GUIDE]) await assertFails(setDoc(doc(as(who), path), { userId: NOAM, order: [] }));
+	});
+});

@@ -158,12 +158,34 @@ export interface PausePeriod {
   to?: string;
 }
 
+/** A subject, with its colour (atlas/PATH.md section 7). */
+export type Field = 'stat' | 'phys' | 'econ' | 'code' | 'hist' | 'write';
+
+/** Lessons that lead to one thing made together. In the outline: `workshops`. */
+export interface CourseWorkshop {
+  id: string;
+  title: string;
+  /** The thing in your hand at the end, one line. */
+  makes: string;
+  /** Lesson numbers, in order (a lesson not written yet has no id). The last one's ship is the work. */
+  lessons: number[];
+  /** How many of its tries open it. The first lesson's when not set. */
+  opensAfter?: number;
+  evenings?: number;
+  seats?: number;
+  kind?: 'workshop' | 'lab';
+}
+
 /** courses/{id}. Written only by the publish script. */
 export interface Course {
   id: string;
   title: Record<Locale, string>;
   weeks: number;
   lessons: CourseLesson[];
+  /** Missing on courses published before phase 19: `fieldOf` answers for them. */
+  field?: Field;
+  /** None: each lesson is its own workshop (`workshopsOf`). */
+  workshops?: CourseWorkshop[];
   /** Who it is for, what it ends with, how it teaches: from the outline, and fed to the AI prompts. */
   for?: string;
   endsWith?: string;
@@ -363,6 +385,18 @@ export interface Reading {
   place: Record<string, string>;
   /** By `${courseId}/${lessonId}`: when they reached the end. */
   done: Record<string, string>;
+  /** By `${courseId}/${lessonId}/${portionId}`: tries finished one at a time. Written from phase 20 on. */
+  tries?: Record<string, { at: string; said?: string }>;
+}
+
+/** cohorts/{id}/paths/{uid}. Only what the member chose; the rest of a path is worked out. That member and guides read it. */
+export interface PathChoice {
+  userId: string;
+  /** Workshop keys, `${courseId}/${workshopId}`, in the order wanted. What is not here was taken off. */
+  order: string[];
+  /** Workshop key -> when they got up from it. */
+  left?: Record<string, string>;
+  changedAt: string;
 }
 
 /** cohorts/{id}/live/{id} */

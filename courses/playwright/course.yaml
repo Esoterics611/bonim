@@ -1,5 +1,6 @@
 id: playwright
 title: { en: Playwright automation, he: אוטומציה עם Playwright }
+field: code
 weeks: 6
 for: Someone who finished Build with AI, or writes a little code.
 ends_with: A test suite for a real site, running on every change, that the member can defend in an interview.
