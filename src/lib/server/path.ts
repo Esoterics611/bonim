@@ -84,7 +84,8 @@ export async function readPath(db: Firestore, cohort: Cohort, uid: string, now: 
 			pairLines,
 			cards,
 			sessions: sessions.filter((s) => s.state === 'live' || Date.parse(s.startsAt) + s.minutes * 60_000 > Date.parse(now)).map(sessionLike),
-			partners: pair?.memberIds.filter((m) => m !== uid) ?? [],
+			// Someone removed from the cohort is no longer beside me.
+			partners: pair?.memberIds.filter((u) => u !== uid && members.some((m) => m.userId === u && m.active)) ?? [],
 			choice,
 			publish,
 			here
@@ -108,11 +109,18 @@ export function stopsFor(read: PathRead, cohort: Cohort, many: boolean): (Stop &
 
 /**
  * My partner's path as I may see it (atlas/PATH.md 6.10): where it runs, by field, and which stops
- * are also mine. Not their titles, their work, or what they were sent back; what they chose stays theirs.
+ * are also mine. No titles, and nothing that waits for them: a path with work sent back looks the
+ * same as one without. The order they chose does show, as the line's own way.
  */
-export function theirsFor(partner: PathRead, mine: Stop[]): TheirStop[] {
+export function theirsFor(partner: PathInput, mine: Stop[]): TheirStop[] {
 	const keys = new Set(mine.filter((s) => s.kind !== 'step').map((s) => s.key));
-	return pathOf(partner.input).map(({ kind, state, field, key }) => ({ kind: kind === 'step' ? 'try' : kind, state, field, ...(keys.has(key) ? { shared: key } : {}) }));
+	const plain: PathInput = {
+		...partner,
+		publish: false,
+		sessions: [],
+		cards: partner.cards.filter((c) => !c.ownerId || c.ownerId === partner.me).map(({ notYet: _n, explanation: _e, ...c }) => c)
+	};
+	return pathOf(plain).map(({ kind, state, field, key }) => ({ kind: kind === 'step' ? 'try' : kind, state, field, ...(keys.has(key) ? { shared: key } : {}) }));
 }
 
 /** The first stop still ahead of both of us. */
@@ -132,6 +140,7 @@ export function forBrowser(x: PathInput): PathInput {
 	});
 	return {
 		...x,
+		courses: x.courses.map((c) => ({ ...c, tries: Object.fromEntries(Object.entries(c.tries).map(([id, ts]) => [id, ts.map((t) => ({ ...t, blocks: [] }))])) })),
 		cards: x.cards.filter((c) => c.ownerId === x.me || waits.has(c.key) || (c.stage === 'next' && !c.ownerId)).map(bare),
 		pairLines: x.pairLines.map(({ courseId, lessonId, blockId, at, memberIds }) => ({ courseId, lessonId, blockId, at, memberIds })),
 		reading: x.reading ? { done: x.reading.done, tries: Object.fromEntries(Object.entries(x.reading.tries ?? {}).map(([k, v]) => [k, { at: v.at }])) } : undefined

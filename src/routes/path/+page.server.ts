@@ -47,7 +47,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 	// My partner's line beside mine: the first of them, when we are three.
 	const other = read.input.partners[0];
-	const theirs = other ? theirsFor(await readPath(db, cohort, other, now), stops) : null;
+	const theirs = other ? theirsFor((await readPath(db, cohort, other, now)).input, stops) : null;
 	const meet = theirs && !read.input.away ? meetingOf(theirs, stops) : undefined;
 	const taught = new Set(read.input.courses.map((x) => fieldOf(x.course)));
 	// Notices on the screen are asked for only after a first live session.

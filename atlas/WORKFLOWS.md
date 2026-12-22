@@ -490,3 +490,20 @@ Spec: `prompts/17-the-finish-line.md`.
 | Step | Where | State |
 |---|---|---|
 | V1. Read the works members put on the public shelf | Front page → המדף; `/library` | works |
+
+# Phase 19: the line (the path)
+
+Walked on 2026-12-22 on the laptop stage, in Chromium at 390 and 1280 px. Not yet on a real phone.
+
+| # | Who | What | Where | State |
+|---|---|---|---|---|
+| P-M1 | Member | Open the app and land on my path | `/path` (`/today` and every old link lead there) | works |
+| P-M2 | Member | The one button leads to the right place | `/path` → the sheet's white button | works: walked for an evening soon and live, work sent back, a partner's draft, the next try. An explanation waiting: the rule is tested, the button not walked |
+| P-M3 | Member | Scroll to the future and the past; open a past stop | `/path` → a circle or its name | works |
+| P-M4 | Member | Bring a field in or take it out, read what moved, save | `/path` → משהו אחר → `/path/bend` | works |
+| P-M5 | Member | Earlier, later, take off, by menu and keyboard; drag with a mouse | `/path/bend` → a workshop | works |
+| P-M6 | Member | Pause and come back; the quiet list meanwhile | `/path` → הפסקה; חזרתי | works |
+| P-M7 | Member | My partner's line beside mine, and where we touch | `/path`, 1000 px and wider | works |
+| P-M8 | Member | First day: one circle, one button | `/path` | works |
+| P-G1 | Guide | Open a member's path, read only | Desk → אנשים → המסלול | works |
+| P-O1 | Owner | A course's field and workshops; the checker says what is wrong | `course.yaml`, `npm run course:check`, Desk → קורסים | works: the checker by command and by test; the desk uses the same checker and was not clicked through |

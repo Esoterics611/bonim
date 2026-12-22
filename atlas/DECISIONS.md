@@ -364,6 +364,23 @@ Proposed in the design study (`atlas/research/design-study-2026-12-22/`). **Supe
 | 6 | The weekly pair time has no notice yet | A scheduled notice needs a worker; Today shows it on the day |
 | 7 | The pair clock is the "go to your tables" button with minutes and the pair's Hall table, not breakout rooms in the session | SCOPE.md keeps breakout rooms out |
 
+## Phase 19 (2026-12-22)
+
+| # | Choice | Why |
+|---|---|---|
+| 1 | A workshop lists lesson **numbers**, not ids | A lesson not written yet has no id |
+| 2 | `field` is required in an outline; a course published before this has none and shows in the blue of numbers | The checker can say it; nothing published breaks |
+| 3 | A try is done when the pair's line under its question exists, whoever of the two wrote it, or when its lesson is finished | Today a pair keeps one line. Phase 20 gives each person their own sentence (`Reading.tries`) |
+| 4 | In Bend, a field pressed comes **first**, so its try becomes "now". `bend.png` keeps the old "now" and mixes two workshops' stops | `PathChoice` holds an order of whole workshops (section 5), and the path must look the same after saving |
+| 5 | Bend says "נדחה: X", never "by a week" | Nothing in the data knows weeks before a workshop has evenings |
+| 6 | Three workshops ahead, then one lab as the end of the line | Section 5, rule 3 |
+| 7 | The field's name stands beside the minutes on the sheet | Section 7: a colour is never alone. `home.png` does not show it |
+| 8 | The third card on a computer is my newest notice; with none, there are two cards | "Who used something of mine" has no data until voices (phase 22) |
+| 9 | My partner sees where my path runs and the stops we share: no titles, and nothing that waits for me | Section 6.10 asks for the line; found by the rules-auditor |
+| 10 | Lessons still open by week or by the guide; the path shows the titles of those ahead | Default 1 (all open on day one) would change who may read a lesson |
+| 11 | Pausing keeps the sheet Today had (from when, whose cards). Without script, one press pauses | "As today" |
+| 12 | The week's four steps are gone and the crew goal is only on the board; the pair's time, the ask for phone notices and the quiet list moved to the path | Section 8 |
+
 ## Phase 15 (2026-12-22)
 
 | # | Choice | Why |

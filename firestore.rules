@@ -124,8 +124,8 @@ service cloud.firestore {
       allow delete: if signedIn() && request.auth.uid == uid;
     }
 
-    // What a member chose for their own path (phase 19). Theirs and the guides', never the
-    // cohort's. Written by the server only.
+    // What a member chose for their own path (phase 19). The document is theirs and the
+    // guides'; a partner sees only the line it makes. Written by the server only.
     match /cohorts/{c}/paths/{uid} {
       allow get: if (signedIn() && request.auth.uid == uid && inCohort(c)) || guides(c);
       allow list: if guides(c);

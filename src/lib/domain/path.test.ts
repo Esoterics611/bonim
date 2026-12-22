@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyPath, bend, isFirstDay, offersOf, orderOf, pressField, pathOf, triesOf, workshopsOf, type PathInput, type Stop } from './path.ts';
+import { theirsFor } from '#lib/server/path.ts';
 import type { Block, Card, Course, PathChoice } from './types.ts';
 
 const NOW = '2027-01-12T18:00:00.000Z';
@@ -112,6 +113,17 @@ describe('the path', () => {
 		expect(now(p).act).toBe('rest');
 		expect(keys(p, 'next')).toEqual([]);
 		expect(p.filter((s) => s.kind === 'workshop').map((s) => s.key)).toEqual(['card/BON-4', 'stat/lies', 'econ/l1', 'econ/l2']);
+	});
+});
+
+describe("a partner's line", () => {
+	it('does not tell that work was sent back or an explanation waits', () => {
+		const mine = pathOf(input({ me: 'gal' }), true);
+		const line = (more: Partial<Card>) => theirsFor(input({ reading: did('stat/l1/a'), cards: [card('BON-1', { lessonId: 'econ/l1', ...more })] }), mine);
+		expect(line({ notYet: { why: 'x', by: 'g', at: ago(1) } })).toEqual(line({}));
+		const asked = { questions: [{ text: 'why?' }], mode: 'recorded' as const, tries: 0, by: 'g', at: ago(1) };
+		expect(line({ stage: 'explain', explanation: asked })).toEqual(line({ stage: 'explain' }));
+		expect(line({}).find((s) => s.state === 'now')).toMatchObject({ field: 'stat', shared: 'stat/l1/b' });
 	});
 });
 
