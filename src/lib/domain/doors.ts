@@ -140,7 +140,7 @@ function read<T>(state: Docs, path: string): T | null {
 }
 
 /** The owner, or an active guide of this cohort. Returns whether they are the owner. */
-function mustGuide(state: Docs, actor: Actor, cohortId: string): { owner: boolean } {
+export function mustGuide(state: Docs, actor: Actor, cohortId: string): { owner: boolean } {
 	const me = read<Member>(state, memberPath(cohortId, actor.uid));
 	const owner = actor.owner || (me?.active === true && me.role === 'owner');
 	if (owner) return { owner };
@@ -237,6 +237,7 @@ function joinCohort(state: Docs, actor: Actor, cmd: Of<'joinCohort'>, now: strin
 				cohortIds: [...new Set([...(me.cohortIds ?? []), cmd.cohortId])],
 				agreedAt: now,
 				voiceMayBeRecorded: cmd.voiceMayBeRecorded,
+				voiceSaidAt: now,
 				...(cmd.githubLogin ? { githubLogin: cmd.githubLogin } : {})
 			}
 		: {
@@ -246,6 +247,7 @@ function joinCohort(state: Docs, actor: Actor, cmd: Of<'joinCohort'>, now: strin
 				locale: cmd.locale,
 				agreedAt: now,
 				voiceMayBeRecorded: cmd.voiceMayBeRecorded,
+				voiceSaidAt: now,
 				ageBand: 'adult',
 				cohortIds: [cmd.cohortId],
 				...(cmd.githubLogin ? { githubLogin: cmd.githubLogin } : {}),
@@ -262,6 +264,7 @@ function joinCohort(state: Docs, actor: Actor, cmd: Of<'joinCohort'>, now: strin
 	const own: MemberPrivate = { userId: actor.uid, paid: false, pauses: [] };
 	return {
 		docs: {
+			...seatIn(cohort, actor.uid, invite.role),
 			[`users/${actor.uid}`]: user,
 			[memberPath(cmd.cohortId, actor.uid)]: member,
 			[privatePath(cmd.cohortId, actor.uid)]: own,
@@ -304,6 +307,34 @@ function setUpOwner(state: Docs, actor: Actor, cmd: Of<'setUpOwner'>, now: strin
 export const seatsOfMember = (state: Docs, c: string, uid: string): string[] =>
 	((state[at(c)] as Cohort | null)?.crews ?? []).filter((x) => x.workshopId && x.memberIds.includes(uid)).map((x) => `cohorts/${c}/workshops/${x.workshopId}`);
 
+/** Off their seat in the group, off every crew (later places grant access by crew), and off each workshop. */
+export function standUp(state: Docs, cohortId: string, them: Member): Result['docs'] {
+	const uid = them.userId;
+	const cohort = read<Cohort>(state, at(cohortId));
+	const { crewId: _crew, seats: _seats, left: _left, ...rest } = them;
+	const docs: Result['docs'] = { [memberPath(cohortId, uid)]: { ...rest, active: false } };
+	if (cohort && (cohort.seated?.includes(uid) || cohort.crews.some((c) => c.memberIds.includes(uid)))) {
+		docs[at(cohortId)] = {
+			...cohort,
+			...(cohort.seated ? { seated: cohort.seated.filter((id) => id !== uid) } : {}),
+			crews: cohort.crews.map((c) => ({ ...c, memberIds: c.memberIds.filter((id) => id !== uid) }))
+		};
+	}
+	for (const path of seatsOfMember(state, cohortId, uid)) {
+		const w = state[path] as Workshop | null | undefined;
+		if (!w) continue;
+		const { [uid]: _w, ...works } = w.works ?? {};
+		docs[path] = { ...w, memberIds: w.memberIds.filter((u) => u !== uid), parts: Object.fromEntries(Object.entries(w.parts ?? {}).filter(([p, u]) => u !== uid || w.told?.[p])), marks: Object.fromEntries(Object.entries(w.marks ?? {}).filter(([p]) => w.parts?.[p] !== uid || w.told?.[p])), works };
+	}
+	return docs;
+}
+/** A seat for someone who comes in by an invite or by the owner's hand: a group with seats is never over full. */
+function seatIn(cohort: Cohort, uid: string, role: Member['role']): Result['docs'] {
+	if (!cohort.seats || role !== 'member' || cohort.seated?.includes(uid)) return {};
+	if ((cohort.seated?.length ?? 0) >= cohort.seats) throw new Refused('group.full');
+	return { [at(cohort.id)]: { ...cohort, seated: [...(cohort.seated ?? []), uid] } };
+}
+
 function removeMember(state: Docs, actor: Actor, cmd: Of<'removeMember'>, now: string, newId: () => string): Result {
 	const { owner } = mustGuide(state, actor, cmd.cohortId);
 	const them = read<Member>(state, memberPath(cmd.cohortId, cmd.userId));
@@ -311,24 +342,8 @@ function removeMember(state: Docs, actor: Actor, cmd: Of<'removeMember'>, now: s
 	if (them.role !== 'member' && !owner) throw new Refused('refused.notOwner');
 	if (cmd.userId === actor.uid) throw new Refused('refused.notSelf');
 	if (!them.active) return { docs: {}, events: [] };
-	// Off every crew too: later places grant access by crew.
-	const cohort = read<Cohort>(state, at(cmd.cohortId));
-	const { crewId: _crew, seats: _seats, ...rest } = them;
-	const docs: Result['docs'] = { [memberPath(cmd.cohortId, cmd.userId)]: { ...rest, active: false } };
-	if (cohort?.crews.some((c) => c.memberIds.includes(cmd.userId))) {
-		docs[at(cmd.cohortId)] = {
-			...cohort,
-			crews: cohort.crews.map((c) => ({ ...c, memberIds: c.memberIds.filter((id) => id !== cmd.userId) }))
-		};
-	}
-	for (const path of seatsOfMember(state, cmd.cohortId, cmd.userId)) {
-		const w = state[path] as Workshop | null | undefined;
-		if (!w) continue;
-		const { [cmd.userId]: _w, ...works } = w.works ?? {};
-		docs[path] = { ...w, memberIds: w.memberIds.filter((u) => u !== cmd.userId), parts: Object.fromEntries(Object.entries(w.parts ?? {}).filter(([p, u]) => u !== cmd.userId || w.told?.[p])), marks: Object.fromEntries(Object.entries(w.marks ?? {}).filter(([p]) => w.parts?.[p] !== cmd.userId || w.told?.[p])), works };
-	}
 	return {
-		docs,
+		docs: standUp(state, cmd.cohortId, them),
 		events: [{ cohortId: cmd.cohortId, event: event(newId(), actor, 'member_removed', now, { userId: cmd.userId }) }]
 	};
 }
@@ -347,6 +362,7 @@ function addMember(state: Docs, actor: Actor, cmd: Of<'addMember'>, now: string,
 	const own = read<MemberPrivate>(state, privatePath(cmd.cohortId, cmd.userId)) ?? { userId: user.id, paid: false, pauses: [] };
 	return {
 		docs: {
+			...seatIn(cohort, user.id, member.role),
 			[`users/${cmd.userId}`]: { ...user, cohortIds: [...new Set([...(user.cohortIds ?? []), cmd.cohortId])] },
 			[memberPath(cmd.cohortId, cmd.userId)]: member,
 			[privatePath(cmd.cohortId, cmd.userId)]: own

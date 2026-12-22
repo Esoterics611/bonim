@@ -9,6 +9,8 @@ import { courseBegun, fieldOf, isReading, triesOf, workshopsOf, type PathInput }
 import type { Course, Field, Lesson } from '#lib/domain/types.ts';
 import type { Work } from '#lib/domain/work.ts';
 import type { PageData } from '#lib/app/lesson/types.ts';
+import { isGroup } from '#lib/domain/groups.ts';
+import { groupsOn, type GroupCard } from './groups.ts';
 import { lessonsOf } from './kept-lessons.ts';
 import type { Seat } from './lessons.ts';
 import { readPath } from './path.ts';
@@ -125,12 +127,14 @@ export interface MyCourse {
 	/** Where to go on. None: all that is open is done. */
 	next: string | null;
 	parts: { id: string; title: string; lessons: MyLesson[] }[];
+	/** Its group, and the next evening: for a cohort that is one. */
+	seat: { id: string; next: string | null } | null;
 	/** A glossary and the like. */
 	shelf: MyLesson[];
 	library: { link: string; title: string; author: string; chapters: number }[];
 }
 /** My courses, whole, and the others: first those open to my group. */
-export async function coursesInside(db: Firestore, seats: Seat[], uid: string, now: string): Promise<{ mine: MyCourse[]; more: (PosterData & { ours: boolean })[] }> {
+export async function coursesInside(db: Firestore, seats: Seat[], uid: string, now: string): Promise<{ mine: MyCourse[]; more: (PosterData & { ours: boolean; next?: GroupCard })[] }> {
 	const many = seats.length > 1;
 	const mine: MyCourse[] = [];
 	const ours: Course[] = [];
@@ -143,16 +147,16 @@ export async function coursesInside(db: Firestore, seats: Seat[], uid: string, n
 				ours.push(c.course);
 				continue;
 			}
-			mine.push(await myCourse(db, seat, input, c, many));
+			mine.push(await myCourse(db, seat, now, input, c, many));
 		}
 	}
 	const have = new Set(mine.map((m) => m.poster.id));
-	const shelf = await shelfOf(db);
+	const [shelf, groups] = await Promise.all([shelfOf(db), groupsOn(db, now)]);
 	const mineToo = ours.filter((c) => !have.has(c.id)).sort((a, b) => (a.face?.order ?? 99) - (b.face?.order ?? 99)).map((c) => ({ ...posterOf(c), ours: true }));
-	return { mine, more: [...mineToo, ...shelf.filter((p) => !have.has(p.id) && !mineToo.some((o) => o.id === p.id)).map((p) => ({ ...p, ours: false }))] };
+	return { mine, more: [...mineToo, ...shelf.filter((p) => !have.has(p.id) && !mineToo.some((o) => o.id === p.id)).map((p) => ({ ...p, ours: false, next: groups.find((g) => g.courseId === p.id) }))] };
 }
 
-async function myCourse(db: Firestore, seat: Seat, input: PathInput, { course, tries, open }: PathInput['courses'][number], many: boolean): Promise<MyCourse> {
+async function myCourse(db: Firestore, seat: Seat, now: string, input: PathInput, { course, tries, open }: PathInput['courses'][number], many: boolean): Promise<MyCourse> {
 	const q = many ? `?cohort=${seat.cohort.id}` : '';
 	const doneTry = (key: string, lesson: string) => !!input.reading?.tries?.[key] || !!input.reading?.done[lesson];
 	let next: string | null = null;
@@ -170,10 +174,14 @@ async function myCourse(db: Firestore, seat: Seat, input: PathInput, { course, t
 	};
 	const parts = workshopsOf(course).map((w) => ({ id: w.id, title: w.title, lessons: w.lessons.flatMap((n) => course.lessons.filter((l) => l.n === n).map(row)) }));
 	const all = parts.flatMap((p) => p.lessons);
-	const made = (await db.collection('works').where('courseId', '==', course.id).get()).docs.map((d) => d.data() as Work);
+	const [made, planned] = await Promise.all([
+		db.collection('works').where('courseId', '==', course.id).get().then((s) => s.docs.map((d) => d.data() as Work)),
+		isGroup(seat.cohort) ? db.collection(`cohorts/${seat.cohort.id}/live`).where('state', '==', 'planned').get().then((s) => s.docs.map((d) => String(d.get('startsAt'))).filter((at) => at > now).sort()[0] ?? null) : null
+	]);
 	return {
 		poster: posterOf(course), cohortId: seat.cohort.id, group: seat.cohort.name, guide: seat.guide,
 		done: all.filter((l) => l.state === 'done').length, of: all.length, next: seat.guide ? null : next, parts,
+		seat: isGroup(seat.cohort) ? { id: seat.cohort.id, next: planned } : null,
 		shelf: course.lessons.filter((l) => l.shelf).map(row),
 		library: made.filter((w) => w.on && w.library).sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? '')).map((w) => ({ link: w.link, title: w.title, author: w.authorName, chapters: w.chapters.length }))
 	};

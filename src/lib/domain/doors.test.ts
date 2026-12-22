@@ -164,6 +164,7 @@ describe('joinCohort', () => {
 			locale: 'he',
 			agreedAt: NOW,
 			voiceMayBeRecorded: false,
+			voiceSaidAt: NOW,
 			ageBand: 'adult',
 			cohortIds: ['c1'],
 			createdAt: NOW

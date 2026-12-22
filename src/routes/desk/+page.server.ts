@@ -11,7 +11,7 @@ import { makePairs, swapIn, pairRound, roundOn } from '#lib/domain/hall.ts';
 import { wallTime } from '#lib/domain/live.ts';
 import { livePath } from '#lib/domain/live.ts';
 import { readClock, toSession } from '#lib/domain/recording.ts';
-import type { Application, Cohort, Course, Invite, Card, LiveSession, Member, MemberPrivate, OpenNight, Reading, Report, Round, User, Workshop } from '#lib/domain/types.ts';
+import type { Application, Cohort, Course, GroupAsk, Invite, Card, LiveSession, Member, MemberPrivate, OpenNight, Reading, Report, Round, User, Workshop } from '#lib/domain/types.ts';
 import { translate } from '#lib/i18n/index.ts';
 import { act, isFailed } from '#lib/server/actions.ts';
 import { hashOf, inviteLink, newCode } from '#lib/server/codes.ts';
@@ -28,6 +28,7 @@ import { lessonIdsOf } from '#lib/domain/workshop.ts';
 import { goneQuiet } from '#lib/domain/today.ts';
 import { nowOf } from '#lib/server/night.ts';
 import { overview } from '#lib/server/desk.ts';
+import { asksOf } from '#lib/server/groups.ts';
 import { Refused } from '#lib/domain/types.ts';
 import type { Work } from '#lib/domain/work.ts';
 
@@ -61,10 +62,9 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		githubApp: githubAppReady(),
 		// Laptop and demo: GitHub's sample events can be sent from the desk.
 		samples: locals.stage === 'laptop',
-		cohorts: cohorts.map(({ id, name }) => ({ id, name })),
-		courses: locals.actor.owner ? (await docs<Course>('courses')).map(({ id, title }) => ({ id, title })) : []
+		cohorts: cohorts.map(({ id, name }) => ({ id, name }))
 	};
-	if (!cohort) return { ...base, cohort: null, overview: null, members: [], others: [], invites: [], applications: [], lessons: [], workshops: { can: [], run: [] } as Awaited<ReturnType<typeof workshopsFor>>, nights: { list: [], works: [] } as Awaited<ReturnType<typeof nightsFor>>, printable: [] as { id: string; title: string; lessons: { id: string; n: number; title: string }[] }[], works: [] as { link: string; title: string; author: string; on: boolean; chapters: number }[], live: [], ended: [], rounds: [], nextRound: null, reports: [], canMakeRecordings: false };
+	if (!cohort) return { ...base, cohort: null, overview: null, members: [], others: [], invites: [], asks: [] as GroupAsk[], applications: [], lessons: [], workshops: { can: [], run: [] } as Awaited<ReturnType<typeof workshopsFor>>, nights: { list: [], works: [] } as Awaited<ReturnType<typeof nightsFor>>, printable: [] as { id: string; title: string; lessons: { id: string; n: number; title: string }[] }[], works: [] as { link: string; title: string; author: string; on: boolean; chapters: number }[], live: [], ended: [], rounds: [], nextRound: null, reports: [], canMakeRecordings: false };
 
 	const [members, privates, invites, applications, live, taken, rounds, reports, tallyDoc] = await Promise.all([
 		docs<Member>(`cohorts/${cohort.id}/members`),
@@ -127,6 +127,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 			.map((i) => ({ ...i, state: inviteProblem(i, now) ?? 'invite.open' })),
 		others,
+		// Who asks for a seat in this group.
+		asks: cohort.door ? await asksOf(db, cohort.id) : [],
 		applications: await Promise.all(applications.docs.map((d) => d.data() as Application).sort((a, b) => a.at.localeCompare(b.at)).map(async (a) => ({ ...a, course: a.courseId ? (((await db.doc(`courses/${a.courseId}`).get()).data() as Course | undefined)?.title.he ?? '') : '' }))),
 		// Lessons that have a page, for planning a live session.
 		// Each member's חיבור in this cohort, published or still a draft (phase 12).
@@ -193,9 +195,7 @@ async function desk(
 	// A recording to make (again): the server starts on it now, when it can.
 	if (command && !ran.repeated && ['processRecording', 'cutRecording', 'alignRecording'].includes((command as Command).type)) makeRecordingsNow();
 	// The code is shown once, here, and never stored.
-	// A new cohort: the desk moves to it, so the next invite goes there.
-	const made = (command as Command | null)?.type === 'createCohort' ? ran.paths.map((p) => /^cohorts\/([^/]+)$/.exec(p)?.[1]).find(Boolean) : undefined;
-	return { done: true, link: makesInvite && !ran.repeated ? inviteLink(event.url.origin, code) : null, made: made ?? null };
+	return { done: true, link: makesInvite && !ran.repeated ? inviteLink(event.url.origin, code) : null };
 }
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? '');
@@ -203,18 +203,7 @@ const ID = /^[A-Za-z0-9-]{1,128}$/;
 const cohortId = (f: FormData) => s(f, 'cohortId');
 
 export const actions: Actions = {
-	cohort: async (e) => {
-		const r = await desk(e, (f) => ({
-			type: 'createCohort',
-			name: s(f, 'name'),
-			courseIds: [s(f, 'course')],
-			startsOn: s(f, 'startsOn'),
-			timeZone: s(f, 'timeZone') || 'Asia/Jerusalem',
-			cardPrefix: s(f, 'cardPrefix').toUpperCase()
-		}));
-		if ('made' in r && r.made) redirect(303, `/desk?c=${r.made}`);
-		return r;
-	},
+	ask: (e) => desk(e, (f) => ({ type: 'answerAsk', cohortId: cohortId(f), userId: s(f, 'userId'), accept: f.get('accept') === 'yes' })),
 	invite: (e) =>
 		desk(
 			e,

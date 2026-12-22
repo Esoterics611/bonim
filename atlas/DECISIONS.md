@@ -528,6 +528,10 @@ Everything in the demo is made up, anyone can be anyone there, and it starts ove
 | 2026-12-22 | **The courses are shown as posters** (owner): a question and a drawing in thick lines, from the course's own outline. The front page is the shelf |
 | 2026-12-22 | Choosing a course puts it on the path, and the path holds only courses chosen or begun. Before, it mixed all of the group's courses |
 | 2026-12-22 | A course stands on the shelf only when all of its lessons are written: nobody is asked to join half a course |
+| 2026-12-22 | **A group is a cohort with one course, an evening, seats and a door** (owner: "build step 2, joining the groups"). No new kind of thing beside the cohort: everything that works in one works in a group |
+| 2026-12-22 | Opening a group plans all of its evenings, so the evening it promises is one that exists |
+| 2026-12-22 | A new group's door starts at "after the guide says yes". The owner has not answered yet who may join |
+| 2026-12-22 | The first letter of a name is shown to strangers only when its owner ticked it. Everyone else is a taken seat |
 
 ## Open
 

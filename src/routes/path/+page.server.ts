@@ -5,11 +5,12 @@ import { redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { parseCommand } from '#lib/domain/commands.ts';
 import { attendancePath, wallTime } from '#lib/domain/live.ts';
+import { isGroup } from '#lib/domain/groups.ts';
 import { lessonKey, localDate } from '#lib/domain/page.ts';
 import { BANDS } from '#lib/app/path/draw.ts';
 import { fieldOf, isFirstDay, offersOf, type PathCourse, type Stop } from '#lib/domain/path.ts';
 import { courseWeek, crewGoal, PAUSE } from '#lib/domain/today.ts';
-import type { Attendance, LiveSession, MemberPrivate, Notice } from '#lib/domain/types.ts';
+import type { Attendance, Course, LiveSession, MemberPrivate, Notice } from '#lib/domain/types.ts';
 import { act, isFailed } from '#lib/server/actions.ts';
 import { newId } from '#lib/server/commands.ts';
 import { pushKey } from '#lib/server/push.ts';
@@ -23,6 +24,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const seats = await seatsOf(db, locals.actor, locals.user);
 	const seat = seats.find((s) => s.cohort.id === url.searchParams.get('c')) ?? seats.find((s) => s.me?.role === 'member') ?? seats[0];
 	const requestId = newId();
+	// Waiting for a guide's answer, and in no group yet: that is the page to see.
+	if (!seat && locals.user?.asks?.length) redirect(303, `/g/${locals.user.asks[0]}`);
 	if (!seat || !locals.user || !locals.actor) return { seat: null, requestId };
 	const { cohort } = seat;
 	const uid = locals.actor.uid;
@@ -35,7 +38,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		readPath(db, cohort, uid, now, shared),
 		db.collection(`cohorts/${cohort.id}/live`).where('state', '==', 'ended').get().then((s) => s.docs.map((d) => d.data() as LiveSession).filter((x) => !x.workshopId || !!seat.me?.seats?.includes(`w-${x.workshopId}`))),
 		db.collection(`users/${uid}/notices`).where('at', '>', since).get(),
-		db.collection(`cohorts/${cohort.id}/notices`).where('at', '>', since).get()
+		// Of every group I am in: an evening that moved in the other one is news here too.
+		...seats.filter((x) => x === seat || x.me?.role === 'member').map((x) => db.collection(`cohorts/${x.cohort.id}/notices`).where('at', '>', since).get())
 	]);
 	const many = seats.length > 1;
 	const stops = stopsFor(read, cohort, many);
@@ -70,6 +74,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		requestId,
 		week: week >= 1 && week <= weeks ? { n: week, of: weeks } : null,
 		crew: crew && seat.me?.role === 'member' ? { name: crew.name, href: `/build?c=${cohort.id}&crew=${crew.id}`, goal: goal ? { text: goal.goal, shipped: goal.shipped, of: goal.target } : null } : null,
+		// In more than one group: the others, one press away.
+		groups: many ? await Promise.all(seats.filter((s) => s.me?.role === 'member' || s === seat || !seats.some((x) => x.me?.role === 'member')).slice(0, 8).map(async (s) => ({ id: s.cohort.id, here: s === seat, name: isGroup(s.cohort) ? (((await db.doc(`courses/${s.cohort.courseIds[0]}`).get()).data() as Course | undefined)?.title.he ?? s.cohort.name) : s.cohort.name }))) : [],
 		seat: { cohortId: cohort.id, guide: seat.guide, timeZone: cohort.timeZone },
 		greeting: { name: locals.user.name, part: hour < 5 ? 'night' : hour < 12 ? 'morning' : hour < 17 ? 'noon' : hour < 21 ? 'evening' : 'night', today },
 		stops,
@@ -112,6 +118,14 @@ async function quietOf(uid: string, c: string, ended: LiveSession[], courses: Pa
 const form = (data: FormData, k: string) => String(data.get(k) ?? '');
 
 export const actions: Actions = {
+	// The group my pages show, from now on and on every device.
+	group: async ({ request, locals }) => {
+		const form = await request.formData();
+		const ran = await act(locals, form, () => parseCommand({ type: 'chooseGroup', cohortId: String(form.get('cohortId') ?? '') }));
+		if (isFailed(ran)) return ran;
+		redirect(303, '/path');
+	},
+
 	pause: async ({ request, locals }) => {
 		const f = await request.formData();
 		const ran = await act(locals, f, () => parseCommand({ type: 'pause', cohortId: form(f, 'cohortId'), ...(form(f, 'fromDay') ? { fromDay: form(f, 'fromDay') } : {}), ...(f.getAll('handOver').length ? { handOver: f.getAll('handOver').map(String) } : {}) }));

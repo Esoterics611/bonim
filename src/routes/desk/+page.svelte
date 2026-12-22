@@ -8,6 +8,7 @@
 	import Input from '#lib/ui/Input.svelte';
 	import PlaceHeader from '#lib/ui/PlaceHeader.svelte';
 	import { clock } from '#lib/app/lesson/replay.svelte.ts';
+	import Group from './Group.svelte';
 	import Paths from './Paths.svelte';
 	import Attach from './Attach.svelte';
 	import LineUp from './LineUp.svelte';
@@ -43,7 +44,7 @@
 </script>
 
 <PlaceTitle title={t('desk.title')} />
-{#if data.overview && data.cohort}<Paths o={data.overview} name={data.cohort.name} {cid} me={data.uid} owner={data.owner} reports={data.reports.filter((r) => r.state === 'open').length} applications={data.applications.length} zone={here ? undefined : data.cohort.timeZone} />{:else}<PlaceHeader eyebrow={t('desk.eyebrow')} title={t('desk.title')} tone="guide" />{/if}
+{#if data.overview && data.cohort}<Paths o={data.overview} name={data.cohort.name} {cid} me={data.uid} owner={data.owner} reports={data.reports.filter((r) => r.state === 'open').length} applications={data.applications.length + data.asks.length} zone={here ? undefined : data.cohort.timeZone} />{:else}<PlaceHeader eyebrow={t('desk.eyebrow')} title={t('desk.title')} tone="guide" />{/if}
 
 <div class="panel desk">
 	{#if form?.error}<p class="said refused" role="alert">{form.error}</p>{/if}
@@ -74,34 +75,12 @@
 		</nav>
 	{/if}
 	{#if !data.cohort || show === 'courses'}
-		{#if data.owner}<div class="block"><div class="acts"><Button tone="main" href="/desk/courses">{t('desk.courses')}</Button><Button href="/desk/system">{t('desk.system')}</Button></div></div>{/if}
-	{#if data.owner}
-		<details class="block" open={!data.cohort}>
-			<summary><h2>{t('desk.newCohort')}</h2></summary>
-			{#if data.courses.length}
-				<form class="stack" method="POST" action="?/cohort" {@attach send}>
-					<input type="hidden" name="requestId" value={data.requestId} />
-					<Input id="cohort-name" name="name" label={t('desk.cohortName')} required maxlength={80} />
-					<label class="field"
-						><span>{t('desk.course')}</span>
-						<select name="course">
-							{#each data.courses as c (c.id)}<option value={c.id}>{c.title[locale()]}</option>{/each}
-						</select>
-					</label>
-					<Input id="starts" name="startsOn" type="date" label={t('desk.startsOn')} required />
-					<Input id="zone" name="timeZone" label={t('desk.timeZone')} value="Asia/Jerusalem" required />
-					<Input id="prefix" name="cardPrefix" label={t('desk.cardPrefix')} hint={t('desk.cardPrefixHint')} value="BON" required />
-					<Button type="submit" tone="main">{t('desk.makeCohort')}</Button>
-				</form>
-			{:else}
-				<p class="hint">{t('desk.noCourses')}</p>
-			{/if}
-		</details>
-	{/if}
+		{#if data.owner}<div class="block"><div class="acts"><Button tone="main" href="/desk/groups">{t('groups.title')}</Button><Button tone="main" href="/desk/courses">{t('desk.courses')}</Button><Button href="/desk/system">{t('desk.system')}</Button></div></div>{/if}
 	{/if}
 
 	{#if data.cohort}
 	{#if show === 'invite'}
+		{#if data.cohort.door}<Group c={data.cohort} asks={data.asks} requestId={data.requestId} action={act('ask')} />{/if}
 		<section class="block" id="s-applications" aria-labelledby="applications-title">
 			<h2 id="applications-title">{t('desk.applications')}</h2>
 			{#if !data.applications.length}<p class="hint">{t('desk.noApplications')}</p>{/if}
@@ -701,9 +680,6 @@
 	summary {
 		cursor: pointer;
 		min-height: var(--tap);
-	}
-	summary h2 {
-		display: inline;
 	}
 	h3 {
 		font-size: 18px;

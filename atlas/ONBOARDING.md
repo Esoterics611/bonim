@@ -2,7 +2,7 @@
 
 Owner, 2026-12-22: "We got to plan the whole onboarding and showing the courses. In terms of a student coming in: someone got a link, and let's see all the beautiful groups I can join and the beautiful things that I can learn."
 
-**Step 1 is built (2026-12-22, the posters, at the owner's yes). Steps 2 and 3 wait.** The pictures are in `design/onboarding/`; `node design/onboarding/draw.mjs` draws them again.
+**Steps 1 and 2 are built (2026-12-22, at the owner's yes). Step 3 waits.** The pictures are in `design/onboarding/`; `node design/onboarding/draw.mjs` draws them again.
 
 ## 1. The goal
 
@@ -171,6 +171,18 @@ Each step is worth having alone.
 - **Done:** 1 (the shelf and a course), 2, 4, 5, 6, 7, 9, 28 in part (the first sections of four books were renamed), 29, 30, 35. A course is on the shelf only when all its lessons are written, so "בונים עם AI" is not.
 - **Changed from the pictures:** no groups, dates or seats on the posters, since there are none yet. The button outside is "לבקש להצטרף", which carries the course to the form and to the desk. The heading is "בחרו מה ללמוד" until there is also a "ועם מי".
 - **Not done from step 1's list:** a picture of the course when a link is sent in a chat (8). The question and the text do show.
+
+### Step 2, as built
+
+- **A group** is a cohort with one course, an evening, seats and a door (`src/lib/domain/groups.ts`). A cohort made before keeps working as it did, and is not on the shelf.
+- `/g/<group>` is the group: the table before sitting, and "יש לכם מקום" after. `/g/<group>/sit` asks for a name, 18 or over, and the rules. An invite link leads to the same page, with the door open. `/desk/groups` opens one.
+- **Opening a group plans its evenings**, one a week, each on the first lesson of its week. The guide sees them under "ערבי סדנה" and can cancel one. Moving the first evening or the hour moves those ahead, and whoever sits is told.
+- **The list of who sits is on the group's own document**, so the last seat goes to one person. A guide's yes and an invite link keep to the number of seats too.
+- **Done:** 3, 11 to 20, 23, 24, 28, 31, 32, 33.
+- **Choices made:** the door starts at "אחרי שאתם מאשרים", until the owner says otherwise. The first letter is shown only of those who ticked it. A request that was refused is final for that group. The voice is asked on "יש לכם מקום", and is no until answered. Reading before the start is the first week, and the section anyone may read. Whoever is taken out by a guide cannot sit again; whoever got up can.
+- **Changed from the pictures:** "להכניס ליומן" waits for step 3, and the voice question stands in its place. "להגיד שלום" opens the group's talk. The left column of "לפתוח קבוצה" shows requests that came through `/apply`, until there are waiting lists.
+- **Not there yet:** nobody is told by email. Someone who asked sees the answer on the same page, and on their phone if they turned notices on. The desk has a link that opens a letter to them.
+- **By hand:** Google sign-in must be turned on in Firebase (`atlas/DEPLOY.md`, 2b).
 
 ## 12. How we will know
 

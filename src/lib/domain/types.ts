@@ -24,6 +24,10 @@ export interface User {
   turns18On?: string;
   /** Cohorts joined. Access still depends on the member document being active. */
   cohortIds: string[];
+  /** Groups they asked to join and have no answer from. */
+  asks?: string[];
+  /** When they answered about their voice. Until then it is no. */
+  voiceSaidAt?: string;
   /** When they can usually meet: partners are matched on it. */
   hours?: Hours[];
   /** Notices on the phone's screen: kinds turned off and quiet days (0 is Sunday). Quiet 23:00 to 07:00 always. */
@@ -101,6 +105,31 @@ export interface Cohort {
   opened?: string[];
   /** Cards made from a lesson's ship, as `${crewId}/${courseId}/${lessonId}`, so it is done once. */
   lessonCards?: string[];
+  // A group anyone can find and join (domain/groups.ts). A cohort made before groups has none of these.
+  door?: Door;
+  seats?: number;
+  /** Who sits, in the order they came. Members only; guides are not counted. */
+  seated?: string[];
+  /** 0 is Sunday. The time is Jerusalem's. */
+  evening?: { day: number; time: string; minutes: number };
+  guideId?: string;
+  /** A line from the guide, for those who have not joined. */
+  line?: string;
+}
+
+/** Who may take a seat: anyone; anyone the guide says yes to; only with a link. */
+export type Door = 'open' | 'ask' | 'link';
+
+/** cohorts/{id}/asks/{uid}. Someone who asked for a seat, and has an account. Guides and that person only, through the server. */
+export interface GroupAsk {
+  userId: string;
+  name: string;
+  email: string;
+  words: string;
+  letter: boolean;
+  at: string;
+  state: 'new' | 'no';
+  by?: string;
 }
 
 export interface Crew {
@@ -143,6 +172,10 @@ export interface Member {
   active: boolean; // false removes access everywhere
   /** Crew ids of the workshops they sit in (phase 21): their talk and their table. */
   seats?: string[];
+  /** They got up themselves, and may sit again. Someone taken out has no `left`. */
+  left?: string;
+  /** The first letter of their name may be shown to those who have not joined. */
+  letter?: boolean;
 }
 
 /** cohorts/{id}/private/{uid}. That member and guides only. */

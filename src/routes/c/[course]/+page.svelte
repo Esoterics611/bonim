@@ -7,6 +7,7 @@
 	import { t } from '#lib/app/i18n.ts';
 	import { toast } from '#lib/app/toast.svelte.ts';
 	import PlaceTitle from '#lib/app/PlaceTitle.svelte';
+	import GroupRow from '#lib/app/courses/GroupRow.svelte';
 	import Drawing from '#lib/app/courses/Drawing.svelte';
 	import { toneOf } from '#lib/app/courses/tone.ts';
 
@@ -14,6 +15,7 @@
 	const v = $derived(data.view);
 	const c = $derived(v.poster);
 	const tone = $derived(toneOf(c));
+	const free = $derived(data.groups.filter((g) => g.left));
 	const count = (n: number) => (n === 1 ? t('see.lesson1') : t('see.lessons', { n }));
 
 	async function share() {
@@ -35,6 +37,7 @@
 	{#if data.way === 'choose'}
 		<form method="POST" action="?/choose"><input type="hidden" name="requestId" value={data.requestId} /><button class="go">{t('see.choose')}</button></form>
 	{:else if data.way === 'go'}<a class="go" href="/courses">{t('see.goOn')}</a>
+	{:else if data.way === 'groups'}<a class="go" href={free.length === 1 ? `/g/${free[0].id}` : '#groups'}>{t(free.length === 1 ? 'group.see' : 'group.choose')}</a>
 	{:else}<a class="go" href="/apply?course={c.id}">{t('see.ask')}</a>{/if}
 {/snippet}
 
@@ -49,6 +52,7 @@
 
 	<div class="body">
 		{#if form && 'error' in form}<p role="alert">{form.error}</p>{/if}
+		{#if data.oldLink}<p class="note" role="status">{t(data.groups.length ? 'group.oldLinkGroups' : 'group.oldLink')}</p>{/if}
 		<p class="about" dir="auto">{v.about}</p>
 		<ul class="facts">
 			<li><b>{c.weeks}</b>{t('see.weeksWord')}</li>
@@ -89,6 +93,13 @@
 				{/each}
 			</ol>
 		</section>
+
+		{#if data.groups.length}
+			<section id="groups" aria-labelledby="groups-h">
+				<h2 id="groups-h">{t('group.list')}</h2>
+				<ul class="groups">{#each data.groups as g, i (g.id)}<li><GroupRow {g} mark={i === 0 && g.left > 0} /></li>{/each}</ul>
+			</section>
+		{/if}
 
 		{#if v.works.length}
 			<section aria-labelledby="works-h">
@@ -352,6 +363,22 @@
 		padding-block: 6px;
 		font-size: 16.5px;
 		line-height: 1.3;
+	}
+	#groups {
+		scroll-margin-block-start: 20px;
+	}
+	.groups {
+		display: grid;
+		gap: 10px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.note {
+		margin: 0 0 16px;
+		padding: 14px 18px;
+		border-radius: 20px;
+		background: var(--p-card);
 	}
 	.works {
 		display: grid;

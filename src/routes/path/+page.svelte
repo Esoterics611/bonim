@@ -18,6 +18,7 @@
 	import AskPush from './AskPush.svelte';
 	import Goal from '#lib/app/path/Goal.svelte';
 	import Quiet from './Quiet.svelte';
+	import Groups from './Groups.svelte';
 	import Wide from './Wide.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
 	import Button from '#lib/ui/Button.svelte';
@@ -72,6 +73,7 @@
 	});
 </script>
 
+{#snippet toCourses()}<Button tone="main" href="/courses">{t('see.title')}</Button>{/snippet}
 {#snippet toDesk()}<Button tone="main" href="/desk">{t('desk.title')}</Button>{/snippet}
 
 {#snippet pause()}
@@ -110,7 +112,7 @@
 <PlaceTitle title={t('path.title')} />
 
 {#if !data.seat || !now}
-	<div class="none"><State kind="empty" text={t('today.empty')} action={page.data.me?.owner ? toDesk : undefined} /></div>
+	<div class="none"><State kind="empty" text={t(page.data.me?.owner ? 'today.empty' : 'today.noGroup')} action={page.data.me?.owner ? toDesk : toCourses} /></div>
 {:else}
 	<div class="on-wide"><Wide {data} {zone} kind={full(now)} {pause} {back} {seen} {problems} {today} /></div>
 	<div class="home">
@@ -122,6 +124,7 @@
 				</div>
 				{#if !data.away && !data.seat.guide}{@render pause()}{/if}
 			</div>
+			<Groups groups={data.groups} requestId={data.requestId} />
 			{#if data.crew?.goal && !data.away}<Goal crew={data.crew.name} href={data.crew.href} goal={data.crew.goal} />{/if}
 		</header>
 

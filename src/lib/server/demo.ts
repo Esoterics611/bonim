@@ -4,7 +4,7 @@
 
 import type { Auth } from 'firebase-admin/auth';
 import type { Firestore } from 'firebase-admin/firestore';
-import { applyCommand, type Actor } from '#lib/domain/commands.ts';
+import { applyCommand, needs, type Actor, type Command, type Docs } from '#lib/domain/commands.ts';
 import { lessonPath, readCourseDir } from './courses.ts';
 import { wallTime, zonedToUtc } from '#lib/domain/live.ts';
 import type { Work } from '#lib/domain/work.ts';
@@ -121,7 +121,51 @@ export async function seedDemo(db: Firestore, auth: Auth): Promise<'seeded' | 'a
 	for (const [path, doc] of Object.entries(board)) batch.set(db.doc(path), doc);
 	for (const [path, doc] of Object.entries({ ...workshop, ...works, ...demoEarlier(cohort) })) batch.set(db.doc(path), doc);
 	await batch.commit();
+	await seedGroups(db);
 	return 'seeded';
+}
+
+/**
+ * Groups anyone can find, for walking the way in (atlas/ONBOARDING.md): one that is open, one where the guide
+ * is asked, and one with a single seat. The people in them are made up, and are only there to sit. Made with
+ * the same commands the app uses.
+ */
+async function seedGroups(db: Firestore) {
+	const now = new Date().toISOString();
+	const owner: Actor = { uid: DEMO_PEOPLE[0].uid, owner: true };
+	const ahead = (weeks: number, day: number) => {
+		const d = new Date(Date.now() + weeks * 7 * 86_400_000);
+		d.setUTCDate(d.getUTCDate() + ((day - d.getUTCDay() + 7) % 7));
+		return d.toISOString().slice(0, 10);
+	};
+	const run = async (actor: Actor, cmd: Command, ids: () => string) => {
+		const state: Docs = {};
+		for (let i = 0; i < 2; i++) {
+			const more = needs(cmd, actor, state).filter((p) => !(p in state));
+			if (more.length) (await db.getAll(...more.map((p) => db.doc(p)))).forEach((d, k) => (state[more[k]] = d.data() ?? null));
+		}
+		const made = applyCommand(state, actor, cmd, now, ids);
+		const batch = db.batch();
+		for (const [path, doc] of Object.entries(made.docs)) if (doc) batch.set(db.doc(path), doc);
+			else batch.delete(db.doc(path));
+		await batch.commit();
+	};
+	const names = ['נועה', 'עומר', 'דניאל', 'טליה', 'אסף', 'שיר', 'ליאור', 'גיא', 'מיכל', 'איתי', 'רותם', 'יונתן'];
+	const groups = [
+		{ id: 'demo-making', courseId: 'market-making', first: ahead(3, 0), time: '20:30', seats: 12, door: 'open' as const, day: 'ראשון', line: 'קוראים יחד, ומתווכחים על המחיר.', sit: [0, 1, 2, 3, 4, 5, 6] },
+		{ id: 'demo-law', courseId: LAW, first: ahead(4, 3), time: '20:00', seats: 10, door: 'ask' as const, day: 'רביעי', line: 'כל בקשה נקראת, ונענית תוך יומיים.', sit: [7, 8] },
+		{ id: 'demo-options', courseId: 'options-desk', first: ahead(5, 5), time: '09:30', seats: 8, door: 'open' as const, day: 'שישי', line: '', sit: [9, 10, 11, 0, 3, 5, 7] }
+	];
+	for (const g of groups) {
+		const title = (await db.doc(`courses/${g.courseId}`).get()).get('title.he') as string;
+		let n = 0;
+		await run(owner, { type: 'openGroup', courseId: g.courseId, guideId: owner.uid, name: `${title}, ${g.day}`, firstEvening: g.first, time: g.time, minutes: 90, seats: g.seats, door: 'open', ...(g.line ? { line: g.line } : {}) }, () => (n++ ? `demo-open-${g.id}` : g.id));
+		for (const i of g.sit) await run({ uid: `demo-sits-${i}`, owner: false }, { type: 'sitDown', cohortId: g.id, name: names[i], locale: 'he', agree: true, adult: true, letter: i % 4 !== 3 }, () => `demo-sat-${i}`);
+		if (g.door === 'ask') {
+			await db.doc(`cohorts/${g.id}`).update({ door: 'ask' });
+			await run({ uid: 'demo-asks-1', owner: false }, { type: 'sitDown', cohortId: g.id, name: 'אביגיל', locale: 'he', agree: true, adult: true, letter: true, words: 'שנתיים של חוזים חכמים, ואף פעם לא היה לי ברור מה מותר.' }, () => 'demo-ask-1');
+		}
+	}
 }
 
 /**

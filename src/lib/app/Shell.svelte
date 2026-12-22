@@ -18,7 +18,7 @@
 	let { children }: { children: Snippet } = $props();
 
 	// A supporter's pages (/corner), a public record (/r/), pages to print and the public pages are not a member's place: no places to go, no presence.
-	const corner = $derived(/^\/(corner|night|r|w|print|privacy|terms)(\/|$)/.test(page.url.pathname) || page.url.pathname === '/' || page.url.pathname === '/made/strip' || !page.data.me);
+	const corner = $derived(/^\/(g|corner|night|r|w|print|privacy|terms)(\/|$)/.test(page.url.pathname) || page.url.pathname === '/' || page.url.pathname === '/made/strip' || !page.data.me);
 
 	// The path draws its own bars: the pill is part of its sheet, and the top bar carries its buttons. With no cohort there is no path, and the bars are the usual ones.
 	const path = $derived(/^\/(path|workshop)(\/|$)|^\/made\/[A-Z]/.test(page.url.pathname) && page.data.seat !== null);

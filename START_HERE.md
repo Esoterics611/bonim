@@ -17,6 +17,7 @@ You will paste one line per phase into Claude Code. Everything else is already i
 5. **Do not create Firestore or Storage yet.** Their region can never be changed. Phase 2 checks `me-west1` (Tel Aviv) with you and then creates them. Never run Chayolei's `gcp-bootstrap.sh` on these projects: it creates Firestore in the US.
 6. In each project: Authentication, Sign-in method, turn on **Email link (passwordless sign-in)** under Email/Password.
 7. Make **two GitHub OAuth apps** (GitHub, Settings, Developer settings, OAuth Apps), one per project. Callback: `https://<project-id>.web.app/__/auth/handler`. Put each one's client ID and secret into its project's GitHub sign-in method.
+   Turn on **Google** there too (`atlas/DEPLOY.md`, 2b): it is the first button people see.
 8. Create a free GitHub organization for members' repos. Crew repos there are public.
 
 ## Run it on your laptop

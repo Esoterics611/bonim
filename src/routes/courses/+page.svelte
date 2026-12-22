@@ -15,6 +15,7 @@
 	const ours = $derived(data.more.filter((p) => p.ours));
 	const others = $derived(data.more.filter((p) => !p.ours));
 	const day = (iso: string) => new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
+	const when = (iso: string) => new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem' }).format(new Date(iso)).replace(/^יום /, '');
 	/** The lesson I am at: the first that is not done. */
 	const at = (m: MyCourse) => m.parts.flatMap((p) => p.lessons).find((l) => l.state !== 'done')?.n ?? m.of;
 	/** Mine is always in the full colour, whatever its poster is. */
@@ -45,12 +46,12 @@
 				<div class="head">
 					<div>
 						<h2 id="m-{m.cohortId}-{m.poster.id}"><bdi>{m.poster.title}</bdi></h2>
-						<p>{m.guide ? t('see.lessons', { n: m.of }) : m.next || m.done < m.of ? t('mine.at', { n: at(m), of: m.of }) : t('mine.all')}{#if data.groups > 1}, <bdi>{m.group}</bdi>{/if}</p>
+						<p>{m.guide ? t('see.lessons', { n: m.of }) : m.next || m.done < m.of ? t('mine.at', { n: at(m), of: m.of }) : t('mine.all')}{#if data.groups > 1 && !m.seat}, <bdi>{m.group}</bdi>{/if}{#if m.seat?.next}<br />{t('mine.evening', { date: when(m.seat.next) })}{/if}</p>
 					</div>
 					<div class="art"><Drawing drawing={m.poster.drawing} /></div>
 				</div>
 				{#if !m.guide}<div class="bar" aria-hidden="true"><i style:inline-size="{Math.max(3, (100 * m.done) / m.of)}%"></i></div>{/if}
-				<div class="buttons">{#if m.next}<a class="main" href={m.next}>{t('mine.next')}</a>{/if}<a href="/c/{m.poster.id}">{t('mine.about')}</a></div>
+				<div class="buttons">{#if m.next}<a class="main" href={m.next}>{t('mine.next')}</a>{/if}{#if m.seat}<a href="/g/{m.seat.id}">{t('mine.group')}</a>{:else}<a href="/c/{m.poster.id}">{t('mine.about')}</a>{/if}</div>
 			</div>
 			<details class="whole" open={i === 0}>
 				<summary><b>{t('mine.whole')}</b><span>{t('see.lessons', { n: m.of })}</span></summary>
@@ -74,8 +75,8 @@
 	{/if}
 	{#if others.length}
 		<section aria-labelledby="others-h">
-			<h2 id="others-h">{t('mine.outside')}</h2>
-			<ul class="posters two">{#each others as c (c.id)}<li><Poster {c} href="/c/{c.id}" small /></li>{/each}</ul>
+			<h2 id="others-h">{t(others.some((c) => c.next) ? 'mine.join' : 'mine.outside')}</h2>
+			<ul class="posters two">{#each others as c (c.id)}<li><Poster {c} href="/c/{c.id}" small next={c.next} /></li>{/each}</ul>
 		</section>
 	{/if}
 </div>

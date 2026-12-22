@@ -9,6 +9,7 @@
 	import PlaceTitle from '#lib/app/PlaceTitle.svelte';
 	import { t } from '#lib/app/i18n.ts';
 	import type { Key } from '#lib/i18n/index.ts';
+	import GroupRow from '#lib/app/courses/GroupRow.svelte';
 	import Poster from '#lib/app/courses/Poster.svelte';
 	import Thumb from '#lib/app/path/Thumb.svelte';
 	import Walk from '#lib/app/path/Walk.svelte';
@@ -32,13 +33,19 @@
 <div class="front">
 	<header>
 		<div class="top"><b>{brand.mark}</b><a href="/sign-in?next=/path">{t('front.signIn')}</a></div>
-		<h1>{t('see.title')}</h1>
+		<h1>{t(data.groups.length ? 'see.titleWith' : 'see.title')}</h1>
 		<p>{t('see.sub')}</p>
 	</header>
 
 	<div class="rest">
-		<section aria-labelledby="shelf-h">
-			<h2 id="shelf-h" class={{ hidden: data.courses.length > 0 }}>{t('see.all')}</h2>
+		{#if data.groups.length && !only}
+			<section class="soon" aria-labelledby="soon-h">
+				<h2 id="soon-h">{t('group.soon')}</h2>
+				<ul>{#each data.groups.slice(0, 8) as g (g.id)}<li><GroupRow {g} named /></li>{/each}</ul>
+			</section>
+		{/if}
+		<section class="shelf" aria-labelledby="shelf-h">
+			<h2 id="shelf-h" class={{ hidden: data.courses.length > 0 && !data.groups.length }}>{t(data.groups.length ? 'see.allWith' : 'see.all')}</h2>
 			{#if data.courses.length > 5 && fields.length > 1}
 				<nav aria-label={t('see.fields')}>
 					<a href="/" aria-current={only ? undefined : 'true'} data-sveltekit-noscroll>{t('see.every')}</a>
@@ -46,7 +53,7 @@
 				</nav>
 			{/if}
 			{#if data.courses.length}
-				<ul class="posters">{#each shown as c (c.id)}<li><Poster {c} href="/c/{c.id}" /></li>{/each}</ul>
+				<ul class="posters">{#each shown as c (c.id)}<li><Poster {c} href="/c/{c.id}" next={data.groups.find((g) => g.courseId === c.id)} /></li>{/each}</ul>
 			{:else}<p>{t('see.none')}</p>{/if}
 		</section>
 
@@ -152,6 +159,22 @@
 		box-shadow: none;
 		color: var(--p-ground);
 		font-weight: 700;
+	}
+	/* The groups that start soon: a row that goes on past the edge. */
+	.soon ul {
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: 214px;
+		gap: 10px;
+		margin-inline: -24px;
+		padding: 3px 24px;
+		overflow-x: auto;
+		scroll-snap-type: x proximity;
+		scroll-padding-inline: 24px;
+		scrollbar-width: none;
+	}
+	.soon li {
+		scroll-snap-align: start;
 	}
 	.posters {
 		display: grid;
@@ -287,7 +310,7 @@
 		footer {
 			padding-inline: 40px;
 		}
-		section:not(:first-child) {
+		section:not(.soon, .shelf) {
 			max-inline-size: 640px;
 		}
 	}

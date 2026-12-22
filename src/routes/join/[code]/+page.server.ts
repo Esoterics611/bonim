@@ -6,6 +6,7 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { inviteProblem } from '#lib/domain/doors.ts';
+import { isGroup } from '#lib/domain/groups.ts';
 import type { Cohort, Invite, Locale, Member } from '#lib/domain/types.ts';
 import { isLocale, translate } from '#lib/i18n/index.ts';
 import { act, isFailed } from '#lib/server/actions.ts';
@@ -25,6 +26,11 @@ async function find(code: string) {
 
 export const load: PageServerLoad = async ({ params, url, locals }) => {
 	const { invite, cohort } = await find(params.code);
+	// An invite into a group: the group's own page, with this link as the key. One that no longer works leads to its course.
+	if (isGroup(cohort) && invite?.role === 'member') {
+		if (inviteProblem(invite, new Date().toISOString()) && !invite.uses.some((u) => u.userId === locals.actor?.uid)) redirect(303, cohort.door === 'link' ? `/c/${cohort.courseIds[0]}?link=old` : `/g/${cohort.id}`);
+		redirect(303, `/g/${cohort.id}${locals.actor && !locals.user ? '/sit' : ''}?k=${params.code}`);
+	}
 	const base = { requestId: newId(), code: params.code, cohortName: cohort?.name ?? '', config: webConfig() };
 
 	if (locals.actor && invite) {

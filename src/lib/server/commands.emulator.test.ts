@@ -117,3 +117,19 @@ describe('runCommand', () => {
 		await expect(runCommand(db, odd, 'request-0010', { type: 'setLocale', locale: 'he' }, clock)).rejects.toThrow('Bad uid');
 	});
 });
+
+describe('the last seat of a group', () => {
+	it('goes to one person when several press at the same moment', async () => {
+		await db.doc('courses/build-with-ai').update({ weeks: 1, lessons: [{ n: 1, week: 1, title: 'One', ship: '', id: 'one' }] });
+		await runCommand(db, OWNER, 'request-open', { type: 'openGroup', courseId: 'build-with-ai', guideId: OWNER.uid, name: 'A group', firstEvening: '2027-02-07', time: '20:00', minutes: 90, seats: 2, door: 'open' }, clock);
+		const sit = (n: number) => runCommand(db, { uid: `u-new-${n}`, owner: false }, `request-sit-${n}`, { type: 'sitDown', cohortId: 'id1', name: `N${n}`, locale: 'he', agree: true, adult: true, letter: false }, clock);
+		const all = await Promise.allSettled([1, 2, 3, 4, 5].map(sit));
+
+		expect(all.filter((r) => r.status === 'fulfilled')).toHaveLength(2);
+		expect(all.flatMap((r) => (r.status === 'rejected' ? [(r.reason as Refused).key] : []))).toEqual(['group.full', 'group.full', 'group.full']);
+		expect((await db.doc('cohorts/id1').get()).get('seated')).toHaveLength(2);
+		// Whoever had no seat left no trace.
+		expect((await db.collection('cohorts/id1/members').get()).size).toBe(3);
+		expect((await db.collection('users').get()).size).toBe(4);
+	});
+});

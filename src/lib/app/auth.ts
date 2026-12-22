@@ -28,10 +28,12 @@ async function load(config: WebConfig, locale: Locale) {
 }
 
 /** A short code for what went wrong, for the page to explain in its own words. */
-export type Problem = 'exists' | 'expired' | 'cancelled' | 'taken' | 'again' | 'failed';
+export type Problem = 'off' | 'exists' | 'expired' | 'cancelled' | 'taken' | 'again' | 'failed';
 
 function problemOf(e: unknown): Problem {
 	const code = (e as { code?: string }).code ?? '';
+	// The way in is not turned on in Firebase yet (atlas/DEPLOY.md).
+	if (code === 'auth/operation-not-allowed') return 'off';
 	if (code === 'auth/account-exists-with-different-credential') return 'exists';
 	if (code === 'auth/invalid-action-code' || code === 'auth/expired-action-code') return 'expired';
 	if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return 'cancelled';
@@ -54,9 +56,11 @@ async function finish(a: Awaited<ReturnType<typeof load>>['a'], auth: import('fi
 	await a.signOut(auth);
 }
 
-export async function signInWithGitHub(config: WebConfig, locale: Locale): Promise<Problem | null> {
+export async function signInWith(who: 'google' | 'github', config: WebConfig, locale: Locale): Promise<Problem | null> {
 	const { auth, a } = await load(config, locale);
-	const provider = new a.GithubAuthProvider();
+	const provider = who === 'google' ? new a.GoogleAuthProvider() : new a.GithubAuthProvider();
+	// Someone with two Google accounts chooses which.
+	if (who === 'google') (provider as import('firebase/auth').GoogleAuthProvider).setCustomParameters({ prompt: 'select_account' });
 	try {
 		const result = await a.signInWithPopup(auth, provider);
 		await finish(a, auth, result.user);

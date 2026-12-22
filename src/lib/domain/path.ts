@@ -390,7 +390,9 @@ function nowOf(x: PathInput, ahead: Work[], inLesson: (key?: string) => Work | u
 	for (const w of ahead) {
 		const small = smallOf(x, w);
 		if (small) return { ...base, key: `small/${small.lessonKey}`, act: 'small', field: w.field, of: w.key, title: small.title, lessonKey: small.lessonKey, with: here(small.lessonKey) };
-		const t = w.tries.find((t) => !t.done && t.open);
+		// Nothing read yet: begin with the section its author opened to anyone, and not with "Overview".
+		const best = ahead.some((o) => o.courseId === w.courseId && o.tries.some((t) => t.done)) ? undefined : x.courses.find((c) => c.course.id === w.courseId)?.course.face?.open;
+		const t = (best && w.tries.find((t) => t.open && t.key === `${w.courseId}/${best}`)) || w.tries.find((t) => !t.done && t.open);
 		if (t) return { ...base, kind: 'try', key: t.key, act: 'try', field: w.field, of: w.key, title: t.title, minutes: t.minutes, lessonKey: t.lessonKey, block: t.at, with: here(t.key) };
 		// All its tries are done: the thing I make in it, until others have it in their hands.
 		const c = w.card;

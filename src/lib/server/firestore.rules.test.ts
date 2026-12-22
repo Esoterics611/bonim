@@ -141,6 +141,23 @@ describe('phase 2: doors', () => {
 	});
 });
 
+describe('groups', () => {
+	it('who sits, who asks and what they wrote are never read from a browser', async () => {
+		await env.withSecurityRulesDisabled(async (c) => {
+			await setDoc(doc(c.firestore(), 'cohorts/g1'), { id: 'g1', door: 'ask', seats: 12, seated: [NOAM] });
+			await setDoc(doc(c.firestore(), `cohorts/g1/members/${NOAM}`), { userId: NOAM, name: 'Noam', role: 'member', active: true });
+			await setDoc(doc(c.firestore(), `cohorts/g1/asks/${EDEN}`), { userId: EDEN, email: 'e@example.test', words: 'x', state: 'new' });
+		});
+		for (const who of [null, NOAM, EDEN]) {
+			await assertFails(getDoc(doc(as(who), 'cohorts/g1')));
+			await assertFails(getDoc(doc(as(who), `cohorts/g1/asks/${EDEN}`)));
+			await assertFails(getDocs(collection(as(who), 'cohorts/g1/asks')));
+			await assertFails(updateDoc(doc(as(who), 'cohorts/g1'), { door: 'open' }));
+			await assertFails(setDoc(doc(as(who), `cohorts/g1/asks/${EDEN}`), { userId: EDEN, state: 'yes' }));
+		}
+	});
+});
+
 describe('the owner claim', () => {
 	it('opens nothing more in the browser: owners act through commands too', async () => {
 		const db = env.authenticatedContext('u-owner', { owner: true }).firestore();

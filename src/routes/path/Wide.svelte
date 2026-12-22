@@ -4,6 +4,7 @@
 	import type { PageProps } from './$types';
 	import PathAcross from '#lib/app/path/PathAcross.svelte';
 	import Goal from '#lib/app/path/Goal.svelte';
+	import Groups from './Groups.svelte';
 	import Quiet from './Quiet.svelte';
 	import Top from '#lib/app/path/Top.svelte';
 	import { inWords, titleOf } from '#lib/app/path/words.ts';
@@ -33,6 +34,7 @@
 			{#if !data.away}{@render pause()}{/if}
 		{/if}
 	</Top>
+	<Groups groups={data.groups} requestId={data.requestId} />
 	<div class="said">{@render problems()}{#if data.crew?.goal && !data.away}<Goal crew={data.crew.name} href={data.crew.href} goal={data.crew.goal} />{/if}
 		{@render today()}</div>
 

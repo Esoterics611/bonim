@@ -68,6 +68,14 @@ npx firebase deploy --only firestore:rules,firestore:indexes --project staging
 3. **Generate a new client secret**. Keep the page open.
 4. In Firebase: **Authentication** → **Sign-in method** → **Add new provider** → **GitHub**. Paste the client ID and the secret. **Save**. Ignore the callback address Firebase shows: the app passes `/__/auth/` on to Firebase, so the Render address above is the right one.
 
+### 2b. Google sign-in (3 minutes)
+
+The page offers Google first, because most people have it. Until this is done the button says "הכניסה הזו עוד לא פועלת כאן", and the other two ways work.
+
+1. In Firebase: **Authentication** → **Sign-in method** → **Add new provider** → **Google** → **Enable**. Choose a support email. **Save**.
+2. Open https://console.cloud.google.com/apis/credentials (choose the same project) → **Web client (auto created by Google Service)** → **Authorized redirect URIs** → **Add URI** → `https://bonim-staging.onrender.com/__/auth/handler` → **Save**. The app passes `/__/auth/` on to Firebase, as for GitHub.
+3. **OAuth consent screen**: name the app, and publish it, or only people on the test list can sign in.
+
 ### 3. The demo site
 
 After the push that added `bonim-demo` to `render.yaml`: Render → **Blueprints** → `bonim` → **Sync** if the new service is not there yet. Nothing else: it needs no keys.

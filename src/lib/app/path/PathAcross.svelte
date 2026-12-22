@@ -28,7 +28,8 @@
 	});
 </script>
 
-<div class="map" style:height="{d.height}px">
+<!-- A path of one course has one band: it gets room of its own around the line. -->
+<div class="map" style:height="{d.height}px" style:--room="{Math.max(0, 3 - d.bands.length) * 48}px">
 	<div class="bands" aria-hidden="true">
 		{#each d.bands as f (f)}<div style:--pale="var(--f-{f}-pale)" style:color="var(--f-{f}-ink)"><b>{fieldName(f)}</b></div>{/each}
 	</div>
@@ -37,7 +38,7 @@
 	<div class="scroll" dir="ltr" bind:this={box} tabindex="0" role="region" aria-label={t('path.list')}>
 		<div class="inner" style:min-width="{2 * d.reach}px">
 			<svg width="1" height={d.height} aria-hidden="true" focusable="false">
-				<path d="M0 0V{d.height}" class="now-line" />
+				<path d="M0 {-Math.max(0, 3 - d.bands.length) * 48}V{d.height + Math.max(0, 3 - d.bands.length) * 48}" class="now-line" />
 				{#if line}
 					<path d={line.d} class="theirs" />
 					{#each line.dots as p, i (i)}<circle cx={p.x} cy={p.y} r="8" class="their-dot" />{/each}
@@ -88,6 +89,7 @@
 <style>
 	.map {
 		position: relative;
+		margin-block: var(--room);
 	}
 	.bands div {
 		position: relative;
@@ -103,6 +105,15 @@
 		background: var(--pale);
 		opacity: 0.34;
 	}
+	.bands div:first-child::before {
+		inset-block-start: calc(-1 * var(--room));
+	}
+	.bands div:last-child::before {
+		inset-block-end: calc(-1 * var(--room));
+	}
+	.bands div:first-child b {
+		inset-block-start: calc(-1 * var(--room));
+	}
 	.bands b {
 		position: relative;
 		font-size: 15px;
@@ -110,7 +121,9 @@
 	}
 	.scroll {
 		position: absolute;
-		inset: 0;
+		inset: calc(-1 * var(--room)) 0;
+		box-sizing: border-box;
+		padding-block: var(--room);
 		overflow: auto hidden;
 		scrollbar-width: thin;
 	}

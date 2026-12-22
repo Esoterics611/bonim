@@ -9,17 +9,19 @@ import { newId } from '#lib/server/commands.ts';
 import { db } from '#lib/server/firebase.ts';
 import { seatFor, seatsOf } from '#lib/server/lessons.ts';
 import { readPath } from '#lib/server/path.ts';
+import { groupsOn } from '#lib/server/groups.ts';
 import { courseView } from '#lib/server/shelf.ts';
 
-export const load: PageServerLoad = async ({ params, locals, setHeaders }) => {
+export const load: PageServerLoad = async ({ params, url, locals, setHeaders }) => {
 	const seats = await seatsOf(db, locals.actor, locals.user);
 	const seat = seatFor(seats, params.course);
 	const found = await courseView(db, params.course, !!seat);
 	if (!found) error(404, { message: translate(locals.locale, 'see.notFound') });
-	if (!locals.actor) setHeaders({ 'cache-control': 'public, max-age=300' });
+	if (!locals.actor) setHeaders({ 'cache-control': 'public, max-age=60' });
+	const groups = await groupsOn(db, new Date().toISOString(), params.course);
 	// Theirs already: they go on. Open to their group: they choose it. Anyone else: they ask to join.
 	const mine = seat && (seat.guide || courseBegun((await readPath(db, seat.cohort, locals.actor!.uid, new Date().toISOString())).input, params.course));
-	return { view: found.view, way: mine ? ('go' as const) : seat ? ('choose' as const) : ('ask' as const), cohortId: seat?.cohort.id ?? '', requestId: newId(), signedIn: !!locals.actor };
+	return { view: found.view, groups, oldLink: url.searchParams.get('link') === 'old', way: mine ? ('go' as const) : seat ? ('choose' as const) : groups.some((g) => g.left) ? ('groups' as const) : ('ask' as const), cohortId: seat?.cohort.id ?? '', requestId: newId(), signedIn: !!locals.actor };
 };
 
 export const actions: Actions = {

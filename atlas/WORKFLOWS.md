@@ -22,7 +22,7 @@ The shape every lesson follows is in `courses/STRUCTURE.md`. The prompts are exp
 |---|---|---|---|
 | O1 | Set up staging once: Firebase sign-in, LiveKit, secrets, rules deployed. Then `npm run owner:grant -- <your email>` | `PROGRESS.md`, "For the owner to do by hand" | By hand |
 | O2 | Make a course with AI: outline, then lessons, check, publish | Desk → קורסים | **Built 2026-12-21** |
-| O3 | Make a cohort: name, course, start date. The desk moves to the new cohort | Desk → מחזור חדש | Works. **Fixed 2026-12-21:** the desk stayed on another cohort, so the next invite went to the wrong one |
+| O3 | Open a group: course, first evening, seats, guide, door ("The way in, step 2" below). Before 2026-12-22: make a cohort | Desk → קורסים וניסיונות → לפתוח קבוצה | Works. **Fixed 2026-12-21:** the desk stayed on another cohort, so the next invite went to the wrong one |
 | O3b | With more than one cohort, every desk form stays on the cohort you are looking at | Desk, the cohort buttons at the top | **Fixed 2026-12-21:** every form sent you back to the first cohort |
 | O2b | Publish a course kept in the repo (with pictures), with no key | Desk → קורסים → קורסים בקוד → פרסום מהקוד | **Built 2026-12-21.** Owner only. Publishes what is on `main` |
 | O4 | Add a course to a cohort that already exists | Desk → קורסים → the course → הוספה למחזור | **Built 2026-12-21** |
@@ -94,7 +94,7 @@ The black Demo bar at the top signs you in as anyone, with no password:
 - **אדם חדש** signs you in as a brand-new person with no account details yet. Open an invite link right after, and you go through joining exactly as a newcomer does. No email needed.
 - Everyone who joined since the app started is listed too ("…, הצטרפו בהזמנה"), so you can switch back to them.
 
-A quick full run: be Ronnie → Desk → מחזור חדש (start date today) → Invite → copy the link → Demo bar: אדם חדש → open the link → join → Today shows lesson 1. Or skip the link: as Ronnie, Desk → People → להוסיף מישהו שכבר ברשת → Eden, then switch to Eden.
+A quick full run: be Ronnie → Desk → קורסים וניסיונות → לפתוח קבוצה → Invite → copy the link → Demo bar: אדם חדש → open the link → join → Today shows lesson 1. Or skip the link: as Ronnie, Desk → People → להוסיף מישהו שכבר ברשת → Eden, then switch to Eden.
 
 Everything resets when the app restarts.
 
@@ -656,3 +656,22 @@ Walked on the laptop stage with four browsers. No sound between people, and no r
 | 6 | Member | Sees every lesson of a course, what is done and what is now | `/courses` | works |
 | 7 | Member | Adds a second course | `/courses`, "עוד דברים ללמוד" | works |
 | 8 | Owner | Writes a course's face and sees its poster as it is written | Desk, Courses, the course, "הפנים של הקורס" | works; the drawing is changed in the outline's text |
+
+# The way in, step 2: joining a group (`atlas/ONBOARDING.md`)
+
+Try it in the demo: choose "אף אחד" in the Demo bar, open `/`, press a group, "לשבת כאן", then "להיכנס כאדם חדש".
+
+| # | Who | What | Where | State |
+|---|---|---|---|---|
+| 1 | Owner | Opens a group: course, first evening, hour, seats, guide, a line, and who may come in. Its poster shows as it is filled | Desk → קורסים וניסיונות → "לפתוח קבוצה" | works |
+| 2 | Owner, guide | Sends the group's link, or a personal one for a group behind a link | Desk → הזמנה ואנשים: "הקבוצה", "הזמנה" | works |
+| 3 | Stranger | Sees which groups start soon, with whom and how many seats | `/`, `/c/<course>` | works |
+| 4 | Stranger | Sits: signs in, a name, 18 or over, the rules | `/g/<group>` → "לשבת כאן" | works; Google and email not tried with real accounts |
+| 5 | Stranger | Asks for a seat with a line, and sees the answer on the same page | `/g/<group>` → "לבקש מקום" | works |
+| 6 | Guide | Reads who asks, says yes or no, or writes to them | Desk → הזמנה ואנשים → "מבקשים להצטרף" | works |
+| 7 | New member | Sees their place and when it starts, reads the first section, says hello, decides about their voice | `/g/<group>` | works |
+| 8 | Member | Joins a second group in one press, and moves between the two | `/g/<group>`; `/path`, the row under the name | works |
+| 9 | Member | Gets up, and the seat is free | `/g/<group>` → "לקום מהקבוצה" | works |
+| 10 | Two people | Press for the last seat at once: one sits, the other is told and offered the other groups | `/g/<group>/sit` | works, and has a test on the database |
+| 11 | Guide | Changes the evening, the seats or the door | Desk → "לערוך את הקבוצה" | works; the evenings ahead move, and members are told |
+| 12 | Under 18 | "עוד לא" leads to the page that exists, and leaves no account | `/g/<group>/sit` → `/join/not-yet` | works |
