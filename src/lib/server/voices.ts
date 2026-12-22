@@ -17,7 +17,9 @@ export interface HeardVoice {
 
 export async function voicesAt(db: Firestore, stop: string, from: Cohort, me: Member, reading: Pick<Reading, 'tries'> | undefined): Promise<HeardVoice[]> {
 	if (!reading?.tries?.[stop]?.said) return [];
-	const found = (await db.collectionGroup('voices').where('stop', '==', stop).get()).docs.map((d) => ({ v: d.data() as Voice, c: d.ref.parent.parent!.id }));
+	// The try stands without them: a missing index or a slow answer never takes the page down.
+	const read = await db.collectionGroup('voices').where('stop', '==', stop).get().catch((e) => (console.error('[voices]', (e as { code?: number }).code), null));
+	const found = (read?.docs ?? []).map((d) => ({ v: d.data() as Voice, c: d.ref.parent.parent!.id }));
 	const mine = found.filter(({ v, c }) => v.userId !== me.userId && mayHear(v, c, from, me, reading)).sort((a, b) => b.v.at.localeCompare(a.v.at)).slice(0, 12);
 	if (!mine.length) return [];
 	// Someone removed from their cohort is not heard any more.
