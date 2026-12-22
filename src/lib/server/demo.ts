@@ -10,7 +10,7 @@ import type { Card, Cohort, KeptQuestion, Locale, Member, PageNote, Question, Sp
 
 export const DEMO_COHORT = 'demo-cohort';
 /** The first real course, then the sample from phase 1. */
-const COURSES = ['chochmat-hatzeruf', 'build-with-ai'];
+const COURSES = ['chochmat-hatzeruf', 'build-with-ai', 'statistics'];
 const AT = '2026-12-01T09:00:00.000Z';
 
 export interface DemoPerson {

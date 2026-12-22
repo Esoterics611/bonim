@@ -1,0 +1,9 @@
+id: statistics
+title: { he: 'סטטיסטיקה: לקרוא מספרים', en: 'Statistics: reading numbers' }
+weeks: 1
+for: מי שרוצה להבין מה מספר בכותרת אומר, ומה הוא מסתיר. לא צריך רקע במתמטיקה.
+ends_with: עמוד אחד על מספר אמיתי מהחדשות, שמסביר מה הוא מראה ומה הוא מסתיר.
+teaches: קודם מנחשים, אחר כך מזיזים את הנתונים בידיים, ורק אז קוראים את הכלל.
+# A sample academic lesson, written with AI for the redesign (2026-12-22). The owner has not checked it.
+lessons:
+  - { n: 1, week: 1, title: כשאדם אחד מזיז את הממוצע, ship: עמוד על ממוצע אחד שמצאתם בחדשות ומה הוא מסתיר, status: draft }
