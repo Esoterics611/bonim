@@ -17,7 +17,10 @@
 	const rows = $derived(
 		o.paths.map((p, i) => {
 			let x = W - 8;
-			const parts = p.past.map((s) => {
+			// The latest that fit, with room for the mark at the end.
+			let room = W - 48;
+			const shown = p.past.toReversed().filter((s) => (room -= s.work ? WORK : UNIT) >= 0).reverse();
+			const parts = shown.map((s) => {
 				const from = x;
 				x -= s.work ? WORK : UNIT;
 				return { ...s, from, to: x };

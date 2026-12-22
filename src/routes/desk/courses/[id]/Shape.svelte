@@ -84,6 +84,10 @@
 	legend {
 		font-weight: 700;
 	}
+	.w legend {
+		float: inline-start;
+		inline-size: 100%;
+	}
 	.fields {
 		display: flex;
 		flex-wrap: wrap;
