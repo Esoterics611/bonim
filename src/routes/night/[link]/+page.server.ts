@@ -25,11 +25,11 @@ export const load: PageServerLoad = async ({ params, locals, url, cookies, setHe
 	const lines = works.length ? (await db.collection(`cohorts/${f.c}/nights/${f.night.id}/lines`).get()).docs.map((d) => d.data() as NightLine) : [];
 	return {
 		link: f.night.link, title: f.night.title, startsAt: f.night.startsAt, endsAt: f.night.endsAt, timeZone: f.cohort.timeZone,
-		guide: f.guide, maker: f.maker, cohortId: f.c, nightId: f.night.id, requestId: newId(),
+		guide: f.guide, maker: f.maker, ...(inside ? { cohortId: f.c, nightId: f.night.id } : { cohortId: '', nightId: '' }), requestId: newId(),
 		// Who sent the link: only a maker whose work is here.
 		by: works.find((w) => w.key === url.searchParams.get('by'))?.maker ?? '',
 		first: works.find((w) => w.key === url.searchParams.get('by'))?.key ?? works[0]?.key ?? '',
-		works, now: nightNow(f.night, lines, [], [])
+		works, now: nightNow(f.night, lines, [], inside ? 0 : 1, new Set(f.night.works.filter((w) => works.some((x) => x.key === w.key)).map((w) => w.uid)))
 	};
 };
 

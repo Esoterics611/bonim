@@ -79,7 +79,6 @@
 					{#if w.voice}<audio controls preload="none" src={w.voice} aria-label={t('night.voice', { name: w.maker })}></audio>{/if}
 					{#if w.html}<details><summary>{t('night.read')}</summary><div class="text" dir="auto">{@html w.html}</div></details>
 					{:else if w.why}<p dir="auto">{w.why}</p>{/if}
-					{#if w.url}<a href={w.url} target="_blank" rel="noopener noreferrer">{t('ws.seeLink')}</a>{/if}
 					<div class="lines" aria-live="polite">
 						{#each now.lines.filter((l) => l.key === w.key) as l (l.id)}
 							<div class="line">
@@ -302,7 +301,7 @@
 	.write p {
 		margin: 0;
 	}
-	:is(a, button, summary):focus-visible {
+	:is(button, summary):focus-visible {
 		outline: 3px solid #2b50ff;
 		outline-offset: 2px;
 	}

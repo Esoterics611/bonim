@@ -211,7 +211,7 @@ function demoMade(cohort: Cohort): Record<string, object> {
 	// An open night that is on now: Noam and Gal said yes to theirs (phase 24).
 	const mine = Object.entries(docs).filter(([, d]) => (d as Card).stage === 'shipped').map(([, d]) => d as Card);
 	const nightAt = `cohorts/${DEMO_COHORT}/nights/demo-night`;
-	docs[nightAt] = { id: 'demo-night', link: 'demonight2026open', title: 'ערב פתוח', guideId: ronnie, startsAt: ago(0.05), endsAt: new Date(Date.now() + 4 * 3_600_000).toISOString(), state: 'open', works: mine.map((x) => ({ key: x.key, uid: x.ownerId!, state: 'yes', q: null })), lines: 2, createdAt: ago(3) } satisfies OpenNight;
+	docs[nightAt] = { id: 'demo-night', link: 'demonight2026open', title: 'ערב פתוח', guideId: ronnie, startsAt: ago(0.05), endsAt: new Date(Date.now() + 4 * 3_600_000).toISOString(), state: 'open', works: mine.map((x) => ({ key: x.key, uid: x.ownerId!, state: 'yes', q: null })), lines: { [mine[2].key]: 1, [mine[1].key]: 1 }, createdAt: ago(3) } satisfies OpenNight;
 	docs[`${nightAt}/lines/l1`] = { id: 'l1', key: mine[2].key, name: 'דנה', text: 'בדיוק כזה ראיתי אתמול', ask: false, at: ago(0.02), guest: 'guest-demo' } satisfies NightLine;
 	docs[`${nightAt}/lines/l2`] = { id: 'l2', key: mine[1].key, name: 'יוסי', text: 'ומה קורה כשהמחיר יורד?', ask: true, at: ago(0.01), guest: 'guest-demo' } satisfies NightLine;
 	// Ronnie walks around for two hours, and Eden's hand is up at a try (phase 23).

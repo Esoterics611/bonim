@@ -9,7 +9,8 @@ import { CARD_KEY, cardPath } from './board.ts';
 import { zonedToUtc } from './live.ts';
 import { isGuide } from './page.ts';
 
-export const NIGHT = { works: 24, title: 80, name: 40, line: 300, hours: 8, perHour: 60, paceMs: 1500, lines: 400 };
+/** Lines: a pace and a number for each guest, a wider one for an address (a whole room may share it), and room for each work. */
+export const NIGHT = { works: 24, title: 80, name: 40, line: 300, hours: 8, paceMs: 1500, perGuest: 15, perAddress: 200, perWork: 100, ringMs: 180_000 };
 export const nightPath = (c: string, id: string) => `cohorts/${c}/nights/${id}`;
 export const linePath = (c: string, id: string, line: string) => `${nightPath(c, id)}/lines/${line}`;
 const limitPath = (c: string, id: string, address: string) => `${nightPath(c, id)}/limits/${address}`;
@@ -28,9 +29,13 @@ export type NightCommand =
 export type GuestCommand = { type: 'leaveLine'; cohortId: string; nightId: string; key: string; name: string; text: string; ask: boolean; address: string };
 export const NIGHT_TYPES = new Set<string>(['planNight', 'answerNight', 'setNight', 'answerLine', 'hideLine', 'leaveLine']);
 
-export function nightNeeds(cmd: NightCommand | GuestCommand, actor: Actor): string[] {
+export function nightNeeds(cmd: NightCommand | GuestCommand, actor: Actor, read?: Docs): string[] {
 	const c = cmd.cohortId;
-	if (cmd.type === 'leaveLine') return [nightPath(c, cmd.nightId), limitPath(c, cmd.nightId, cmd.address)];
+	if (cmd.type === 'leaveLine') {
+		// Asked again with the night in hand: is the work still finished, and its maker still here?
+		const uid = (read?.[nightPath(c, cmd.nightId)] as OpenNight | null | undefined)?.works.find((w) => w.key === cmd.key)?.uid;
+		return [nightPath(c, cmd.nightId), limitPath(c, cmd.nightId, cmd.address), limitPath(c, cmd.nightId, actor.uid), ...(uid ? [cardPath(c, cmd.key), `cohorts/${c}/members/${uid}`] : [])];
+	}
 	const base = [`cohorts/${c}`, `cohorts/${c}/members/${actor.uid}`];
 	if (cmd.type === 'planNight') return [...base, ...cmd.keys.map((k) => cardPath(c, k))];
 	return [...base, nightPath(c, cmd.nightId), ...(cmd.type === 'answerNight' ? [cardPath(c, cmd.key)] : []), ...('lineId' in cmd ? [linePath(c, cmd.nightId, cmd.lineId)] : [])];
@@ -47,23 +52,30 @@ export function applyNight(state: Docs, actor: Actor, cmd: NightCommand | GuestC
 	if (cmd.type === 'leaveLine') {
 		const night = state[nightPath(c, cmd.nightId)] as OpenNight | null;
 		const work = night?.works.find((w) => w.key === cmd.key && w.state === 'yes');
-		if (!night || !work || !nightOn(night, now)) throw new Refused('refused.nightClosed');
+		const card = state[cardPath(c, cmd.key)] as Card | null;
+		const maker = work && (state[`cohorts/${c}/members/${work.uid}`] as Member | null);
+		if (!night || !work || !nightOn(night, now) || card?.stage !== 'shipped' || card.ownerId !== work.uid || !maker?.active) throw new Refused('refused.nightClosed');
 		const [name, text] = [cmd.name.trim(), cmd.text.trim()];
 		if (!name || name.length > NIGHT.name) throw new Refused('refused.badName', { max: NIGHT.name });
 		if (!text) throw new Refused('refused.emptyText');
 		if (text.length > NIGHT.line) throw new Refused('refused.tooLong', { max: NIGHT.line });
-		// One address: not faster than a person writes, and so many in an hour (a whole room may share one).
-		const path = limitPath(c, cmd.nightId, cmd.address);
-		const was = state[path] as { from: string; n: number; last: string } | null;
-		const same = was && Date.parse(now) - Date.parse(was.from) < 3_600_000;
-		if (was && Date.parse(now) - Date.parse(was.last) < NIGHT.paceMs) throw new Refused('refused.nightSlow');
-		if ((same && was.n >= NIGHT.perHour) || (night.lines ?? 0) >= NIGHT.lines) throw new Refused('refused.nightFull');
+		const hour = (who: string, max: number, pace: number) => {
+			const was = state[limitPath(c, night.id, who)] as { from: string; n: number; last: string } | null;
+			const same = !!was && Date.parse(now) - Date.parse(was.from) < 3_600_000;
+			if (was && Date.parse(now) - Date.parse(was.last) < pace) throw new Refused('refused.nightSlow');
+			if (same && was.n >= max) throw new Refused('refused.nightFull');
+			return { [limitPath(c, night.id, who)]: { from: same ? was.from : now, n: same ? was.n + 1 : 1, last: now } };
+		};
+		const limits = { ...hour(actor.uid, NIGHT.perGuest, NIGHT.paceMs), ...hour(cmd.address, NIGHT.perAddress, 0) };
+		const count = night.lines?.[cmd.key] ?? 0;
+		if (count >= NIGHT.perWork) throw new Refused('refused.nightWorkFull');
 		const line: NightLine = { id: newId(), key: cmd.key, name, text, ask: cmd.ask, at: now, guest: actor.uid };
+		// A question reaches its maker's phone, not more than once in three minutes; a line waits on the page.
+		const rings = cmd.ask && Date.parse(now) - Date.parse(night.rang?.[work.uid] ?? '1970-01-01') >= NIGHT.ringMs;
 		return one(linePath(c, night.id, line.id), line, {
-			[path]: { from: same ? was.from : now, n: same ? was.n + 1 : 1, last: now },
-			[nightPath(c, night.id)]: { ...night, lines: (night.lines ?? 0) + 1 },
-			// A question reaches its maker at once; a line waits on the page.
-			...(cmd.ask ? notice(work.uid, 'notice.nightAsk', `/night/${night.link}#w-${cmd.key}`, { name }) : {})
+			...limits,
+			[nightPath(c, night.id)]: { ...night, lines: { ...night.lines, [cmd.key]: count + 1 }, ...(rings ? { rang: { ...night.rang, [work.uid]: now } } : {}) },
+			...(rings ? notice(work.uid, 'notice.nightAsk', `/night/${night.link}#w-${cmd.key}`) : {})
 		});
 	}
 
@@ -116,7 +128,7 @@ export function applyNight(state: Docs, actor: Actor, cmd: NightCommand | GuestC
 			if (!line) throw new Refused('refused.notFound');
 			if (!guide && !maker) throw new Refused('refused.notYourCard');
 			// Whoever made the work may also take a line down from beside it.
-			if (cmd.type === 'hideLine') return one(at, { ...line, hidden: true });
+			if (cmd.type === 'hideLine') return line.hidden ? { docs: {}, events: [] } : one(at, { ...line, hidden: true }, { [path]: { ...night, lines: { ...night.lines, [line.key]: Math.max(0, (night.lines?.[line.key] ?? 0) - 1) } } });
 			if (!maker) throw new Refused('refused.notYourCard');
 			const text = cmd.text.trim();
 			if (!text || text.length > NIGHT.line) throw new Refused('refused.tooLong', { max: NIGHT.line });

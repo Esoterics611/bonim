@@ -18,6 +18,7 @@ function world(ages = 'adult') {
 	const send = (uid: string, cmd: Command, now = NOW) => {
 		const actor = { uid, owner: false };
 		const read: Docs = Object.fromEntries(needs(cmd, actor).map((p) => [p, docs[p] ?? null]));
+		for (const p of needs(cmd, actor, read)) read[p] ??= docs[p] ?? null;
 		try {
 			Object.assign(docs, applyCommand(read, actor, cmd, now, () => `id${++n}`).docs);
 			return 'done';
@@ -29,7 +30,7 @@ function world(ages = 'adult') {
 	const run = (uid: string, x: object, now?: string) => send(uid, parseCommand({ cohortId: 'c', ...x }), now);
 	const plan = (keys = ['BON-1'], uid = 'ronnie') => run(uid, { type: 'planNight', title: 'Open night', startsLocal: '2027-03-01T18:00', endsLocal: '2027-03-01T21:00', keys });
 	const night = () => docs['cohorts/c/nights/id1'] as OpenNight;
-	const guest = (more: Partial<GuestCommand> = {}, now?: string) => send('guest-1', { type: 'leaveLine', cohortId: 'c', nightId: 'id1', key: 'BON-1', name: 'Dana', text: 'Lovely', ask: false, address: 'a', ...more }, now);
+	const guest = (more: Partial<GuestCommand> = {}, now?: string, who = 'guest-1') => send(who, { type: 'leaveLine', cohortId: 'c', nightId: 'id1', key: 'BON-1', name: 'Dana', text: 'Lovely', ask: false, address: 'a', ...more }, now);
 	const lines = () => Object.entries(docs).filter(([k]) => k.includes('/lines/')).map(([, v]) => v as NightLine);
 	const yes = (uid = 'noam', q: number | null = 0) => run(uid, { type: 'answerNight', nightId: 'id1', key: 'BON-1', yes: true, q });
 	const to = (x: string, uid = 'ronnie') => run(uid, { type: 'setNight', nightId: 'id1', to: x });
@@ -67,6 +68,30 @@ describe('an open night', () => {
 		expect(x.guest({ key: 'BON-2' }, '2027-03-01T18:32:00.000Z')).toBe('refused.nightClosed');
 		expect(Object.entries(x.docs).filter(([k, v]) => k.startsWith('users/noam/') && (v as { text: string }).text === 'notice.nightAsk')).toHaveLength(1);
 		expect(x.guest({}, '2027-03-01T21:00:00.000Z')).toBe('refused.nightClosed');
+	});
+	it('one guest cannot fill the night for the others, and a phone does not ring for each question', () => {
+		const x = world();
+		x.plan();
+		x.yes();
+		x.to('open');
+		const at = (s: number) => new Date(Date.parse(NOW) + s * 1000).toISOString();
+		const mine = Array.from({ length: 16 }, (_, i) => x.guest({ ask: true }, at(i * 2)));
+		expect(mine.filter((r) => r === 'done')).toHaveLength(15);
+		expect(mine.at(-1)).toBe('refused.nightFull');
+		// Someone else in the same room, at the same moment.
+		expect(x.guest({}, at(30), 'guest-2')).toBe('done');
+		expect(Object.values(x.docs).filter((d) => (d as { text?: string })?.text === 'notice.nightAsk')).toHaveLength(1);
+		const before = x.night().lines!['BON-1'];
+		x.run('ronnie', { type: 'hideLine', nightId: 'id1', lineId: x.lines()[0].id });
+		expect(x.night().lines!['BON-1']).toBe(before - 1);
+	});
+	it('takes no line for a maker who left the cohort', () => {
+		const x = world();
+		x.plan();
+		x.yes();
+		x.to('open');
+		x.docs['cohorts/c/members/noam'] = { ...member('noam'), active: false };
+		expect(x.guest()).toBe('refused.nightClosed');
 	});
 	it('is answered by the maker, and a line is hidden by the maker or a guide', () => {
 		const x = world();

@@ -632,8 +632,10 @@ export interface OpenNight {
 	state: 'planned' | 'open' | 'done';
 	/** `q`: which of the maker's recorded answers guests hear, if any. */
 	works: { key: string; uid: string; state: 'asked' | 'yes' | 'no'; q: number | null }[];
-	/** How many lines guests left. */
-	lines?: number;
+	/** How many lines stand beside each work. */
+	lines?: Record<string, number>;
+	/** When a question last rang each maker. */
+	rang?: Record<string, string>;
 	createdAt: string;
 }
 /** …/nights/{id}/lines/{id}: what a guest wrote beside a work. */

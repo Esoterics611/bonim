@@ -40,7 +40,6 @@ export interface NightWork {
 	field: Field;
 	thumb: Thumb;
 	html: string;
-	url: string;
 	voice: string | null;
 	question: string;
 	/** Mine: I made it, and I answer. */
@@ -61,7 +60,8 @@ export async function worksOf(f: FoundNight, uid: string | null): Promise<NightW
 		const heard = w.q !== null && !!card.explanation?.answers?.[w.q];
 		return [{
 			key: w.key, maker: who.name.split(/\s+/)[0], title: card.title, why: card.why, field: fields.get(card.lessonId?.split('/')[0] ?? '') ?? 'stat', thumb: thumbOf(card),
-			html: card.piece?.md ? renderMarkdown(card.piece.md) : '', url: card.pr?.url ?? '',
+			// No link to GitHub: it would show more than the work and a first name.
+			html: card.piece?.md ? renderMarkdown(card.piece.md) : '',
 			voice: heard ? `/night/${f.night.link}/voice?key=${w.key}` : null, question: heard ? (card.explanation!.questions[w.q!]?.text ?? '') : '',
 			mine: w.uid === uid
 		}];
@@ -78,17 +78,82 @@ export interface NightNow {
 	here: string[];
 	lines: { id: string; key: string; name: string; text: string; ask: boolean; answer: string }[];
 }
-export const GUEST_GONE = 60_000;
 export const nowOf = (night: OpenNight, now = new Date().toISOString()): NightNow['state'] => (night.state === 'open' && !nightOn(night, now) ? 'done' : night.state);
 
-export function nightNow(night: OpenNight, lines: NightLine[], beats: { uid: string; at?: Timestamp }[], guests: { at?: Timestamp }[]): NightNow {
-	const fresh = (at?: Timestamp) => !!at && Date.now() - at.toMillis() < GUEST_GONE;
-	const here = new Set(beats.filter((b) => fresh(b.at)).map((b) => b.uid));
+/** `active`: members of the cohort now. `guests`: how many have the page open. */
+export function nightNow(night: OpenNight, lines: NightLine[], beats: { uid: string; at?: Timestamp }[], guests: number, active: Set<string>): NightNow {
+	const here = new Set(beats.filter((b) => !!b.at && Date.now() - b.at.toMillis() < 60_000).map((b) => b.uid));
+	const standing = night.works.filter((w) => w.state === 'yes' && active.has(w.uid));
+	const keys = standing.map((w) => w.key);
 	return {
-		state: nowOf(night),
-		count: here.size + guests.filter((g) => fresh(g.at)).length,
-		keys: night.works.filter((w) => w.state === 'yes').map((w) => w.key),
-		here: night.works.filter((w) => w.state === 'yes' && here.has(w.uid)).map((w) => w.key),
-		lines: lines.filter((l) => !l.hidden && night.works.some((w) => w.key === l.key && w.state === 'yes')).sort((a, b) => a.at.localeCompare(b.at)).map((l) => ({ id: l.id, key: l.key, name: l.name, text: l.text, ask: l.ask, answer: l.answer?.text ?? '' }))
+		state: nowOf(night), count: here.size + guests, keys,
+		here: standing.filter((w) => here.has(w.uid)).map((w) => w.key),
+		lines: lines.filter((l) => !l.hidden && keys.includes(l.key)).sort((a, b) => a.at.localeCompare(b.at)).map((l) => ({ id: l.id, key: l.key, name: l.name, text: l.text, ask: l.ask, answer: l.answer?.text ?? '' }))
 	};
+}
+
+// ── One night, followed once for everyone who has it open ───────────
+
+/** Pages open at once: from one address (a room of people may share it), and in one night. */
+const STREAMS = { address: 40, night: 400 };
+interface Hub {
+	listeners: Map<object, { guest: boolean; address: string; tell: (now: NightNow) => void; end: () => void }>;
+	stop: () => void;
+	now: () => NightNow | null;
+}
+const hubs = new Map<string, Hub>();
+
+/** Follow a night. Null: too many pages are open already. Guests are counted here, in memory, and nowhere else. */
+export function followNight(c: string, nightId: string, who: { guest: boolean; address: string }, tell: (now: NightNow) => void, end: () => void): (() => void) | null {
+	const at = `cohorts/${c}/nights/${nightId}`;
+	const old = hubs.get(at);
+	if (old && who.guest && (old.listeners.size >= STREAMS.night || [...old.listeners.values()].filter((l) => l.guest && l.address === who.address).length >= STREAMS.address)) return null;
+	const hub = old ?? open(at, c);
+	const me = {};
+	hub.listeners.set(me, { ...who, tell, end });
+	const now = hub.now();
+	if (now) tell(now);
+	return () => {
+		hub.listeners.delete(me);
+		if (!hub.listeners.size && hubs.get(at) === hub) {
+			hubs.delete(at);
+			hub.stop();
+		}
+	};
+}
+
+function open(at: string, c: string): Hub {
+	let night: OpenNight | null = null;
+	let active: Set<string> | null = null;
+	let lines: NightLine[] = [];
+	let beats: { uid: string; at?: Timestamp }[] = [];
+	const stops: (() => void)[] = [];
+	const listeners: Hub['listeners'] = new Map();
+	const now = () => (night && active ? nightNow(night, lines, beats, [...listeners.values()].filter((l) => l.guest).length, active) : null);
+	// Many changes at once are told once.
+	let soon: ReturnType<typeof setTimeout> | null = null;
+	const changed = () => {
+		soon ??= setTimeout(() => {
+			soon = null;
+			const n = now();
+			if (n) for (const l of listeners.values()) l.tell(n);
+		}, 250);
+	};
+	const lost = () => {
+		hubs.delete(at);
+		hub.stop();
+		for (const l of [...listeners.values()]) l.end();
+	};
+	const hub: Hub = { listeners, now, stop: () => stops.splice(0).forEach((s) => s()) };
+	hubs.set(at, hub);
+	const tick = setInterval(changed, 25_000);
+	stops.push(
+		() => clearInterval(tick),
+		() => soon && clearTimeout(soon),
+		db.doc(at).onSnapshot((d) => (d.exists ? ((night = d.data() as OpenNight), changed()) : lost()), lost),
+		db.collection(`${at}/lines`).onSnapshot((s) => ((lines = s.docs.map((d) => d.data() as NightLine)), changed()), lost),
+		db.collection(`cohorts/${c}/members`).where('active', '==', true).onSnapshot((s) => ((active = new Set(s.docs.map((d) => d.id))), changed()), lost),
+		db.collection(`cohorts/${c}/presence`).where('where', '>=', '/night/').where('where', '<', '/night0').onSnapshot((s) => ((beats = s.docs.filter((d) => d.get('where') === `/night/${night?.link}`).map((d) => ({ uid: d.id, at: d.get('at') as Timestamp | undefined }))), changed()), lost)
+	);
+	return hub;
 }

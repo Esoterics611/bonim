@@ -380,7 +380,11 @@ Proposed in the design study (now HaDaf's, in `talmud/documents/design/`: a sepa
 | 4 | Questions reach the maker as a notice; lines do not | A phone should not ring for each kind word |
 | 5 | Not planned for cohorts under 18 | `IN_YOUR_CORNER.md` says what must be true first |
 | 6 | The front page shows works from the public shelf; with none, what the courses make, drawn as what is ahead | Nothing is claimed that is not so |
-| 7 | The older screens took the new colours, type and shapes through the shared names, and kept their layout | One look now; a new layout for the board or the reading page is work of its own |
+| 7 | Guests are counted in the server's memory, and one night is followed once for everyone; limits are for each guest, wider for an address, and room is kept for each work | One person should not be able to fill or stop a night. With more than one server running, the count would be each server's own |
+| 8 | No link to GitHub in a night | It shows more than "the work and your first name" |
+| 9 | The older screens took the new colours, type and shapes through the shared names, and kept their layout | One look now; a new layout for the board or the reading page is work of its own |
+
+**To check before a real night:** that the address the live site sees is really the visitor's (`cf-connecting-ip`, as already noted for applications). If not, the limit for an address does not hold.
 
 ## Phase 23 (2026-12-22)
 

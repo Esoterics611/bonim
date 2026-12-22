@@ -357,7 +357,7 @@ async function nightsFor(c: string, members: Member[]) {
 	const name = (u?: string) => members.find((m) => m.userId === u && m.active)?.name ?? '';
 	const cards = shipped.docs.map((d) => d.data() as Card).filter((x) => name(x.ownerId)).sort((a, b) => b.movedAt.localeCompare(a.movedAt));
 	return {
-		list: nights.sort((a, b) => b.startsAt.localeCompare(a.startsAt)).slice(0, 10).map((n) => ({ id: n.id, link: n.link, title: n.title, startsAt: n.startsAt, state: nowOf(n), yes: n.works.filter((w) => w.state === 'yes').length, of: n.works.length, lines: n.lines ?? 0, wait: [...new Set(n.works.filter((w) => w.state === 'asked').map((w) => name(w.uid)))].filter(Boolean) })),
+		list: nights.sort((a, b) => b.startsAt.localeCompare(a.startsAt)).slice(0, 10).map((n) => ({ id: n.id, link: n.link, title: n.title, startsAt: n.startsAt, state: nowOf(n), yes: n.works.filter((w) => w.state === 'yes').length, of: n.works.length, lines: Object.values(n.lines ?? {}).reduce((a, b) => a + b, 0), wait: [...new Set(n.works.filter((w) => w.state === 'asked').map((w) => name(w.uid)))].filter(Boolean) })),
 		works: cards.map((x) => ({ key: x.key, title: x.title, name: name(x.ownerId) }))
 	};
 }

@@ -98,7 +98,7 @@ export function needs(cmd: Command, actor: Actor, read?: Docs): string[] {
 			if (isWork(cmd)) return workNeeds(cmd, actor);
 			if (isPair(cmd)) return pairNeeds(cmd, actor);
 			if (isWorkshop(cmd)) return workshopNeeds(cmd, actor, read);
-			if (isNight(cmd)) return nightNeeds(cmd, actor);
+			if (isNight(cmd)) return nightNeeds(cmd, actor, read);
 			if (isVoice(cmd)) return voiceNeeds(cmd, actor, read);
 			if (isPath(cmd)) return pathNeeds(cmd, actor);
 			if (isFinish(cmd)) return finishNeeds(cmd, actor);
