@@ -48,16 +48,19 @@ function tape(el) {
 	const caseW = left === null ? 0 : H;
 	const span = W - caseW;
 	const at = left === null ? +(el.dataset.at ?? 0) / n : left;
-	const x = (f) => W - caseW - f * span; // f: 0 at the right, 1 at the far left
+	// Where we are (days, weeks, the parts of a session) runs right to left, like a Hebrew calendar.
+	// Time left is a tape in its case: an object with digits, so 1 2 3 run left to right, as on any tape
+	// measure and as Hebrew readers prefer (Goldenberg and Tractinsky, CHI 2021). Its end still moves left.
+	const x = left === null ? (f) => W - f * W : (f) => caseW + f * span;
 	let s = '';
 	const edge = x(at);
 	if (left === null) {
 		s += `<rect class="rest" x="0" y="0" width="${W}" height="${H}"/><rect class="band" x="${edge}" y="0" width="${W - edge}" height="${H}"/>`;
 		s += `<path class="side" d="M0 .5H${W}M0 ${H - 0.5}H${W}"/>`;
 	} else {
-		s += `<path class="side" d="M0 ${H - 0.5}H${W - caseW}" stroke-dasharray="2 5"/>`;
-		s += `<rect class="band" x="${edge}" y="4" width="${span * at + 1}" height="${H - 8}"/><path class="side" d="M${edge} 4.5H${W - caseW}M${edge} ${H - 4.5}H${W - caseW}"/>`;
-		s += `<rect class="hook" x="${edge - 4}" y="1" width="5" height="${H - 2}" rx="1"/>`;
+		s += `<path class="side" d="M${caseW} ${H - 0.5}H${W}" stroke-dasharray="2 5"/>`;
+		s += `<rect class="band" x="${caseW - 1}" y="4" width="${span * at + 1}" height="${H - 8}"/><path class="side" d="M${caseW} 4.5H${edge}M${caseW} ${H - 4.5}H${edge}"/>`;
+		s += `<rect class="hook" x="${edge - 1}" y="1" width="5" height="${H - 2}" rx="1"/>`;
 	}
 	const top = left === null ? 0 : 4;
 	for (let i = 0; i <= n * sub; i++) {
@@ -72,7 +75,7 @@ function tape(el) {
 		if (!word) return;
 		const mid = el.dataset.on === 'tick' ? (i + 1) / n : (i + 0.5) / n;
 		if (left !== null && mid > at - 0.02) return;
-		s += `<text class="${left === null && mid > at ? 'later' : ''}" x="${x(mid) + (el.dataset.on === 'tick' ? 6 : 0)}" y="${H - (left === null ? 9 : 12)}" text-anchor="${el.dataset.on === 'tick' ? 'start' : 'middle'}" ${left === null && Math.floor(at * n) === i && el.dataset.on !== 'tick' ? 'font-weight="600"' : ''}>${word}</text>`;
+		s += `<text class="${left === null && mid > at ? 'later' : ''}" x="${x(mid) - (left !== null ? 6 : el.dataset.on === 'tick' ? -6 : 0)}" y="${H - (left === null ? 9 : 12)}" direction="${left === null ? 'rtl' : 'ltr'}" text-anchor="${left !== null ? 'end' : el.dataset.on === 'tick' ? 'start' : 'middle'}" ${left === null && Math.floor(at * n) === i && el.dataset.on !== 'tick' ? 'font-weight="600"' : ''}>${word}</text>`;
 	});
 	if (el.dataset.parts) {
 		const parts = JSON.parse(el.dataset.parts), small = W < 700;
@@ -86,7 +89,7 @@ function tape(el) {
 	const cur = el.dataset.cursor;
 	if (left === null && cur !== undefined) { const a = x((+cur + 1) / n), b = x(+cur / n); s += `<rect x="${Math.max(1.5, a)}" y="-4.5" width="${b - Math.max(1.5, a)}" height="${H + 9}" rx="3" fill="none" stroke="var(--ink)" stroke-width="3"/>`; }
 	else if (left === null && el.dataset.needle !== 'no') s += `<path class="needle" d="M${edge} -5V${H + 5}"/><circle class="needle-dot" cx="${edge}" cy="-6" r="4.5"/>`;
-	if (left !== null) s += `<rect class="hook" x="${W - caseW}" y="0" width="${caseW}" height="${H}" rx="9"/><circle cx="${W - caseW / 2}" cy="${H / 2}" r="${H * 0.2}" fill="var(--guide)"/>`;
+	if (left !== null) s += `<rect class="hook" x="0" y="0" width="${caseW}" height="${H}" rx="9"/><circle cx="${caseW / 2}" cy="${H / 2}" r="${H * 0.2}" fill="var(--guide)"/>`;
 	const svg = document.createElementNS(NS, 'svg');
 	svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('role', 'img');
 	svg.setAttribute('aria-label', el.dataset.say ?? '');

@@ -69,7 +69,7 @@ So Bonim should not be afraid of AI, and should say one thing about it early: **
 | Four small rules that make pairing safe | [Recurse social rules](https://www.recurse.com/social-rules) | Already in the Hall, in our words (phase 16) |
 | "Don't compete for attention you haven't earned." "Structure should be felt not seen." | [Linear, March 2026](https://linear.app/now/behind-the-latest-design-refresh) | The frame goes quiet. Only the page and "now" are strong |
 | Technology that "informs but doesn't demand our focus" | [Calm technology](https://en.wikipedia.org/wiki/Calm_technology) | Presence and time live at the edge: a name, a tick on the tape |
-| Flip progress in Hebrew, never the digits. Hebrew can look small beside Latin capitals | [Apple, right to left](https://developer.apple.com/design/human-interface-guidelines/right-to-left) | The tape runs right to left. Latin inside Hebrew is set a little smaller |
+| Flip progress in Hebrew, never the digits. Hebrew can look small beside Latin capitals | [Apple, right to left](https://developer.apple.com/design/human-interface-guidelines/right-to-left) | Days, weeks and the parts of a session run right to left; the time left is a tape in its case, with its digits left to right. Latin inside Hebrew is set a little smaller |
 | No italics in Hebrew; bold for weight; niqqud may need a larger size | [W3C, Hebrew layout](https://www.w3.org/International/hlreq) | The type rules in section 5 |
 | Letters drawn from the first Hebrew prints of Venice | [Frank-Rühl](https://en.wikipedia.org/wiki/Frank-R%C3%BChl) | It stays the page's face: it is already the right one |
 
@@ -216,7 +216,7 @@ Eight book cloths (night, pine, wine, earth, plum, olive, slate, clay) are the o
 | Part | What it is | Where |
 |---|---|---|
 | **`Page`** | One page component with two margins. A reader can mark exact words and ask on them | Lesson, written piece, חיבור, public work |
-| **`Ruler`** | A yellow tape with black ticks. All time is this one thing, and it runs right to left | The week on Today, the course's weeks, the pair's clock, the ninety seconds, the replay |
+| **`Tape`** | A yellow tape with black ticks. All time is this one thing. Days, weeks and the parts of a session run right to left. Time left is a tape in its case: digits left to right, and its end moves left as time passes | The week on Today, the course's weeks, the pair's clock, the ninety seconds, the replay |
 | **`Spine`** | A book's spine in a cloth colour, chosen when joining. On a shelf all spines have the same width, so it is never a ranking; only its writer sees the book grow thicker with each chapter | Me, the wall, the shelf, the front page |
 | **`Sealed`** | A line that is written and closed, and opens with another | The line alone, the pair's opening, a guess before a portion |
 | **`Pencil`** | Text by a machine, with accept, change and erase | The pair, the desk, the studio |
@@ -390,7 +390,7 @@ Written after the screens were drawn, against my own work. What it changed is ma
 ### Can everyone use it?
 
 - **Checked by machine:** no fault in contrast, names or roles on 22 pages in 4 versions (axe, WCAG 2.2 AA). **→** Ten small links and buttons were under 44 px and are not any more.
-- **Right to left:** the tape runs right to left, as Apple advises. One study found readers who use both directions did not prefer that (unchecked). **Try it on three people before building everything on it.**
+- **→ Right to left.** The first drawings ran every tape right to left, digits too, as Apple's rule for progress suggests. Then we found [a survey of 234 people, nearly all native Hebrew speakers](https://arxiv.org/abs/2101.08070) (Ben-Gurion University, CHI 2021). For anything with digits they wanted left to right: 90% for a slider, 91% for a graph, 87% for a range of years, 69% for a timeline. Only a calendar with Hebrew weekday letters leaned the other way, 54%, which is no clear preference. On the other hand, Hebrew speakers asked to lay out events in order put the earliest on the right ([review](https://pmc.ncbi.nlm.nih.gov/articles/PMC8009816)). So the week keeps its direction, and **the tape in its case was turned around**: 1, 2, 3 from left to right, like any tape measure. **Try both on three people before building everything on them.**
 - **Screen readers:** a note comes right after its paragraph. The tape is a picture with a sentence. A countdown speaks at one minute and at ten seconds, not every second. The paragraph being read is announced once, politely.
 - **Less motion:** everything happens at once. **→** Found a trap: today's `layout.css` answers "less motion" with a transition of 0.01 ms, which makes anything measured right after a change come out wrong.
 - **Drawings:** the lesson's figure has letters about 6 px high on a phone. **→** It comes apart into two halves there, and the studio should warn about small letters in a figure.

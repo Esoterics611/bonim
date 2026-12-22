@@ -70,7 +70,7 @@ Markup and icons: `frame()` and `PLACES` in `design/next/next.js`. The rail take
 
 | Part | From | Props |
 |---|---|---|
-| `Tape.svelte` | `tape()` in `next.js` | `n`, `sub`, `at`, `labels`, `cursor` (a window over one unit), `left` (a countdown), `parts` (the run of a session), `height`, `say` (one sentence for screen readers, required) |
+| `Tape.svelte` | `tape()` in `next.js` | `n`, `sub`, `at`, `labels`, `cursor` (a window over one unit), `left` (a countdown: the case at the **left**, digits left to right, `direction="ltr"` on them), `parts` (the run of a session), `height`, `say` (one sentence for screen readers, required) |
 | `Slip.svelte` | `.slip` | `sealed`, `by`, `initial`, children |
 | `Pencil.svelte` | `.pencil` | `label` (always says a computer wrote it), children, actions |
 | `Gloss.svelte` | `.gloss` | `side` (`guide` or `pen`), `on` (the opening words), `by`, `at` |
