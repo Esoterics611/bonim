@@ -19,7 +19,7 @@ The owner changed the order: **research and design first, on the strongest model
 
 ## Start here
 
-1. **Branch.** Everything through phase 17 is on `main` and on staging (2026-12-22). Start from `main`; no other branch holds unmerged work.
+1. **Branch.** Everything through phase 17 is on `main` and on staging (2026-12-22). The research, the design and the build plan of phase 18 are on the branch `claude/festive-thompson-kreh4n`. Until the owner merges it, start from there: `git fetch origin claude/festive-thompson-kreh4n && git merge --no-edit FETCH_HEAD`.
 2. **Read, in this order:** `CLAUDE.md`; `atlas/PROGRESS.md` (phases 13 to 17 and "Later"); `atlas/PRODUCT.md`; `atlas/COMPETITIVE.md` (the verdict and the 15 changes); `atlas/DESIGN.md` ("The look"); `atlas/DESIGN_REVIEW.md`; `atlas/VISION_CHECK.md`; `atlas/WORKFLOWS.md`; `atlas/SCOPE.md`; `design/*.png`. Do not re-derive the code: read it only where a step needs it.
 3. **Make a task list** for the five parts below, one task per step, and keep it current. Tell the owner in one line what you are on whenever a part starts.
 
