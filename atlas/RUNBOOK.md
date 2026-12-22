@@ -63,3 +63,19 @@ The server log is Render → the service → Logs. A broken screen leaves one li
 ## A parent takes back consent
 
 Post-MVP with everything for under 18 (`SCOPE.md`). No cohort under 18 opens until it is built.
+
+## Is the server set up? (Desk → מערכת)
+
+1. Open Desk → מערכת as the owner. Each line says works, not set, or fails, and what to do.
+2. **Database fails**: start with the line under it, the key file. Most often the secret file is gone or from another project.
+3. Change the setting in Render (the service → Environment), save, and wait for the restart (about a minute).
+4. Press לבדוק שוב. The page asks the server again (it remembers an answer for 30 seconds).
+5. For an uptime monitor, point it at `/api/health`: 200 and `"ok":true` when the database answers, 503 when not.
+
+## Phone notices (התראות בטלפון)
+
+1. On your computer, in the `bonim` folder: `npx web-push generate-vapid-keys`. It prints a public and a private key.
+2. In Render → bonim-staging → Environment, add `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` with those values. Never put them in the repo.
+3. Save; the server restarts.
+4. Desk → מערכת: "התראות בטלפון" says עובד.
+5. On your phone: Today → turn on notices when asked, then have someone answer one of your questions. The notice should reach the lock screen. On an iPhone it works only after Share → Add to Home Screen.

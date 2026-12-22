@@ -369,3 +369,37 @@ Clicked through on the laptop (`npm run dev`, phone 390 px and computer 1440 px)
 | Live banner | Lesson during a live session → כניסה → the check sheet → the room | works on the laptop (no voice server: "the connection dropped", as expected) |
 | Visitors | `/` and `/sign-in` signed out | works |
 
+
+# Phase 13: ready for real people
+
+Spec: `prompts/13-ready-for-real-people.md`.
+
+## The owner
+
+| Step | Where | State |
+|---|---|---|
+| O1. See whether staging is set up: each part (database, sign-in, files, phone notices, live video, GitHub, file links) says works, not set, or fails, with what to do | Desk → מערכת | to build |
+| O2. Point an uptime monitor at the site: it answers ok or not ok and the release, nothing else | `/api/health` | to build |
+| O3. Check two real phones before day one (a short list) | `GATE_2.md`, "Phone check" | to write |
+
+## A member
+
+| Step | Where | State |
+|---|---|---|
+| M1. Read the lesson on a slow connection: the text first, then fonts and pictures | Learn → a lesson | to measure |
+| M2. Use the app at night (the phone in dark mode): every screen readable, cards and the yellow card right | all places | to check |
+| M3. My corner and my חיבור look like the rest of the app | Me → לצידך, Me → החיבור שלי, `/w/…` | to restyle |
+| M4. An empty screen says what happens next, or gives the button | Today, Learn, Build, Hall | to build |
+
+## A guide
+
+| Step | Where | State |
+|---|---|---|
+| G1. An empty screen gives the guide's next step (no crews: make crews; nothing open: open a lesson) | Build, Learn, Hall → the desk | to build |
+| G2. The Courses page looks like the rest of the desk | Desk → קורסים | to restyle |
+
+## A supporter
+
+| Step | Where | State |
+|---|---|---|
+| S1. The week page looks like the rest of the app, in day and night | the link they were sent (`/corner/…`) | to restyle |

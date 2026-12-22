@@ -42,7 +42,7 @@
 <PlaceHeader eyebrow={t('desk.eyebrow')} title={data.cohort?.name ?? t('desk.title')} tone="guide" />
 
 <div class="panel desk">
-	{#if data.owner}<div class="acts top"><Button href="/desk/courses">{t('desk.courses')}</Button></div>{/if}
+	{#if data.owner}<div class="acts top"><Button href="/desk/courses">{t('desk.courses')}</Button><Button href="/desk/system">{t('desk.system')}</Button></div>{/if}
 	{#if form?.error}<p class="said refused" role="alert">{form.error}</p>{/if}
 	{#if form && 'notInvited' in form && form.notInvited?.length}<p class="said" role="status">{t('desk.repoNotInvited', { names: form.notInvited.join(', ') })}</p>{/if}
 	{#if form?.link}
