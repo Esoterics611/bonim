@@ -83,6 +83,15 @@ const refusal = (f: () => unknown) => {
 };
 const liveAfter = (r: { docs: Record<string, object | null> }) => r.docs[livePath('c1', 'l1')] as LiveSession;
 
+describe('a lesson in one language', () => {
+	const plan: Command = { type: 'planLive', cohortId: 'c1', courseId: 'tz', lessonId: 'gates', startsLocal: '2027-01-14T20:00', minutes: 90 };
+	const { [lessonDocPath('tz', 'gates')]: page, ...rest } = world(null);
+	it('can have an evening, whichever language it is in, and a lesson with no page cannot', () => {
+		for (const locale of ['he', 'en'] as const) expect(refusal(() => run({ ...rest, [lessonDocPath('tz', 'gates', locale)]: page }, { uid: 'u-guide', owner: false }, plan))).toBe('allowed');
+		expect(refusal(() => run(rest, { uid: 'u-guide', owner: false }, plan))).toBe('refused.noLesson');
+	});
+});
+
 describe('Jerusalem time', () => {
 	it('turns a wall time into the instant, in winter and in summer', () => {
 		expect(zonedToUtc('2027-01-14T20:00', LIVE_TIME_ZONE)).toBe('2027-01-14T18:00:00.000Z');

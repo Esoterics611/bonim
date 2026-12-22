@@ -6,11 +6,12 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { ID } from '#lib/domain/doors.ts';
 import { chatBody, livePath } from '#lib/domain/live.ts';
-import { isGuide, isLessonOpen, lessonDocPath } from '#lib/domain/page.ts';
-import { Refused, type Cohort, type Lesson, type LiveSession, type Member, type Message } from '#lib/domain/types.ts';
+import { isGuide, isLessonOpen } from '#lib/domain/page.ts';
+import { Refused, type Cohort, type LiveSession, type Member, type Message } from '#lib/domain/types.ts';
 import { translate } from '#lib/i18n/index.ts';
 import { newId } from '#lib/server/commands.ts';
 import { db } from '#lib/server/firebase.ts';
+import { readLesson } from '#lib/server/lessons.ts';
 
 export const POST: RequestHandler = async ({ request, locals }) => {
 	const refuse = (status: number, key: string, vars?: Record<string, number>) => json({ ok: false, error: key, message: translate(locals.locale, key, vars) }, { status });
@@ -28,7 +29,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	const guide = isGuide(me, locals.actor);
 	if (!cohort || !live || (!me?.active && !guide)) return refuse(403, 'refused.notInCohort');
 	if (!guide) {
-		const lesson = (await db.doc(lessonDocPath(live.courseId, live.lessonId)).get()).data() as Lesson | undefined;
+		const lesson = (await readLesson(db, live.courseId, live.lessonId, 'he'))?.lesson;
 		if (!lesson || !isLessonOpen(cohort, live.courseId, lesson, new Date().toISOString())) return refuse(403, 'refused.lessonClosed');
 	}
 	if (live.state === 'ended') return refuse(403, 'refused.liveEnded');
