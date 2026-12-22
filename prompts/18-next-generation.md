@@ -15,11 +15,11 @@ The owner changed the order: **research and design first, on the strongest model
 | D, the build | **Next, from slice 1.** **Follow `atlas/NEXT_GENERATION_BUILD.md`**, slice by slice; it replaces the order in part D below |
 | E, the user guide | Last, when the app looks like the screens |
 
-**A session that builds starts like this:** read `CLAUDE.md`, the top of `atlas/PROGRESS.md`, `atlas/NEXT_GENERATION_BUILD.md`, and the mockups of its slice. Nothing else until a slice asks for it. One or two slices fit in a session.
+**A session that builds starts like this:** get the latest `main` (step 1 of "Start here"), then read `CLAUDE.md`, the top of `atlas/PROGRESS.md`, `atlas/NEXT_GENERATION_BUILD.md`, and the mockups of its slice. Nothing else until a slice asks for it. One or two slices fit in a session.
 
 ## Start here
 
-1. **Branch.** Everything through phase 17 is on `main` and on staging (2026-12-22). The research, the design and the build plan of phase 18 are on `main` too (merged 2026-12-22). Start from `main`. Later changes to those documents may still be on `claude/festive-thompson-kreh4n`; bring them in with `git fetch origin claude/festive-thompson-kreh4n && git merge --no-edit FETCH_HEAD`.
+1. **Get the latest `main` before anything else**: `git fetch origin main`, then `git merge --ff-only origin/main` on your new branch (or start the branch from `origin/main`). Everything is there: the app through phase 17, and the research, the approved screens and the build plan of phase 18. No other branch holds unmerged work.
 2. **Read, in this order:** `CLAUDE.md`; `atlas/PROGRESS.md` (phases 13 to 17 and "Later"); `atlas/PRODUCT.md`; `atlas/COMPETITIVE.md` (the verdict and the 15 changes); `atlas/DESIGN.md` ("The look"); `atlas/DESIGN_REVIEW.md`; `atlas/VISION_CHECK.md`; `atlas/WORKFLOWS.md`; `atlas/SCOPE.md`; `design/*.png`. Do not re-derive the code: read it only where a step needs it.
 3. **Make a task list** for the five parts below, one task per step, and keep it current. Tell the owner in one line what you are on whenever a part starts.
 
