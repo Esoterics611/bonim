@@ -5,7 +5,7 @@ import { Refused } from './types.ts';
 import type { Attendance, Cohort, Lesson, LiveSession, Member } from './types.ts';
 import type { Actor, Docs, Result } from './commands.ts';
 import { ID } from './doors.ts';
-import { isGuide, isLessonOpen, lessonDocPath } from './page.ts';
+import { isGuide, isLessonOpen, lessonDocPaths, lessonIn } from './page.ts';
 import { endRecording } from './recording.ts';
 
 export type LiveCommand =
@@ -115,9 +115,9 @@ export function liveNeeds(cmd: LiveCommand, actor: Actor): string[] {
 	const base = [`cohorts/${cmd.cohortId}`, memberPath(cmd.cohortId, actor.uid)];
 	switch (cmd.type) {
 		case 'planLive':
-			return [...base, lessonDocPath(cmd.courseId, cmd.lessonId), ...(cmd.liveId ? [livePath(cmd.cohortId, cmd.liveId)] : [])];
+			return [...base, ...lessonDocPaths(cmd.courseId, cmd.lessonId), ...(cmd.liveId ? [livePath(cmd.cohortId, cmd.liveId)] : [])];
 		case 'setNow':
-			return [...base, livePath(cmd.cohortId, cmd.liveId), lessonDocPath(cmd.courseId, cmd.lessonId)];
+			return [...base, livePath(cmd.cohortId, cmd.liveId), ...lessonDocPaths(cmd.courseId, cmd.lessonId)];
 		default:
 			return [...base, livePath(cmd.cohortId, cmd.liveId)];
 	}
@@ -162,7 +162,7 @@ export function applyLive(state: Docs, actor: Actor, cmd: LiveCommand, now: stri
 		case 'setNow': {
 			guide();
 			started();
-			const lesson = state[lessonDocPath(cmd.courseId, cmd.lessonId)] as Lesson | null | undefined;
+			const lesson = lessonIn(state, cmd.courseId, cmd.lessonId);
 			if (cmd.courseId !== live.courseId || cmd.lessonId !== live.lessonId || !lesson?.blocks.some((b) => b.id === cmd.blockId && b.kind !== 'guide')) throw new Refused('refused.noBlock');
 			const at = Math.max(0, Math.round((Date.parse(now) - Date.parse(live.startedAt!)) / 1000));
 			return write({ ...live, liveBlockId: cmd.blockId, marks: [...live.marks, { blockId: cmd.blockId, at }] });
@@ -191,7 +191,7 @@ export function applyLive(state: Docs, actor: Actor, cmd: LiveCommand, now: stri
 }
 
 function planLive(state: Docs, actor: Actor, cohort: Cohort, cmd: Of<'planLive'>, newId: () => string): Result {
-	const lesson = state[lessonDocPath(cmd.courseId, cmd.lessonId)] as Lesson | null | undefined;
+	const lesson = lessonIn(state, cmd.courseId, cmd.lessonId);
 	if (!lesson || !cohort.courseIds.includes(cmd.courseId)) throw new Refused('refused.noLesson');
 	if (!Number.isInteger(cmd.minutes) || cmd.minutes < LIVE_LIMITS.minMinutes || cmd.minutes > LIVE_LIMITS.maxMinutes) {
 		throw new Refused('refused.badMinutes', { min: LIVE_LIMITS.minMinutes, max: LIVE_LIMITS.maxMinutes });

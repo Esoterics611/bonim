@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyCommand, parseCommand, type Actor, type Command, type Docs } from './commands.ts';
 import { attend, chatBody, LIVE_TIME_ZONE, liveGrant, livePath, roomName, zonedToUtc } from './live.ts';
-import { lessonDocPath } from './page.ts';
+import { lessonDocPaths } from './page.ts';
 import { Refused, type Attendance, type Cohort, type Lesson, type LiveSession, type Member } from './types.ts';
 
 const NOW = '2027-01-14T17:50:00.000Z'; // 19:50 in Jerusalem
@@ -63,7 +63,7 @@ function world(live: LiveSession | null = planned): Docs {
 		'cohorts/c1/members/u-eden': member('u-eden', 'member'),
 		'cohorts/c1/members/u-gone': member('u-gone', 'member', false),
 		'cohorts/c1/members/u-out': null,
-		[lessonDocPath('tz', 'gates')]: lesson,
+		[lessonDocPaths('tz', 'gates')[0]]: lesson,
 		[livePath('c1', 'l1')]: live
 	};
 }
@@ -220,5 +220,14 @@ describe('chat', () => {
 		expect(chatBody('  Mine is up: maya.pages  ')).toBe('Mine is up: maya.pages');
 		expect(refusal(() => chatBody('   '))).toBe('refused.emptyText');
 		expect(refusal(() => chatBody('x'.repeat(1001)))).toBe('refused.tooLong');
+	});
+});
+
+describe('a session on a lesson in one language', () => {
+	const [he, en] = lessonDocPaths('tz', 'gates');
+	it.each([['Hebrew', he], ['English', en]])('is planned with only a %s copy', (_name, path) => {
+		const state: Docs = { ...world(null), [he]: null, [en]: null, [path]: lesson };
+		const r = run(state, { uid: 'u-guide', owner: false }, { type: 'planLive', cohortId: 'c1', courseId: 'tz', lessonId: 'gates', startsLocal: '2027-01-14T20:00', minutes: 90 });
+		expect(Object.values(r.docs)[0]).toMatchObject({ lessonId: 'gates', state: 'planned' });
 	});
 });

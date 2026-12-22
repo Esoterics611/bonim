@@ -3,7 +3,7 @@ import { deleteApp, initializeApp, type App } from 'firebase-admin/app';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Cohort, Course, Lesson, Member, User } from '#lib/domain/types.ts';
-import { lessonPage, seatFor, seatsOf } from './lessons.ts';
+import { anyLesson, lessonPage, readLesson, seatFor, seatsOf } from './lessons.ts';
 
 const PROJECT = 'demo-bonim-lessons';
 let app: App;
@@ -41,6 +41,14 @@ beforeEach(async () => {
 const seat = async (uid: string, cohorts: string[]) => seatFor(await seatsOf(db, { uid, owner: false }, user(uid, cohorts)), 'tz');
 
 describe('reading a lesson', () => {
+	it('is found when it is written in Hebrew only, as the desk writes it', async () => {
+		await db.doc('courses/tz/lessons/gates_en').delete();
+		await db.doc('courses/tz/lessons/gates_he').set({ ...lesson, locale: 'he' });
+		expect((await anyLesson(db, 'tz', 'gates'))?.locale).toBe('he');
+		expect(await readLesson(db, 'tz', 'gates', 'en')).toMatchObject({ lesson: { locale: 'he' }, fallback: false });
+		expect(await anyLesson(db, 'tz', 'none')).toBeNull();
+	});
+
 	it('is for active members of a cohort that takes the course', async () => {
 		expect(await seat('u-in', ['c1'])).not.toBeNull();
 		expect(await seat('u-out', ['c2'])).toBeNull();

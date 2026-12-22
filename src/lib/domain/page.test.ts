@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { applyCommand, parseCommand, type Actor, type Command, type Docs } from './commands.ts';
-import { isLessonOpen, keptPath, lessonDocPath, lessonOpensOn, localDate } from './page.ts';
+import { applyCommand, needs, parseCommand, type Actor, type Command, type Docs } from './commands.ts';
+import { isLessonOpen, keptPath, lessonDocPaths, lessonOpensOn, localDate } from './page.ts';
 import { Refused, type Cohort, type KeptQuestion, type Lesson, type Member, type PageNote, type Question, type Reading } from './types.ts';
 
 const NOW = '2027-01-10T09:00:00.000Z';
@@ -48,8 +48,8 @@ function world(extra: Docs = {}): Docs {
 		'cohorts/c1/members/u-eden': member('u-eden', 'Eden', 'member'),
 		'cohorts/c1/members/u-noam': member('u-noam', 'Noam', 'member'),
 		'cohorts/c1/members/u-out': member('u-out', 'Gone', 'member', false),
-		[lessonDocPath('tz', 'gates')]: lesson('gates', 1),
-		[lessonDocPath('tz', 'reckoning')]: lesson('reckoning', 3),
+		[lessonDocPaths('tz', 'gates')[0]]: lesson('gates', 1),
+		[lessonDocPaths('tz', 'reckoning')[0]]: lesson('reckoning', 3),
 		...extra
 	};
 }
@@ -229,5 +229,17 @@ describe('parseCommand for the page', () => {
 		expect(parseCommand({ ...ask(), extra: 1 })).toEqual(ask());
 		expect(() => parseCommand({ ...ask(), blockId: 'Bad Id' })).toThrow(Refused);
 		expect(() => parseCommand({ type: 'setResolved', cohortId: 'c1', questionId: 'q', resolved: 'yes' })).toThrow(Refused);
+	});
+});
+
+describe('a lesson in one language', () => {
+	const [he, en] = lessonDocPaths('tz', 'gates');
+	const only = (path: string): Docs => ({ ...world(), [he]: null, [en]: null, [path]: lesson('gates', 1) });
+
+	it.each([['Hebrew', he], ['English', en]])('takes questions, notes and an early opening with only a %s copy', (_name, path) => {
+		expect(needs(ask(), eden)).toEqual(expect.arrayContaining([he, en]));
+		expect(Object.keys(run(only(path), eden, ask()).docs)).toHaveLength(1);
+		expect(Object.keys(run(only(path), guide, { type: 'savePageNote', cohortId: 'c1', courseId: 'tz', lessonId: 'gates', blockId: 'rows', body: 'A note' }).docs)).toHaveLength(1);
+		expect(run(only(path), guide, { type: 'openLesson', cohortId: 'c1', courseId: 'tz', lessonId: 'gates' }).docs['cohorts/c1']).toMatchObject({ opened: expect.arrayContaining(['tz/gates']) });
 	});
 });

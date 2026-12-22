@@ -326,6 +326,12 @@ Proposed in `NEXT_GENERATION.md`, until the owner says otherwise. Nothing of it 
 | 16 | Days and weeks run right to left; a countdown is a tape in its case with digits left to right | 234 Hebrew speakers wanted digits left to right (65 to 91%), and a real tape measure is never mirrored |
 | 17 | Members are told once how to use AI: let it explain, write your own line first | Fifteen trials: a small gain on average, which lasts when AI explains and fades when it writes |
 
+## Lessons in Hebrew only (2026-12-22)
+
+| # | Choice | Why |
+|---|---|---|
+| 1 | Anything that needs "the lesson" reads the Hebrew page, and the English one only when that is all there is | The desk publishes Hebrew only, and everything used to look for the English copy: no planned session, no video room, no questions, no live updates on a course made at the desk |
+
 ## Phase 17 (2026-12-22)
 
 | # | Choice | Why |
