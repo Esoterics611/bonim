@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>השיעור, חי · בונים</title>
+<link rel="stylesheet" href="next.css">
+<style>
+main { background: var(--paper); padding-block-end: 0; }
+.livebar .face { width: 54px; height: 54px; box-shadow: 0 0 0 3px var(--guide); }
+.livebar .who { margin-inline-start: auto; }
+.livebar .now2 { line-height: 1.35; }
+.livebar .n { display: none; }
+.text { padding-block: 22px 28px; }
+.coming { color: var(--muted); }
+.room { padding-inline: var(--gutter); }
+.room .big, .room .say-it { display: none; }
+.stream { display: none; }
+@media (min-width: 1100px) {
+	main { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; grid-template-rows: auto 1fr auto; }
+	.livebar { grid-column: 1 / -1; }
+	.livebar .face, .livebar .who { display: none; }
+	.livebar .in { min-height: 56px; }
+	.livebar .now2 br { display: none; }
+	.livebar .now2 > .quiet { margin-inline-start: 14px; }
+	.livebar .n { display: inline; }
+	.margins .row { grid-template-columns: minmax(0, 15rem) minmax(0, 35rem); }
+	.text { padding-block: 36px 60px; }
+	.room { grid-column: 2; grid-row: 2 / 4; border-inline-start: 1px solid var(--rule); padding: 24px; background: var(--ground); display: flex; flex-direction: column; }
+	.room .big { display: block; border-radius: var(--r-paper); aspect-ratio: 16 / 10; margin-block-end: 12px; }
+	.speaking { border-block-start: 0; padding-block-start: 0; }
+	.stream { display: block; margin-block-start: 14px; }
+	.stream li { padding-block: 10px; border-block-start: 1px solid var(--rule); font-size: var(--t-sm); }
+	.stream .gloss p { font-size: 16px; }
+	.room .say-it { display: block; margin-block-start: auto; padding-block-start: 20px; }
+	.controls { grid-column: 1; }
+}
+</style>
+</head>
+<body data-place="learn" data-foot="&lt;span class=&quot;here&quot;&gt;עדן כאן&lt;/span&gt;&lt;br&gt;על אותה פסקה">
+<main>
+	<header class="livebar">
+		<div class="tape" data-h="30" data-n="75" data-sub="1" data-at="14" data-say="דקה 14 מתוך 75" id="run"></div>
+		<div class="wrap in">
+			<span class="now2"><span><span class="onair">בשידור</span>, מוקלט</span><br><span class="quiet">קוראים, עוד 11 דק׳</span></span>
+			<span class="quiet n">9 כאן</span>
+			<span class="who"><span class="gn">רוני</span></span>
+			<span class="face" id="f1"></span>
+		</div>
+	</header>
+
+	<div class="text wrap margins">
+		<div class="row"><div class="body"><h2 style="margin-block-start:0">החיתוך</h2>
+			<p>הספר חותך בדרך קבועה. הניחו את שש האותיות אבגדהו במעגל. כל חיתוך הוא קטע של המעגל, ולכן חיתוך הוא שתי בחירות: איפה הקטע מתחיל, <span class="asked">וכמה הוא ארוך<sup>2</sup></span>.</p>
+			<p>איפה הוא מתחיל: ששת הראשים הם הסיבובים של המעגל, אבגדהו, בגדהוא, גדהואב וכן הלאה. כמה ארוך: בירידה, כל צעד מוריד את הראש.</p>
+		</div></div>
+		<div class="row now"><div class="body">
+			<span class="nowword">עכשיו</span>
+			<p><span class="hl">הספר מקפיד על דבר אחד: כל חיתוך שומר על סדר המעגל. ״ואין לו דרך לנטות ימין ושמאל״. חלק הוא תמיד חלק מאותה מלה, באותו סדר.</span></p>
+		</div>
+			<aside class="in"><div class="gloss guide"><span class="by"><span class="gn">רוני</span></span><p><span class="on">ואין לו דרך לנטות.</span> נסו פעם אחת לחתוך בחופשיות, ואז שאלו: מה שיש לכם ביד, האם הוא עדיין חלק מהמלה הזאת?</p></div></aside>
+		</div>
+		<div class="row ask-two"><div class="body coming">
+			<span class="over">לדיון בזוג, מיד אחרי</span>
+			<p class="q">למה הספר מתעקש שכל חיתוך ישמור על סדר המעגל? מה היה הולך לאיבוד אילו מותר היה לקחת כל אותיות שרוצים?</p>
+		</div></div>
+	</div>
+
+	<aside class="room" aria-label="החדר">
+		<span class="face big" id="f2"></span>
+		<div class="speaking"><span class="seats"><span class="seat">י</span><span class="seat">א</span></span><span>הבאים לדבר: <span class="pn">יעל</span>, <span class="pn">אלכס</span></span></div>
+		<ul class="stream">
+			<li><div class="gloss"><span class="by"><span class="pn">יעל</span> על הפסקה הזאת, עכשיו</span><p><span class="on">ימין ושמאל.</span> זה על האותיות, או על מי שמצרף?</p></div></li>
+			<li><span class="pn">טל</span> אני רק בקול, החיבור חלש. הדף עובד מצוין.</li>
+			<li><span class="pn">גל</span> מצאתי את זה גם בשיעור 2, בבית האחרון.</li>
+		</ul>
+		<div class="say-it"><input class="field" placeholder="הודעה לכולם" aria-label="הודעה לכולם"></div>
+	</aside>
+
+	<nav class="controls" aria-label="המפגש">
+		<button aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M4 4l16 16"/></svg>מיקרופון</button>
+		<button aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 12V6.2a1.4 1.4 0 0 1 2.8 0V11M9.8 10.5V4.4a1.4 1.4 0 0 1 2.8 0V11M12.6 10.8V5.6a1.4 1.4 0 0 1 2.8 0v6M15.4 11V8a1.4 1.4 0 0 1 2.8 0v6.5c0 3.6-2.4 6.3-6 6.3-2.7 0-4.2-1.2-5.5-3.4L4.500 13.700c-.9-1.6 1-2.700 2.100-1.500L8 13.700"/></svg>יד למעלה</button>
+		<button aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 5h16v11h-8.500L7 20v-4H4z"/></svg>צ׳אט</button>
+		<button aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.500" cy="12" r="1.700"/><circle cx="12" cy="12" r="1.700"/><circle cx="18.500" cy="12" r="1.700"/></svg>עוד</button>
+		<button aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5v16h5M14 8l-4 4 4 4M10.500 12H20"/></svg>יציאה</button>
+	</nav>
+</main>
+<script>
+// The run of the session on the tape: words where each part begins.
+const parts = [[0, 'פתיחה'], [10, 'קוראים'], [25, 'בזוגות'], [31, 'מה עלה'], [42, 'בקוד'], [68, 'סיום']];
+document.getElementById('run').dataset.parts = JSON.stringify(parts);
+// A drawn person: the design carries no real faces.
+const PERSON = '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-60" width="220" height="100" fill="#c9cfce"/><rect x="62" width="98" height="100" fill="#b9c1c0"/><path d="M18 100c1-22 14-31 32-31s31 9 32 31z" fill="#3b4a57"/><path d="M41 58h18v14c-5 5-13 5-18 0z" fill="#c89a7c"/><ellipse cx="50" cy="42" rx="16.500" ry="20" fill="#d8ab8c"/><path d="M32 40c-2-17 8-24 18-24s20 7 18 24c-3-8-8-12-18-12s-15 4-18 12z" fill="#4a3a30"/></svg>';
+document.querySelectorAll('.face').forEach((f) => (f.innerHTML = f.id === 'f2' ? PERSON.replace('0 0 100 100', '-32 4 164 96') : PERSON));
+</script>
+<script src="next.js"></script>
+</body>
+</html>

@@ -1,0 +1,359 @@
+/* Bonim, the next generation: the design system, version 2 (atlas/NEXT_GENERATION.md, section 5).
+
+   A page, and the few tools people use on it:
+     print       black      the text, and what is final
+     highlighter yellow     the guide, and "now"
+     pen         blue       members
+     pencil      graphite   AI: provisional until a person makes it theirs
+     red                    live and recording, nothing else
+   A word always goes with a colour.
+
+   Token names are those of src/routes/layout.css, so the build changes values before markup.
+   Contrast: every text pair is 4.5:1 or more, every edge 3:1 or more, day and night (README.md). */
+
+@font-face { font-family: 'Frank Ruhl Libre'; src: url(fonts/frank-hebrew.woff2) format('woff2'); font-weight: 300 900; font-display: swap; unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: 'Frank Ruhl Libre'; src: url(fonts/frank-latin.woff2) format('woff2'); font-weight: 300 900; font-display: swap; unicode-range: U+0000-00FF, U+2000-200B, U+2011-206F, U+2190-2193, U+2212; }
+@font-face { font-family: 'IBM Plex Sans Hebrew'; src: url(fonts/plex-hebrew-400.woff2) format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: 'IBM Plex Sans Hebrew'; src: url(fonts/plex-latin-400.woff2) format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+2000-200B, U+2011-206F, U+2190-2193, U+2212; }
+@font-face { font-family: 'IBM Plex Sans Hebrew'; src: url(fonts/plex-hebrew-600.woff2) format('woff2'); font-weight: 600; font-display: swap; unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: 'IBM Plex Sans Hebrew'; src: url(fonts/plex-latin-600.woff2) format('woff2'); font-weight: 600; font-display: swap; unicode-range: U+0000-00FF, U+2000-200B, U+2011-206F, U+2190-2193, U+2212; }
+@font-face { font-family: 'IBM Plex Mono'; src: url(fonts/plex-mono.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+
+/* ---------- tokens ---------- */
+:root {
+	color-scheme: light dark;
+
+	/* surfaces: a cool plaster wall, white paper. Yellow reads as light on it, not as dirt. */
+	--ground: #eceeee;
+	--paper: #ffffff;
+	--sunk: #e1e4e4;
+	--rule: #d5d9d9; /* a hairline that only separates */
+	--edge: #7c838a; /* the edge of something you can press or fill */
+
+	/* print */
+	--ink: #14161a;
+	--ink-soft: #33373d;
+	--muted: #575d65;
+
+	/* highlighter: the guide, and now */
+	--guide: #ffce1f; /* tape, short marks */
+	--guide-weak: #fff1b8; /* the part of the tape still to come */
+	--stroke: #ffe37a; /* behind running text */
+	--guide-deep: #6a5100; /* a yellow you can read */
+	--on-guide: #14161a;
+
+	/* pen: members */
+	--member: #2437d6;
+	--member-weak: #e6e9ff;
+	--on-member: #ffffff;
+
+	/* pencil: AI */
+	--pencil: #5a6068;
+	--pencil-line: #7f868d;
+
+	/* live and recording only */
+	--live: #c2221a;
+	--live-weak: #fce7e5;
+	--on-live: #ffffff;
+
+	/* book cloth, for spines and covers only */
+	--stamp: #f7f2e4;
+
+	--font-page: 'Frank Ruhl Libre', 'Times New Roman', serif;
+	--font-ui: 'IBM Plex Sans Hebrew', system-ui, sans-serif;
+	--font-code: 'IBM Plex Mono', 'IBM Plex Sans Hebrew', ui-monospace, monospace;
+	--w-page: 430; /* running text: a little heavier than regular, so it holds on a phone */
+
+	/* type: 13 15 17 20 24 30 40 */
+	--t-xs: 13px;
+	--t-sm: 15px;
+	--t-md: 17px;
+	--t-lg: 20px;
+	--t-xl: 24px;
+	--t-2xl: 30px;
+	--t-3xl: 40px;
+
+	/* space: 4 8 12 16 24 32 48 72 */
+	--gutter: 20px;
+	--tap: 44px;
+	--rail: 136px;
+	--bar: 62px;
+
+	/* paper has corners; what you press is a little softer */
+	--r-paper: 2px;
+	--r-btn: 8px;
+	--r-pill: 999px;
+
+	--fast: 120ms;
+	--mid: 240ms;
+	--sweep: 320ms;
+	--bind: 400ms;
+	--ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+	--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (min-width: 760px) {
+	:root { --gutter: 32px; }
+}
+
+/* Night: the lamp is on, the wall is dark. next.js sets data-theme when ?night or ?day is asked for. */
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='day']) {
+		--ground: #14161a; --paper: #1d2025; --sunk: #272b31; --rule: #32363c; --edge: #79808a;
+		--ink: #eceae4; --ink-soft: #cfd1d3; --muted: #a5aab0;
+		--guide-weak: #473900; --stroke: #4f4000; --guide-deep: #ffd84d;
+		--member: #a6b0ff; --member-weak: #252b52; --on-member: #14161a;
+		--pencil: #a9aeb5; --pencil-line: #7c838b;
+		--live: #ff8378; --live-weak: #43201d; --on-live: #14161a;
+		--w-page: 400;
+	}
+}
+:root[data-theme='night'] {
+	color-scheme: dark;
+	--ground: #14161a; --paper: #1d2025; --sunk: #272b31; --rule: #32363c; --edge: #79808a;
+	--ink: #eceae4; --ink-soft: #cfd1d3; --muted: #a5aab0;
+	--guide-weak: #473900; --stroke: #4f4000; --guide-deep: #ffd84d;
+	--member: #a6b0ff; --member-weak: #252b52; --on-member: #14161a;
+	--pencil: #a9aeb5; --pencil-line: #7c838b;
+	--live: #ff8378; --live-weak: #43201d; --on-live: #14161a;
+	--w-page: 400;
+}
+
+/* ---------- ground ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--ground); color: var(--ink); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; font: 400 var(--t-md)/1.45 var(--font-ui); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+h1, h2, h3, p, ul, ol, figure, blockquote, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3 { font-family: var(--font-page); font-weight: 700; line-height: 1.18; text-wrap: balance; }
+h1 { font-size: var(--t-2xl); }
+h2 { font-size: var(--t-xl); }
+h3 { font-size: var(--t-lg); }
+p, li { text-wrap: pretty; }
+a { color: inherit; text-decoration: none; }
+button, input, textarea { font: inherit; color: inherit; }
+b { font-weight: 600; }
+time, .num { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--member); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.small { font-size: var(--t-xs); color: var(--muted); }
+.soft { color: var(--ink-soft); }
+.quiet { color: var(--muted); }
+.reading { font-family: var(--font-page); font-weight: var(--w-page); font-size: var(--t-lg); line-height: 1.7; }
+/* What a group is, in one plain word or two. Not a decoration: leave it out when the group speaks for itself. */
+.over { font: 600 var(--t-xs)/1.4 var(--font-ui); color: var(--muted); }
+
+/* ---------- the frame ---------- */
+.frame { display: flex; min-height: calc(100vh - var(--bar) - 11px); }
+main { flex: 1; min-width: 0; padding-block-end: 32px; }
+.wrap { max-width: 70rem; margin-inline: auto; padding-inline: var(--gutter); }
+
+/* Phone: five places at the bottom. The place you are in carries a piece of the tape. */
+.bar-nav { position: sticky; inset-block-end: 0; z-index: 5; display: flex; background: var(--ground); border-block-start: 1px solid var(--rule); padding-block-end: 10px; }
+.bar-nav a { flex: 1; min-height: var(--bar); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; position: relative; font-size: var(--t-xs); color: var(--muted); }
+.bar-nav a[aria-current] { color: var(--ink); font-weight: 600; }
+.bar-nav a[aria-current]::before { content: ''; position: absolute; inset-block-start: -1px; width: 46px; height: 8px; background: repeating-linear-gradient(to left, var(--on-guide) 0 1px, transparent 1px 9px) 0 0 / 100% 4px no-repeat, var(--guide); }
+.rail-nav { display: none; }
+
+/* Computer: a quiet rail on the starting side. Words, not only pictures. */
+@media (min-width: 760px) {
+	.frame { min-height: 100vh; }
+	.bar-nav { display: none; }
+	.rail-nav { flex: none; position: sticky; inset-block-start: 0; height: 100vh; max-height: 860px; width: var(--rail); display: flex; flex-direction: column; padding: 28px 0 24px; }
+	.rail-nav .mark { font: 900 26px/1 var(--font-page); padding-inline: 24px; margin-block-end: 34px; }
+	.rail-nav a { position: relative; display: flex; align-items: center; gap: 10px; min-height: var(--tap); padding-inline: 24px 12px; color: var(--muted); font-size: var(--t-md); }
+	.rail-nav a:hover { color: var(--ink); }
+	.rail-nav a[aria-current] { color: var(--ink); font-weight: 600; }
+	.rail-nav a[aria-current]::before { content: ''; position: absolute; inset-inline-start: 0; inset-block: 7px; width: 10px; background: repeating-linear-gradient(to bottom, var(--on-guide) 0 1px, transparent 1px 7.5px) 100% 0 / 5px 100% no-repeat, var(--guide); }
+	.rail-nav .foot { margin-block-start: auto; padding-inline: 24px 10px; font-size: var(--t-xs); line-height: 1.4; color: var(--muted); }
+}
+
+/* ---------- paper ---------- */
+.leaf { background: var(--paper); border-radius: var(--r-paper); border: 1px solid var(--rule); }
+
+/* ---------- what you press ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 22px; border: 0; border-radius: var(--r-btn); background: var(--ink); color: var(--paper); font: 600 var(--t-md)/1.2 var(--font-ui); text-align: center; cursor: pointer; }
+.btn.wide { width: 100%; }
+.btn.edge { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge); }
+.btn.small { min-height: var(--tap); padding: 0 16px; font-size: var(--t-sm); color: var(--paper); }
+.btn.small.edge { color: var(--ink); }
+.btn.now { background: var(--guide); color: var(--on-guide); }
+.btn[disabled] { background: var(--sunk); color: var(--muted); cursor: default; }
+.txt { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--ink); font: 600 var(--t-sm)/1.2 var(--font-ui); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; text-decoration-color: var(--edge); cursor: pointer; }
+.rows .txt.end { color: var(--ink); }
+/* a link inside a tight line still takes a whole finger */
+.txt.tight { margin-block: -13px; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+
+.field { width: 100%; min-height: 52px; padding: 13px 14px; background: var(--paper); border: 1px solid var(--edge); border-radius: var(--r-btn); font-size: var(--t-md); line-height: 1.5; }
+.field.pen { font-family: var(--font-page); font-size: var(--t-lg); border-color: var(--member); }
+.field:focus { outline: 2px solid var(--member); outline-offset: 1px; }
+
+/* ---------- lists: rows on hairlines, no boxes ---------- */
+.rows > li { display: flex; align-items: baseline; gap: 12px; padding-block: 13px; border-block-start: 1px solid var(--rule); min-height: var(--tap); }
+.rows > li:last-child { border-block-end: 1px solid var(--rule); }
+.rows .end { margin-inline-start: auto; color: var(--muted); font-size: var(--t-sm); white-space: nowrap; }
+
+/* ---------- people ---------- */
+.pn { color: var(--member); font-weight: 600; } /* a member's name, in pen */
+.gn { font-weight: 600; box-shadow: inset 0 -0.55em 0 var(--stroke); } /* the guide's name, highlighted */
+.seat { flex: none; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--member); color: var(--on-member); font: 600 var(--t-sm)/1 var(--font-ui); }
+.seats { display: inline-flex; }
+.seats .seat { width: 32px; height: 32px; border: 2px solid var(--paper); }
+.seats .seat + .seat { margin-inline-start: -8px; }
+.seat.guide { background: var(--guide); color: var(--on-guide); }
+.seat.away { background: var(--ground); color: var(--muted); box-shadow: inset 0 0 0 1px var(--edge); }
+.here { display: inline-flex; align-items: center; gap: 7px; }
+.here::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--member); }
+.onair { display: inline-flex; align-items: center; gap: 7px; color: var(--live); font-weight: 600; }
+.onair::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--live); }
+
+/* ---------- highlighter ---------- */
+/* A stroke behind the words, line by line, never a box around them. */
+.hl { background: linear-gradient(to bottom, transparent 0.16em, var(--stroke) 0.16em calc(100% - 0.12em), transparent calc(100% - 0.12em)); -webkit-box-decoration-break: clone; box-decoration-break: clone; padding-inline: 0.07em; margin-inline: -0.07em; border-radius: 0.2em 0.3em 0.25em 0.3em; }
+/* The sweep: one continuous stroke that runs along the lines, right to left. */
+.sweep { background: linear-gradient(to bottom, transparent 0.16em, var(--stroke) 0.16em calc(100% - 0.12em), transparent calc(100% - 0.12em)) no-repeat 100% 0 / 0% 100%; transition: background-size var(--sweep) var(--ease-out); }
+.sweep.on { background-size: 100% 100%; }
+
+/* ---------- pen ---------- */
+.asked { text-decoration: underline; text-decoration-color: var(--member); text-decoration-thickness: 2px; text-underline-offset: 0.26em; }
+.asked sup, .count { font: 600 13px/1 var(--font-ui); color: var(--member); margin-inline-start: 3px; vertical-align: super; text-decoration: none; }
+.help { text-decoration: underline dotted; text-decoration-color: var(--muted); text-decoration-thickness: 2px; text-underline-offset: 0.26em; }
+
+/* A note beside the text. It opens with the words it is about, as on a page of Talmud (the opening words, דיבור המתחיל). */
+.gloss { font-family: var(--font-page); font-weight: var(--w-page); font-size: var(--t-md); line-height: 1.55; }
+.gloss .on { font-weight: 700; }
+.gloss .by { display: block; font: 400 var(--t-xs)/1.4 var(--font-ui); color: var(--muted); margin-block-end: 2px; }
+.gloss + .gloss { margin-block-start: 16px; }
+.gloss.guide { border-inline-start: 3px solid var(--guide); padding-inline-start: 12px; }
+.gloss.pen { border-inline-end: 3px solid var(--member); padding-inline-end: 12px; }
+
+/* ---------- pencil ---------- */
+.pencil { color: var(--pencil); border: 1.5px dashed var(--pencil-line); border-radius: var(--r-btn); padding: 14px 16px; }
+.pencil .by { display: flex; align-items: center; gap: 6px; font: 400 var(--t-xs)/1.4 var(--font-ui); margin-block-end: 6px; }
+.pencil .by svg { width: 15px; height: 15px; }
+.pencil .say { font-family: var(--font-page); font-weight: var(--w-page); font-size: var(--t-lg); line-height: 1.55; }
+.pencil .on { font-weight: 700; }
+
+/* ---------- a line, sealed or open ---------- */
+.slip { position: relative; display: block; padding: 13px 16px; border-radius: var(--r-paper); background: var(--member-weak); color: var(--ink); }
+.slip .by { display: block; font-size: var(--t-xs); color: var(--member); font-weight: 600; margin-block-end: 3px; }
+.slip .say { font-family: var(--font-page); font-weight: var(--w-page); font-size: var(--t-lg); line-height: 1.5; }
+/* Sealed: a folded note. The flap and the seal are on the far side; the words are not there to read. */
+.slip.sealed { display: flex; align-items: center; min-height: 64px; padding-inline-end: 84px; font-size: var(--t-sm); overflow: hidden; }
+.slip.sealed::after { content: ''; position: absolute; inset-inline-end: 0; inset-block: 0; width: 58px; background: color-mix(in srgb, var(--member) 22%, var(--member-weak)); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.slip.sealed .wax { position: absolute; z-index: 1; inset-inline-end: 40px; inset-block-start: calc(50% - 15px); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--member); color: var(--on-member); font: 600 13px/1 var(--font-ui); }
+
+/* ---------- the tape: all time in the app ---------- */
+.tape { position: relative; display: block; width: 100%; line-height: 0; }
+.tape svg { display: block; overflow: visible; }
+.tape text { font-family: var(--font-ui); font-size: 15px; fill: var(--on-guide); }
+.tape text.later { fill: var(--ink); }
+.tape .band { fill: var(--guide); }
+.tape .rest { fill: var(--guide-weak); }
+.tape .tick { stroke: var(--on-guide); stroke-width: 1.25; shape-rendering: crispEdges; }
+.tape .tick.later { stroke: var(--ink); opacity: 0.75; }
+.tape .side { stroke: var(--ink); stroke-width: 1; shape-rendering: crispEdges; }
+.tape .hook { fill: var(--ink); }
+.tape .needle { stroke: var(--ink); stroke-width: 2.5; }
+.tape .needle-dot { fill: var(--ink); }
+
+/* ---------- books ---------- */
+.cloth { background-color: var(--cloth, #22304a); color: var(--stamp); background-image: linear-gradient(90deg, rgb(0 0 0 / 0.3), transparent 14%, rgb(255 255 255 / 0.1) 34%, transparent 60%, rgb(0 0 0 / 0.22)), repeating-linear-gradient(0deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgb(0 0 0 / 0.08) 0 1px, transparent 1px 3px); }
+.c-night { --cloth: #22304a; } .c-pine { --cloth: #234a3c; } .c-wine { --cloth: #5e2433; } .c-earth { --cloth: #5a4030; }
+.c-plum { --cloth: #47305a; } .c-olive { --cloth: #4c5029; } .c-slate { --cloth: #3f4a52; } .c-clay { --cloth: #80452b; }
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='day']) :is(.c-night) { --cloth: #35486b; } :root:not([data-theme='day']) .c-pine { --cloth: #356b57; } :root:not([data-theme='day']) .c-wine { --cloth: #84374a; } :root:not([data-theme='day']) .c-earth { --cloth: #7d5b46; }
+	:root:not([data-theme='day']) .c-plum { --cloth: #654882; } :root:not([data-theme='day']) .c-olive { --cloth: #6b703c; } :root:not([data-theme='day']) .c-slate { --cloth: #5b6973; } :root:not([data-theme='day']) .c-clay { --cloth: #9c5838; }
+}
+:root[data-theme='night'] .c-night { --cloth: #35486b; } :root[data-theme='night'] .c-pine { --cloth: #356b57; } :root[data-theme='night'] .c-wine { --cloth: #84374a; } :root[data-theme='night'] .c-earth { --cloth: #7d5b46; }
+:root[data-theme='night'] .c-plum { --cloth: #654882; } :root[data-theme='night'] .c-olive { --cloth: #6b703c; } :root[data-theme='night'] .c-slate { --cloth: #5b6973; } :root[data-theme='night'] .c-clay { --cloth: #9c5838; }
+
+/* The words climb the spine, so they read right side up when a Hebrew book lies on its back. */
+.spine { position: relative; flex: none; display: flex; align-items: center; justify-content: space-between; width: 54px; height: 270px; padding: 22px 0; border-radius: 3px 3px 2px 2px; writing-mode: vertical-rl; transform: rotate(180deg); }
+.spine b { font: 700 19px/1.15 var(--font-page); max-height: 178px; padding-inline-end: 6px; }
+.spine i { font: 400 14px/1.2 var(--font-ui); font-style: normal; }
+.spine::before, .spine::after { content: ''; position: absolute; inset-inline: 10px auto; inset-block: 0; width: 1px; box-shadow: 3px 0 0 currentColor; background: currentColor; opacity: 0.6; }
+.spine::after { inset-inline: auto 10px; box-shadow: -3px 0 0 currentColor; }
+.shelf:focus-visible { outline-offset: 6px; }
+.shelf { display: flex; align-items: flex-end; gap: 5px; border-block-end: 6px solid var(--ink); overflow-x: auto; scrollbar-width: none; }
+
+.cover { position: relative; display: flex; flex-direction: column; align-items: center; aspect-ratio: 1 / 1.414; width: 100%; padding: 15% 11% 9%; border-radius: 3px 2px 2px 3px; text-align: center; }
+.cover .label { width: 100%; background: #fbf8ef; color: #14161a; padding: 12% 8% 10%; outline: 1px solid rgb(0 0 0 / 0.35); outline-offset: -6px; }
+.cover .label b { display: block; font: 700 1.55em/1.15 var(--font-page); text-wrap: balance; }
+.cover .label i { display: block; margin-block-start: 0.7em; font: 400 0.95em/1.3 var(--font-ui); font-style: normal; }
+.cover .press { margin-block-start: auto; font: 700 0.95em/1 var(--font-page); opacity: 0.9; }
+
+/* a public page: no places, only the name */
+.public-top { display: flex; justify-content: space-between; align-items: center; min-height: 64px; }
+.public-top .mark { font: 900 26px/1 var(--font-page); }
+
+/* ---------- the page with its margins ---------- */
+.row { display: block; }
+.row > aside { display: none; }
+.row > aside.open { display: block; margin-block: 4px 18px; }
+.row > aside.open.in { margin-inline-end: 12%; }
+.row > aside.open.out { margin-inline-start: 12%; }
+.text > *, .row .body > * { max-width: 36rem; }
+.row .body { min-width: 0; }
+.row p { font-family: var(--font-page); font-weight: var(--w-page); font-size: var(--t-lg); line-height: 1.7; margin-block-end: 18px; }
+.row aside p { font-size: var(--t-md); line-height: 1.55; margin: 0; }
+.row h2 { margin-block: 26px 12px; }
+.nowword { display: block; font: 600 var(--t-xs)/1 var(--font-ui); margin-block-end: 8px; }
+.nowword::before { content: ''; display: inline-block; width: 14px; height: 9px; margin-inline-end: 7px; background: var(--guide); box-shadow: 0 0 0 1px var(--on-guide); }
+
+@media (min-width: 1100px) {
+	.margins { display: block; }
+	.margins .row { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 34rem) minmax(0, 15rem); column-gap: 2.25rem; justify-content: center; align-items: start; }
+	.margins .row > aside { display: block; padding-block-start: 5px; }
+	.margins .row > aside.in { grid-column: 1; grid-row: 1; }
+	.margins .row > .body { grid-column: 2; grid-row: 1; }
+	.margins .row > aside.out { grid-column: 3; grid-row: 1; }
+	.margins .row > aside.open { margin: 0; }
+	.margins .row p { font-size: 21px; line-height: 1.75; }
+	.margins .row aside p { font-size: 16px; line-height: 1.5; }
+}
+
+/* A source, set line by line by its meaning, larger than the text around it. */
+.source { margin-block: 6px 24px; padding-block: 18px; border-block: 1px solid var(--ink); }
+.source .lines { font: 500 23px/1.6 var(--font-page); }
+.source .lines span { display: block; }
+.source .ref { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin-block-start: 10px; font-size: var(--t-xs); color: var(--muted); }
+
+/* The question for two, at the end of a portion */
+.ask-two { margin-block: 28px 0; }
+.ask-two .q { font: 500 22px/1.5 var(--font-page); margin-block: 6px 16px; }
+
+.code { direction: ltr; text-align: left; font: 400 14px/1.6 var(--font-code); background: var(--ground); padding: 14px 16px; overflow-x: auto; border-radius: var(--r-paper); }
+
+figure svg { display: block; width: 100%; height: auto; }
+
+/* ---------- in a live session ---------- */
+.livebar { position: sticky; inset-block-start: 0; z-index: 4; background: var(--paper); border-block-end: 1px solid var(--rule); }
+.livebar .in { display: flex; align-items: center; gap: 12px; min-height: 68px; font-size: var(--t-sm); }
+.face { flex: none; display: block; overflow: hidden; background: var(--sunk); border-radius: 50%; }
+.face svg { display: block; width: 100%; height: 100%; }
+/* The bar at the bottom becomes the room's controls: the pictures and the words, never a picture alone. */
+.controls { position: sticky; inset-block-end: 0; z-index: 5; display: flex; justify-content: center; gap: 4px; padding: 8px 8px 14px; background: var(--ink); color: var(--paper); }
+.controls button { flex: 1; max-width: 104px; min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 0; border: 0; border-radius: var(--r-btn); background: none; color: inherit; font: 400 var(--t-xs)/1 var(--font-ui); }
+.controls button[aria-pressed='true'] { background: var(--paper); color: var(--ink); font-weight: 600; }
+.controls button.main { background: var(--guide); color: var(--on-guide); font-weight: 600; }
+.controls svg { width: 23px; height: 23px; }
+:root[data-theme='night'] .controls { background: #0a0b0d; color: var(--ink); border-block-start: 1px solid var(--rule); }
+:root[data-theme='night'] .controls button[aria-pressed='true'] { background: var(--ink); color: var(--ground); }
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='day']) .controls { background: #0a0b0d; color: var(--ink); border-block-start: 1px solid var(--rule); }
+	:root:not([data-theme='day']) .controls button[aria-pressed='true'] { background: var(--ink); color: var(--ground); }
+}
+.speaking { display: flex; align-items: center; gap: 10px; padding-block: 10px; font-size: var(--t-sm); border-block-start: 1px solid var(--rule); }
+
+/* ---------- marks for "where it stands" (shape first, colour second) ---------- */
+.mk { flex: none; display: inline-block; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--edge); vertical-align: -3px; }
+.mk.done { background: var(--ink); box-shadow: none; }
+.mk.half { background: linear-gradient(to left, var(--ink) 50%, transparent 50%); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.mk.pause { border-radius: 0; box-shadow: none; background: linear-gradient(to right, var(--muted) 0 5px, transparent 5px 10px, var(--muted) 10px 15px, transparent 15px); }
+
+/* Not 0.01ms, as in today's layout.css: that makes every style change a transition, and whatever is measured right after it is measured too early. */
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after { animation: none !important; transition: none !important; }
+	.sweep { background-size: 100% 100%; }
+}

@@ -300,6 +300,32 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 2 | Inside the product it may be called an academy, or a better word; never in marketing material. The word list is the current voice, not a cage | Owner, 2026-12-22 |
 | 3 | Rules 8 (no secrets), 12 (never claim what is not so) and 13 (members under 18) still hold | They keep people safe and the product honest; the owner asked to free creativity, not safety |
 
+## Phase 18 (2026-12-22)
+
+**From the owner:** research and design first, on the strongest model. Running the app, photographs, the build and the guide come afterwards, on lower models.
+
+Proposed in `NEXT_GENERATION.md`, until the owner says otherwise. Nothing of it is built yet:
+
+| # | Choice | Why |
+|---|---|---|
+| 1 | The concept: "דף אחד ביחד, ספר אחד משלך". Four nouns (week, page, pair, book), one for each place | A stranger understands it, and it says what to cut |
+| 2 | Inside the product the word is "בית מלאכה", not academy | It says making and a room with people; plain Hebrew that assumes nobody |
+| 3 | AI is a pencil: grey, labelled, and nothing it writes counts until a person makes it theirs. It asks the pair one question, drafts reading help, and briefs the guide | It helps the people who check; it does not replace the check |
+| 4 | No AI tutor chat and no AI grading for cohort 1, reviewed and kept, with a rule for coming back to the chat | A chat takes questions away from the partner and the page |
+| 5 | Yellow means only the guide and "now"; blue only members; red only live; green goes | Yellow is in five places today and stopped meaning anything |
+| 6 | Each partner writes a line alone before the two open together | People argue more after they commit; no claim that they learn more |
+| 7 | Written work shows a chapter title and a one-line claim, never a key like BON-12 | It is a chapter, not a ticket |
+| 8 | All time is one thing, a yellow tape measure: the week, the course, the session, the pair's minutes, the ninety seconds | One picture to learn, and it is ours alone |
+| 9 | The interface letter is IBM Plex Sans Hebrew; the page stays Frank Ruhl Libre | Set side by side with Rubik, Assistant, Heebo and Noto: the crispest letters and the clearest numbers, and lighter to load |
+| 10 | The ground is a cool plaster, not warm paper | Yellow on it reads as light. Every pair of colours was computed |
+| 11 | The last step of joining is an empty book with your name on it | The finish is visible from the first minute |
+| 12 | Never a verb on one name in Hebrew: "שורה מעדן", not "עדן כתבו" | It guesses nobody's gender and still sounds like Hebrew |
+| 13 | Supporters may listen to the closing evening (was post-MVP in `SCOPE.md`) | Finishing in front of people who care is one of the six moments. Listen-only, that evening only, never under 18 |
+| 14 | Guides see a pair's lines only once they are open, and the page says so | Rule 12 |
+| 15 | Cut: a rehearsal of the ninety seconds, bands on spines, turning books | They did not earn their place |
+| 16 | Days and weeks run right to left; a countdown is a tape in its case with digits left to right | 234 Hebrew speakers wanted digits left to right (65 to 91%), and a real tape measure is never mirrored |
+| 17 | Members are told once how to use AI: let it explain, write your own line first | Fifteen trials: a small gain on average, which lasts when AI explains and fades when it writes |
+
 ## Phase 17 (2026-12-22)
 
 | # | Choice | Why |

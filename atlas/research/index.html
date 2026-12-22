@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bonim research report</title>
+<meta name="claude:search" content="A research report on how people learn now that AI can do the homework, and on the products and old customs that help people learn in pairs. Nine findings, each with a picture, what it means, what the new design does with it and how sure we are. It looks like a printed page with a yellow tape measure down the side. Also: evidence review, design research, intelligence brief.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300..900&family=IBM+Plex+Sans+Hebrew:wght@400;600&display=swap">
+<style>
+/* Dressed in Bonim's own design system, version 2 (design/next/next.css): print is black, yellow is "now",
+   blue is members, a dashed grey line is a computer's. */
+:root {
+	color-scheme: light dark;
+	--ground: light-dark(#eceeee, #14161a); --paper: light-dark(#ffffff, #1d2025); --rule: light-dark(#cfd4d4, #363a41); --edge: light-dark(#7c838a, #79808a);
+	--ink: light-dark(#14161a, #eceae4); --soft: light-dark(#33373d, #cfd1d3); --muted: light-dark(#575d65, #a5aab0);
+	--pen: light-dark(#2437d6, #a6b0ff); --pen-weak: light-dark(#e1e5ff, #2a3160); --pencil: light-dark(#5a6068, #a9aeb5); --pencil-line: light-dark(#7f868d, #7c838b);
+	--track: light-dark(#e1e4e4, #2b3037); --stroke: light-dark(#ffe37a, #4f4000);
+	--tape: #ffce1f; --black: #14161a;
+	--page: 'Frank Ruhl Libre', Georgia, 'Times New Roman', serif; --ui: 'IBM Plex Sans Hebrew', system-ui, sans-serif;
+}
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 19px/1.62 var(--page); overflow-x: clip; }
+h1, h2, h3, p, ul, ol, figure, table, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2 { font-weight: 700; text-wrap: balance; letter-spacing: -0.008em; }
+h1 { font-size: clamp(34px, 4.9vw, 58px); line-height: 1.06; max-width: 21em; }
+h2 { font-size: clamp(29px, 3.5vw, 42px); line-height: 1.1; }
+h3 { font: 600 15px/1.4 var(--ui); color: var(--muted); }
+p { text-wrap: pretty; }
+a { color: inherit; text-decoration: underline; text-decoration-color: var(--pen); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+a:hover { color: var(--pen); }
+:focus-visible { outline: 2px solid var(--pen); outline-offset: 3px; border-radius: 2px; }
+img, svg { max-width: 100%; height: auto; display: block; }
+b { font-weight: 700; }
+.wrap { max-width: 1220px; margin-inline: auto; padding-inline: max(5vw, 20px); }
+.small, figcaption { font: 400 14px/1.5 var(--ui); color: var(--muted); }
+
+/* ---------- opening ---------- */
+.top { padding-block: clamp(28px, 4.5vw, 60px) clamp(22px, 2.6vw, 36px); }
+.top .small { margin-block-end: 14px; }
+.lead { font-size: clamp(19px, 1.8vw, 23px); line-height: 1.5; color: var(--soft); max-width: 46ch; margin-block-start: 16px; }
+.hero { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-end; }
+.hero > div { position: relative; }
+.hero .old { flex: 572 1 220px; } /* widths in proportion, so both pages stand equally high */
+.hero .new { flex: 1187 1 440px; }
+.hero svg { width: 100%; box-shadow: 0 0 0 1px var(--rule); background: #fff; }
+.hero polygon { mix-blend-mode: multiply; }
+.tag { position: absolute; transform: translate(-50%, -50%); background: var(--black); color: #fff; font: 600 13px/1.25 var(--ui); padding: 5px 9px; border-radius: 3px; text-align: center; white-space: nowrap; }
+.tag.g { background: var(--tape); color: var(--black); box-shadow: 0 0 0 1.5px var(--black); }
+.tag.m { background: #2437d6; }
+.hero figcaption { flex: 1 1 100%; max-width: 92ch; }
+
+/* ---------- way around ---------- */
+.toc { margin-block-start: clamp(28px, 4vw, 52px); border-block: 1px solid var(--rule); background: var(--ground); }
+.toc .wrap { display: flex; gap: 26px; overflow-x: auto; scrollbar-width: none; }
+.toc a { flex: none; font: 600 15px/1 var(--ui); padding-block: 17px; text-decoration: none; min-height: 48px; }
+.toc a:hover { text-decoration: underline; }
+@media (min-width: 900px) and (min-height: 600px) { .toc { position: sticky; top: 0; z-index: 5; } }
+
+/* ---------- one minute, and what is needed ---------- */
+.minute { display: grid; gap: 36px 64px; padding-block: clamp(40px, 5vw, 72px); }
+.minute p + p { margin-block-start: 15px; }
+.minute h2 { margin-block-end: 22px; }
+.ask { background: var(--tape); color: var(--black); padding: 46px clamp(20px, 2.6vw, 34px) 32px; position: relative; align-self: start; }
+.ask::before { content: ''; position: absolute; inset: 0 0 auto; height: 20px; background: repeating-linear-gradient(to right, var(--black) 0 1.5px, transparent 1.5px 60px) 0 0 / 100% 20px no-repeat, repeating-linear-gradient(to right, var(--black) 0 1px, transparent 1px 12px) 0 0 / 100% 10px no-repeat; }
+.ask h2 { font-size: clamp(25px, 2.6vw, 31px); margin-block-end: 16px; }
+.ask li { padding-block: 13px; border-block-start: 1px solid rgb(20 22 26 / 0.4); font: 400 16px/1.5 var(--ui); }
+.ask li b { font-weight: 600; }
+.ask a { text-decoration-color: currentColor; }
+.ask a:hover { color: inherit; }
+@media (min-width: 940px) { .minute { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); } }
+
+/* ---------- the nine findings, along a tape ---------- */
+.nine { padding-block-start: clamp(12px, 2vw, 24px); }
+.nine > header { display: grid; gap: 14px 64px; padding-block-end: 34px; }
+.key { display: flex; flex-wrap: wrap; gap: 8px 26px; font: 400 15px/1.45 var(--ui); color: var(--soft); }
+.key span { display: inline-flex; align-items: center; gap: 9px; }
+.f { position: relative; display: grid; gap: 26px 60px; padding-block: 44px 60px; padding-inline-start: 34px; }
+.f::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: 18px; border-inline: 1.5px solid var(--black);
+	background: repeating-linear-gradient(var(--black) 0 1.5px, transparent 1.5px 70px) right top / 62% 100% no-repeat, repeating-linear-gradient(var(--black) 0 1px, transparent 1px 14px) right top / 32% 100% no-repeat, var(--tape); }
+.f .n { display: none; }
+.f + .f { border-block-start: 1px solid var(--rule); }
+.f > header { grid-column: 1 / -1; }
+.f h2 { max-width: 25em; }
+.sure { display: flex; gap: 12px; align-items: flex-start; margin-block-start: 14px; font: 400 15px/1.5 var(--ui); color: var(--soft); max-width: 78ch; }
+.sure b { font-weight: 600; color: var(--ink); }
+.lv { flex: none; display: inline-grid; grid-template-columns: repeat(3, 15px); height: 15px; margin-block-start: 4px; border: 1.5px solid var(--black); background: #fff1b8; }
+:root[data-theme='dark'] .lv { border-color: var(--edge); }
+.lv i + i { border-inline-start: 1.5px solid var(--black); }
+.lv i.on { background: var(--tape); }
+.say h3 { margin-block: 24px 5px; }
+.say h3:first-child { margin-block-start: 0; }
+.say p + p { margin-block-start: 13px; }
+.say .bonim { border-inline-start: 0; }
+.aside { font: 400 16px/1.5 var(--ui); color: var(--soft); }
+.pics { display: grid; gap: 28px; align-content: start; }
+.pics figcaption, .wide figcaption { margin-block-start: 10px; }
+.shot img { width: 100%; border: 1px solid var(--rule); background: #fff; }
+.phone { max-width: 300px; }
+.phone img { border-radius: 22px; }
+.wide { grid-column: 1 / -1; }
+.two { grid-column: 1 / -1; display: grid; gap: 28px; }
+.gone { display: none; }
+@media (min-width: 940px) {
+	.f { grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr); padding-inline-start: 96px; padding-block: 60px 76px; }
+	.f::before { width: 46px; }
+	.f .n { display: block; position: absolute; inset-inline-start: 0; inset-block-start: 62px; width: 46px; padding-inline-start: 7px; font: 600 22px/1 var(--ui); color: var(--black); }
+	.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.nine > header { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: end; }
+}
+
+/* ---------- charts: tables whose cells are drawn ---------- */
+.chart { background: var(--paper); border: 1px solid var(--rule); padding: 22px clamp(16px, 2vw, 26px) 20px; }
+.chart table { width: 100%; border-collapse: collapse; font: 400 15px/1.35 var(--ui); }
+.chart table + table { margin-block-start: 26px; }
+.chart caption { text-align: start; font: 600 16px/1.4 var(--ui); padding-block-end: 10px; }
+.chart caption small { display: block; font: 400 14px/1.45 var(--ui); color: var(--muted); }
+.chart th { font-weight: 400; text-align: start; padding: 6px 14px 6px 0; width: 41%; }
+.chart td { padding: 6px 0; }
+.bar { display: flex; align-items: center; gap: 9px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bar i { flex: none; height: 20px; width: calc((100% - 52px) * var(--v)); background: var(--ink); border-radius: 0 4px 4px 0; }
+.bar.ai i { background: var(--pencil-line); }
+.bar.pen i { background: var(--pen); }
+.split td > div { position: relative; }
+.split td > div::after { content: ''; position: absolute; inset-block: -6px; inset-inline-start: calc((100% - 52px) * 0.5); border-inline-start: 1.5px dashed var(--muted); }
+.chart figcaption { margin-block-start: 14px; }
+
+/* ---------- a pair's six minutes ---------- */
+.steps { grid-column: 1 / -1; background: var(--paper); border: 1px solid var(--rule); padding: 24px clamp(16px, 2.4vw, 30px); }
+.steps ol { display: grid; gap: 24px; }
+.steps li { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 2px 18px; align-items: start; font: 400 15px/1.5 var(--ui); color: var(--soft); }
+.steps svg { width: 112px; grid-row: span 2; }
+.steps b { font: 700 20px/1.25 var(--page); color: var(--ink); }
+.steps figcaption { margin-block-start: 18px; }
+.steps text { font: 600 13px var(--ui); }
+@media (min-width: 940px) {
+	.steps ol { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 26px; }
+	.steps li { display: block; }
+	.steps svg { width: 148px; margin-block-end: 12px; }
+	.steps b { display: block; margin-block-end: 4px; }
+}
+
+/* ---------- Hebrew, set two ways ---------- */
+.set { background: var(--paper); border: 1px solid var(--rule); padding: 24px clamp(18px, 2.4vw, 30px); display: flex; flex-direction: column; gap: 16px; }
+.set [lang='he'] { direction: rtl; }
+.set .block { font: 400 17px/1.5 Arial, system-ui, sans-serif; }
+.set .sense { font: 430 23px/1.62 var(--page); }
+.set .small { margin-block-start: auto; }
+
+/* ---------- tables that fold on a phone ---------- */
+.sec { padding-block: clamp(44px, 5.5vw, 80px); border-block-start: 1px solid var(--rule); }
+.sec h2 { margin-block-end: 16px; }
+.sec > p { max-width: 62ch; }
+.cmp { width: 100%; border-collapse: collapse; margin-block-start: 28px; font: 400 16px/1.5 var(--ui); }
+.cmp th { text-align: start; font-weight: 600; vertical-align: top; }
+.cmp thead th { padding: 0 22px 10px 0; color: var(--muted); font-size: 15px; border-block-end: 2px solid var(--ink); }
+.cmp tbody tr { border-block-end: 1px solid var(--rule); }
+.cmp tbody th { font: 700 20px/1.3 var(--page); width: 20%; }
+.cmp tbody th, .cmp td { padding: 16px 22px 16px 0; }
+.cmp td { vertical-align: top; color: var(--soft); }
+.cmp td.new { color: var(--ink); }
+@media (max-width: 760px) {
+	.cmp thead { display: none; }
+	.cmp tr { display: block; padding-block: 16px; }
+	.cmp tbody th, .cmp td { display: block; width: auto; padding: 0; }
+	.cmp td { margin-block-start: 8px; }
+	.cmp td::before { content: attr(data-l) ': '; font-weight: 600; color: var(--muted); }
+}
+.pair { display: grid; gap: 48px 64px; }
+.pair li { padding-block: 14px; border-block-start: 1px solid var(--rule); font: 400 16px/1.55 var(--ui); color: var(--soft); }
+.pair li b { font-weight: 600; color: var(--ink); }
+@media (min-width: 940px) { .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- sources ---------- */
+.src { columns: 2 380px; column-gap: 64px; font: 400 15px/1.5 var(--ui); color: var(--soft); margin-block: 14px 34px; }
+.src li { break-inside: avoid; padding-block: 7px; }
+.src a { color: var(--ink); }
+.sec h3 { color: var(--ink); font-size: 17px; }
+.pencil { border: 1.5px dashed var(--pencil-line); border-radius: 8px; padding: 18px 22px; color: var(--pencil); font: 400 17px/1.55 var(--page); max-width: 68ch; margin-block-end: clamp(44px, 6vw, 84px); }
+</style>
+</head>
+<body>
+
+<header class="top wrap">
+	<p class="small">Research report for the redesign of Bonim, 22 December 2026</p>
+	<h1>Finished work no longer shows that someone learned. Explaining it still does.</h1>
+	<p class="lead">What we read before redesigning Bonim, how far to trust it, and what the new design does with each thing.</p>
+</header>
+
+<figure class="hero wrap">
+	<div class="old">
+		<svg viewBox="0 0 572 808" role="img" aria-label="The first page of the Talmud in the Vilna edition. Rashi is tinted yellow on the inner side, the text is in the middle, Tosafot are tinted blue on the outer side.">
+			<image href="img/vilna.webp" width="572" height="808"/>
+			<polygon fill="#ffe37a" points="289,47 524,47 524,622 399,622 399,104 289,104"/>
+			<polygon fill="#cfd6ff" points="50,47 285,47 285,96 176,96 176,668 522,668 522,768 50,768"/>
+		</svg>
+		<span class="tag g" style="left:80.6%;top:42%">Rashi</span><span class="tag" style="left:50.2%;top:50%">The text</span><span class="tag m" style="left:19.8%;top:42%">Tosafot</span>
+	</div>
+	<div class="new">
+		<svg viewBox="0 0 960 653" role="img" aria-label="A Bonim lesson after the session, laid out the same way: the guide's notes tinted yellow on the inner side, the source in the middle, the members' questions tinted blue on the outer side.">
+			<image href="img/daf.webp" width="960" height="653"/>
+			<polygon fill="#ffe37a" fill-opacity=".62" points="486,88 914,88 914,438 674,438 674,209 486,209"/>
+			<polygon fill="#cfd6ff" points="46,88 474,88 474,209 286,209 286,438 46,438"/>
+		</svg>
+		<span class="tag g" style="left:82.4%;top:51%">The guide</span><span class="tag" style="left:50%;top:87.5%">The text</span><span class="tag m" style="left:17.4%;top:51%">The members</span>
+	</div>
+	<figcaption>Left: the first page of the Talmud in the Vilna edition, first printed in the 1870s and 1880s. Right: how a Bonim lesson looks once a cohort has learned it. Both keep the text in the middle, one teacher on the inner side, and the people who argued about it on the outer side.</figcaption>
+</figure>
+
+<nav class="toc" aria-label="In this report"><div class="wrap">
+	<a href="#minute">In one minute</a><a href="#you">What we need from you</a><a href="#findings">Nine findings</a><a href="#beside">Beside the best</a><a href="#open">What we don't know</a><a href="#watch">What to watch</a><a href="#sources">Sources</a>
+</div></nav>
+
+<main>
+<section class="minute wrap">
+	<div id="minute">
+		<h2>In one minute</h2>
+		<p><b>Handing in good work proves little now.</b> A machine can write the essay and build the app. What still proves something is a person explaining their own work, out loud, to someone who asks.</p>
+		<p><b>AI helps people learn a little, when it explains.</b> The gain fades when it writes for them. So any tool is welcome for making things, and inside the lesson AI only explains and asks.</p>
+		<p><b>The best formats we found are old.</b> A page with the argument printed around the text. Two people reading aloud. A thesis hung up three weeks before it is defended.</p>
+		<p><b>The best software we found is quiet,</b> and honest about whose words are whose.</p>
+		<p><b>The new Bonim rests on four things.</b> One page a week, read together. A partner. A book you write, a chapter at a time. An evening when you show it.</p>
+		<p><b>Nobody has tested this exact mix.</b> The first cohort is the test, and we say below what to watch.</p>
+	</div>
+	<aside class="ask" id="you">
+		<h2>What we need from you</h2>
+		<ol>
+			<li><b>The screens: yes, no, or what to change.</b> Nothing is built before that. <a href="../../design/next/index.html">See all the screens</a></li>
+			<li><b>AI in the first cohort?</b> Members' words would go to an AI company that may keep them for up to 30 days. It stays off until you say yes. We advise yes, once you have approved the sentence about it on the privacy page.</li>
+			<li><b>Supporters at the closing evening?</b> They could listen, not speak. We advise yes.</li>
+			<li><b>Is <span lang="he" dir="rtl">בית מלאכה</span> the right name</b> for what Bonim is, inside the product? It would not appear in public.</li>
+			<li><b>One phone call to a printer:</b> what do twelve copies of a small A5 book cost?</li>
+		</ol>
+	</aside>
+</section>
+
+<section class="nine wrap" id="findings">
+	<header>
+		<h2>Nine findings</h2>
+		<div class="key" aria-label="How to read the marks">
+			<span><span class="lv" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></span>Strong: several good sources agree</span>
+			<span><span class="lv" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></span>Fair: good sources, but in another setting</span>
+			<span><span class="lv" aria-hidden="true"><i class="on"></i><i></i><i></i></span>Thin: a custom, a craft or an opinion</span>
+		</div>
+	</header>
+
+	<article class="f" id="f1"><span class="n" aria-hidden="true">1</span>
+		<header>
+			<h2>Good work no longer shows who did the thinking</h2>
+			<p class="sure"><span class="lv" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></span><span><b>How sure: strong on the problem,</b> thin on our answer to it. We found no study of ninety-second explanations.</span></p>
+		</header>
+		<div class="say">
+			<h3>What we saw</h3>
+			<p>In <a href="https://arxiv.org/abs/2607.08849">a trial with 211 students</a>, those who let AI write for them handed in better-rated essays. A week later they wrote again without it, and the advantage was gone.</p>
+			<p>Two researchers at NYU say what follows: “<a href="https://arxiv.org/abs/2603.18221">Written work no longer certifies that a student understands it</a>: a polished analysis now says little about who did the thinking.” They brought back the oral exam. A voice AI questioned 73 students, three AI models marked the answers, and the marking cost less than a dollar an exam.</p>
+			<p>The Recurse Center, a retreat for programmers, sees the same danger inside the person. AI can open “<a href="https://www.recurse.com/blog/191-developing-our-position-on-ai">a gap between the edge of what you can produce and what you can understand</a>”.</p>
+			<h3>What it means</h3>
+			<p>A certificate, a handed-in text and a working app will each prove less every year. Explaining keeps its value, because it happens now and it is about your own work. A machine can already ask the questions. What it can't do is care about the answer. We think that is what people come for.</p>
+			<h3>In Bonim</h3>
+			<p>Every week each member explains their chapter for ninety seconds, without help. The guide picks one question. Your own lines are on the screen, and a tape measure runs out under them. Only the guide and the people who read the chapter can hear it. No machine grades anything.</p>
+		</div>
+		<div class="pics"><figure class="shot phone"><img src="img/explain.webp" width="760" height="1645" loading="lazy" alt="Phone screen: a question from the guide in large letters, the member's own lines with a phrase highlighted, a yellow tape measure with 37 seconds left, and one red button."><figcaption>Ninety seconds. The question, your own lines, the time left, one button.</figcaption></figure></div>
+	</article>
+
+	<article class="f" id="f2"><span class="n" aria-hidden="true">2</span>
+		<header>
+			<h2>AI helps people learn when it explains, and stops helping when it writes</h2>
+			<p class="sure"><span class="lv" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></span><span><b>How sure: strong that AI helps a little on average,</b> fair that the way people use it decides. None of the trials is about two people reading a text together.</span></p>
+		</header>
+		<div class="say">
+			<h3>What we saw</h3>
+			<p>Fifteen randomized trials gave some people AI while they learned, and then tested everyone without it. On average the people with AI did a little better. In <a href="https://arxiv.org/abs/2607.08849">the newest</a>, 211 students scored 7 points higher the same day and 4 points higher a week later. The gain lasted for those who asked AI to explain. It faded for those who let it write.</p>
+			<p>It can also go wrong. <a href="https://www.anthropic.com/research/AI-assistance-coding-skills">52 programmers</a> learned a library they had never used. Those who could ask an AI scored 50% on a quiz, and those who worked by hand scored 67%. The handful who simply handed the work over did worst.</p>
+			<p>And it can help through a person. When <a href="https://arxiv.org/abs/2410.03017">900 tutors</a> got an AI helper, their students mastered topics 4 points more often, and 9 points more where the tutor had been rated lower. The tutors asked more and told less.</p>
+			<p class="aside">We nearly got this wrong. Our first draft quoted only the trial where AI did harm.</p>
+			<h3>What it means</h3>
+			<p>Fear of AI is the wrong place to start, and so is handing it the pen. What counts is who does the thinking.</p>
+			<h3>In Bonim</h3>
+			<p>Any tool is welcome, and lesson 1 says how to use it: let it explain, and write your own line first. Inside the lesson AI writes in pencil: grey, dashed, always labelled as a computer's. It explains hard words, once the guide has approved them. It shows the guide where people disagreed this week. And after a pair has written its own line, it asks them one hard question. The question must quote the page word for word. If the quote isn't really there, nothing appears.</p>
+			<p>There is no AI tutor to chat with, and harm is not the reason. A question asked in a private chat leaves the page. Asked on the page, the partner, the guide and the next cohort can all answer it.</p>
+		</div>
+		<div class="pics">
+			<figure class="chart">
+				<table>
+					<caption>How much more people learned than a group without this help <small>In standard deviations, the usual measure of how well teaching works</small></caption>
+					<tr><th scope="row">With AI to ask <br><span class="small">average of 14 trials</span></th><td><div class="bar ai" style="--v:.633"><i></i>0.19</div></td></tr>
+					<tr><th scope="row">With a human tutor <br><span class="small">average of many programs</span></th><td><div class="bar" style="--v:.967"><i></i>0.29</div></td></tr>
+				</table>
+				<table>
+					<caption>One trial where it went wrong <small>Quiz score, after learning a new programming library</small></caption>
+					<tr><th scope="row">By hand</th><td><div class="bar" style="--v:.67"><i></i>67%</div></td></tr>
+					<tr><th scope="row">With AI to ask</th><td><div class="bar ai" style="--v:.5"><i></i>50%</div></td></tr>
+				</table>
+				<figcaption>Black is people, grey is AI. Sources: Contractor and Reyes 2026, who also quote the tutoring figure; Anthropic 2026.</figcaption>
+			</figure>
+			<figure class="shot"><img src="img/pencil.webp" width="900" height="477" loading="lazy" alt="A dashed grey box labelled in Hebrew as a hard question written by a computer. It quotes the page and asks one question. The buttons: answer, leave open, not relevant."><figcaption>The pencil. The label says “a hard question that a computer wrote, about your line”. The pair can answer it, leave it open, or say it is beside the point.</figcaption></figure>
+		</div>
+	</article>
+
+	<article class="f" id="f3"><span class="n" aria-hidden="true">3</span>
+		<header>
+			<h2>Write your own line first, then argue</h2>
+			<p class="sure"><span class="lv" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></span><span><b>How sure: strong that people argue more,</b> thin that they learn more. The review itself says these studies “do not report learning gains for individual thinking”.</span></p>
+		</header>
+		<div class="say">
+			<h3>What we saw</h3>
+			<p>Peer Instruction is a way of teaching in which everyone answers alone, argues with a neighbour, and answers again. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4353089/">A review</a> asked whether the first step matters. In a physics course with 279 students, it raised the time spent really arguing by 90%. In another study 82% of students wanted to answer alone before talking. Without that step they turned passive, “accepting answers from more confident students without thinking critically”.</p>
+		</div>
+		<div class="say">
+			<h3>What it means</h3>
+			<p>The alone step protects the quieter of the two. It also keeps you honest: you can see what you thought before you heard the other person.</p>
+			<h3>In Bonim</h3>
+			<p>Today the pair shares one box, and nobody writes alone first. In the new design each partner writes a line and closes it like a letter. Then this happens:</p>
+		</div>
+		<figure class="steps">
+			<ol>
+				<li><svg viewBox="0 0 160 96" aria-hidden="true"><g><rect x="10" y="8" width="82" height="36" fill="var(--pen-weak)"/><path d="M10 8l26 18-26 18z" fill="var(--pen)" opacity=".32"/><circle cx="36" cy="26" r="8" fill="var(--pen)"/></g><g transform="translate(56 44)"><rect x="10" y="8" width="82" height="36" fill="var(--pen-weak)"/><path d="M10 8l26 18-26 18z" fill="var(--pen)" opacity=".32"/><circle cx="36" cy="26" r="8" fill="var(--pen)"/></g></svg>
+					<b>Each writes alone</b>One line each, then closed. A question counts, and so does “this part I don't understand”. The other sees only that it is in.</li>
+				<li><svg viewBox="0 0 160 96" aria-hidden="true"><rect x="10" y="8" width="82" height="36" fill="var(--pen-weak)"/><path d="M20 20h60M20 31h42" stroke="var(--pen)" stroke-width="2.5"/><rect x="66" y="52" width="82" height="36" fill="var(--pen-weak)"/><path d="M76 64h60M76 75h34" stroke="var(--pen)" stroke-width="2.5"/></svg>
+					<b>Both open at once</b>When both are in, they open together. From that moment the guide can read them too.</li>
+				<li><svg viewBox="0 0 160 96" aria-hidden="true"><rect x="26" y="9" width="66" height="16" fill="var(--tape)" stroke="var(--black)"/><path d="M40 9v7M54 9v5M68 9v7M82 9v5" stroke="var(--black)" stroke-width="1.2"/><rect x="8" y="6" width="22" height="22" rx="5" fill="var(--ink)"/><circle cx="19" cy="17" r="4.5" fill="var(--tape)"/><rect x="92" y="6" width="3.5" height="22" fill="var(--ink)"/><circle cx="34" cy="66" r="17" fill="var(--pen)"/><circle cx="126" cy="66" r="17" fill="var(--pen)"/><path d="M58 58q6 8 0 16M67 53q10 13 0 26M102 58q-6 8 0 16M93 53q-10 13 0 26" fill="none" stroke="var(--pen)" stroke-width="2.5"/></svg>
+					<b>They argue</b>Sound only. The question stays on the screen and a tape shows the time left. A wooden knock ends it.</li>
+				<li><svg viewBox="0 0 160 96" aria-hidden="true"><rect x="18" y="10" width="124" height="78" fill="var(--ground)"/><path d="M18 10h124" stroke="var(--ink)" stroke-width="4"/><path d="M30 27h100M30 38h66" stroke="var(--ink)" stroke-width="2.5"/><path d="M30 51h100" stroke="var(--edge)"/><path d="M30 65h80M30 76h40" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="7 5"/></svg>
+					<b>One line for both</b>“We said”, and “still open”. This is what goes on the shared page.</li>
+				<li><svg viewBox="0 0 160 96" aria-hidden="true"><rect x="18" y="10" width="124" height="78" rx="8" fill="none" stroke="var(--pencil-line)" stroke-width="2" stroke-dasharray="6 5"/><path d="M34 32h72M34 46h92M34 60h50" stroke="var(--pencil-line)" stroke-width="2.5"/><path d="M112 74l16-16 7 7-16 16-9 2z" fill="none" stroke="var(--pencil)" stroke-width="2" stroke-linejoin="round"/></svg>
+					<b>One hard question</b>Only now may AI speak, in pencil, once. They answer, leave it open, or say it is beside the point.</li>
+			</ol>
+			<figcaption>A pair's six minutes. Nobody, the guide included, sees a line before both are in, or before the session has begun.</figcaption>
+		</figure>
+	</article>
+
+	<article class="f" id="f4"><span class="n" aria-hidden="true">4</span>
+		<header>
+			<h2>For two people, a voice is enough</h2>
+			<p class="sure"><span class="lv" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></span><span><b>How sure: fair at best.</b> One lab study, with pairs who had just met. A chavruta lasts for weeks, and a face may matter more there.</span></p>
+		</header>
+		<div class="say">
+			<h3>What we saw</h3>
+			<p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7971580">99 pairs</a> solved problems together at a distance, half with video and half with sound only. Seeing each other made no difference to how well they did. The pairs without video kept better time with each other, in their voices and in taking turns, and pairs who kept better time did better.</p>
+			<h3>What it means</h3>
+			<p>When two people are looking at a page, a camera asks for attention and bandwidth and may give little back.</p>
+			<h3>In Bonim</h3>
+			<p>The pair's room opens with sound only, so the question and both lines have the whole screen. The camera is one tap away. On a weak connection this is also the version that keeps working.</p>
+		</div>
+		<div class="pics"><figure class="shot"><img src="img/pair.webp" width="1400" height="1197" loading="lazy" alt="Computer screen: a tape measure with 3:42 left, two people joined by a line, one of them speaking, the question, and the two opened lines side by side in blue."><figcaption>The pair's room. The ring shows who is speaking.</figcaption></figure></div>
+	</article>
+
+	<article class="f" id="f5"><span class="n" aria-hidden="true">5</span>
+		<header>
+			<h2>Put the page in the middle and the people around it</h2>
+			<p class="sure"><span class="lv" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></span><span><b>How sure: strong on paper,</b> where the Vilna page is still being reprinted. Unproven on a phone, where the voices have to come one after another.</span></p>
+		</header>
+		<div class="say">
+			<h3>What we saw</h3>
+			<p><a href="https://en.wikipedia.org/wiki/Vilna_Edition_Shas">The Talmud page</a> at the top of this report does one thing very well. It lets many people speak about one text without interrupting it. The text keeps the centre, Rashi has the inner side, and Tosafot have the outer.</p>
+			<p>Figma, the design tool, solved the live half. <a href="https://help.figma.com/hc/en-us/articles/360040322673">A presenter can ask everyone to follow their view</a>, and people get a few seconds to say “Not now”. One reason Figma gives for using it: “Remove the need for screen-sharing when you have a slow internet connection”.</p>
+			<p>The researcher Andy Matuschak says why one shared text matters at all. In any field there are key texts that everyone can refer to, and “<a href="https://andymatuschak.org/hmwl/">they form common ground for the culture</a>”.</p>
+			<h3>What it means</h3>
+			<p>Reading one page together needs very little bandwidth. And what people say about it can stay on it, for whoever comes next.</p>
+			<h3>In Bonim</h3>
+			<p>In the live lesson the text is the stage. The paragraph being read is highlighted for everyone, and the guide is a small round picture. Anyone may stay where they are. When the lesson is over it closes into one page: the source in the middle, the guide inside, the members outside, with names only for those who agreed. The next cohort starts from that page.</p>
+		</div>
+		<div class="pics"><figure class="shot phone"><img src="img/live.webp" width="760" height="1645" loading="lazy" alt="Phone screen during a live lesson: the run of the session as a tape at the top, the guide as a small round picture, and the text with the paragraph being read highlighted in yellow."><figcaption>The live lesson on a phone. The tape at the top is the whole session, and the needle is now.</figcaption></figure></div>
+	</article>
+
+	<article class="f" id="f6"><span class="n" aria-hidden="true">6</span>
+		<header>
+			<h2>Show whose words are whose</h2>
+			<p class="sure"><span class="lv" aria-hidden="true"><i class="on"></i><i></i><i></i></span><span><b>How sure: thin.</b> This is a good product's choice, not a finding. We take it because it is honest.</span></p>
+		</header>
+		<div class="say">
+			<h3>What we saw</h3>
+			<p><a href="https://ia.net/writer/support/editor/authorship">iA Writer</a> is a writing app, and its answer to AI is colour. Your own words look normal. Other people's words appear in quiet tones, a machine's in a colourful gradient, and quoted material is dimmed. You say where a passage came from when you paste it, and the file remembers.</p>
+			<h3>What it means</h3>
+			<p>Honesty about AI can be part of how a page looks. It needs no detector and no ban.</p>
+			<h3>In Bonim</h3>
+			<p>Ink belongs to people and pencil to the machine. Pencil is never printed, counted or quoted until a person has gone over it. The last page of every book says who wrote it, who read it, and what AI did in it.</p>
+			<figure class="shot" style="margin-block-start:28px"><img src="img/colophon.webp" width="1120" height="380" loading="lazy" alt="The last page of a book in Hebrew: by Noam; read by Eden, Yael and Roni; AI checked the lists in chapter 3 and wrote the skeleton of the software in chapter 2; every chapter was explained out loud, without help."><figcaption>The last page of a member's book. It says: “AI checked the lists in chapter 3 and wrote the skeleton of the software in chapter 2. Every chapter was explained out loud, without help.” A sample.</figcaption></figure>
+		</div>
+		<div class="pics"><figure class="shot theirs"><img src="theirs/ia.webp" width="1300" height="1791" loading="lazy" alt="iA Writer's page about Authorship, with the words for other authors in green and blue, the words for AI in a colourful gradient and the word for reference material dimmed." onerror="this.parentNode.classList.add('gone')"><figcaption>iA Writer explains its colours by using them. Picture: <a href="https://ia.net/writer/support/editor/authorship">iA</a></figcaption></figure></div>
+	</article>
+
+	<article class="f" id="f7"><span class="n" aria-hidden="true">7</span>
+		<header>
+			<h2>The best tools step back</h2>
+			<p class="sure"><span class="lv" aria-hidden="true"><i class="on"></i><i></i><i></i></span><span><b>How sure: thin.</b> This is craft, not science. Our test is simple: does a new member find tonight's lesson in five seconds?</span></p>
+		</header>
+		<div class="say">
+			<h3>What we saw</h3>
+			<p><a href="https://linear.app/now/behind-the-latest-design-refresh">Linear</a> makes a planning tool for software teams. This year it spent a whole redesign on making itself quieter. The side menu became “a few notches dimmer”, the icons fewer and smaller, the lines between areas softer. Two rules led the work: “Don't compete for attention you haven't earned” and “Structure should be felt not seen”.</p>
+			<h3>What it means</h3>
+			<p>On a computer, every screen of Bonim has a yellow side rail today. The first screen also shows a greeting, the week, notices, four steps and a crew bar. All of them ask to be looked at, and the lesson has to compete.</p>
+			<h3>In Bonim</h3>
+			<p>The menu takes the colour of the wall. Yellow means one thing: now. The first screen shows the thing itself: tonight's page, who is already in the room, one button.</p>
+		</div>
+		<div class="pics"><figure class="shot theirs"><img src="theirs/linear.webp" width="1500" height="784" loading="lazy" alt="Linear's side menu before and after the redesign: smaller icons, muted text for items that are not active, more space between lines." onerror="this.parentNode.classList.add('gone')"><figcaption>Linear's side menu, before and after. The same words, said more quietly. Picture: <a href="https://linear.app/now/behind-the-latest-design-refresh">Linear</a></figcaption></figure></div>
+		<figure class="shot wide"><img src="img/today.webp" width="1500" height="961" loading="lazy" alt="Bonim's first screen on a computer: a week drawn as a yellow tape with a window over Tuesday, a white sheet with the opening of tonight's lesson and one black button, and a quiet column with what waits."><figcaption>Bonim's first screen in the new design. The week is a tape, and the only white sheet is tonight's page.</figcaption></figure>
+	</article>
+
+	<article class="f" id="f8"><span class="n" aria-hidden="true">8</span>
+		<header>
+			<h2>An ending needs a date, a wall and witnesses</h2>
+			<p class="sure"><span class="lv" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></span><span><b>How sure: fair.</b> These customs have lasted a long time. Nobody has measured them for twelve people online.</span></p>
+		</header>
+		<div class="say">
+			<h3>What we saw</h3>
+			<p>At <a href="https://www.kth.se/biblioteket/publicera-analysera/vagledning-for-publicering/spika-avhandling/om-att-spika-avhandling-1.854781">KTH in Stockholm</a> a thesis must be public at least three weeks before it is defended. The author may hang a copy on the thesis tree in the library. The day after the defence it comes down and is given away.</p>
+			<p><a href="https://uwaterloo.ca/news/igniting-spark-inside-socraticas-creative-community">Socratica</a> began with students in Waterloo, Canada, who meet every week to make things. Once a year they show them, and more than 2,500 people now come. One of its hosts says: “We're not married to a format. We're married to what works.”</p>
+			<p>And finishing a tractate of Talmud ends with a party, and with a promise to the book: “<a href="https://en.wikipedia.org/wiki/Hadran_(Talmud)">you won't forget us and we won't forget you</a>”.</p>
+			<h3>What it means</h3>
+			<p>We read it this way: people finish when they can see the end from the start, when others have already seen the work, and when someone is coming.</p>
+			<h3>In Bonim</h3>
+			<p>The book exists from the day you join, with your name on it and nothing in it. Finished chapters hang on a wall, and each week everyone reads two and leaves a question on each. On the last evening each person has three minutes on their own page. A wooden knock ends it, the partner asks first, and supporters may listen. The evening closes by naming the next cohort.</p>
+		</div>
+		<div class="pics">
+			<figure class="shot theirs"><img src="theirs/kth.webp" width="800" height="534" loading="lazy" alt="A reader hangs a printed thesis by a blue ribbon on a wooden tree in a library hall. Many other theses already hang there." onerror="this.parentNode.classList.add('gone')"><figcaption>The thesis tree in the library at KTH. Picture: <a href="https://www.kth.se/biblioteket/publicera-analysera/vagledning-for-publicering/spika-avhandling/om-att-spika-avhandling-1.854781">KTH</a></figcaption></figure>
+			<figure class="shot"><img src="img/wall.webp" width="1500" height="452" loading="lazy" alt="Three finished chapters hang on nails on a wall, each with a title, a one-line claim and the writer's name."><figcaption>The wall in Bonim: this week's finished chapters. Read two, ask one question on each.</figcaption></figure>
+		</div>
+		<div class="two">
+			<figure class="shot"><img src="img/siyum.webp" width="1500" height="1008" loading="lazy" alt="The closing evening on a computer: a green book cover fills the top of the screen with the writer's small picture, the page being shown is highlighted, a tape measure shows 1:16 left, and three books already stand on the shelf."><figcaption>The closing evening. Your cover, your page, three minutes, and the shelf filling up underneath.</figcaption></figure>
+			<figure class="shot"><img src="img/shelf.webp" width="1500" height="740" loading="lazy" alt="Twelve books in cloth of different colours stand on a shelf, with titles and names on their spines."><figcaption>The shelf afterwards. All spines are equally wide, so it is never a ranking.</figcaption></figure>
+		</div>
+	</article>
+
+	<article class="f" id="f9"><span class="n" aria-hidden="true">9</span>
+		<header>
+			<h2>Hebrew needs its own rules</h2>
+			<p class="sure"><span class="lv" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></span><span><b>How sure: strong on letters and digits,</b> fair on direction. It is one survey, of people who also read from left to right. We should try both on three people first.</span></p>
+		</header>
+		<div class="say">
+			<h3>What we saw</h3>
+			<p>Eliyahu Koren set his prayer book line by line, “<a href="https://en.wikipedia.org/wiki/Koren_Siddur">according to their meaning</a>”. He wanted a style that “does not encourage habit and hurry”.</p>
+			<p>The W3C, which sets the web's standards, says <a href="https://www.w3.org/International/hlreq">italics are controversial in Hebrew</a>, and that newspapers use bold where English ones would use italics.</p>
+			<p>Direction is harder. <a href="https://developer.apple.com/design/human-interface-guidelines/right-to-left">Apple</a> says to turn progress around for Hebrew, and never the digits themselves. But Ben-Gurion University <a href="https://arxiv.org/abs/2101.08070">asked 234 people</a>, nearly all native Hebrew speakers. For graphs, sliders and ranges most of them wanted left to right. Only a week with Hebrew letters leaned the other way.</p>
+			<h3>What it means</h3>
+			<p>Translating the words and mirroring the screen is not enough.</p>
+			<h3>In Bonim</h3>
+			<p>Sources are set line by line, by sense, and larger than the lesson. There are no italics. Days and weeks run from right to left. The tape that counts down the minutes runs from left to right, like any tape measure. We had drawn it the other way round, and this survey changed it.</p>
+		</div>
+		<div class="pics">
+			<figure class="chart split">
+				<table>
+					<caption>Which way should it run? <small>Share of 234 people who chose left to right</small></caption>
+					<tr><th scope="row">A graph over time</th><td><div class="bar pen" style="--v:.91"><i></i>91%</div></td></tr>
+					<tr><th scope="row">A slider</th><td><div class="bar pen" style="--v:.9"><i></i>90%</div></td></tr>
+					<tr><th scope="row">A range of years</th><td><div class="bar pen" style="--v:.87"><i></i>87%</div></td></tr>
+					<tr><th scope="row">A timeline</th><td><div class="bar pen" style="--v:.69"><i></i>69%</div></td></tr>
+					<tr><th scope="row">A week with Hebrew letters</th><td><div class="bar pen" style="--v:.46"><i></i>46%</div></td></tr>
+				</table>
+				<figcaption>The dashed line is an even split. For the week, the survey found no clear preference. Source: Goldenberg and Tractinsky, CHI 2021.</figcaption>
+			</figure>
+		</div>
+		<div class="two">
+			<div class="set"><p class="block" lang="he">עשרים ושתים אותיות יסוד קבועות בגלגל ברל"א שערים וחוזר הגלגל פנים ואחור וזהו סימן לדבר אין בטובה למעלה מענג ואין ברעה למטה מנגע</p><p class="small">A source as most sites set it.</p></div>
+			<div class="set"><p class="sense" lang="he">עשרים ושתים אותיות יסוד<br>קבועות בגלגל ברל״א שערים<br>וחוזר הגלגל פנים ואחור<br>וזהו סימן לדבר:<br>אין בטובה למעלה מענג<br>ואין ברעה למטה מנגע</p><p class="small">The same words in the new design, one thought to a line. <a href="https://www.sefaria.org/Sefer_Yetzirah.2.4">Sefer Yetzirah 2:4</a>, Warsaw 1884, public domain; the line breaks and the colon are ours.</p></div>
+		</div>
+	</article>
+</section>
+
+<section class="sec wrap" id="beside">
+	<h2>Where Bonim stands beside the best we found</h2>
+	<p>This draws on our earlier comparison with some 25 programs. It was made mostly from search summaries, and nobody here has used those products from the inside. Read it as a map, not as a measurement.</p>
+	<table class="cmp">
+		<thead><tr><th></th><th>The best we found</th><th>Bonim today</th><th>The new design</th></tr></thead>
+		<tbody>
+			<tr><th scope="row">Arguing in pairs</th><td data-l="The best">SVARA, an online study house. Half of every two hours is in pairs, and then everyone goes over what the pairs found.</td><td data-l="Today">One line for each pair, written together.</td><td class="new" data-l="New">A line each, closed. Then one line for both.</td></tr>
+			<tr><th scope="row">Reading each other</th><td data-l="The best">altMBA. The day after a deadline, everyone comments on five other people's work.</td><td data-l="Today">Only your crew and the guide see your chapter.</td><td class="new" data-l="New">The wall. The whole cohort reads, two a week, one question on each.</td></tr>
+			<tr><th scope="row">The ending</th><td data-l="The best">Acton and Neuromatch. People stand up and show.</td><td data-l="Today">The book is published, and that is all.</td><td class="new" data-l="New">An evening, three minutes each, with supporters listening.</td></tr>
+			<tr><th scope="row">Naming the work</th><td data-l="The best">Scrivener, a program for writers. A chapter is a card with a title and one line.</td><td data-l="Today">A code, like BON-12.</td><td class="new" data-l="New">A title and a one-line claim.</td></tr>
+			<tr><th scope="row">A course that improves</th><td data-l="The best">Nobody we found.</td><td data-l="Today">You see what members said about each lesson, and can change it with one line.</td><td class="new" data-l="New">The same words, beside the paragraph they are about.</td></tr>
+			<tr><th scope="row">Sound that holds</th><td data-l="The best">Minerva has taught in its own online classroom for years.</td><td data-l="Today">Never tried with twelve real phones.</td><td class="new" data-l="New">Still never tried. A drawing can't fix this. A rehearsal can.</td></tr>
+		</tbody>
+	</table>
+</section>
+
+<section class="sec wrap pair">
+	<div id="open">
+		<h2>What we don't know</h2>
+		<ul>
+			<li><b>Whether the mix works.</b> We found no study of a shared page, pairs, weekly chapters and a closing evening together.</li>
+			<li><b>Whether people want the pencil.</b> If a third of its questions get “beside the point”, turn it off.</li>
+			<li><b>What it will really cost.</b> AI: about $4.50 for a five-lesson course of twelve, worked out from list prices and guessed lengths. Sound for the closing evening: about 2,200 minutes, to be checked against our plan. Printing: no price yet.</li>
+			<li><b>How today's Bonim looks to a new person.</b> What we say about it comes from reading the code. Pictures come with the build.</li>
+			<li><b>What is behind the doors that stayed shut.</b> Some pages could not be opened. They are listed below, and nothing important rests on them.</li>
+		</ul>
+	</div>
+	<div id="watch">
+		<h2>What to watch in the first cohort</h2>
+		<ul>
+			<li><b>Do pairs argue?</b> Good sign: most leave something under “still open”. If not: fewer and better questions, or more minutes.</li>
+			<li><b>Is the pencil worth it?</b> Good sign: its questions get answers. If not: off.</li>
+			<li><b>Do people read the wall?</b> Good sign: questions, not only “read”. If not: drop “two a week”.</li>
+			<li><b>Do they finish?</b> Good sign: books on the shelf. If not: ask those who stopped, and change the week.</li>
+		</ul>
+		<p class="small" style="margin-block-start:14px">All four can be counted from what Bonim stores anyway. No tracking is added.</p>
+	</div>
+</section>
+
+<section class="sec wrap" id="sources">
+	<h2>Sources</h2>
+	<h3>Opened and read</h3>
+	<ul class="src">
+		<li><a href="https://arxiv.org/abs/2607.08849">Contractor and Reyes, Experimental evidence on the learning impact of generative AI</a>, July 2026. A trial with 211 students, and a review of 14 others.</li>
+		<li><a href="https://www.anthropic.com/research/AI-assistance-coding-skills">Anthropic, How AI assistance impacts the formation of coding skills</a>, January 2026. The company makes AI and published a result against its use.</li>
+		<li><a href="https://arxiv.org/abs/2410.03017">Wang and others, Tutor CoPilot</a>, 2024. 900 tutors, 1,800 students.</li>
+		<li><a href="https://arxiv.org/abs/2603.18221">Ipeirotis and Rizakos, Oral assessments using voice AI</a>, 2026. 73 students.</li>
+		<li><a href="https://www.recurse.com/blog/191-developing-our-position-on-ai">Recurse Center, Developing our position on AI</a>, July 2025.</li>
+		<li><a href="https://arxiv.org/abs/2411.02263">Sarkar, AI should challenge, not obey</a>. An opinion: AI as a provocateur that “does not complete your report”. The pencil's one question comes from here.</li>
+		<li><a href="https://arxiv.org/html/2503.14263v1">Lee and others, AI as devil's advocate</a>, 2025. 48 people. It helped the quieter ones, and should be rare.</li>
+		<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4353089/">A review of Peer Instruction</a>, 2015.</li>
+		<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7971580">Tomprou and others, Speaking out of turn: video and collective intelligence</a>, 2021. 99 pairs.</li>
+		<li><a href="https://www.recurse.com/social-rules">Recurse Center, Social rules</a>. Four small rules that make pairing safe. Already in Bonim's Hall, in our words.</li>
+		<li><a href="https://help.figma.com/hc/en-us/articles/360040322673">Figma, Present with spotlight</a>.</li>
+		<li><a href="https://andymatuschak.org/hmwl/">Matuschak, How might we learn?</a>, 2024.</li>
+		<li><a href="https://en.wikipedia.org/wiki/Vilna_Edition_Shas">The Vilna edition</a>, and its first page, <a href="https://en.wikipedia.org/wiki/File:First_page_of_the_first_tractate_of_the_Talmud_(Daf_Beis_of_Maseches_Brachos).jpg">public domain</a>.</li>
+		<li><a href="https://ia.net/writer/support/editor/authorship">iA Writer, Authorship</a>.</li>
+		<li><a href="https://linear.app/now/behind-the-latest-design-refresh">Linear, A calmer interface for a product in motion</a>, March 2026.</li>
+		<li><a href="https://en.wikipedia.org/wiki/Calm_technology">Calm technology</a>: tools that inform without demanding attention.</li>
+		<li><a href="https://www.kth.se/biblioteket/publicera-analysera/vagledning-for-publicering/spika-avhandling/om-att-spika-avhandling-1.854781">KTH, on “nailing up” a thesis</a>, in Swedish.</li>
+		<li><a href="https://uwaterloo.ca/news/igniting-spark-inside-socraticas-creative-community">University of Waterloo, Inside Socratica</a>, March 2026.</li>
+		<li><a href="https://en.wikipedia.org/wiki/Hadran_(Talmud)">Hadran</a>, the words said when a tractate is finished.</li>
+		<li><a href="https://en.wikipedia.org/wiki/Koren_Siddur">The Koren siddur</a>.</li>
+		<li><a href="https://www.w3.org/International/hlreq">W3C, Hebrew layout requirements</a>.</li>
+		<li><a href="https://developer.apple.com/design/human-interface-guidelines/right-to-left">Apple, Right to left</a>.</li>
+		<li><a href="https://arxiv.org/abs/2101.08070">Goldenberg and Tractinsky, Towards the right direction in bidirectional user interfaces</a>, CHI 2021. 234 people.</li>
+		<li><a href="https://en.wikipedia.org/wiki/Frank-R%C3%BChl">Frank-Rühl</a>, the letter on our pages, drawn after the first Hebrew prints of Venice.</li>
+		<li><a href="https://he.wikisource.org/wiki/ברכות_סד_א">Berakhot 64a</a>: read not “your children” but “your builders”. The name of the network.</li>
+	</ul>
+	<h3>Known only from search, not opened</h3>
+	<ul class="src">
+		<li>The Dutch defence, which stops at “hora est”, whoever is speaking. Our knock comes from here.</li>
+		<li>Letters by respected readers at the front of old Hebrew books. The readers' sentence at the head of each chapter comes from here.</li>
+		<li>826 Valencia, where young writers first hold their printed book at its party.</li>
+		<li>Scrivener's corkboard, and the programs in the comparison: SVARA, altMBA, Acton, Neuromatch, Minerva.</li>
+	</ul>
+	<p class="pencil">By Bonim's own rule, what a computer wrote has to say so. This report was written by a computer, Claude. It stays in pencil until a person has gone over it.</p>
+</section>
+</main>
+</body>
+</html>

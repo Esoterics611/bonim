@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>היום · בונים</title>
+<link rel="stylesheet" href="next.css">
+<style>
+.date { display: flex; justify-content: space-between; align-items: baseline; padding-block: 18px 16px; font-size: var(--t-sm); }
+.date b { font-size: var(--t-md); }
+/* the week: what is on each day hangs under the tape */
+.week { position: relative; height: 46px; margin-block-end: 18px; }
+.week li { position: absolute; inset-block-start: 9px; inset-inline-start: calc((var(--d) + 0.5) * 100% / 7); transform: translateX(50%); display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: var(--t-xs); white-space: nowrap; line-height: 1.2; }
+.week i { width: 9px; height: 9px; border-radius: 50%; background: var(--live); }
+.week .pair i { background: none; width: 20px; height: 9px; border-radius: 0; background: radial-gradient(circle at 5px 50%, var(--member) 4.5px, transparent 5px), radial-gradient(circle at 15px 50%, var(--member) 4.5px, transparent 5px); }
+.week .chapter i { border-radius: 1px; background: var(--ink); }
+.week span { display: none; }
+.say { margin-block-end: 16px; }
+.say h1 { font-size: 32px; }
+.thing { position: relative; padding: 22px 20px 20px; }
+.thing h2 { margin-block-end: 8px; }
+.thing .peek { max-height: 8.4em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); margin-block-end: 14px; }
+.thing .who { display: flex; align-items: center; gap: 8px; font-size: var(--t-sm); margin-block-end: 14px; }
+section { margin-block-start: 32px; }
+section .over { margin-block-end: 8px; }
+.pausing { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-block-start: 34px; }
+@media (min-width: 1000px) {
+	.wrap { padding-block-start: 14px; }
+	.week { height: 60px; }
+	.week span { display: block; color: var(--muted); }
+	.two { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 56px; align-items: start; }
+	.say h1 { font-size: var(--t-3xl); }
+	.thing { padding: 34px 38px 30px; }
+	.thing .peek { font-size: 21px; max-height: 9em; }
+	.aside section:first-child { margin-block-start: 6px; }
+	.thing .btn { width: auto; min-width: 230px; }
+}
+</style>
+</head>
+<body data-place="today">
+<main>
+	<div class="wrap">
+		<header class="date"><b>יום שלישי, 19 בינואר</b><span class="quiet">שבוע 2 מתוך 3</span></header>
+	</div>
+	<div class="tape" data-n="7" data-sub="4" data-at="2.84" data-cursor="2" data-labels="א,ב,ג,ד,ה,ו,ש" data-say="יום שלישי בערב, היום השלישי בשבוע"></div>
+	<ol class="week" aria-label="השבוע">
+		<li style="--d:2"><i></i><time>20:30</time><span>מפגש</span></li>
+		<li style="--d:3" class="pair"><i></i><time>21:00</time><span>עם עדן</span></li>
+		<li style="--d:4"><i></i><time>20:30</time><span>מפגש</span></li>
+		<li style="--d:6" class="chapter"><i></i><b>פרק 3</b><span>עד סוף היום</span></li>
+	</ol>
+	<div class="wrap two">
+		<div>
+			<div class="say"><h1>עוד 18 דקות קוראים יחד.</h1></div>
+			<article class="leaf thing">
+				<h2>צירוף חלקי וצירוף שתופי</h2>
+				<p class="reading peek">לדרך הראשונה של הספר, הצירוף, יש חמישה חלקים. עשיתם שניים: כל האלפ״א בית״א, בשערים, וכל המלה, בבתים. שלושת האחרונים עובדים עם פחות ממלה, עם יותר ממלה, ועם מלה שלא נכתבת בכלל.</p>
+				<p class="who"><span class="seats"><span class="seat guide">ר</span><span class="seat">ע</span><span class="seat">מ</span></span><span>החדר פתוח. רוני, עדן ומאיה כבר בפנים.</span></p>
+				<a class="btn wide" href="live.html">כניסה למפגש</a>
+			</article>
+		</div>
+		<div class="aside">
+			<section>
+				<h2 class="over">מחכה לכם</h2>
+				<a class="slip sealed" href="pair.html"><span class="wax">ע</span><span>השורה של עדן על השאלה לזוג כבר כאן. היא תיפתח כשתכתבו את שלכם.</span></a>
+			</section>
+			<section>
+				<h2 class="over">אחר כך</h2>
+				<ul class="rows">
+					<li><span>הזמן הקבוע עם <span class="pn">עדן</span></span><time class="end">מחר, 21:00</time></li>
+					<li><span>פרק 3, ״קטע או סתם אותיות״</span><span class="end">עד שבת</span></li>
+				</ul>
+			</section>
+			<section>
+				<h2 class="over">אנשים</h2>
+				<ul class="rows">
+					<li><span>שאלה מ<span class="pn">מאיה</span> על ״כמה הוא ארוך״</span><time class="end">14:07</time></li>
+					<li><span>תשובה מ<span class="gn">רוני</span> על הפרק השני</span><time class="end">אתמול</time></li>
+				</ul>
+			</section>
+			<div class="pausing"><span class="quiet small">החיים קורים. הפסקה עוצרת את כל הזמנים.</span><button class="txt">הפסקה</button></div>
+		</div>
+	</div>
+</main>
+<script src="next.js"></script>
+</body>
+</html>

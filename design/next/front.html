@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>בונים: דף אחד ביחד, ספר אחד משלך</title>
+<link rel="stylesheet" href="next.css">
+<style>
+.daf { position: relative; font-family: var(--font-page); }
+.d-main, .d-inner, .d-outer { position: absolute; inset-block-start: 0; inset-inline-start: 0; }
+.d-t { text-align: justify; } .d-main { font-size: 25px; font-weight: 500; line-height: 1.6; } .d-main .d-t { padding-block: 14px 12px; }
+.d-inner, .d-outer { font-size: 15px; font-weight: var(--w-page); line-height: 1.5; } .d-t b { font-weight: 700; }
+.d-t .open { display: inline-block; font: 900 2.7em/0.9 var(--font-page); float: right; margin-inline-end: 0.12em; }
+.d-inner .d-t b.w { background: linear-gradient(to bottom, transparent 0.2em, var(--stroke) 0.2em calc(100% - 0.15em), transparent calc(100% - 0.15em)); }
+.d-outer .pn { font-family: var(--font-page); font-weight: 700; }
+.hero { padding-block: 18px 0; }
+.hero h1 { font-size: 50px; line-height: 1.06; }
+.hero p { font-size: 18px; line-height: 1.55; margin-block: 16px 22px; max-width: 30rem; }
+.sheetwrap { position: relative; height: 330px; overflow: hidden; margin: 34px calc(-1 * var(--gutter)) 0; border-block-end: 2px solid var(--ink); }
+.sheet { position: absolute; inset-block-start: 0; inset-inline-start: 50%; width: 960px; transform: translateX(50%) scale(0.56); transform-origin: 50% 0; background: var(--paper); border: 1px solid var(--rule); padding: 44px 52px 40px; }
+.example { position: absolute; z-index: 1; inset-block-end: 12px; inset-inline-start: 20px; background: var(--ink); color: var(--paper); font-size: var(--t-xs); padding: 6px 10px; border-radius: 4px; }
+.crown { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; border-block-end: 1px solid var(--ink); padding-block-end: 8px; margin-block-end: 18px; font: 500 var(--t-sm)/1.3 var(--font-page); }
+.crown b { font: 700 22px/1 var(--font-page); } .crown span:last-child { text-align: end; }
+.sec { padding-block: 54px 0; }
+.sec > h2 { font-size: 34px; margin-block-end: 20px; }
+.week4 { display: grid; gap: 0; }
+.week4 li { display: grid; grid-template-columns: 6.4em 1fr; gap: 12px; padding-block: 15px; border-block-end: 1px solid var(--rule); align-items: baseline; }
+.week4 b { font: 700 22px/1.2 var(--font-page); }
+.tool { background: var(--ink); color: var(--paper); margin-block-start: 60px; padding-block: 48px; }
+.tool h2 { font-size: 38px; line-height: 1.15; }
+.tool p { margin-block: 14px 28px; max-width: 34rem; font-size: 18px; line-height: 1.55; }
+.tool .tape .side { stroke: var(--paper); } .tool .tape .hook { fill: var(--paper); }
+.blank { flex: 1; max-width: 62px; height: 150px; border: 1.5px dashed var(--edge); border-block-end: 0; border-radius: 3px 3px 0 0; }
+.facts { border-block-start: 1px solid var(--ink); }
+.facts li { display: grid; grid-template-columns: 6.4em 1fr; gap: 12px; padding-block: 14px; border-block-end: 1px solid var(--rule); }
+.last { padding-block: 48px 30px; }
+.foot a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+.foot { display: flex; gap: 22px; padding-block: 18px 30px; font-size: var(--t-sm); color: var(--muted); }
+@media (min-width: 1000px) {
+	.hero { display: grid; grid-template-columns: 25rem 1fr; gap: 56px; align-items: center; padding-block: 34px 60px; }
+	.hero h1 { font-size: 62px; line-height: 1.06; } .hero p { font-size: 20px; margin-block: 24px 30px; }
+	.example { inset-block-end: -8px; inset-inline-start: 0; } .sheetwrap { margin: 0; height: 500px; border: 0; overflow: visible; } .sheet { inset-inline-start: 0; transform: scale(0.74); transform-origin: 100% 0; }
+	main { overflow-x: clip; }
+	.sec { padding-block-start: 90px; } .sec > h2 { font-size: 46px; }
+	.week4 { grid-template-columns: repeat(4, 1fr); gap: 28px; } .week4 li { display: block; border: 0; padding-block: 16px 0; } .week4 b { display: block; font-size: 28px; margin-block-end: 6px; }
+	.tool { margin-block-start: 90px; padding-block: 80px; } .tool h2 { font-size: 60px; } .blank { height: 220px; }
+	.facts { columns: 2; column-gap: 64px; border: 0; } .facts li { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<main style="padding:0">
+	<div class="wrap">
+		<div class="public-top"><span class="mark">בונים</span><a class="txt" href="#">כניסה</a></div>
+		<div class="hero">
+			<div><h1>דף אחד ביחד.<br>ספר אחד משלך.</h1>
+				<p>שנים עשר אנשים קוראים דף אחד בשבוע, בזוגות, בקול. אחר כך כולם כותבים עליו פרק, ומסבירים אותו בלי עזרה. בסוף הקורס לכולם יש ספר שכתבו.</p>
+				<div class="acts"><a class="btn" href="#">להגיש בקשה</a><a class="txt" href="daf.html">לקרוא דף שלם</a></div></div>
+			<div class="sheetwrap"><span class="example">דוגמה: כך נראה דף אחרי שקבוצה למדה אותו</span><div class="sheet"><header class="crown"><span>חכמת הצירוף</span><b>רל״א שערים</b><span>מחזור 1, דף א</span></header>
+		<div class="daf" data-side="0.265" data-gap="26" data-top="5">
+			<div class="d-inner"><div class="d-t"><b class="w">ברל״א שערים.</b> שתי אותיות יחד הן שער. עשרים ושתיים אותיות, וכל אחת פוגשת עשרים ואחת אחרות. זה 22 כפול 21, אבל כל זוג נספר פעמיים, פעם מכל צד. חצי מזה הוא 231. מי שמחלק בשתיים מבין את כל הלוח. <b class="w">בגלגל.</b> הוא שעון: אחרי ת באה א. עשו על הלוח שני זוגות שהסכום שלהם עובר את 21, כמו ש ו־ג, 20 ו־2, שהם 22, כלומר 0. <b class="w">פנים ואחור.</b> אל ולא. אותו זוג נקרא משני צדיו, ולכן הספר סופר אותו פעם אחת. <b class="w">מענג, מנגע.</b> אותן שלוש אותיות, ע נ ג ו־נ ג ע. הסדר לבדו מפריד בין הטוב ביותר לרע ביותר. שמרו את זה לשיעור 3, שם הספר מתעקש על הסדר. כאן עוצרים. קודם בעיפרון, ואחר כך בתוכנה שבודקת את העיפרון. מי שפותח קודם את העורך מעתיק את התוכנה ולא לומד כלום. ההרגל שאנחנו רוצים: לומר מה הבדיקה שלך מוכיחה, ומה היא לא מוכיחה.</div></div>
+			<div class="d-outer"><div class="d-t"><b>רל״א.</b> <span class="pn">יעל</span>: למה לא 22 כפול 22? <span class="pn">אלכס</span>: כי אות לא פוגשת את עצמה, וכל זוג נספר פעם אחת. <b>בגלגל.</b> <span class="pn">מאיה</span>: ומה אם סופרים מ־1 ולא מ־0? <span class="pn">רוני</span>: הסכום גדל ב־2 בכל הזוגות, והזוגות נשארים אותם זוגות. <b>פנים ואחור.</b> <span class="pn">נעם ועדן</span> אמרו: לספירה הסדר לא משנה, לקריאה הוא משנה. נשאר פתוח: האם הספר פותח באל בכוונה? <b>מענג.</b> <span class="pn">דני וטל</span> אמרו: אותן אותיות, והכול תלוי מאיפה מתחילים. נשאר פתוח: מי קובע איפה מתחילים? <b>קבועות.</b> <span class="pn">גל</span>: האותיות קבועות והגלגל זז, או להפך? <span class="pn">אורי ובן</span> אמרו: זה אותו דבר, כמו לשבת ברכבת. <b>שערים.</b> <span class="pn">גל וסם</span> אמרו: שער הוא מקום שעוברים בו משני הצדדים. לכן שתי אותיות, ולא אחת. נשאר פתוח: מה עובר שם? <b>וזהו סימן.</b> <span class="pn">יעל ואלכס</span> אמרו: סימן הוא לא הוכחה. הוא מה שגורם לכם לבדוק. בדקנו בתוכנה, ויצא 231. <span class="pn">מאיה</span>: ואם היה יוצא 230?</div></div>
+			<div class="d-main"><div class="d-t"><span class="open">ע</span>שרים ושתים אותיות יסוד קבועות בגלגל ברל״א שערים, וחוזר הגלגל פנים ואחור. וזהו סימן לדבר: אין בטובה למעלה מענג, ואין ברעה למטה מנגע. כיצד שקלן והמירן אל״ף עם כלם וכלם עם אל״ף, בי״ת עם כלם וכלם עם בי״ת וחוזרת חלילה. נמצא כל היצור וכל הדבור יוצא בשם אחד.</div></div>
+		</div>
+			</div></div>
+		</div>
+		<section class="sec"><h2>שבוע אחד</h2>
+			<div class="tape" data-n="4" data-sub="7" data-at="4" data-needle="no" data-h="38" data-say="ארבעה חלקים בשבוע"></div>
+			<ol class="week4">
+				<li><b>קוראים</b><span>דף אחד, עם מקור באמצע. לבד בטלפון, ואז חי עם כולם.</span></li>
+				<li><b>בזוג</b><span>קודם שורה לבד. אחר כך פותחים יחד, מתווכחים, ומשאירים שורה אחת לשניים.</span></li>
+				<li><b>כותבים</b><span>פרק קצר, או קוד. מישהו קורא אותו לפני כולם.</span></li>
+				<li><b>מסבירים</b><span>תשעים שניות על השורות שלכם. ואז הפרק נכרך בספר.</span></li>
+			</ol>
+		</section>
+	</div>
+	<section class="tool"><div class="wrap"><h2>מותר להשתמש בכל AI.<br>ואז מסבירים לבד.</h2><p>תשובות יש לכולם. מה שנדיר הוא אנשים שקראו עד הסוף, התווכחו, בנו, ויודעים להסביר כל שורה. את זה עושים כאן, כל שבוע.</p>
+		<div class="tape" data-h="46" data-n="9" data-sub="5" data-left="1" data-labels="10,20,30,40,50,60,70,80,90" data-on="tick" data-say="תשעים שניות"></div></div></section>
+	<div class="wrap">
+		<section class="sec"><h2>המדף</h2><div class="shelf" style="gap:6px" aria-hidden="true"><span class="blank"></span><span class="blank"></span><span class="blank"></span><span class="blank"></span><span class="blank"></span><span class="blank"></span><span class="blank"></span><span class="blank"></span><span class="blank"></span><span class="blank"></span><span class="blank"></span><span class="blank"></span></div><p class="quiet" style="margin-block-start:12px">כאן יעמדו שנים עשר הספרים של המחזור הראשון, ב־4 בפברואר.</p></section>
+		<section class="sec"><h2>מה כדאי לדעת</h2><ul class="facts">
+			<li><b>מתחילים</b><span>יום ראשון, 10 בינואר</span></li><li><b>כמה זמן</b><span>שלושה שבועות, ועוד ערב סיום</span></li><li><b>מפגשים</b><span>שלישי וחמישי, 20:30, שעה ורבע</span></li>
+			<li><b>מי מנחה</b><span>רוני</span></li><li><b>כמה אנשים</b><span>שנים עשר, ונשארו 3 מקומות</span></li><li><b>מה צריך</b><span>טלפון. למי שרוצים לכתוב קוד, גם מחשב</span></li>
+		</ul></section>
+		<div class="last"><a class="btn" href="#">להגיש בקשה</a></div>
+		<footer class="foot"><a href="#">המדף</a><a href="#">פרטיות</a><a href="#">תנאים</a></footer>
+	</div>
+</main>
+<script src="next.js"></script>
+</body>
+</html>

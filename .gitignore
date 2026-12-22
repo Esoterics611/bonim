@@ -26,3 +26,6 @@ storage-debug.log
 ui-debug.log
 emulator-data/
 .DS_Store
+
+# other companies' screenshots: only in the owner's private copy of the report, never in this public repository
+atlas/research/theirs/

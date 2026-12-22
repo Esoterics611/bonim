@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>המדף · בונים</title>
+<link rel="stylesheet" href="next.css">
+<style>
+.head { padding-block: 22px 26px; }
+.head h1 { font-size: 38px; }
+.head p { color: var(--ink-soft); margin-block-start: 6px; max-width: 32rem; }
+.shelf { padding-inline: var(--gutter); margin-inline: calc(-1 * var(--gutter)); padding-block-start: 34px; }
+.shelf > * { cursor: pointer; }
+.shelf .out { transform: rotate(180deg) translateY(22px); }
+.shelf .out + .spine, .spine { transition: transform var(--mid) var(--ease-out); }
+.under { display: flex; justify-content: space-between; font-size: var(--t-xs); color: var(--muted); padding-block: 8px 0; }
+.taken { display: grid; grid-template-columns: 148px 1fr; gap: 20px; margin-block: 34px 10px; align-items: start; }
+.taken .cover { font-size: 14px; }
+.taken h2 { font-size: 27px; }
+.taken .claim { font: var(--w-page) var(--t-lg)/1.5 var(--font-page); margin-block: 8px 14px; }
+.empty { margin-block-start: 52px; }
+@media (min-width: 1000px) {
+	.head h1 { font-size: 52px; } .shelf { gap: 8px; justify-content: center; overflow: visible; margin: 0; padding-inline: 0; } .shelf .spine { width: 68px; height: 330px; } .shelf .spine b { font-size: 22px; max-height: 230px; }
+	.taken { grid-template-columns: 260px 1fr; gap: 44px; max-width: 52rem; margin-inline: auto; margin-block-start: 60px; align-items: center; } .taken .cover { font-size: 20px; } .taken h2 { font-size: 40px; } .taken .claim { font-size: 24px; }
+}
+</style>
+</head>
+<body>
+<main><div class="wrap">
+	<div class="public-top"><span class="mark">בונים</span><a class="txt" href="front.html">לעמוד הראשי</a></div>
+	<header class="head"><h1>המדף</h1><p>ספרים שחברים כתבו בקורס, פרק אחרי פרק, והסבירו בלי עזרה.</p></header>
+	<div class="shelf" role="list" tabindex="0" aria-label="מחזור 1, חכמת הצירוף">
+		<a role="listitem" href="work.html" class="spine cloth c-wine"><b>פעם מכל צד</b><i>עדן</i></a>
+		<a role="listitem" href="work.html" class="spine cloth c-night"><b>עד כאן מכתב היד</b><i>אלכס</i></a>
+		<a role="listitem" href="work.html" class="spine cloth c-pine out"><b>מה שאפשר להחזיר</b><i>נעם</i></a>
+		<a role="listitem" href="work.html" class="spine cloth c-clay"><b>720, ואז כלום</b><i>יעל</i></a>
+		<a role="listitem" href="work.html" class="spine cloth c-slate"><b>הבית שנדפס פעמיים</b><i>דני</i></a>
+		<a role="listitem" href="work.html" class="spine cloth c-olive"><b>סולם של שבעה שלבים</b><i>מאיה</i></a>
+		<a role="listitem" href="work.html" class="spine cloth c-plum"><b>ה׳ באמצע</b><i>סם</i></a>
+		<a role="listitem" href="work.html" class="spine cloth c-earth"><b>מי שוקל כנגד מי</b><i>טל</i></a>
+		<a role="listitem" href="work.html" class="spine cloth c-night"><b>כמו לשבת ברכבת</b><i>אורי</i></a>
+		<a role="listitem" href="work.html" class="spine cloth c-wine"><b>השורה של אל</b><i>גל</i></a>
+		<a role="listitem" href="work.html" class="spine cloth c-pine"><b>לאן נעלמו האחרים</b><i>ליאור</i></a>
+		<a role="listitem" href="work.html" class="spine cloth c-clay"><b>עשר, וכל הדרכים אליו</b><i>בן</i></a>
+	</div>
+	<p class="under"><span>חכמת הצירוף, מחזור 1, פברואר 2027</span><span>12 ספרים</span></p>
+	<div class="taken"><div class="cover cloth c-pine"><span class="label"><b>מה שאפשר להחזיר למקום</b><i>נעם</i></span></div>
+		<div><h2>מה שאפשר להחזיר למקום</h2><p class="claim">ספר עתיק אחד, חמש בדיקות, ומה שנשאר פתוח אחריהן.</p><div class="acts"><a class="btn" href="work.html">לקרוא</a><span class="small">5 פרקים, 22 דקות</span></div></div></div>
+</div></main>
+<script src="next.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הסיום · בונים</title>
+<link rel="stylesheet" href="next.css">
+<style>
+main { background: var(--paper); padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+.stagebar { display: flex; align-items: center; justify-content: space-between; min-height: 52px; font-size: var(--t-sm); }
+.band { padding-block: 26px 24px; }
+.band .in { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: end; }
+.band h1 { font-size: 32px; } .band p { margin-block-start: 6px; font: 500 20px/1.3 var(--font-page); }
+.band .face { width: 74px; height: 74px; box-shadow: 0 0 0 3px var(--stamp); }
+.page { flex: 1; padding-block: 24px 18px; }
+.page h2 { font-size: 27px; margin-block-end: 14px; }
+.page p { font: var(--w-page) var(--t-lg)/1.75 var(--font-page); margin-block-end: 14px; }
+.three { padding-block: 14px; border-block-start: 1px solid var(--rule); }
+.three .t { display: flex; justify-content: space-between; align-items: baseline; margin-block-start: 8px; font-size: var(--t-sm); }
+.three .t b { font: 600 26px/1 var(--font-ui); font-variant-numeric: tabular-nums; }
+.mini { display: flex; align-items: flex-end; gap: 4px; border-block-end: 5px solid var(--ink); padding-block-start: 10px; background: var(--ground); padding-inline: var(--gutter); }
+.mini span { flex: 1; max-width: 46px; height: 76px; border-radius: 2px 2px 0 0; }
+.mini .up { height: 92px; }
+.mini .wait { background: none; border: 1.5px dashed var(--edge); border-block-end: 0; }
+@media (max-width: 600px) { .mid1 { display: none; } }
+@media (min-width: 1000px) {
+	.band { padding-block: 44px 40px; } .band h1 { font-size: 56px; } .band p { font-size: 26px; } .band .face { width: 168px; height: 126px; border-radius: 3px; }
+	.page { display: grid; grid-template-columns: 1fr 20rem; gap: 56px; padding-block: 40px 30px; } .page p { font-size: 23px; } .page h2 { font-size: 34px; }
+	.three { border: 0; padding: 0; } .mini { justify-content: center; gap: 8px; } .mini span { height: 104px; max-width: 58px; } .mini .up { height: 124px; }
+}
+</style>
+</head>
+<body data-place="learn" data-focus data-foot="&lt;span class=&quot;here&quot;&gt;12 חברים&lt;/span&gt;&lt;br&gt;ו־17 אורחים">
+<main>
+	<div class="wrap" style="width:100%"><div class="stagebar"><span><span class="onair">בשידור</span>, מוקלט</span><span class="quiet mid1">הסיום, מחזור 1</span><span class="quiet">12 חברים, 17 אורחים</span></div></div>
+	<header class="cloth c-pine band"><div class="wrap in"><div><h1>מה שאפשר להחזיר למקום</h1><p>נעם</p></div><span class="face" id="f1"></span></div></header>
+	<div class="wrap page" style="width:100%">
+		<div><h2>קטע או סתם אותיות</h2>
+			<p>את בגד אפשר להחזיר. מי שמקבל אותה יודע שלפניה עומדת א ואחריה ה. את בהו אי אפשר: היא יכלה לבוא מהמון מקומות.</p>
+			<p><span class="hl">לכן נראה לי שהספר לא מגן על הכלל. הוא מגן על הדרך חזרה. קטע הוא הבטחה שהשלם עוד שם.</span></p></div>
+		<div class="three"><div class="tape" data-h="42" data-n="3" data-sub="6" data-left="0.42" data-labels="1,2,3" data-on="tick" data-say="נשארה דקה ו־16 שניות מתוך 3 דקות"></div>
+			<div class="t"><b>1:16</b><span>אחר כך דפיקה, והשאלה הראשונה של <span class="pn">עדן</span>.</span></div></div>
+	</div>
+	<div class="mini" role="img" aria-label="שני ספרים כבר על המדף, השלישי עכשיו, תשעה מחכים"><span class="cloth c-wine"></span><span class="cloth c-night"></span><span class="cloth c-pine up"></span><span class="wait"></span><span class="wait"></span><span class="wait"></span><span class="wait"></span><span class="wait"></span><span class="wait"></span><span class="wait"></span><span class="wait"></span><span class="wait"></span></div>
+</main>
+<script>document.querySelector('.face').innerHTML = '<svg viewBox="-14 0 128 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-60" width="220" height="100" fill="#d7d2c4"/><rect x="-60" width="80" height="100" fill="#c8c1b0"/><path d="M18 100c1-22 14-31 32-31s31 9 32 31z" fill="#7a4b3a"/><path d="M41 58h18v14c-5 5-13 5-18 0z" fill="#a87a5c"/><ellipse cx="50" cy="42" rx="16" ry="20" fill="#bb8a69"/><path d="M31 52c-5-24 5-33 19-33s25 9 19 33c-1-14-6-20-19-20s-18 6-19 20z" fill="#2b2320"/></svg>';</script>
+<script src="next.js"></script>
+</body>
+</html>
