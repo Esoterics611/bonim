@@ -17,7 +17,9 @@
 
 <div class="shelf">
 	<p class="sub">{t('shelf.sub')}</p>
-	{#if data.works.length}
+	{#if data.failed}
+		<State kind="failed" text={t('shelf.failed')} />
+	{:else if data.works.length}
 		<ul>
 			{#each data.works as w (w.link)}
 				<li>

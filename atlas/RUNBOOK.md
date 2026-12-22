@@ -71,6 +71,7 @@ Post-MVP with everything for under 18 (`SCOPE.md`). No cohort under 18 opens unt
 3. Change the setting in Render (the service → Environment), save, and wait for the restart (about a minute).
 4. Press לבדוק שוב. The page asks the server again (it remembers an answer for 30 seconds).
 5. For an uptime monitor, point it at `/api/health`: 200 and `"ok":true` when the database answers, 503 when not.
+6. **Without signing in**, `/api/health` names what fails. `keyFile:missing` with `database:ENOENT` (staging, 2026-12-22) means the server's key file is not there. Fix: Firebase console → the staging project → Project settings → Service accounts → Generate new private key (or the key of the `bonim-server` account you already have). Then Render → `bonim-staging` → Environment → **Secret Files** → add a file named exactly `firebase-admin.json` with the key's contents → Save. `GOOGLE_APPLICATION_CREDENTIALS` already points at `/etc/secrets/firebase-admin.json`. After the restart, `/api/health` says `"ok":true`.
 
 ## Phone notices (התראות בטלפון)
 
