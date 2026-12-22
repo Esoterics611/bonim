@@ -371,7 +371,7 @@ Proposed in the design study (`atlas/research/design-study-2026-12-22/`). **Supe
 | 1 | A workshop lists lesson **numbers**, not ids | A lesson not written yet has no id |
 | 2 | `field` is required in an outline; a course published before this has none and shows in the blue of numbers | The checker can say it; nothing published breaks |
 | 3 | A try is done when the pair's line under its question exists, whoever of the two wrote it, or when its lesson is finished | Today a pair keeps one line. Phase 20 gives each person their own sentence (`Reading.tries`) |
-| 4 | In Bend, a field pressed comes **first**, so its try becomes "now". `bend.png` keeps the old "now" and mixes two workshops' stops | `PathChoice` holds an order of whole workshops (section 5), and the path must look the same after saving |
+| 4 | In Bend, a field pressed comes **first**, so its try becomes "now" (owner: yes, keep it, 2026-12-22). `bend.png` keeps the old "now" and mixes two workshops' stops | `PathChoice` holds an order of whole workshops (section 5), and the path must look the same after saving |
 | 5 | Bend says "נדחה: X", never "by a week" | Nothing in the data knows weeks before a workshop has evenings |
 | 6 | Three workshops ahead, then one lab as the end of the line | Section 5, rule 3 |
 | 7 | The field's name stands beside the minutes on the sheet | Section 7: a colour is never alone. `home.png` does not show it |
