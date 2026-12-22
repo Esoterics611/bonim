@@ -18,7 +18,11 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 	const mine = !!card && card.ownerId === f.uid;
 	// The team and guides, or its writer even after leaving. Someone else's draft only once it is shown.
 	if (!card || !crew?.workshopId || !(mine || f.guide || crew.memberIds.includes(f.uid)) || !(mine || seen(card))) return missing();
+	// What I wrote on the way here: my small works in this workshop's lessons.
+	const ids = new Set(f.lessons.map((l) => `${f.course.id}/${l.id}`));
+	const onWay = mine ? (await db.collection(`cohorts/${f.cohort.id}/cards`).where('ownerId', '==', f.uid).get()).docs.map((d) => d.data() as Card).filter((x) => x.small && x.piece?.md && ids.has(x.lessonId ?? '')).map((x) => ({ key: x.key, title: x.title, md: x.piece!.md })) : [];
 	return {
+		onWay,
 		key: f.key, q: f.many ? `?c=${f.cohort.id}` : '', field: fieldOf(f.course), workshop: f.def.title, makes: f.def.makes, ship: f.lessons.at(-1)?.ship ?? '',
 		cohortId: f.cohort.id, crewId: card.crewId, mine, guide: f.guide,
 		keep: { ...(card.lessonId ? { lessonId: card.lessonId } : {}), ...(card.reviewerId ? { reviewerId: card.reviewerId } : {}) },

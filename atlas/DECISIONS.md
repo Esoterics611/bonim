@@ -370,6 +370,17 @@ Proposed in the design study (now HaDaf's, in `talmud/documents/design/`: a sepa
 | 6 | The weekly pair time has no notice yet | A scheduled notice needs a worker; Today shows it on the day |
 | 7 | The pair clock is the "go to your tables" button with minutes and the pair's Hall table, not breakout rooms in the session | SCOPE.md keeps breakout rooms out |
 
+## The core, around the Path (owner, 2026-12-22)
+
+| # | Choice | Why |
+|---|---|---|
+| 1 | A small work goes only between two partners: one question, heard, and a yes. No marks, and it does not wait for the guide | Building and explaining every week must not depend on the guide's evenings |
+| 2 | It comes only when I have a partner, waits for nothing once handed on, and can be skipped | The path never gets stuck on someone else |
+| 3 | Its text is the lesson's `ship`; only the last lesson of a workshop gives the workshop's work | Nothing new for whoever writes courses |
+| 4 | The page in an evening shows the lesson's words only: no guide's notes and no pieces | A piece is told, not shown |
+
+**For the owner:** should a small work pay points to either partner? Today it pays none.
+
 ## The demo is where we work (owner, 2026-12-22)
 
 | # | Choice | Why |

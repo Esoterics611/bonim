@@ -603,3 +603,17 @@ Walked on 2026-12-22 on the laptop stage: a guest with no account and a maker, i
 | N-S2 | Stranger | Apply; join from a link | `/apply`, `/join/…` | new look; the steps did not change and were not walked again |
 | N-A1 | Anyone | Every screen in the new look, nothing leads to an old one | everywhere | colours, type and shapes are one everywhere; the board, the reading page and the printed book keep their layout |
 | N-O1 | Owner | What every function became | `atlas/PATH.md` section 8 | marked row by row |
+
+# The core, around the Path (2026-12-22)
+
+Walked on the laptop stage with four browsers. No sound between people, and no real recording of an evening, was tried.
+
+| # | Who | What | Where | State |
+|---|---|---|---|---|
+| K-G1 | Guide | Open a lesson's page for everyone in an evening, move everyone to a paragraph, close it | the evening → לפתוח את העמוד | works |
+| K-M1 | Member | Hear an evening by the page | the workshop's door → לשמוע את הערב, לפי העמוד | built; needs a real recording to try |
+| K-M2 | Member | Write a small work after a lesson's tries, hand it to my partner, or skip it | the path → `/path/small/…` | works |
+| K-M3 | Member | Read my partner's, ask one question, hear them, say it is clear or ask for one more round | the path, a notice → `/path/read/…` | works; "one more round" is tested, not walked |
+| K-M4 | Member | See the crew's goal and open the board | `/path`, `/here` | works |
+| K-M5 | Member | End joining by choosing a first try | `/path/first` | works |
+

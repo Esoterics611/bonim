@@ -16,6 +16,7 @@
 	import type { Stop } from '#lib/domain/path.ts';
 	import { online } from 'svelte/reactivity/window';
 	import AskPush from './AskPush.svelte';
+	import Goal from '#lib/app/path/Goal.svelte';
 	import Quiet from './Quiet.svelte';
 	import Wide from './Wide.svelte';
 	import Sheet from '#lib/ui/Sheet.svelte';
@@ -116,11 +117,12 @@
 		<header>
 			<div class="in">
 				<div>
-					<p>{weekday(data.greeting.today)}</p>
+					<p>{weekday(data.greeting.today)}{data.week ? `, ${t('path.weekOf', data.week)}` : ''}</p>
 					<h1 dir="auto" class={{ long: hello.length > 14 }}>{hello}</h1>
 				</div>
 				{#if !data.away && !data.seat.guide}{@render pause()}{/if}
 			</div>
+			{#if data.crew?.goal && !data.away}<Goal crew={data.crew.name} href={data.crew.href} goal={data.crew.goal} />{/if}
 		</header>
 
 		<div class="climb">
@@ -147,7 +149,7 @@
 			<section class={['sheet', { away: data.away }]} aria-labelledby="now-title" style:--f="var(--f-{now.field})" style:--on="var(--f-{now.field}-on)" style:--soft="var(--f-{now.field}-soft)">
 				{#if data.away}
 					<h2 id="now-title">{t('path.waits')}</h2>
-					<p class="after">{t('path.waitsSub')}</p>
+					<p class="after">{t('path.waitsSub')} {data.partner ? t('today.whenBackPartner', { name: data.partner.name }) : t('today.whenBackAlone')}</p>
 					{@render back()}
 					<details class="quiet"><summary>{t('today.quiet')}</summary><Quiet {data} /></details>
 				{:else}

@@ -5,13 +5,13 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import { isGuide } from '#lib/domain/page.ts';
 import { fieldOf } from '#lib/domain/path.ts';
-import { defOf, lessonIdsOf, mayRead, missingTries, partsOf } from '#lib/domain/workshop.ts';
+import { defOf, lessonIdsOf, mayRead, missingTries, onPage, partsOf } from '#lib/domain/workshop.ts';
 import type { Card, Cohort, Course, CourseWorkshop, Lesson, LiveSession, Member, Reading, Stage, Workshop } from '#lib/domain/types.ts';
 import { db } from './firebase.ts';
 import { anyLesson, seatsOf } from './lessons.ts';
 import { thumbOf, type Thumb } from './made.ts';
 import type { Work } from '#lib/domain/work.ts';
-import { renderMarkdown } from './render.ts';
+import { renderBlock, renderMarkdown } from './render.ts';
 
 export interface Found {
 	cohort: Cohort;
@@ -119,7 +119,7 @@ export async function doorOf(f: Found) {
 		people: (w?.memberIds ?? []).map((u) => ({ uid: u, name: f.names[u] ?? '' })),
 		missing,
 		parts: partsOf(f.lessons).map((p) => ({ id: p.id, title: p.title, holder: w?.parts?.[p.id] ?? null, name: f.names[w?.parts?.[p.id] ?? ''] ?? '', told: !!w?.told?.[p.id] })),
-		evenings: evenings.map((e) => ({ id: e.id, startsAt: e.startsAt, state: e.state, heard: e.recording?.state === 'ready' })),
+		evenings: evenings.map((e) => ({ id: e.id, startsAt: e.startsAt, state: e.state, heard: e.recording?.state === 'ready', paged: e.marks.length > 0 })),
 		evening: live ? 'live' : evenings.some((e) => e.state === 'planned' && Date.parse(e.startsAt) - Date.now() < 15 * 60_000) ? 'soon' : null,
 		planned: def.evenings ?? 2,
 		work: works.find((x) => x.owner === uid) ?? null,
@@ -159,6 +159,9 @@ export async function maySit(store: Firestore, cohortId: string, uid: string, wo
 	if (guide) return true;
 	return !!((await store.doc(`cohorts/${cohortId}/workshops/${workshopId}`).get()).data() as Workshop | undefined)?.memberIds.includes(uid);
 }
+/** A lesson as the page everyone has open in an evening: no guide's notes, no pieces, no answer to a guess. */
+export const pageBlocks = (l: Lesson, courseId: string) => l.blocks.filter((b) => onPage(b) && b.kind !== 'ship').map((b) => ({ id: b.id, kind: b.kind, html: renderBlock({ ...b, ...(b.play?.tool === 'guess' ? { md: '' } : {}) }, courseId) }));
+
 /** On now, and opened by the guide to the cohort's listeners. */
 export async function openNow(f: Found): Promise<boolean> {
 	return !!f.w && !!f.me?.active && (await db.collection(`cohorts/${f.cohort.id}/live`).where('workshopId', '==', f.w.id).get()).docs.some((d) => d.get('state') === 'live' && d.get('open') === true);

@@ -406,6 +406,8 @@ export interface PathChoice {
   order: string[];
   /** Workshop key -> when they got up from it. */
   left?: Record<string, string>;
+  /** Lesson key -> the card of my small work there, or that I passed it by. */
+  small?: Record<string, string>;
   changedAt: string;
 }
 
@@ -491,6 +493,8 @@ export interface LiveSession {
   planAt?: number;
   planSince?: string;
   /** Whose draft everyone looks at, and until when. */
+  /** The lesson page everyone has open in a workshop's evening, and where the guide is in it. Its marks are `lesson.block`. */
+  page?: { lessonId: string; blockId: string };
   /** A workshop evening others of the cohort may look into, listening only (phase 23). */
   open?: boolean;
   onTable?: { cardKey: string; until: string; /** The place in it everyone looks at: a numbered cell, line or paragraph. */ pick?: number };
@@ -595,6 +599,8 @@ export interface Card {
   effectiveDueAt?: string;
   pr?: PullRequest;
   /** Written work, here instead of a pull request (phase 12): Markdown, handed in when done. */
+  /** A small work on the way to a workshop's: between me and my partner, with no marks (src/lib/domain/small.ts). */
+  small?: true;
   piece?: { md: string; at: string; handedIn?: string; /** In a workshop: the team may see the draft. */ shown?: boolean };
   /** Pinned on the draft by the team (phase 21). */
   notes?: { id: string; by: string; kind: 'works' | 'question' | 'idea'; text: string; at: string }[];

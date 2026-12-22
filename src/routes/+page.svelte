@@ -48,6 +48,12 @@
 		<h2 id="how-h">{t('front.how')}</h2>
 		<ol>{#each steps as s, i (s)}<li><i aria-hidden="true">{i + 1}</i><div><h3>{t(`front.step.${s}`)}</h3><p>{t(`front.stepSub.${s}`)}</p></div></li>{/each}</ol>
 	</section>
+	{#if data.sample}
+		<section aria-labelledby="sample-h">
+			<h2 id="sample-h">{t('front.sample', { course: data.sample.course })}</h2>
+			<article class="sample" style:background="var(--f-{data.sample.field}-pale)"><h3 dir="auto">{data.sample.title}</h3>{#each data.sample.blocks as html, i (i)}{@html html}{/each}</article>
+		</section>
+	{/if}
 	<section aria-labelledby="facts-h">
 		<h2 id="facts-h">{t('front.what')}</h2>
 		<ul>{#each ['small', 'live', 'record', 'phone'] as const as f (f)}<li>{t(`front.fact.${f}`)}</li>{/each}</ul>
@@ -140,6 +146,15 @@
 	.stop b {
 		font-size: 18px;
 		line-height: 1.2;
+	}
+	.sample {
+		display: grid;
+		gap: 10px;
+		padding: 20px 22px;
+		border-radius: 28px;
+	}
+	.sample :global(p) {
+		margin: 0;
 	}
 	.card {
 		margin-block-start: 46px;

@@ -58,7 +58,7 @@ export async function readPaths(db: Firestore, cohort: Cohort, now: string, only
 	// My home crew's cards, my workshops' teams', and my own wherever they are.
 	const sole = members.find((m) => m.userId === only);
 	const crewIds = [...(sole?.crewId ? [sole.crewId] : []), ...(sole?.seats ?? [])].slice(0, 30);
-	const found = only ? await Promise.all([crewIds.length ? all<Card>(db.collection(`${c}/cards`).where('crewId', 'in', crewIds)) : [], all<Card>(db.collection(`${c}/cards`).where('ownerId', '==', only))]) : [await all<Card>(db.collection(`${c}/cards`))];
+	const found = only ? await Promise.all([crewIds.length ? all<Card>(db.collection(`${c}/cards`).where('crewId', 'in', crewIds)) : [], all<Card>(db.collection(`${c}/cards`).where('ownerId', '==', only)), all<Card>(db.collection(`${c}/cards`).where('reviewerId', '==', only))]) : [await all<Card>(db.collection(`${c}/cards`))];
 	const allCards = [...new Map(found.flat().map((x) => [x.key, x])).values()];
 	const taking = courses.filter((x) => !!x);
 	const weeks = Math.max(0, ...taking.map((x) => x.course.weeks));
@@ -69,7 +69,7 @@ export async function readPaths(db: Firestore, cohort: Cohort, now: string, only
 	return (uid) => {
 	const mine = members.find((m) => m.userId === uid);
 	const crews = [...(mine?.crewId ? [mine.crewId] : []), ...(mine?.seats ?? [])];
-	const cards = allCards.filter((x) => x.ownerId === uid || crews.includes(x.crewId));
+	const cards = allCards.filter((x) => x.ownerId === uid || x.reviewerId === uid || crews.includes(x.crewId));
 	const pairs = allPairs.filter((p) => p.memberIds.includes(uid));
 	const pairLines = allPairLines.filter((p) => p.memberIds.includes(uid));
 	const [priv, reading, choice] = [privs.get(uid), readings.get(uid), choices.get(uid)];
@@ -105,6 +105,7 @@ export async function readPaths(db: Firestore, cohort: Cohort, now: string, only
 			// Someone removed from the cohort is no longer beside me.
 			partners: pair?.memberIds.filter((u) => u !== uid && members.some((m) => m.userId === u && m.active)) ?? [],
 			choice,
+			crew: !!mine?.crewId && mine.role === 'member',
 			publish,
 			here
 		}
@@ -119,6 +120,9 @@ export function stopsFor(read: PathRead, cohort: Cohort, many: boolean): (Stop &
 	const w = many ? `?c=${cohort.id}` : '';
 	const crewOf = new Map(read.input.cards.map((c) => [c.key, c.crewId]));
 	const href = (s: Stop) => {
+		if (s.act === 'small') return `/path/small/${s.lessonKey}${w}`;
+		const small = s.cardKey ? read.input.cards.find((c) => c.key === s.cardKey && c.small) : undefined;
+		if (small && s.act !== 'explain') return s.act === 'read' || s.act === 'hear' ? `/path/read/${small.key}${w}` : small.stage === 'shipped' ? `/made/${small.key}${w}` : `/path/small/${small.lessonId}${w}`;
 		if (s.act === 'publish') return `/me/work?c=${cohort.id}`;
 		if (s.act === 'live' || s.act === 'soon') return s.evening && s.of ? `/workshop/${s.of}/live${w}` : `/learn/${s.lessonKey}${q}`;
 		// A workshop opens its door; a thing made in one is read there.
@@ -158,9 +162,10 @@ export const meetingOf = (theirs: TheirStop[], mine: Stop[]): Stop | undefined =
  * the rule reads: my own cards and the ones waiting for me, with none of what is written in them.
  */
 export function forBrowser(x: PathInput): PathInput {
-	const waits = new Set(pathOf(x).filter((s) => s.act === 'read').map((s) => s.cardKey));
-	const bare = ({ key, crewId, title, stage, ownerId, reviewerId, lessonId, createdAt, movedAt, notYet, explanation }: Card): Card => ({
+	const waits = new Set(pathOf(x).filter((s) => s.act === 'read' || s.act === 'hear').map((s) => s.cardKey));
+	const bare = ({ key, crewId, title, stage, ownerId, reviewerId, lessonId, createdAt, movedAt, notYet, explanation, small }: Card): Card => ({
 		key, crewId, title, why: '', stage, createdAt, movedAt,
+		...(small ? { small } : {}),
 		...(ownerId ? { ownerId } : {}), ...(reviewerId ? { reviewerId } : {}), ...(lessonId ? { lessonId } : {}),
 		...(ownerId === x.me && notYet ? { notYet: { why: '', by: '', at: notYet.at } } : {}),
 		...(ownerId === x.me && explanation ? { explanation } : {})

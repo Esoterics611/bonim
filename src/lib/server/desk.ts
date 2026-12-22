@@ -36,7 +36,7 @@ export async function overview(db: Firestore, cohort: Cohort, quiet: string[], n
 	]);
 	const people = members.docs.filter((d) => d.get('role') === 'member').map((d) => ({ uid: d.id, name: String(d.get('name') ?? '') })).sort((a, b) => a.name.localeCompare(b.name, 'he'));
 	const hands = handDocs.docs.map((d) => d.data() as Hand).filter((h) => handUp(h, Date.parse(now)));
-	const cards = explaining.docs.map((d) => d.data() as Card).filter((x) => x.ownerId);
+	const cards = explaining.docs.map((d) => d.data() as Card).filter((x) => x.ownerId && !x.small); // a small work is between two partners
 	const stateOf = (x: Card): 'hear' | 'questions' | 'live' | null => {
 		const ex = x.explanation;
 		if (!ex?.questions.length) return 'questions';

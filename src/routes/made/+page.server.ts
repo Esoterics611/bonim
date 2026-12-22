@@ -4,6 +4,7 @@ import type { Card, OpenNight } from '#lib/domain/types.ts';
 import type { Work } from '#lib/domain/work.ts';
 import { db } from '#lib/server/firebase.ts';
 import { nowOf } from '#lib/server/night.ts';
+import { recordView } from '#lib/server/record.ts';
 import { madeBy } from '#lib/server/made.ts';
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -18,5 +19,6 @@ export const load: PageServerLoad = async ({ locals }) => {
 		const card = (await db.doc(`cohorts/${c}/cards/${w.key}`).get()).data() as Card | undefined;
 		return { cohortId: c, nightId: n.id, link: n.link, night: n.title, startsAt: n.startsAt, open: n.state === 'open', key: w.key, state: w.state, q: w.q, title: card?.title ?? '', voices: (card?.explanation?.questions ?? []).flatMap((q, i) => (card!.explanation!.answers?.[i] ? [{ q: i, text: q.text }] : [])) };
 	})));
-	return { asks, made, before, name: user.name, record: user.record?.on ? user.record.address : null, adult: user.ageBand === 'adult' };
+	const record = await recordView(db, user, true, locals.locale);
+	return { reviews: record.reviews, average: record.average, asks, made, before, name: user.name, record: user.record?.on ? user.record.address : null, adult: user.ageBand === 'adult' };
 };

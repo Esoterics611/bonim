@@ -52,6 +52,7 @@
 				<p>{data.makes}</p>
 				<label>{t('ws.workTitle')}<input bind:value={title} maxlength="120" dir="auto" /></label>
 				<label>{t('ws.workText')}<textarea bind:value={md} rows="10" maxlength="20000" dir="auto"></textarea></label>
+				{#if data.onWay.length}<details><summary>{t('small.onWay')}</summary>{#each data.onWay as x (x.key)}<p dir="auto">{x.md}</p><button type="button" class="dark" onclick={() => (md = md ? `${md.trimEnd()}\n\n${x.md}` : x.md)}>{t('small.use')}</button>{/each}</details>{/if}
 				<div class="row">
 					<button class="dark" disabled={busy || (md === c.md && title === c.title)}>{t('try.saySave')}</button>
 					{#if !c.handedIn}

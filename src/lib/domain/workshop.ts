@@ -2,7 +2,7 @@
 // evening's running order, a draft on the table, notes, and who explains. Pure: time and ids come in.
 
 import { Refused } from './types.ts';
-import type { Card, Cohort, Course, CourseWorkshop, Crew, Lesson, LiveSession, Member, Notice, PathChoice, PlanStep, Reading, Workshop } from './types.ts';
+import type { Block, Card, Cohort, Course, CourseWorkshop, Crew, Lesson, LiveSession, Member, Notice, PathChoice, PlanStep, Reading, Workshop } from './types.ts';
 import type { Actor, Docs, Result } from './commands.ts';
 import { cardPath, shipTitle } from './board.ts';
 import { LIVE_LIMITS, LIVE_TIME_ZONE, livePath, zonedToUtc } from './live.ts';
@@ -41,13 +41,15 @@ export type WorkshopCommand =
 	| { type: 'putOnTable'; cohortId: string; liveId: string; cardKey: string | null; minutes: number }
 	/** Everyone sees the same place in the draft: by the guide, or by whoever wrote it. */
 	| { type: 'pointTable'; cohortId: string; liveId: string; cardKey: string; pick: number | null }
+	/** The lesson page, opened for everyone at a paragraph; null closes it. The place is kept for the recording. */
+	| { type: 'openPage'; cohortId: string; liveId: string; key: string; at: { lessonId: string; blockId: string } | null }
 	| { type: 'showDraft'; cohortId: string; key: string; on: boolean }
 	| { type: 'addNote'; cohortId: string; key: string; kind: (typeof NOTE_KINDS)[number]; text: string }
 	/** `among`: who is in the room, as the guide's page sees it. */
 	| { type: 'pickSpeaker'; cohortId: string; liveId: string; workshopId: string; among: string[] }
 	| { type: 'passSpeaker'; cohortId: string; liveId: string };
 
-export const WORKSHOP_TYPES = new Set<string>(['openWorkshop', 'takeSeat', 'leaveSeat', 'seatMember', 'dealParts', 'givePart', 'markPart', 'tellPart', 'startWork', 'closeWorkshop', 'setPlan', 'movePlan', 'putOnTable', 'pointTable', 'showDraft', 'addNote', 'pickSpeaker', 'passSpeaker']);
+export const WORKSHOP_TYPES = new Set<string>(['openWorkshop', 'takeSeat', 'leaveSeat', 'seatMember', 'dealParts', 'givePart', 'markPart', 'tellPart', 'startWork', 'closeWorkshop', 'setPlan', 'movePlan', 'putOnTable', 'pointTable', 'openPage', 'showDraft', 'addNote', 'pickSpeaker', 'passSpeaker']);
 
 const cohortPath = (c: string) => `cohorts/${c}`;
 const memberPath = (c: string, uid: string) => `cohorts/${c}/members/${uid}`;
@@ -61,6 +63,11 @@ export const lessonIdsOf = (course: Course, w: CourseWorkshop) => w.lessons.flat
 /** The pieces of a workshop: from whichever of its lessons holds them. */
 export const partsOf = (lessons: (Lesson | null)[]): { id: string; title: string; md: string }[] =>
 	lessons.flatMap((l) => (l?.blocks ?? []).filter((b) => b.kind === 'part').map((b) => ({ id: b.id, title: b.ref ?? '', md: b.md })));
+
+/** What of a lesson stands on the page everyone has open: its words, without the guide's notes and the pieces. */
+export const onPage = (b: Pick<Block, 'kind'>) => b.kind !== 'guide' && b.kind !== 'part';
+/** Where an evening's recording is told by: a workshop may hold several lessons, and their paragraphs share names. */
+export const pageMark = (lessonId: string, blockId: string) => `${lessonId}.${blockId}`;
 
 /** Whether a piece may be read by this person: its holder and guides always, everyone seated once it is told. */
 export const mayRead = (w: Pick<Workshop, 'parts' | 'told' | 'memberIds'>, partId: string, uid: string, guide: boolean) =>
@@ -100,6 +107,11 @@ export function workshopNeeds(cmd: WorkshopCommand, actor: Actor, read?: Docs): 
 		case 'movePlan':
 		case 'passSpeaker':
 			return [...base, livePath(c, cmd.liveId)];
+		case 'openPage': {
+			// The workshop is named by its evening: read first, so nobody opens another workshop's page.
+			const live = read?.[livePath(c, cmd.liveId)] as LiveSession | null | undefined;
+			return [...base, livePath(c, cmd.liveId), course(cmd.key), ...(live?.workshopId ? [workshopPath(c, live.workshopId)] : []), ...(cmd.at ? lessonDocPaths(cmd.key.split('/')[0], cmd.at.lessonId) : [])];
+		}
 		case 'pointTable':
 			return [...base, livePath(c, cmd.liveId), cardPath(c, cmd.cardKey)];
 		case 'putOnTable':
@@ -171,7 +183,7 @@ export function applyWorkshop(state: Docs, actor: Actor, cmd: WorkshopCommand, n
 	}
 
 	// ── An evening ──
-	if (cmd.type === 'setPlan' || cmd.type === 'movePlan' || cmd.type === 'putOnTable' || cmd.type === 'pointTable' || cmd.type === 'pickSpeaker' || cmd.type === 'passSpeaker') {
+	if (cmd.type === 'setPlan' || cmd.type === 'movePlan' || cmd.type === 'putOnTable' || cmd.type === 'pointTable' || cmd.type === 'openPage' || cmd.type === 'pickSpeaker' || cmd.type === 'passSpeaker') {
 		const path = livePath(c, cmd.liveId);
 		const live = state[path] as LiveSession | null;
 		if (!live?.workshopId) throw new Refused('refused.noLive');
@@ -196,6 +208,20 @@ export function applyWorkshop(state: Docs, actor: Actor, cmd: WorkshopCommand, n
 				if (!cmd.plan.length || cmd.plan.length > WORKSHOP.steps) throw new Refused('refused.badInput');
 				const plan = cmd.plan.map((p) => ({ ...p, title: words(p.title, 80) || '…' }));
 				return write({ ...live, plan, planAt: Math.min(live.planAt ?? 0, plan.length - 1) });
+			}
+			case 'openPage': {
+				const { page: _, ...rest } = live;
+				if (!cmd.at) return write(rest);
+				if (live.state !== 'live' || !live.startedAt) throw new Refused('refused.liveNotStarted');
+				const { lessonId, blockId } = cmd.at;
+				const course = state[`courses/${cmd.key.split('/')[0]}`] as Course | null;
+				const def = defOf(course, cmd.key);
+				const w = state[workshopPath(c, live.workshopId!)] as Workshop | null;
+				if (!course || !def || w?.key !== cmd.key || !lessonIdsOf(course, def).includes(lessonId)) throw new Refused('refused.noBlock');
+				// A piece is one person's: it is told, never put before everyone here.
+				if (!lessonIn(state, course.id, lessonId)?.blocks.some((b) => b.id === blockId && onPage(b))) throw new Refused('refused.noBlock');
+				const at = Math.max(0, Math.round((Date.parse(now) - Date.parse(live.startedAt)) / 1000));
+				return write({ ...rest, page: { lessonId, blockId }, marks: [...live.marks, { blockId: pageMark(lessonId, blockId), at }] });
 			}
 			case 'movePlan':
 				if (!live.plan?.[cmd.to]) throw new Refused('refused.badInput');
@@ -417,6 +443,10 @@ export function parseWorkshop(x: Record<string, unknown>, bad: () => never): Wor
 			return { type: 'movePlan', ...l(), to: whole(x.to, 0, WORKSHOP.steps) };
 		case 'putOnTable':
 			return { type: 'putOnTable', ...l(), cardKey: x.cardKey ? card(x.cardKey) : null, minutes: whole(x.minutes ?? 8, 1, WORKSHOP.table) };
+		case 'openPage': {
+			const at = x.at as { lessonId?: unknown; blockId?: unknown } | null;
+			return { type: 'openPage', ...l(), key: key(x.key), at: at === null ? null : at && typeof at === 'object' ? { lessonId: part(at.lessonId), blockId: part(at.blockId) } : bad() };
+		}
 		case 'pointTable':
 			return { type: 'pointTable', ...l(), cardKey: card(x.cardKey), pick: x.pick === null || x.pick === undefined ? null : whole(x.pick, 0, 500) };
 		case 'pickSpeaker':

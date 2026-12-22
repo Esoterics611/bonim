@@ -123,6 +123,8 @@ export type Step =
 	| { kind: 'sentBack'; card: Card }
 	| { kind: 'explain'; card: Card }
 	| { kind: 'read'; card: Card }
+	/** My partner explained their small work to me: listen, and say whether it is clear. */
+	| { kind: 'hear'; card: Card }
 	| { kind: 'page'; lesson: LessonLike }
 	| { kind: 'build'; card: Card }
 	| { kind: 'take'; card: Card }
@@ -162,6 +164,7 @@ export function stepsFor(x: StepInput): Step[] {
 		(c) => c.stage === 'show' && c.ownerId && c.ownerId !== x.me && !c.review && !c.pr?.approvedBy && (c.reviewerId === x.me || (!c.reviewerId && x.partners.includes(c.ownerId)))
 	);
 	for (const card of toRead.sort(byMoved)) out.push({ kind: 'read', card });
+	for (const card of x.cards.filter((c) => c.small && c.stage === 'explain' && c.reviewerId === x.me && c.explanation?.mode === 'recorded' && answered(c) > 0).sort(byMoved)) out.push({ kind: 'hear', card });
 	const page = x.lessons.find((l) => !l.done);
 	if (page) out.push({ kind: 'page', lesson: page });
 	const building = mine.filter((c) => c.stage === 'building').sort(byMoved);
@@ -270,19 +273,27 @@ export function noticesFrom(actor: Actor, before: Docs, after: Record<string, ob
 		const was = before[path] as Record<string, unknown> | null | undefined;
 		if (parts[2] === 'live') {
 			const s = doc as LiveSession;
-			// A workshop's evening is its team's: they see it on their path, and nobody else is told.
+			// A workshop's evening is its team's: only they are told.
+			if (s.state === 'live' && s.workshopId && (was as LiveSession | null)?.state !== 'live') {
+				const crew = (before[`cohorts/${c}`] as Cohort | null)?.crews.find((x) => x.workshopId === s.workshopId);
+				for (const u of crew?.memberIds ?? []) add(u, { kind: 'live', cohortId: c, text: 'notice.evening', vars: { title: crew!.name }, href: `/path?c=${c}` });
+			}
 			if (s.state === 'live' && !s.workshopId && (was as LiveSession | null)?.state !== 'live') add({ cohort: c }, { kind: 'live', cohortId: c, text: 'notice.live', vars: {}, href: `/learn/${s.courseId}/${s.lessonId}?cohort=${c}` });
 		} else if (parts[2] === 'cards') {
 			const card = doc as Card;
 			const old = was as Card | null | undefined;
 			const href = `/build?c=${c}&crew=${card.crewId}&card=${card.key}`;
 			const vars = { key: card.key };
-			if (card.ownerId && card.notYet && card.notYet.at !== old?.notYet?.at) add(card.ownerId, { kind: 'sentBack', cohortId: c, text: 'notice.sentBack', vars, href });
+			// Between two partners: each is sent to the small work's own screens.
+			const small = card.small ? `/path/read/${card.key}?c=${c}` : '';
+			if (card.ownerId && card.notYet && card.notYet.at !== old?.notYet?.at) add(card.ownerId, { kind: 'sentBack', cohortId: c, text: 'notice.sentBack', vars, href: card.small ? `/path/small/${card.lessonId}?c=${c}` : href });
 			const qs = card.explanation?.questions.length ?? 0;
 			if (card.ownerId && card.stage === 'explain' && qs && card.explanation?.mode === 'recorded' && qs !== (old?.explanation?.questions.length ?? 0)) add(card.ownerId, { kind: 'waits', cohortId: c, text: 'notice.questions', vars, href: `/path/explain/${card.key}?c=${c}` });
-			if (card.stage === 'show' && old?.stage !== 'show' && card.reviewerId) add(card.reviewerId, { kind: 'waits', cohortId: c, text: 'notice.read', vars, href });
+			// Explaining at a table instead: the partner has the page where they say it is clear.
+			if (card.small && card.reviewerId && card.explanation?.mode === 'live' && old?.explanation?.mode === 'recorded') add(card.reviewerId, { kind: 'waits', cohortId: c, text: 'notice.smallLive', vars, href: small });
+			if (card.stage === 'show' && old?.stage !== 'show' && card.reviewerId) add(card.reviewerId, { kind: 'waits', cohortId: c, text: 'notice.read', vars, href: small || href });
 			const n = Object.keys(card.explanation?.answers ?? {}).length;
-			if (card.explanation?.by && qs && n === qs && n > Object.keys(old?.explanation?.answers ?? {}).length) add(card.explanation.by, { kind: 'waits', cohortId: c, text: 'notice.hear', vars, href });
+			if (card.explanation?.by && qs && n === qs && n > Object.keys(old?.explanation?.answers ?? {}).length) add(card.explanation.by, { kind: 'waits', cohortId: c, text: 'notice.hear', vars, href: small || href });
 		} else if (parts[2] === 'questions') {
 			const q = doc as Question;
 			const old = was as Question | null | undefined;

@@ -7,7 +7,7 @@ import { attendancePath, wallTime } from '#lib/domain/live.ts';
 import { lessonKey, localDate } from '#lib/domain/page.ts';
 import { BANDS } from '#lib/app/path/draw.ts';
 import { fieldOf, isFirstDay, offersOf, type PathCourse, type Stop } from '#lib/domain/path.ts';
-import { PAUSE } from '#lib/domain/today.ts';
+import { courseWeek, crewGoal, PAUSE } from '#lib/domain/today.ts';
 import type { Attendance, LiveSession, MemberPrivate, Notice } from '#lib/domain/types.ts';
 import { act, isFailed } from '#lib/server/actions.ts';
 import { newId } from '#lib/server/commands.ts';
@@ -56,8 +56,15 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const today = localDate(now, cohort.timeZone);
 	const weekly = read.pair?.weekly;
 	const hour = Number(wallTime(Date.parse(now), cohort.timeZone).slice(11, 13));
+	// Where the course is, and what my crew set out to do together.
+	const weeks = Math.max(0, ...read.input.courses.map((x) => x.course.weeks));
+	const week = courseWeek(cohort, now);
+	const crew = cohort.crews.find((x) => x.id === seat.me?.crewId);
+	const goal = crewGoal(crew, read.input.cards);
 	return {
 		requestId,
+		week: week >= 1 && week <= weeks ? { n: week, of: weeks } : null,
+		crew: crew && seat.me?.role === 'member' ? { name: crew.name, href: `/build?c=${cohort.id}&crew=${crew.id}`, goal: goal ? { text: goal.goal, shipped: goal.shipped, of: goal.target } : null } : null,
 		seat: { cohortId: cohort.id, guide: seat.guide, timeZone: cohort.timeZone },
 		greeting: { name: locals.user.name, part: hour < 5 ? 'night' : hour < 12 ? 'morning' : hour < 17 ? 'noon' : hour < 21 ? 'evening' : 'night', today },
 		stops,

@@ -88,7 +88,8 @@
 		{/if}
 
 		{#if coming.length}<p class="when"><b>{when}.</b> {t('ws.between')}</p>{/if}
-		{#each d.evenings.filter((e) => e.heard) as e (e.id)}<Heard cohortId={d.cohortId} liveId={e.id} label={t('ws.hear', { day: fmt({ day: 'numeric', month: 'long' }, e.startsAt) })} />{/each}
+		{#each d.evenings.filter((e) => e.heard && e.paged) as e (e.id)}<p><a href="{base}/heard/{e.id}{data.q}">{t('ws.hearPage', { day: fmt({ day: 'numeric', month: 'long' }, e.startsAt) })}</a></p>{/each}
+			{#each d.evenings.filter((e) => e.heard && !e.paged) as e (e.id)}<Heard cohortId={d.cohortId} liveId={e.id} label={t('ws.hear', { day: fmt({ day: 'numeric', month: 'long' }, e.startsAt) })} />{/each}
 
 		{#if d.state === 'mine' || d.guide || d.state === 'done'}
 			{#if d.works.length}

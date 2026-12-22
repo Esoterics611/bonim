@@ -14,7 +14,7 @@ import { findWorkshop, openNow, pickable, seen, wordsShown } from '#lib/server/w
 
 /** What a listener's page draws of the session, and nothing about who did or did not speak. */
 const forListener = (x: LiveSession | null) =>
-	x && { id: x.id, courseId: x.courseId, lessonId: x.lessonId, guideId: x.guideId, startsAt: x.startsAt, minutes: x.minutes, state: x.state, workshopId: x.workshopId, open: x.open, plan: x.plan, planAt: x.planAt, onTable: x.onTable, tables: x.tables, tablesUntil: x.tablesUntil, floor: x.floor, hands: [], marks: [], sharers: [] };
+	x && { id: x.id, courseId: x.courseId, lessonId: x.lessonId, guideId: x.guideId, startsAt: x.startsAt, minutes: x.minutes, state: x.state, workshopId: x.workshopId, open: x.open, plan: x.plan, planAt: x.planAt, page: x.page, onTable: x.onTable, tables: x.tables, tablesUntil: x.tablesUntil, floor: x.floor, hands: [], marks: [], sharers: [] };
 
 export const GET: RequestHandler = async ({ params, url, locals, request }) => {
 	const f = await findWorkshop(locals, params.course, params.workshop, url.searchParams.get('c'));

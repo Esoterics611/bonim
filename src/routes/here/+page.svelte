@@ -286,6 +286,7 @@
 				<a href={href(ch)} class={{ unread: p.unread }}><b dir="auto">{channelLabel(h, ch)}</b><span dir="auto">{p.unread ? t('here.new') : p.text || t('here.calm')}</span></a>
 			{/each}
 		</div>
+		{#if !h.guide && h.me.crewId}{const mine = $derived(h.cohort.crews.find((c) => c.id === h.me.crewId))}{#if mine}<div class="talks"><a href="/build?c={cid}&crew={mine.id}"><b dir="auto">{t('here.board')}</b><span dir="auto">{mine.name}</span></a></div>{/if}{/if}
 		{#if h.guide && h.channels.length > 1}
 			<details><summary>{t('hall.talk')}</summary><div class="talks">{#each h.channels.slice(1) as ch (ch)}{const p = $derived(preview(ch))}<a href={href(ch)} class={{ unread: p.unread }}><b dir="auto">{channelLabel(h, ch)}</b><span dir="auto">{p.unread ? t('here.new') : p.text || t('here.calm')}</span></a>{/each}</div></details>
 		{/if}

@@ -196,6 +196,24 @@ describe('the evening', () => {
 	});
 });
 
+describe('the lesson page in an evening', () => {
+	it('is opened for everyone by the guide, keeps the place for the recording, and never shows a piece', () => {
+		const x = world();
+		x.sit('noam');
+		const at = { cohortId: 'c', liveId: x.evening(), key: KEY };
+		expect(why(() => x.run('ronnie', { type: 'openPage', ...at, at: { lessonId: 'l1', blockId: 't' } }))).toBe('refused.liveNotStarted');
+		x.docs[`cohorts/c/live/${x.evening()}`] = { ...x.live(), state: 'live', startedAt: '2027-01-12T17:59:00.000Z' };
+		expect(why(() => x.run('noam', { type: 'openPage', ...at, at: { lessonId: 'l1', blockId: 't' } }))).toBe('refused.notGuide');
+		x.run('ronnie', { type: 'openPage', ...at, at: { lessonId: 'l1', blockId: 't' } });
+		expect(x.live()).toMatchObject({ page: { lessonId: 'l1', blockId: 't' }, marks: [{ blockId: 'l1.t', at: 60 }] });
+		expect(why(() => x.run('ronnie', { type: 'openPage', ...at, at: { lessonId: 'l1', blockId: 'p1' } }))).toBe('refused.noBlock');
+		expect(why(() => x.run('ronnie', { type: 'openPage', ...at, at: { lessonId: 'other', blockId: 't' } }))).toBe('refused.noBlock');
+		x.run('ronnie', { type: 'openPage', ...at, at: null });
+		expect(x.live().page).toBeUndefined();
+		expect(x.live().marks).toHaveLength(1);
+	});
+});
+
 describe('looking into an evening (phase 23)', () => {
 	it('lets others of the cohort in only while it is on and opened, and only to listen', () => {
 		const x = world();

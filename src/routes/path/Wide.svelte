@@ -3,6 +3,7 @@
 	import type { Snippet } from 'svelte';
 	import type { PageProps } from './$types';
 	import PathAcross from '#lib/app/path/PathAcross.svelte';
+	import Goal from '#lib/app/path/Goal.svelte';
 	import Quiet from './Quiet.svelte';
 	import Top from '#lib/app/path/Top.svelte';
 	import { inWords, titleOf } from '#lib/app/path/words.ts';
@@ -23,6 +24,7 @@
 
 <div class="wide">
 	<Top title={t('path.of', { name: data.greeting.name })} inNow={data.inNow} desk={data.seat.guide}>
+		{#if data.week}<span>{t('path.weekOf', data.week)}</span>{/if}
 		{#if data.partner}
 			<span class="legend"><svg width="44" height="8" aria-hidden="true"><path d="M3 4H42" /></svg>{t('path.of', { name: data.partner.name })}</span>
 		{/if}
@@ -31,7 +33,8 @@
 			{#if !data.away}{@render pause()}{/if}
 		{/if}
 	</Top>
-	<div class="said">{@render problems()}{@render today()}</div>
+	<div class="said">{@render problems()}{#if data.crew?.goal && !data.away}<Goal crew={data.crew.name} href={data.crew.href} goal={data.crew.goal} />{/if}
+		{@render today()}</div>
 
 	<PathAcross {stops} bands={data.bands} theirs={data.partner?.stops} away={data.away} first={data.first} />
 
@@ -39,7 +42,7 @@
 		{#if data.away}
 			<section class="waits">
 				<h2>{t('path.waits')}</h2>
-				<p>{t('path.waitsSub')}</p>
+				<p>{t('path.waitsSub')} {data.partner ? t('today.whenBackPartner', { name: data.partner.name }) : t('today.whenBackAlone')}</p>
 				{@render back()}
 			</section>
 			<section class="list"><h2>{t('today.quiet')}</h2><Quiet {data} /></section>

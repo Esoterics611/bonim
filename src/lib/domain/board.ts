@@ -382,6 +382,8 @@ export function applyBoard(state: Docs, actor: Actor, cmd: BoardCommand, now: st
 		case 'moveCard': {
 			const to = cmd.to;
 			if (to === card.stage) return nothing;
+			// A small work goes between two partners on its own screens (small.ts).
+			if (card.small) throw new Refused('refused.smallOnPath');
 			if (card.stage === 'shipped') throw new Refused('refused.shippedIsDone');
 			const reader = !!card.reviewerId && card.reviewerId === actor.uid;
 			switch (to) {

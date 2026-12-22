@@ -27,6 +27,19 @@ The original is the app as it was before phase 19 (commit `dfd0e0d`), with `atla
 | 8 | A real lesson on the front page | Its opening paragraphs, before applying | Gone |
 | 9 | Coming back after a pause | Said who would help you back in | The help still happens; the screen no longer says so |
 
+**Brought back the same day, around the Path** (owner: "strengthen the weak spots and missing functions around the advantages we built"):
+
+| # | How it stands now |
+|---|---|
+| 1 | In a workshop evening the guide opens a lesson's page for everyone and presses a paragraph; every screen follows. The recording is heard by the page: tap a paragraph. The pieces, the draft on the table and the running order stay |
+| 2 | Each lesson on the way to a workshop ends with a small work: a few lines, built from the sentences already said in its tries. The partner reads, asks one question, hears the answer, and says it is clear. No marks, no guide, and it can be skipped. What was written is at hand when the workshop's work begins |
+| 3, 4 | The crew's goal and its bar stand under the greeting on the path and open the board. The board is also on "מי כאן" |
+| 5 | The week, beside the day |
+| 6 | Works read for others, and the average, at the top of "מה שיצרתי" |
+| 7 | The team is told when its evening starts |
+| 8 | The opening of a real lesson, on the front page |
+| 9 | The paused path says who will be asked to sit with me |
+
 ## What got better
 
 One thing to do now, on one screen. A tool in the hands in every try. A sentence to a partner closes it. A choice of direction. Pieces that need each other. Notes on drafts from several people. A quiet screen to explain in. Voices left for those who come after. Who is here, at which stop, with a hand to raise. All the paths on the guide's desk. Open nights.

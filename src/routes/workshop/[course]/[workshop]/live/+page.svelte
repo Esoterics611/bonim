@@ -133,6 +133,21 @@
 		});
 		return () => el.removeEventListener('click', point);
 	};
+	// ── The lesson page, open for everyone at the guide's paragraph ──
+	const open = $derived(data.lessons.find((l) => l.id === live?.page?.lessonId));
+	const openAt = (lessonId: string, blockId?: string) => on1({ type: 'openPage', key: data.key, at: { lessonId, blockId: blockId ?? data.lessons.find((l) => l.id === lessonId)?.blocks[0]?.id ?? '' } });
+	const reading = (el: HTMLElement) => {
+		const press = (e: Event) => {
+			const x = (e.target as HTMLElement).closest<HTMLElement>('[data-block]');
+			if (data.guide && x && open && !(e.target as HTMLElement).closest('a, input, button')) void openAt(open.id, x.dataset.block);
+		};
+		el.addEventListener('click', press);
+		$effect(() => {
+			const id = live?.page?.blockId;
+			if (id) el.querySelector(`[data-block="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+		});
+		return () => el.removeEventListener('click', press);
+	};
 	async function goLive() {
 		if (await act(room.command({ type: 'goLive' }))) await room.startRecording();
 	}
@@ -204,6 +219,7 @@
 					<button class="small" disabled={!putting} onclick={async () => (await on1({ type: 'putOnTable', cardKey: putting, minutes })) && (putting = '')}>{t('ev.put')}</button>
 				{:else}<p>{t('ev.noDrafts')}</p>{/if}
 			</div>
+			{#if on && !table && !live.page}<div class="row">{#each data.lessons as l (l.id)}<button class="small" onclick={() => openAt(l.id)}>{t('ev.pageOpen', { title: l.title })}</button>{/each}</div>{/if}
 			<div class="row">
 				{#if room.recorder?.supported && !room.recordedByOther && room.phase === 'in'}<button class="small" onclick={() => (room.recorder?.on ? room.stopRecording() : room.startRecording())}>{t(room.recorder.on ? 'live.stopRecording' : 'live.record')}</button>{/if}
 				<button class="small" aria-pressed={!!live.open} onclick={() => on1({ type: 'openEvening', on: !live.open })}>{t(live.open ? 'ev.closeDoor' : 'ev.openDoor')}</button>
@@ -286,6 +302,11 @@
 			<h2 dir="auto">{table.title}</h2>
 			<div class={['text', { point: mayPoint }]} dir="auto" {@attach following}>{@html table.html}</div>
 			{#if table.pr}<p><a href={table.pr} target="_blank" rel="noopener noreferrer">{t('ws.seeLink')}</a></p>{/if}
+		{:else if open && live?.page}
+			<div class="who"><div><b dir="auto">{open.title}</b><span>{t(data.guide ? 'ev.pageHint' : 'ev.samePlace')}</span></div>{#if data.guide}<button class="small dark" onclick={() => on1({ type: 'openPage', key: data.key, at: null })}>{t('ev.pageClose')}</button>{/if}</div>
+			<div class={['text page', { point: data.guide }]} dir="auto" {@attach reading}>
+				{#each open.blocks as b (b.id)}<div class={['b', `kind-${b.kind}`, { on: live.page.blockId === b.id }]} data-block={b.id} aria-current={live.page.blockId === b.id ? 'true' : undefined}>{@html b.html}</div>{/each}
+			</div>
 		{:else if !room.big || room.soundOnly}
 			<div class="empty">
 				{#if !live}<h2>{ev ? t('ev.ended') : ''}</h2>
@@ -386,6 +407,25 @@
 		max-block-size: 60dvh;
 		border-radius: 20px;
 		background: #15131f;
+	}
+	.page {
+		max-block-size: 62dvh;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+	.b {
+		padding: 6px 12px;
+		border-radius: 16px;
+	}
+	.b.on {
+		background: #ffebb0;
+	}
+	.point .b {
+		cursor: pointer;
+	}
+	.b.kind-portion {
+		font-weight: 900;
+		font-size: 21px;
 	}
 	.empty {
 		display: grid;

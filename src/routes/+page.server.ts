@@ -4,6 +4,8 @@ import { fieldOf, workshopsOf } from '#lib/domain/path.ts';
 import type { Card, Course, Field } from '#lib/domain/types.ts';
 import type { Work } from '#lib/domain/work.ts';
 import { db } from '#lib/server/firebase.ts';
+import { readLesson } from '#lib/server/lessons.ts';
+import { renderBlock } from '#lib/server/render.ts';
 import { thumbOf, type Thumb } from '#lib/server/made.ts';
 
 // The public page (phases 11 and 24): a stranger understands it on a phone in ten seconds, walks
@@ -13,9 +15,9 @@ import { thumbOf, type Thumb } from '#lib/server/made.ts';
 export const load: PageServerLoad = async ({ locals, setHeaders }) => {
 	if (locals.actor) redirect(307, '/path');
 	// The page stands without them: a stranger must always see it.
-	const [works, ahead] = await Promise.all([shelf(), workshops()].map((p) => p.catch((e) => (console.error('[front]', (e as Error)?.name), [])))) as [Shown[], Ahead[]];
+	const [works, ahead, sample] = await Promise.all([shelf(), workshops(), opening()].map((p) => p.catch((e) => (console.error('[front]', (e as Error)?.name), [])))) as [Shown[], Ahead[], Sample[]];
 	setHeaders({ 'cache-control': 'public, max-age=300' });
-	return { works, ahead };
+	return { works, ahead, sample: sample[0] ?? null };
 };
 
 interface Shown {
@@ -25,6 +27,12 @@ interface Shown {
 	author: string;
 	opening: string;
 	thumb: Thumb;
+}
+interface Sample {
+	course: string;
+	title: string;
+	field: Field;
+	blocks: string[];
 }
 interface Ahead {
 	key: string;
@@ -40,6 +48,19 @@ async function shelf(): Promise<Shown[]> {
 		const [course, card] = await db.getAll(db.doc(`courses/${w.courseId}`), db.doc(`cohorts/${w.cohortId}/cards/${w.chapters[0]}`));
 		return { key: w.link, field: course.exists ? fieldOf(course.data() as Course) : 'stat', title: w.title, author: w.authorName, opening: w.opening.replace(/[#*_>`]/g, '').slice(0, 120), thumb: thumbOf((card.data() as Card | undefined) ?? { title: w.title }) };
 	}));
+}
+
+/** The opening words of a real lesson: no code or pictures, so it reads before anything loads. */
+async function opening(): Promise<Sample[]> {
+	const courses = (await db.collection('courses').get()).docs.map((d) => d.data() as Course).sort((a, b) => Number(b.id === 'statistics') - Number(a.id === 'statistics') || a.id.localeCompare(b.id));
+	for (const c of courses) {
+		const first = c.lessons.filter((l) => l.id).sort((a, b) => a.n - b.n)[0];
+		const found = first ? await readLesson(db, c.id, first.id!, 'he') : null;
+		if (found?.lesson.locale !== 'he') continue;
+		const blocks = found.lesson.blocks.filter((b) => b.kind === 'text').slice(0, 2).map((b) => renderBlock(b, c.id));
+		if (blocks.length) return [{ course: c.title.he ?? c.title.en, title: found.lesson.title, field: fieldOf(c), blocks }];
+	}
+	return [];
 }
 
 /** One workshop from each course, a different field each time: what is made in it. */

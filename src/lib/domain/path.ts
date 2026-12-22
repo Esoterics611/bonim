@@ -72,6 +72,13 @@ export function workshopsOf(course: Course): CourseWorkshop[] {
 	return course.workshops?.length ? course.workshops : course.lessons.map((l) => ({ id: `l${l.n}`, title: l.title, makes: l.ship, lessons: [l.n] }));
 }
 
+/** Lessons with a small work of their own: all but the last of a workshop, whose ship is the workshop's work. */
+export const smallLessons = (course: Course): string[] =>
+	workshopsOf(course).flatMap((w) => w.lessons.slice(0, -1).flatMap((n) => {
+		const l = course.lessons.find((x) => x.n === n);
+		return l?.id && l.ship?.trim() ? [l.id] : [];
+	}));
+
 /** Courses published before phase 19 have no field: numbers' blue, until the outline names one. */
 export const fieldOf = (course: Pick<Course, 'field'>): Field => course.field ?? 'stat';
 
@@ -98,7 +105,9 @@ export interface PathInput {
 	cards: Card[];
 	sessions: SessionLike[];
 	partners: string[];
-	choice?: Pick<PathChoice, 'order' | 'left'>;
+	choice?: Pick<PathChoice, 'order' | 'left' | 'small'>;
+	/** I have a crew, so a small work has a place to stand. */
+	crew?: boolean;
 	/** The course is in its last week and my works are not gathered yet (phase 12). */
 	publish?: boolean;
 	/** Who is there now, by lesson (`${courseId}/${lessonId}`) and by try. Never me. */
@@ -106,7 +115,7 @@ export interface PathInput {
 }
 
 /** What the one button does now. */
-export type Act = Exclude<Step['kind'], 'page' | 'build' | 'take'> | 'try' | 'make' | 'publish';
+export type Act = Exclude<Step['kind'], 'page' | 'build' | 'take'> | 'try' | 'make' | 'small' | 'publish';
 
 export interface Stop {
 	/** step: now, when it is neither a try nor simply the next thing (work sent back, an evening on). */
@@ -261,7 +270,7 @@ function shownOf(ahead: Work[]): Work[] {
 	return !lab ? rest : ahead[0] === lab ? [lab, ...rest] : [...rest, lab];
 }
 
-const answersLeft: Act[] = ['live', 'soon', 'sentBack', 'explain', 'read'];
+const answersLeft: Act[] = ['live', 'soon', 'sentBack', 'explain', 'read', 'hear'];
 
 /** The path, from what is behind (first) to what is furthest ahead (last). Exactly one stop is now. */
 export function pathOf(x: PathInput, whole = false): Stop[] {
@@ -283,7 +292,8 @@ export function pathOf(x: PathInput, whole = false): Stop[] {
 	// Things I made that are nobody's workshop, or a second one in the same: nothing is lost.
 	for (const c of x.cards) {
 		if (!isMine(x, c) || c.stage !== 'shipped' || works.some((w) => w.shipped && w.card === c)) continue;
-		past.push({ kind: 'workshop', key: `card/${c.key}`, field: inLesson(c.lessonId)?.field ?? (c.pr ? 'code' : 'write'), title: c.title, state: 'past', open: true, at: c.movedAt, cardKey: c.key, with: [] });
+		// A small work is a small stop.
+		past.push({ kind: c.small ? 'step' : 'workshop', key: `card/${c.key}`, field: inLesson(c.lessonId)?.field ?? (c.pr ? 'code' : 'write'), title: c.title, state: 'past', open: true, at: c.movedAt, cardKey: c.key, with: [] });
 	}
 	// By time; at the same moment, in the course's order, and a workshop after its tries.
 	past.sort((a, b) => Date.parse(a.at!) - Date.parse(b.at!));
@@ -319,13 +329,34 @@ export function pathOf(x: PathInput, whole = false): Stop[] {
 /** Whether the path is on its first day: nothing behind, one try to start with. */
 export const isFirstDay = (stops: Stop[]) => stops[0]?.state === 'now' && stops[0].act === 'try';
 
+/**
+ * The small work that comes now in a workshop: its lesson's tries are done, nothing of the next
+ * lesson has begun, there is a partner to read it, and I neither handed it on nor passed it by.
+ */
+function smallOf(x: PathInput, w: Work): { lessonKey: string; title: string } | null {
+	const course = x.courses.find((c) => c.course.id === w.courseId)?.course;
+	if (!course || !x.crew || !x.partners.length) return null;
+	const ids = smallLessons(course);
+	for (const [i, key] of w.lessonKeys.entries()) {
+		const id = key.split('/')[1];
+		const mine = w.tries.filter((t) => t.lessonKey === key);
+		if (!ids.includes(id) || !mine.length || !mine.every((t) => t.done)) continue;
+		if (w.tries.some((t) => t.done && w.lessonKeys.indexOf(t.lessonKey) > i)) continue;
+		const at = x.choice?.small?.[key];
+		const card = at && x.cards.find((c) => c.key === at);
+		if (at && (!card || card.stage !== 'building')) continue;
+		return { lessonKey: key, title: course.lessons.find((l) => l.id === id)!.ship };
+	}
+	return null;
+}
+
 /** The one thing now. The first that is true, in the order of atlas/PATH.md section 5. */
 function nowOf(x: PathInput, ahead: Work[], inLesson: (key?: string) => Work | undefined, here: (key?: string) => string[]): Stop {
 	const field = ahead[0]?.field ?? (x.courses[0] ? fieldOf(x.courses[0].course) : 'stat');
 	const base = { kind: 'step' as const, field, title: '', state: 'now' as const, open: true, with: [] as string[] };
 	const onCard = (act: Act, c: Card): Stop => {
 		const w = inLesson(c.lessonId);
-		return { ...base, key: `now/${act}`, act, field: w?.field ?? field, of: w?.key, title: c.title, cardKey: c.key, ...(act === 'read' ? { who: c.ownerId } : {}) };
+		return { ...base, key: `now/${act}`, act, field: w?.field ?? field, of: w?.key, title: c.title, cardKey: c.key, ...(act === 'read' || act === 'hear' ? { who: c.ownerId } : {}) };
 	};
 	const steps = stepsFor({ me: x.me, now: x.now, away: x.away, sessions: x.sessions, cards: x.cards, partners: x.partners, lessons: [] });
 	const first = steps[0];
@@ -340,6 +371,8 @@ function nowOf(x: PathInput, ahead: Work[], inLesson: (key?: string) => Work | u
 	}
 	if (x.publish) return { ...base, key: 'now/publish', act: 'publish' };
 	for (const w of ahead) {
+		const small = smallOf(x, w);
+		if (small) return { ...base, key: `small/${small.lessonKey}`, act: 'small', field: w.field, of: w.key, title: small.title, lessonKey: small.lessonKey, with: here(small.lessonKey) };
 		const t = w.tries.find((t) => !t.done && t.open);
 		if (t) return { ...base, kind: 'try', key: t.key, act: 'try', field: w.field, of: w.key, title: t.title, minutes: t.minutes, lessonKey: t.lessonKey, block: t.at, with: here(t.key) };
 		// All its tries are done: the thing I make in it, until others have it in their hands.
@@ -420,7 +453,7 @@ export function applyPath(state: Docs, actor: Actor, cmd: PathCommand, now: stri
 	}
 	const path = pathPath(cmd.cohortId, actor.uid);
 	const was = state[path] as PathChoice | null;
-	return { docs: { [path]: { ...(was?.left ? { left: was.left } : {}), userId: actor.uid, order, changedAt: now } satisfies PathChoice }, events: [] };
+	return { docs: { [path]: { ...(was?.left ? { left: was.left } : {}), ...(was?.small ? { small: was.small } : {}), userId: actor.uid, order, changedAt: now } satisfies PathChoice }, events: [] };
 }
 
 /**

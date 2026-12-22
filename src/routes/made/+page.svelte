@@ -25,6 +25,7 @@
 		<div>
 			<h1>{t('path.place.made')}</h1>
 			<p>{[count(t('made.work1'), t('made.works', { n: m.works.length }), m.works.length), count(t('made.try1'), t('made.tries', { n: m.tries }), m.tries), count(t('made.field1'), t('made.fields', { n: m.fields }), m.fields)].join(', ')}</p>
+			{#if data.reviews || data.average !== null}<p>{[...(data.reviews ? [data.reviews === 1 ? t('made.read1') : t('made.read', { n: data.reviews })] : []), ...(data.average !== null ? [t('made.average', { n: data.average })] : [])].join(' ')}</p>{/if}
 			{#if m.thanks}<p>{m.thanks === 1 ? t('made.helped1') : t('made.helped', { n: m.thanks })}</p>{/if}
 		</div>
 		<button class="share" onclick={() => (sharing = true)}>{t('made.share')}</button>
