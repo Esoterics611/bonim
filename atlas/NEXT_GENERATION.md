@@ -15,9 +15,9 @@ How to read the marks:
 
 **Anyone can now get an answer, and a finished-looking piece of work, from a machine.** So neither one proves that a person learned.
 
-- "Written work no longer certifies that a student understands it: a polished analysis now says little about who did the thinking. Oral examinations restore that evidentiary link, but they have never scaled." [NYU study of oral exams held by a voice AI](https://arxiv.org/abs/2603.18221). Machines can now ask the questions for under a dollar an exam. What they cannot do is care about the answer.
+- "Written work no longer certifies that a student understands it: a polished analysis now says little about who did the thinking. Oral examinations restore that evidentiary link, but they have never scaled." [NYU study of oral exams held by a voice AI](https://arxiv.org/abs/2603.18221). A machine can now ask the questions and grade the answers for about a dollar an exam, plus a voice subscription. What they cannot do is care about the answer.
 - AI risks "creating a gap between the edge of what you can produce and what you can understand." [Recurse Center on AI, July 2025](https://www.recurse.com/blog/191-developing-our-position-on-ai)
-- 52 engineers learned a new library, half of them with AI. The AI group scored 50% on the quiz and the others 67%. Inside the AI group, the ones who asked for explanations and ideas did best; the ones who handed the work over did worst. [Anthropic, January 2026](https://www.anthropic.com/research/AI-assistance-coding-skills)
+- 52 engineers learned a new library, half of them with AI. The AI group scored 50% on the quiz and the others 67%. Inside the AI group, the ones who asked for explanations and ideas did best and the ones who handed the work over did worst, but these groups were tiny (2 to 7 people) and prove no cause. [Anthropic, January 2026](https://www.anthropic.com/research/AI-assistance-coding-skills)
 - AI helped learners most when it helped **the human beside them**. In a trial with 900 tutors and 1,800 students, tutors with an AI helper got 4 points more mastery, and the weaker tutors 9 points more, because they asked more and told less. It cost about $20 a tutor a year. [Tutor CoPilot](https://arxiv.org/abs/2410.03017)
 
 **What is scarce now**, and what Bonim makes:
@@ -368,7 +368,7 @@ Written after the screens were drawn, against my own work. What it changed is ma
 
 - **Other programs.** Every quotation in this document was checked word for word against the saved text of its page. What could not be opened is marked (unchecked) and nothing important rests on it.
 - **Bonim today.** Every claim was checked in the code named beside it. No screenshot was taken yet; that comes with the technical work.
-- **What the evidence does not say.** Committing alone first makes people argue more. No study we opened shows that this step alone makes them learn more. Voice without video helped partners take turns in one study of 99 pairs; a chavruta may be different. We should not sell either as proven.
+- **What the evidence does not say.** Committing alone first makes people argue more. No study we opened shows that this step alone makes them learn more. Voice without video helped partners take turns in one study of 99 newly formed pairs in a lab; a chavruta, which goes on for weeks, may be different. We should not sell either as proven.
 - **→ The front page** showed a finished page as if a cohort had made it. It now says "דוגמה".
 - **→ The desk's pencil** said "one in seven wrote nothing". That is a machine telling on people. It now only says which paragraph got no questions.
 
