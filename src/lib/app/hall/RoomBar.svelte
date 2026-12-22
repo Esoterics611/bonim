@@ -42,7 +42,7 @@
 		</p>{/if}
 		<div class="acts">
 			{#if seat.mayTalk}
-				<Button tone={seat.mic ? 'outline' : 'quiet'} aria-pressed={seat.mic} onclick={() => seat.toggleMic()}>{seat.mic ? t('room.micOff') : t(side ? 'room.speak' : 'room.micOn')}</Button>
+				<Button tone={seat.mic ? 'outline' : 'main'} aria-pressed={seat.mic} onclick={() => seat.toggleMic()}>{seat.mic ? t('room.micOff') : t(side ? 'room.speak' : 'room.micOn')}</Button>
 			{:else if seat.phase === 'in'}
 				<span class="hint">{t('room.noMic')}</span>
 			{/if}

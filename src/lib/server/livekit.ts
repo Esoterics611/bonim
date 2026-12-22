@@ -46,6 +46,17 @@ export async function hallRoomToken(room: string, identity: string, name: string
 	return t.toJwt();
 }
 
+/** Whether LiveKit answers and accepts our key and secret. Null: it does. Otherwise a short code, never the message. */
+export async function livekitSays(): Promise<string | null> {
+	try {
+		await rooms().listRooms();
+		return null;
+	} catch (e) {
+		const x = e as { status?: number; code?: string };
+		return x.status === 401 || x.status === 403 || x.code === 'unauthenticated' ? 'refused' : 'noAnswer';
+	}
+}
+
 /** Who is in a room now, by identity. Nobody, if the room is not open. */
 export async function inRoom(room: string): Promise<string[]> {
 	if (!livekitReady) return [];

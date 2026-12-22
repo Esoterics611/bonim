@@ -5,6 +5,8 @@
 
 import type { Room } from 'livekit-client';
 import { goto } from '$app/navigation';
+import { t } from '#lib/app/i18n.ts';
+import { toast } from '#lib/app/toast.svelte.ts';
 import { beat } from './presence.svelte.ts';
 
 export interface Sitter {
@@ -107,7 +109,7 @@ class Seat {
 			await r.connect(got.url, got.token);
 		} catch {
 			this.#reset();
-			return '';
+			return t('room.noConnect');
 		}
 		this.cohortId = cohortId;
 		this.room = room;
@@ -158,6 +160,7 @@ class Seat {
 			this.mic = !this.mic;
 		} catch {
 			this.mic = false;
+			toast(t('build.noMic'), 'refused', 7000);
 		}
 	}
 

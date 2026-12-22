@@ -19,6 +19,11 @@ describe('system checks', () => {
 		expect(healthy(c)).toBe(false);
 	});
 
+	it('keys that LiveKit refuses are a failure, not "works"', () => {
+		expect(systemChecks({ ...laptop, video: 'ready', videoSays: 'refused' }).find((x) => x.part === 'video')).toMatchObject({ state: 'fails', code: 'refused' });
+		expect(systemChecks({ ...laptop, video: 'ready', videoSays: null }).find((x) => x.part === 'video')?.state).toBe('ok');
+	});
+
 	it('half a pair of keys fails; none is only not set', () => {
 		const c = systemChecks({ ...laptop, laptop: false, keyFile: 'set', signIn: true, push: 'one', video: 'none' });
 		expect(c.find((x) => x.part === 'push')).toMatchObject({ state: 'fails', code: 'half' });

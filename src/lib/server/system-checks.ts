@@ -21,6 +21,8 @@ export interface Probe {
 	files: { ok: boolean; code?: string };
 	push: 'both' | 'none' | 'one';
 	video: Pair;
+	/** What LiveKit said when asked with our keys: nothing wrong, or a code. */
+	videoSays?: string | null;
 	github: Pair;
 	fileLinks: boolean;
 	ai: boolean;
@@ -37,7 +39,7 @@ export function systemChecks(p: Probe): Check[] {
 		{ part: 'signIn', state: p.laptop || p.signIn ? 'ok' : 'unset' },
 		p.laptop || p.files.ok ? { part: 'files', state: 'ok' } : { part: 'files', state: 'fails', code: p.files.code ?? 'unknown' },
 		p.push === 'both' ? { part: 'push', state: 'ok' } : p.push === 'none' ? { part: 'push', state: 'unset' } : { part: 'push', state: 'fails', code: 'half' },
-		pair('video', p.video),
+		p.video === 'ready' && p.videoSays ? { part: 'video', state: 'fails', code: p.videoSays } : pair('video', p.video),
 		pair('github', p.github),
 		{ part: 'fileLinks', state: p.laptop || p.fileLinks ? 'ok' : 'unset' },
 		{ part: 'ai', state: p.ai ? 'ok' : 'unset' }

@@ -6,7 +6,7 @@ import { version } from '$app/env';
 import { FIREBASE_API_KEY, FIREBASE_APP_ID, FIREBASE_AUTH_DOMAIN, FIREBASE_PROJECT_ID } from '$app/env/private';
 import { aiReady } from './ai.ts';
 import { bucket, db } from './firebase.ts';
-import { livekitReady } from './livekit.ts';
+import { livekitReady, livekitSays } from './livekit.ts';
 import { systemChecks, type Check, type Probe } from './system-checks.ts';
 
 export const release = (process.env.RENDER_GIT_COMMIT ?? '').slice(0, 7) || version;
@@ -44,9 +44,10 @@ const pair = (names: string[]): Probe['github'] => (some(...names) === names.len
 
 async function probe(): Promise<Probe> {
 	const laptop = Boolean(process.env.FIRESTORE_EMULATOR_HOST);
-	const [database, files] = await Promise.all([
+	const [database, files, voice] = await Promise.all([
 		within(db.collection('cohorts').limit(1).get()).then(() => ({ ok: true }), (e) => ({ ok: false, code: codeOf(e) })),
-		within(bucket().exists()).then(([yes]) => (yes ? { ok: true } : { ok: false, code: 'noBucket' }), (e) => ({ ok: false, code: codeOf(e) }))
+		within(bucket().exists()).then(([yes]) => (yes ? { ok: true } : { ok: false, code: 'noBucket' }), (e) => ({ ok: false, code: codeOf(e) })),
+		livekitReady ? within(livekitSays()).catch(() => 'noAnswer') : null
 	]);
 	const vapid = some('VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY');
 	return {
@@ -56,6 +57,7 @@ async function probe(): Promise<Probe> {
 		files,
 		signIn: Boolean(FIREBASE_API_KEY && FIREBASE_APP_ID && FIREBASE_AUTH_DOMAIN),
 		push: vapid === 2 ? 'both' : vapid ? 'one' : 'none',
+		videoSays: voice,
 		video: livekitReady ? 'ready' : some('LIVEKIT_URL', 'LIVEKIT_API_KEY', 'LIVEKIT_API_SECRET') ? 'partial' : 'none',
 		github: pair(['GITHUB_APP_ID', 'GITHUB_APP_PRIVATE_KEY', 'GITHUB_WEBHOOK_SECRET']),
 		fileLinks: Boolean(process.env.FILE_LINK_SECRET),
