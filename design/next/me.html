@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>אני · בונים</title>
+<link rel="stylesheet" href="next.css">
+<style>
+.book { display: grid; grid-template-columns: 138px 1fr; gap: 20px; align-items: end; padding-block: 28px 26px; }
+.book .cover { font-size: 13.5px; }
+.book h1 { font-size: 27px; margin-block-end: 6px; }
+.book p { color: var(--muted); font-size: var(--t-sm); }
+.toc { background: var(--paper); border-block: 1px solid var(--rule); margin-inline: calc(-1 * var(--gutter)); padding: 8px var(--gutter) 18px; }
+.toc li { display: grid; grid-template-columns: 30px 1fr; gap: 4px 6px; padding-block: 15px; border-block-end: 1px solid var(--rule); align-items: baseline; }
+.toc .n { font: 700 24px/1 var(--font-page); }
+.toc b { font: 700 20px/1.25 var(--font-page); }
+.toc p { font: var(--w-page) var(--t-md)/1.45 var(--font-page); }
+.toc .st { grid-column: 2; display: flex; align-items: center; gap: 8px; font-size: var(--t-xs); color: var(--muted); }
+.toc .yet { min-height: 62px; color: var(--muted); }
+.toc .yet .n { font-weight: 400; }
+.toc .yet i { display: block; border-block-end: 1.5px dashed var(--edge); height: 20px; max-width: 13em; }
+.toc .now { background: linear-gradient(to left, var(--guide) 0 4px, transparent 4px); margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
+section { margin-block-start: 34px; }
+section .over { margin-block-end: 8px; }
+.big3 { display: flex; gap: 26px; margin-block: 2px 12px; }
+.big3 b { display: block; font: 700 34px/1 var(--font-page); }
+.big3 span { font-size: var(--t-xs); color: var(--muted); }
+.rows li { align-items: center; }
+@media (max-width: 999px) { .title-page { display: none; } }
+@media (min-width: 1000px) {
+	.wrap { padding-block-start: 34px; }
+	.book { display: none; }
+	/* the book lies open: in Hebrew the title is on the right */
+	.open { display: grid; grid-template-columns: 1fr 1fr; background: linear-gradient(90deg, transparent 46%, rgb(0 0 0 / 0.13) 50%, transparent 54%), var(--paper); border: 1px solid var(--rule); box-shadow: 0 3px 0 -1px var(--paper), 0 4px 0 -1px var(--rule), 0 7px 0 -3px var(--paper), 0 8px 0 -3px var(--rule); min-height: 560px; }
+	.title-page { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 74px 56px 44px; }
+	.title-page h1 { font-size: 46px; line-height: 1.12; }
+	.title-page .by { font: 500 22px/1.3 var(--font-page); margin-block: 22px 28px; }
+	.title-page .press { margin-block-start: auto; font: 500 var(--t-sm)/1.4 var(--font-page); color: var(--muted); }
+	.toc { background: none; border: 0; margin: 0; padding: 34px 48px; }
+	.toc .now { margin-inline: -14px; padding-inline: 14px; }
+	.below { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; margin-block-start: 44px; }
+	.below section { margin: 0; }
+}
+</style>
+</head>
+<body data-place="me">
+<main><div class="wrap">
+	<header class="book"><div class="cover cloth c-pine"><span class="label"><b>מה שאפשר להחזיר למקום</b><i>נעם</i></span></div>
+		<div><h1>מה שאפשר להחזיר למקום</h1><p>נעם. שני פרקים נכרכו, שלושה עוד לפניכם.</p><a class="txt" href="work.html">לפתוח את הספר</a></div></header>
+	<div class="open">
+		<div class="title-page"><h1>מה שאפשר להחזיר למקום</h1><p class="by">נעם</p><a class="btn edge" href="work.html">לפתוח את הספר</a><button class="txt">לשנות שם ופתיחה</button><p class="press">בונים, חכמת הצירוף, מחזור 1<br>שני פרקים נכרכו, שלושה עוד לפניכם</p></div>
+		<ol class="toc">
+			<li><span class="n">א</span><div><b>מניין יוצא 231</b><p>כל זוג נספר פעמיים, פעם מכל צד.</p></div><span class="st"><span class="mk done"></span>נכרך. קראו עדן ורוני</span></li>
+			<li><span class="n">ב</span><div><b>הבית האחרון הפוך</b><p>הרשימה נגמרת במקום שבו התחילה, מהסוף להתחלה.</p></div><span class="st"><span class="mk done"></span>נכרך. קראו עדן ורוני</span></li>
+			<li class="now"><span class="n">ג</span><div><b>קטע או סתם אותיות</b><p>חלק של מלה הוא מה שאפשר להחזיר למקום.</p></div><span class="st"><span class="mk half"></span>השבוע. עדן קוראים</span></li>
+			<li class="yet"><span class="n">ד</span><i></i></li>
+			<li class="yet"><span class="n">ה</span><i></i></li>
+		</ol>
+	</div>
+	<div class="below">
+		<section><h2 class="over">הרשומה</h2>
+			<div class="big3"><span><b>2</b>פרקים שלכם</span><span><b>5</b>פרקים שקראתם</span><span><b>3</b>שאלות שנשארו בדף</span></div>
+			<ul class="rows"><li><span>הרשומה סגורה. רק אתם רואים אותה.</span><button class="txt end">לשתף</button></li><li><span>46 נקודות, רמת בונים</span><button class="txt end">מאיפה הן</button></li></ul>
+		</section>
+		<section><h2 class="over">ההגדרות שלי</h2>
+			<ul class="rows"><li><span>לצידך</span><span class="end">2 אנשים</span></li><li><span>השעות והזמן הקבוע</span><span class="end">רביעי, 21:00</span></li><li><span>התראות ודפיקה</span><span class="end">מופעל</span></li><li><span>הפרטיות והמידע שלי</span><span class="end"></span></li></ul>
+		</section>
+	</div>
+</div></main>
+<script src="next.js"></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שולחן ההנחיה · בונים</title>
+<link rel="stylesheet" href="next.css">
+<style>
+.head { display: flex; justify-content: space-between; align-items: baseline; padding-block: 26px 14px; }
+.now { padding: 20px 20px 22px; }
+.now header { display: flex; justify-content: space-between; align-items: baseline; margin-block-end: 10px; }
+.now .q { font: 700 24px/1.35 var(--font-page); margin-block: 2px 12px; }
+.now .pass { font: var(--w-page) var(--t-lg)/1.6 var(--font-page); border-inline-start: 2px solid var(--ink); padding-inline-start: 14px; margin-block-end: 18px; }
+.listen { display: flex; align-items: center; gap: 14px; margin-block-end: 18px; }
+.listen button { flex: none; width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--ink); color: var(--paper); display: grid; place-items: center; }
+.listen .tape { flex: 1; width: auto; }
+.marks li { display: grid; grid-template-columns: 7.2em 1fr; gap: 4px 12px; align-items: center; padding-block: 9px; border-block-start: 1px solid var(--rule); }
+.marks .pick { display: flex; gap: 6px; }
+.marks .pick span { width: 40px; height: 32px; border: 1.5px solid var(--edge); border-radius: 5px; display: grid; place-items: center; font: 600 14px/1 var(--font-ui); color: var(--muted); }
+.marks .pick .y { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.marks small { grid-column: 2; font-size: var(--t-xs); color: var(--muted); }
+.now .field { margin-block: 14px; }
+.queue { margin-block-start: 6px; }
+.part { margin-block-start: 42px; }
+.part > header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-block-end: 12px; }
+.brief .li { padding-block: 12px; border-block-start: 1.5px dashed var(--pencil-line); }
+.brief .li:first-of-type { border: 0; padding-block-start: 4px; }
+.brief .say { font-size: var(--t-md); }
+.grid12 { width: 100%; border-collapse: collapse; }
+.grid12 th { font: 600 var(--t-xs)/1.3 var(--font-ui); color: var(--muted); text-align: center; padding-block-end: 8px; }
+.grid12 td { border-block-start: 1px solid var(--rule); height: 46px; text-align: center; }
+.grid12 td:first-child { text-align: start; white-space: nowrap; }
+.grid12 td:last-child { text-align: end; font-size: var(--t-xs); color: var(--muted); }
+.grid12 .quietp td { background: color-mix(in srgb, var(--guide) 26%, transparent); }
+.grid12 .quietp td:last-child { color: var(--ink); font-weight: 600; font-size: var(--t-sm); }
+.keyl { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: var(--t-xs); color: var(--muted); margin-block-start: 12px; }
+.keyl span { display: inline-flex; align-items: center; gap: 6px; }
+.rest { columns: 2; column-gap: 24px; } .rest li { break-inside: avoid; border: 0 !important; padding-block: 8px; min-height: 40px; }
+@media (max-width: 600px) { .grid12 .long { display: none; } }
+@media (min-width: 1000px) {
+	.head h1 { font-size: var(--t-3xl); }
+	.two { display: grid; grid-template-columns: 1.25fr 1fr; gap: 48px; align-items: start; }
+	.two .part { margin: 0; } .now { padding: 28px 32px 30px; } .marks { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; } .marks li { grid-template-columns: 1fr; }  .marks small { grid-column: 1; } .rest { columns: 4; }
+}
+</style>
+</head>
+<body data-place="me" data-foot="שולחן ההנחיה&lt;br&gt;מחזור 1">
+<main><div class="wrap">
+	<header class="head"><h1>עכשיו</h1><span class="small">שולחן ההנחיה, מחזור 1</span></header>
+	<div class="two">
+		<div>
+			<article class="leaf now">
+				<header><span><span class="pn">יעל</span> הסבירו. לשמוע ולתת ציון</span><span class="small">1 מתוך 4</span></header>
+				<p class="q">למה החיתוך נגמר דווקא באות אחת?</p>
+				<p class="pass">אות אחת לבדה לא בונה כלום, וזה הסוף של כל חיתוך.</p>
+				<div class="listen"><button aria-label="נגן"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M5 3l12 7-12 7z"/></svg></button><div class="tape" data-h="30" data-n="72" data-sub="1" data-parts="[[0,&quot;&quot;]]" data-at="24" data-say="24 שניות מתוך דקה ו־12"></div><time class="small">0:24 / 1:12</time></div>
+				<ul class="marks">
+					<li><b>מחזיק</b><span class="pick"><span>1</span><span>2</span><span class="y">3</span><span>4</span></span><small>עומדת גם מול קושיה</small></li>
+					<li><b>ברור</b><span class="pick"><span>1</span><span>2</span><span>3</span><span class="y">4</span></span><small>אחרים מעתיקים ממנו</small></li>
+					<li><b>מבוסס על מקורות</b><span class="pick"><span>1</span><span class="y">2</span><span>3</span><span>4</span></span><small>מקור אחד</small></li>
+					<li><b>הוסבר</b><span class="pick"><span>1</span><span>2</span><span class="y">3</span><span>4</span></span><small>אומר למה</small></li>
+				</ul>
+				<input class="field" value="הדוגמה עם ו לבדה שכנעה. בפרק הבא תביאו שני מקורות." aria-label="שורה אחת של עצה">
+				<div class="acts"><button class="btn">עובר, ונכרך</button><button class="txt">עוד לא</button></div>
+			</article>
+			<ul class="rows queue"><li><span><span class="pn">אורי</span> שאלו על ״ששת הראשים״</span><span class="end">לענות</span></li><li><span>לבחור שאלה לפרק של <span class="pn">נעם</span></span><span class="end">עדן קראו</span></li><li><span>בקשה חדשה להצטרף</span><span class="end">מאתמול</span></li></ul>
+		</div>
+		<section class="part"><header><h2>המפגש הבא</h2><span class="small">הערב, 20:30</span></header>
+			<div class="tape" data-h="34" data-n="75" data-sub="1" data-at="0" data-needle="no" data-parts="[[0,&quot;פתיחה&quot;],[10,&quot;קוראים&quot;],[25,&quot;בזוגות&quot;],[31,&quot;מה עלה&quot;],[42,&quot;בקוד&quot;],[68,&quot;סיום&quot;]]" data-say="מהלך המפגש, 75 דקות"></div>
+			<p class="small" style="margin-block:8px 18px">פתיחה 10, קוראים 15, בזוגות 6, מה עלה 11, בקוד 26, סיום 7. <button class="txt" style="min-height:0;font-size:13px">לשנות</button></p>
+			<div class="pencil brief"><span class="by">מה עלה השבוע. ריכז מחשב, מתוך שורות שנפתחו ושאלות</span>
+				<div class="li"><p class="say"><span class="on">מותר לערבב?</span> עדן וטל אומרים שכל קבוצת אותיות היא חלק. נעם, יעל ובן אומרים שלא.</p><button class="txt">לפתוח בזה</button></div>
+				<div class="li"><p class="say"><span class="on">אות אחת.</span> שלושה שאלו אם היא קטע. הציור עונה, השורה האחרונה בו.</p><button class="txt">לפתוח בזה</button></div>
+				<div class="li"><p class="say"><span class="on">״כבדה מדי״</span> נשאר בלי אף שאלה. אולי הוא ברור, ואולי לא הגיעו אליו.</p><button class="txt">לפתוח את הפסקה</button></div>
+			</div>
+			<div class="acts" style="margin-block-start:18px"><a class="btn" href="guide-live.html">לפתוח את החדר</a></div>
+		</section>
+	</div>
+
+	<section class="part"><header><h2>המחזור</h2><span class="small">12 חברים, שבוע 2 מתוך 3</span></header>
+		<table class="grid12"><thead><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th></th></tr></thead><tbody id="g"></tbody></table>
+		<div class="keyl"><span><i class="mk done"></i>נכרך</span><span><i class="mk half"></i>בדרך</span><span><i class="mk"></i>עוד לא</span><span><i class="mk pause"></i>בהפסקה</span></div>
+	</section>
+
+	<section class="part"><header><h2>כל השאר</h2></header>
+		<ul class="rows rest"><li>אנשים והזמנות</li><li>זוגות</li><li>צוותים</li><li>מפגשים והקלטות</li><li>הקיר והחיבורים</li><li>להדפיס</li><li>דיווחים</li><li>בקשות (1)</li><li>סיכום המחזור</li><li>קורסים</li><li>מערכת: עובד</li></ul>
+	</section>
+</div></main>
+<script>
+// name, five chapters (d bound, h on its way, o not yet, p paused), a word
+const people = [['נעם','ddhoo','עדן קוראים'],['עדן','ddhoo','כותבים'],['יעל','ddhoo','מחכה לכם'],['אלכס','dhhoo','פרק 2 חזר'],['דני','ddhoo','כותבים'],['מאיה','dddoo',''],['סם','dpooo','בהפסקה, 4 ימים'],['טל','ddhoo','כותבים'],['אורי','ddooo','שאלו היום'],['גל','ddhoo','כותבים'],['ליאור','dddoo',''],['בן','doooo','8 ימים בלי סימן','q']];
+const kind = { d: ['done', 'נכרך'], h: ['half', 'בדרך'], o: ['', 'עוד לא'], p: ['pause', 'בהפסקה'] };
+document.getElementById('g').innerHTML = people.map(([n, m, w, q]) => `<tr${q ? ' class="quietp"' : ''}><td><b>${n}</b></td>${[...m].map((c) => `<td><i class="mk ${kind[c][0]}" role="img" aria-label="${kind[c][1]}"></i></td>`).join('')}<td>${q ? w + ' <button class="txt" style="min-height:0;margin-inline-start:8px">לכתוב</button>' : w}</td></tr>`).join('');
+</script>
+<script src="next.js"></script>
+</body>
+</html>

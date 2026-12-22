@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>המצבים · בונים</title>
+<link rel="stylesheet" href="next.css">
+<style>
+.wrap { padding-block: 30px 60px; }
+h1 { font-size: var(--t-3xl); }
+h2 { margin-block: 44px 14px; padding-block-start: 12px; border-block-start: 2px solid var(--ink); }
+.board { display: grid; gap: 28px 24px; }
+.st > .cap { display: block; font: 600 var(--t-xs)/1.4 var(--font-ui); color: var(--muted); margin-block-end: 8px; }
+.scr { background: var(--ground); border: 1px solid var(--rule); padding: 18px 16px; min-height: 96px; overflow: hidden; }
+.scr.paper { background: var(--paper); }
+.scr h3 { font-size: 25px; margin-block-end: 6px; }
+.scr p { margin-block-end: 12px; }
+.ln { height: 11px; background: var(--sunk); margin-block-end: 14px; } .ln.s { width: 62%; }
+.strip { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; margin: -18px -16px 16px; font-size: var(--t-sm); background: var(--ink); color: var(--paper); }
+.strip.soft { background: var(--sunk); color: var(--ink); }
+.strip .txt { color: inherit; min-height: 32px; text-decoration-color: currentColor; }
+.toast { display: inline-flex; gap: 12px; align-items: center; background: var(--ink); color: var(--paper); border-radius: var(--r-btn); padding: 14px 18px; }
+.blank { flex: 1; max-width: 40px; height: 84px; border: 1.5px dashed var(--edge); border-block-end: 0; border-radius: 3px 3px 0 0; }
+.halted .band, .halted .rest { fill: var(--sunk) !important; } .halted .tick, .halted .tick.later { stroke: var(--muted); } .halted text, .halted text.later { fill: var(--muted); }
+@media (min-width: 760px) { .board { grid-template-columns: repeat(2, 1fr); } } @media (min-width: 1100px) { .board { grid-template-columns: repeat(3, 1fr); } .bar-nav, .rail-nav { display: none; } }
+</style>
+</head>
+<body>
+<main><div class="wrap">
+	<h1>המצבים</h1><p class="quiet">לכל חלק: עובד, ריק, נטען, נכשל, בלי חיבור. המילים כאן הן המילים של האפליקציה.</p>
+
+	<h2>היום: הדבר עצמו מונח לפניכם</h2>
+	<div class="board">
+		<div class="st"><span class="cap">הזוג מחכה</span><div class="scr"><h3>עדן ליד השולחן.</h3><p class="soft">הזמן הקבוע שלכם, 21:00.</p><button class="btn">לשולחן עם עדן</button></div></div>
+		<div class="st"><span class="cap">הפרק חזר</span><div class="scr"><h3>הפרק חזר אליכם.</h3><div class="gloss guide" style="margin-block:4px 14px"><span class="by"><span class="gn">רוני</span></span><p style="margin:0">הטענה טובה. חסר מקור אחד שאומר אותה, ולא רק קרוב אליה.</p></div><button class="btn">לפתוח את הפרק</button></div></div>
+		<div class="st"><span class="cap">שאלה מחכה לתשובה</span><div class="scr"><h3>רוני שאלו אתכם.</h3><p class="reading">קחו את דהו והראו לי את הדרך חזרה, בלי להסתכל.</p><button class="btn">להסביר, 90 שניות</button></div></div>
+		<div class="st"><span class="cap">ריק: אין מה לעשות</span><div class="scr"><h3>שום דבר לא מחכה לכם.</h3><p class="soft">אפשר לנוח. המפגש הבא ביום חמישי, 20:30.</p></div></div>
+		<div class="st"><span class="cap">בהפסקה</span><div class="scr"><div class="tape halted" data-n="7" data-sub="4" data-at="0" data-needle="no" data-h="36" data-labels="א,ב,ג,ד,ה,ו,ש" data-say="הזמן עצור"></div><h3 style="margin-block-start:14px">הזמנים שלכם עצורים.</h3><p class="soft">שום דבר לא מאחר. הצוות רואה רק שאתם בהפסקה.</p><button class="btn">חזרתי</button></div></div>
+		<div class="st"><span class="cap">לפני שהמחזור מתחיל</span><div class="scr"><h3>מתחילים ביום ראשון, 10 בינואר.</h3><p class="soft">בינתיים הספר שלכם כבר על המדף, ריק.</p><button class="btn edge">לראות אותו</button></div></div>
+	</div>
+
+	<h2>הדף</h2>
+	<div class="board">
+		<div class="st"><span class="cap">נטען: הטקסט קודם, השוליים אחריו</span><div class="scr paper"><h3>צירוף חלקי וצירוף שתופי</h3><p class="reading">לדרך הראשונה של הספר, הצירוף, יש חמישה חלקים.</p><div class="ln"></div><div class="ln"></div><div class="ln s"></div><span class="small">השאלות נטענות</span></div></div>
+		<div class="st"><span class="cap">בלי חיבור</span><div class="scr paper"><div class="strip"><span>אין חיבור. הדף שמור בטלפון.</span></div><div class="gloss pen"><span class="by"><span class="pn">אתם</span>, ממתינה לשליחה</span><p style="margin:0"><span class="on">וכמה הוא ארוך.</span> אות אחת לבדה היא גם קטע?</p></div></div></div>
+		<div class="st"><span class="cap">נכשל</span><div class="scr paper"><h3>השאלות לא נטענו.</h3><p class="soft">הטקסט כאן, ואפשר להמשיך לקרוא.</p><button class="btn edge small">לנסות שוב</button></div></div>
+	</div>
+
+	<h2>הזוג והעיפרון</h2>
+	<div class="board">
+		<div class="st"><span class="cap">השורה שלי סגורה, עדן עוד לא כתבו</span><div class="scr paper"><div class="slip sealed"><span>השורה שלכם סגורה. היא תיפתח כשעדן יכתבו, ולכל המאוחר כשהמפגש מתחיל.</span><span class="wax">נ</span></div></div></div>
+		<div class="st"><span class="cap">העיפרון חושב</span><div class="scr paper"><div class="pencil"><span class="by">המחשב קורא את השורה שלכם</span><div class="ln" style="margin-block-start:10px"></div><div class="ln s" style="margin:0"></div></div></div></div>
+		<div class="st"><span class="cap">העיפרון לא ענה, או כבוי</span><div class="scr paper"><p class="soft" style="margin:0">לא מופיע כלום. הזוג ממשיך בלעדיו, ואין הודעת שגיאה.</p></div></div>
+	</div>
+
+	<h2>המפגש החי</h2>
+	<div class="board">
+		<div class="st"><span class="cap">קראתם לבד, המנחה המשיכו</span><div class="scr paper"><div class="strip soft"><span>רוני כבר בפסקה אחרת.</span><button class="txt">לחזור לרוני</button></div><p class="reading" style="margin:0">איפה הוא מתחיל: ששת הראשים הם הסיבובים של המעגל.</p></div></div>
+		<div class="st"><span class="cap">חיבור חלש</span><div class="scr paper"><div class="strip soft"><span>החיבור חלש. עברנו לקול בלבד, והדף ממשיך.</span></div><p class="reading" style="margin:0"><span class="hl">הספר מקפיד על דבר אחד: כל חיתוך שומר על סדר המעגל.</span></p></div></div>
+		<div class="st"><span class="cap">החיבור נפל</span><div class="scr paper"><div class="strip"><span>החיבור נפל. חוזרים לבד.</span></div><p class="soft" style="margin:0">אפשר להמשיך לקרוא. כשנחזור, נגיד לכם מה פספסתם.</p></div></div>
+	</div>
+
+	<h2>קיר, מדף, הקלטה</h2>
+	<div class="board">
+		<div class="st"><span class="cap">הקיר ריק</span><div class="scr"><h3>הקיר עוד ריק.</h3><p class="soft" style="margin:0">הפרק הראשון שייכרך השבוע ייתלה כאן.</p></div></div>
+		<div class="st"><span class="cap">המדף לפני המחזור הראשון</span><div class="scr"><div class="shelf" style="gap:4px"><span class="blank"></span><span class="blank"></span><span class="blank"></span><span class="blank"></span><span class="blank"></span><span class="blank"></span></div><p class="soft" style="margin-block:10px 0">כאן יעמדו הספרים של המחזור הראשון.</p></div></div>
+		<div class="st"><span class="cap">אין מיקרופון</span><div class="scr"><h3>אין גישה למיקרופון.</h3><p class="soft">מאשרים אותו בדפדפן ומנסים שוב. אפשר גם להסביר במפגש החי.</p><button class="btn edge small">לנסות שוב</button></div></div>
+	</div>
+
+	<h2>הודעה קצרה</h2>
+	<div class="acts" style="gap:16px"><span class="toast">הפרק נכרך. שלושה בספר.</span><span class="toast">לא נשלח: אין חיבור. המילים נשמרו.</span></div>
+</div></main>
+<script src="next.js"></script>
+</body>
+</html>

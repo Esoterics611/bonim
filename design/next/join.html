@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הצטרפות · בונים</title>
+<link rel="stylesheet" href="next.css">
+<style>
+main { min-height: 100vh; display: flex; flex-direction: column; padding: 0; }
+.wrap { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 40rem; }
+.say { padding-block: 20px 0; }
+.say h1 { font-size: 38px; }
+.say p { margin-block-start: 8px; color: var(--ink-soft); }
+.stand { flex: 1; display: flex; align-items: flex-end; justify-content: center; min-height: 380px; border-block-end: 6px solid var(--ink); margin-block-start: 20px; }
+.stand .spine { width: 86px; height: 344px; padding-block: 28px; }
+.stand .spine b { font-size: 34px; max-height: none; }
+.stand .spine i { font-size: 15px; opacity: 0.85; }
+.name { padding-block: 24px 8px; }
+.name .field { font: 700 24px/1.2 var(--font-page); }
+.cloths { display: flex; gap: 0; justify-content: space-between; margin-block: 14px 22px; }
+.cloths label { display: grid; place-items: center; width: 40px; height: 44px; }
+.cloths input { position: absolute; opacity: 0; }
+.cloths span { display: block; width: 30px; height: 38px; border-radius: 3px 3px 1px 1px; }
+.cloths input:checked + span { outline: 2.5px solid var(--ink); outline-offset: 3px; }
+.btn { margin-block-end: 26px; }
+</style>
+</head>
+<body>
+<main><div class="wrap">
+	<div class="public-top"><span class="mark">בונים</span><span class="small">שלב אחרון</span></div>
+	<div class="say"><h1>זה הספר שלכם.</h1><p>עוד אין בו כלום. בעוד ארבעה שבועות הוא יעמוד על המדף, ליד אחד עשר אחרים.</p></div>
+	<div class="stand"><span class="spine cloth c-pine"><b>נעם</b><i>מחזור 1</i></span></div>
+	<div class="name"><label class="over" for="n">השם שלך, כפי שיופיע על הספר</label><input class="field" id="n" value="נעם"></div>
+	<fieldset style="border:0;padding:0;margin:0"><legend class="over">צבע הכריכה</legend><div class="cloths">
+		<label><input type="radio" name="c" aria-label="לילה"><span class="cloth c-night"></span></label><label><input type="radio" name="c" aria-label="אורן" checked><span class="cloth c-pine"></span></label><label><input type="radio" name="c" aria-label="יין"><span class="cloth c-wine"></span></label><label><input type="radio" name="c" aria-label="אדמה"><span class="cloth c-earth"></span></label><label><input type="radio" name="c" aria-label="שזיף"><span class="cloth c-plum"></span></label><label><input type="radio" name="c" aria-label="זית"><span class="cloth c-olive"></span></label><label><input type="radio" name="c" aria-label="צפחה"><span class="cloth c-slate"></span></label><label><input type="radio" name="c" aria-label="חמרה"><span class="cloth c-clay"></span></label>
+	</div></fieldset>
+	<button class="btn wide">להיכנס</button>
+</div></main>
+<script src="next.js"></script>
+</body>
+</html>

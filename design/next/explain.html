@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מסבירים · בונים</title>
+<link rel="stylesheet" href="next.css">
+<style>
+main { background: var(--paper); display: flex; flex-direction: column; min-height: 100vh; padding-block-end: 0; }
+.mid { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-block: 26px; }
+.by { font-size: var(--t-sm); color: var(--muted); }
+.q { font: 700 30px/1.35 var(--font-page); margin-block: 8px 30px; text-wrap: balance; }
+.pass { font: var(--w-page) 22px/1.65 var(--font-page); border-inline-start: 2px solid var(--ink); padding-inline-start: 18px; }
+.rec { background: var(--ground); border-block-start: 1px solid var(--rule); padding-block: 26px 28px; }
+.rec .count { all: unset; display: flex; align-items: baseline; gap: 12px; margin-block: 14px 18px; }
+.rec .count b { font: 600 46px/1 var(--font-ui); font-variant-numeric: tabular-nums; }
+.rec .go { display: flex; align-items: center; gap: 18px; }
+.stop { flex: none; width: 84px; height: 84px; border-radius: 50%; border: 0; background: var(--live); display: grid; place-items: center; box-shadow: 0 0 0 5px var(--ground), 0 0 0 7px var(--live); margin: 7px; }
+.stop::before { content: ''; width: 28px; height: 28px; border-radius: 5px; background: var(--on-live); }
+@media (min-width: 1000px) { .in { max-width: 50rem; margin-inline: auto; width: 100%; } .q { font-size: 44px; line-height: 1.25; } .pass { font-size: 25px; } .rec .in { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 48px; } .rec .tape { grid-column: 1; } .rec .count { grid-column: 1; margin-block-end: 0; } .rec .go { grid-column: 2; grid-row: 1 / 3; flex-direction: column; gap: 8px; text-align: center; } }
+</style>
+</head>
+<body data-place="build" data-focus>
+<main>
+	<div class="wrap mid"><div class="in">
+		<p class="by"><span class="gn">רוני</span> שואלים אתכם, על פרק 3</p>
+		<h1 class="q">אמרתם ״הדרך חזרה״. קחו את דהו והראו לי אותה, בלי להסתכל.</h1>
+		<p class="pass">לכן נראה לי שהספר לא מגן על הכלל. הוא מגן על <span class="hl">הדרך חזרה</span>. קטע הוא הבטחה שהשלם עוד שם.</p>
+	</div></div>
+	<div class="rec"><div class="wrap"><div class="in">
+		<div class="tape" data-h="46" data-n="9" data-sub="5" data-left="0.4111" data-labels="10,20,30,40,50,60,70,80,90" data-on="tick" data-say="נשארו 37 שניות מתוך 90"></div>
+		<p class="count"><b>0:37</b><span class="onair">מקליטים</span></p>
+		<div class="go"><button class="stop" aria-label="סיום ההקלטה"></button><span>סיימתם? נגיעה אחת.<br><span class="small">שומעים רק מי שקראו את הפרק והמנחה.</span></span></div>
+	</div></div></div>
+</main>
+<script src="next.js"></script>
+</body>
+</html>

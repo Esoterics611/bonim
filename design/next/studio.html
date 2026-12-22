@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סטודיו הקורסים · בונים</title>
+<link rel="stylesheet" href="next.css">
+<style>
+.head { display: flex; justify-content: space-between; align-items: baseline; padding-block: 26px 14px; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); font-size: var(--t-sm); text-align: center; padding-block: 10px 22px; color: var(--muted); }
+.steps .on { color: var(--ink); font-weight: 600; } .steps .done { color: var(--ink); }
+.list li { align-items: center; }
+.list .n { font: 700 20px/1 var(--font-page); width: 1em; }
+.list .at { color: var(--muted); font-size: var(--t-xs); display: block; }
+.list li[aria-current] { background: var(--paper); margin-inline: -14px; padding-inline: 14px; box-shadow: inset 5px 0 0 var(--guide); }
+[dir='rtl'] .list li[aria-current] { box-shadow: inset -5px 0 0 var(--guide); }
+.sheet { background: var(--paper); border: 1px solid var(--rule); padding: 22px 20px 26px; }
+.sheet h2 { font-size: 30px; margin-block: 4px 14px; }
+.sheet h3 { font-size: 23px; margin-block: 22px 8px; }
+.sheet p.ink { font: var(--w-page) var(--t-lg)/1.7 var(--font-page); margin-block-end: 16px; }
+.sheet .pencil { margin-block-end: 18px; }
+.sheet .pencil .say { margin: 0; line-height: 1.7; }
+/* something to mend: an ink corner and a plain sentence, at the very place */
+.mend { position: relative; border: 1.5px solid var(--ink); border-radius: var(--r-btn); padding: 14px 16px 8px; margin-block: 8px 20px; }
+.mend b { display: block; margin-block-end: 2px; }
+.mend p { font-size: var(--t-sm); color: var(--ink-soft); }
+.said { border-inline-end: 3px solid var(--member); padding-inline-end: 12px; margin-block: 0 20px; margin-inline-start: 12%; font-size: var(--t-sm); }
+.said p { font: var(--w-page) var(--t-md)/1.5 var(--font-page); }
+.ask { position: sticky; inset-block-end: 73px; z-index: 3; background: var(--ground); border-block-start: 1.5px solid var(--ink); margin-inline: calc(-1 * var(--gutter)); padding: 14px var(--gutter) 16px; }
+.ask .acts { margin-block-start: 10px; }
+@media (max-width: 999px) { .list { display: none; } }
+@media (min-width: 1000px) {
+	.head h1 { font-size: var(--t-3xl); }
+	.three { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 44px; align-items: start; }
+	.sheet { padding: 40px 48px; } .sheet h2 { font-size: 38px; }
+	.part { display: grid; grid-template-columns: minmax(0, 1fr) 13rem; gap: 28px; } .part .said { margin: 6px 0 0; align-self: start; } .part > div { min-width: 0; }
+	.ask { inset-block-end: 0; margin: 0; padding: 18px 0 22px; } .ask .line { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; } .ask .acts { margin: 0; }
+}
+</style>
+</head>
+<body data-place="me" data-foot="שולחן ההנחיה&lt;br&gt;קורסים">
+<main><div class="wrap">
+	<header class="head"><h1>חכמת הצירוף</h1><span class="small">קורס, 5 שיעורים</span></header>
+	<div class="tape" data-n="4" data-sub="6" data-at="2.5" data-cursor="2" data-h="32" data-say="שלב שלישי מתוך ארבעה: שיעור"></div>
+	<ol class="steps"><li class="done">מקור</li><li class="done">תכנון</li><li class="on">שיעור</li><li>פרסום</li></ol>
+	<div class="three">
+		<ol class="rows list">
+			<li><span class="n">1</span><span>רל״א שערים<span class="at">פורסם</span></span></li>
+			<li><span class="n">2</span><span>בניין המלים<span class="at">פורסם</span></span></li>
+			<li aria-current="true"><span class="n">3</span><span>צירוף חלקי וצירוף שתופי<span class="at">דבר אחד לתקן</span></span></li>
+			<li><span class="n">4</span><span class="quiet">החשבון העגול<span class="at">עוד לא נכתב</span></span></li>
+			<li><span class="n">5</span><span class="quiet">מלה אחת, מספרים רבים<span class="at">עוד לא נכתב</span></span></li>
+		</ol>
+		<div>
+			<article class="sheet">
+				<span class="small">כך חברים יראו אותו. מה שבעיפרון עוד מחכה לכם.</span>
+				<h2>צירוף חלקי וצירוף שתופי</h2>
+				<p class="ink">לדרך הראשונה של הספר, הצירוף, יש חמישה חלקים. עשיתם שניים: כל האלפ״א בית״א, בשערים, וכל המלה, בבתים.</p>
+				<h3>החיתוך</h3>
+				<div class="part"><div class="pencil"><span class="by">כתב מחשב, מתוך עמוד ע״ה</span><p class="say">הספר חותך בדרך קבועה. הניחו את שש האותיות אבגדהו במעגל. כל חיתוך הוא קטע של המעגל, ולכן חיתוך הוא שתי בחירות: איפה הקטע מתחיל, וכמה הוא ארוך.</p><div class="acts"><button class="btn small edge">לקבל</button><button class="txt">לכתוב אחרת</button><button class="txt">למחוק</button></div></div>
+					<aside class="said"><span class="small"><span class="pn">מחזור 1</span>, 3 חברים</span><p>לא היה ברור מה זה ״קטע״ לפני הציור.</p><button class="txt">לשפר לפי זה</button></aside></div>
+				<div class="mend"><b>בחלק ״החיתוך״ אין שאלה לדיון.</b><p>בכל חלק צריכה להיות שאלה אחת שאפשר לחלוק עליה.</p><div class="acts"><button class="txt">להציע שאלה בעיפרון</button><button class="txt">לכתוב בעצמי</button></div></div>
+				<h3>שתי מלים לאחת</h3>
+				<p class="ink">הצירוף השתופי הוא ההפך. במקום לחתוך מלה אחת לשתיים, הוא עושה משתי מלים אחת. יש שתי דרכים.</p>
+			</article>
+			<div class="ask"><div class="line"><input class="field" aria-label="מה לשנות" placeholder="מה לשנות? למשל: לקצר את החלק השני"><div class="acts"><button class="btn edge">שינוי עם AI</button><button class="btn" disabled>פרסום</button></div></div></div>
+		</div>
+	</div>
+</div></main>
+<script src="next.js"></script>
+</body>
+</html>

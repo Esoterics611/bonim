@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>בנייה · בונים</title>
+<link rel="stylesheet" href="next.css">
+<style>
+.head { padding-block: 26px 16px; }
+.mine { padding: 22px 20px 22px; }
+.mine h2 { font-size: 30px; }
+.mine .claim { font: var(--w-page) 21px/1.5 var(--font-page); margin-block: 6px 26px; }
+.mine .next { margin-block: 22px 16px; font-size: var(--t-md); }
+.mine .tape { margin-inline: -20px; width: auto; }
+.steps { display: flex; margin-inline: -20px; padding-block-start: 12px; font-size: var(--t-sm); }
+.steps li { flex: 1; text-align: center; color: var(--muted); }
+.steps li.on { color: var(--ink); font-weight: 600; }
+.steps li.done { color: var(--ink); }
+.crew { margin-block-start: 40px; }
+.crew > header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-block-end: 12px; }
+.lane > h3 { display: flex; align-items: baseline; gap: 8px; font: 600 var(--t-sm)/1.3 var(--font-ui); padding-block: 14px 8px; border-block-start: 1.5px solid var(--ink); }
+.lane .none { color: var(--muted); font-size: var(--t-sm); padding-block-end: 16px; }
+.ch { display: block; background: var(--paper); border: 1px solid var(--rule); padding: 14px 16px 12px; margin-block-end: 10px; }
+.ch b { display: block; font: 700 19px/1.25 var(--font-page); }
+.ch p { font: var(--w-page) var(--t-md)/1.45 var(--font-page); margin-block: 3px 8px; }
+.ch .at { display: flex; justify-content: space-between; gap: 8px; font-size: var(--t-xs); color: var(--muted); }
+.ch .at .pn { font-size: var(--t-sm); }
+@media (min-width: 1000px) {
+	.head h1 { font-size: var(--t-3xl); }
+	.mine { padding: 32px 38px 30px; }
+	.mine .tape, .steps { margin-inline: 0; }
+	.mine h2 { font-size: 38px; } .mine .claim { font-size: 23px; max-width: 38rem; }
+	.mine .foot { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-block-start: 24px; } .mine .next { margin: 0; max-width: 40rem; }
+	.lanes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+}
+</style>
+</head>
+<body data-place="build">
+<main><div class="wrap">
+	<header class="head"><h1>הפרק שלכם השבוע</h1></header>
+	<article class="leaf mine">
+		<h2>קטע או סתם אותיות</h2>
+		<p class="claim">חלק של מלה הוא מה שאפשר להחזיר למקום.</p>
+		<div class="tape" data-n="4" data-sub="6" data-at="1.55" data-cursor="1" data-h="34" data-say="שלב שני מתוך ארבעה: מראים"></div>
+		<ol class="steps"><li class="done">כותבים</li><li class="on">מראים</li><li>מסבירים</li><li>נכרך</li></ol>
+		<div class="foot">
+			<p class="next"><span class="pn">עדן</span> קוראים את הפרק. אחר כך <span class="gn">רוני</span> בוחרים שאלה אחת, ואתם מסבירים בתשעים שניות.</p>
+			<a class="btn" href="chapter.html">לפתוח את הפרק</a>
+		</div>
+	</article>
+
+	<section class="crew">
+		<header><h2>הצוות</h2><span class="small">ארבעה פרקים נכרכים עד שבת</span></header>
+		<div class="lanes">
+			<div class="lane"><h3>כותבים</h3>
+				<a class="ch" href="#"><b>מי שוקל כנגד מי</b><p>שתי מלים עם אותו מספר לא אומרות אותו דבר.</p><span class="at"><span class="pn">עדן</span>360 מילים</span></a>
+				<a class="ch" href="#"><b>תוכנה שחותכת מלה</b><p>נותנים מלה, מקבלים את כל הקטעים שלה.</p><span class="at"><span class="pn">אלכס</span>קוד, הבדיקות עברו</span></a></div>
+			<div class="lane"><h3>מראים</h3>
+				<a class="ch" href="chapter.html"><b>קטע או סתם אותיות</b><p>חלק של מלה הוא מה שאפשר להחזיר למקום.</p><span class="at"><span class="pn">אתם</span>עדן קוראים</span></a></div>
+			<div class="lane"><h3>מסבירים</h3>
+				<a class="ch" href="#"><b>720, ואז כלום</b><p>אות אחת לבדה לא בונה כלום, וזה הסוף של כל חיתוך.</p><span class="at"><span class="pn">יעל</span>מחכה לרוני, 1:12 דק׳</span></a></div>
+			<div class="lane"><h3>נכרך</h3><p class="none">עוד לא השבוע.</p></div>
+		</div>
+	</section>
+</div></main>
+<script src="next.js"></script>
+</body>
+</html>
