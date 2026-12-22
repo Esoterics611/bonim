@@ -27,7 +27,7 @@ What we do assume, because it is true of people in general: some have hours a da
 
 ## What makes it different
 
-1. **The page.** A lesson looks like a page of Talmud. The main text is in the middle, the guide's notes on one side, the members' questions on the other, each tied to its paragraph. Good questions stay for the next cohort, and the best are printed with the member's name. The material gets better every time it is used.
+1. **The page.** The main text is in the middle, the guide's notes on one side, the members' questions on the other, each tied to its paragraph. Good questions stay for the next cohort, and the best are printed with the member's name. The material gets better every time it is used.
 2. **The live session happens on the page.** Nobody watches a shared screen of slides. Everyone has the page open and it follows the guide. Someone with a weak connection turns the picture off and loses nothing. Because the app knows which paragraph was live at every moment, the recording can be played from any paragraph.
 3. **Partners and crews.** Everyone has a partner, who changes every two weeks, and a crew of about four for the whole course.
 4. **Use any AI. Then explain it.** Work counts when the person who made it can explain lines picked from their own change, without help. It happens every week.
@@ -61,7 +61,7 @@ Guides see the same five places with more in them, plus the **Guide desk**: peop
 
 ## The model (owner, 2026-12-21)
 
-A research and teaching network: a seminar on a text (the page), study in pairs, original work every week, a partner's review, a defence without help, publication (the record) and a library that grows (kept questions and kept work). Starting with Torah and Chassidus, then every field. The words stay ours: never a school or a university. See `VISION_CHECK.md`.
+A research and teaching network: a seminar on a text (the page), study in pairs, original work every week, a partner's review, a defence without help, publication (the record) and a library that grows (kept questions and kept work). For every field: academic subjects, skills and source texts. The first course written happens to be חכמת הצירוף; it is an example, not the identity (owner, 2026-12-22). The words stay ours: never a school or a university. See `VISION_CHECK.md`.
 
 ## First courses
 

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>המדף · הדף</title>
+<link rel="stylesheet" href="next.css">
+<style>
+.head { padding-block: 22px 26px; }
+.head h1 { font-size: 38px; }
+.head p { color: var(--ink-soft); margin-block-start: 6px; max-width: 32rem; }
+.shelf { padding-inline: var(--gutter); margin-inline: calc(-1 * var(--gutter)); padding-block-start: 34px; }
+.shelf > * { cursor: pointer; }
+.shelf .out { transform: rotate(180deg) translateY(22px); }
+.shelf .out + .spine, .spine { transition: transform var(--mid) var(--ease-out); }
+.under { display: flex; justify-content: space-between; font-size: var(--t-xs); color: var(--muted); padding-block: 8px 0; }
+.taken { display: grid; grid-template-columns: 148px 1fr; gap: 20px; margin-block: 34px 10px; align-items: start; }
+.taken .cover { font-size: 14px; }
+.taken h2 { font-size: 27px; }
+.taken .claim { font: var(--w-page) var(--t-lg)/1.5 var(--font-page); margin-block: 8px 14px; }
+.empty { margin-block-start: 52px; }
+@media (min-width: 1000px) {
+	.head h1 { font-size: 52px; } .shelf { gap: 8px; justify-content: center; overflow: visible; margin: 0; padding-inline: 0; } .shelf .spine { width: 68px; height: 330px; } .shelf .spine b { font-size: 22px; max-height: 230px; }
+	.taken { grid-template-columns: 260px 1fr; gap: 44px; max-width: 52rem; margin-inline: auto; margin-block-start: 60px; align-items: center; } .taken .cover { font-size: 20px; } .taken h2 { font-size: 40px; } .taken .claim { font-size: 24px; }
+}
+</style>
+</head>
+<body>
+<main><div class="wrap">
+	<div class="public-top"><span class="mark">הדף</span><a class="txt" href="front.html">לעמוד הראשי</a></div>
+	<header class="head"><h1>המדף</h1><p>ספרים שחברים כתבו בקורס, פרק אחרי פרק, והסבירו בלי עזרה.</p></header>
+	<div class="shelf" role="list" tabindex="0" aria-label="מחזור 1, ברכות, פרק ראשון">
+		<a role="listitem" href="work.html" class="spine cloth c-wine"><b>שלושה סופים</b><i>עדן</i></a>
+		<a role="listitem" href="work.html" class="spine cloth c-night"><b>הלילה בציור אחד</b><i>אלכס</i></a>
+		<a role="listitem" href="work.html" class="spine cloth c-pine out"><b>מתי מתחיל הלילה</b><i>נעם</i></a>
+		<a role="listitem" href="work.html" class="spine cloth c-clay"><b>הגדר של חכמים</b><i>יעל</i></a>
+		<a role="listitem" href="work.html" class="spine cloth c-slate"><b>הבנים שחזרו מהמשתה</b><i>דני</i></a>
+		<a role="listitem" href="work.html" class="spine cloth c-olive"><b>ערב ואז בוקר</b><i>מאיה</i></a>
+		<a role="listitem" href="work.html" class="spine cloth c-plum"><b>בשכבך</b><i>סם</i></a>
+		<a role="listitem" href="work.html" class="spine cloth c-earth"><b>מי מחכה למי</b><i>טל</i></a>
+		<a role="listitem" href="work.html" class="spine cloth c-night"><b>האשמורה הראשונה</b><i>אורי</i></a>
+		<a role="listitem" href="work.html" class="spine cloth c-wine"><b>על הדרך</b><i>גל</i></a>
+		<a role="listitem" href="work.html" class="spine cloth c-pine"><b>עד חצות</b><i>ליאור</i></a>
+		<a role="listitem" href="work.html" class="spine cloth c-clay"><b>לפני שעלה השחר</b><i>בן</i></a>
+	</div>
+	<p class="under"><span>ברכות, פרק ראשון, מחזור 1, פברואר 2027</span><span>12 ספרים</span></p>
+	<div class="taken"><div class="cover cloth c-pine"><span class="label"><b>מתי מתחיל הלילה</b><i>נעם</i></span></div>
+		<div><h2>מתי מתחיל הלילה</h2><p class="claim">משנה אחת, חמש שאלות, ומה שנשאר פתוח אחריהן.</p><div class="acts"><a class="btn" href="work.html">לקרוא</a><span class="small">5 פרקים, 22 דקות</span></div></div></div>
+</div></main>
+<script src="next.js"></script>
+<script src="walk.js"></script>
+</body>
+</html>

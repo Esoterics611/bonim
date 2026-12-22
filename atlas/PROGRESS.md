@@ -1,8 +1,10 @@
 # Progress
 
-**Open phase:** 18, the next generation (`prompts/18-next-generation.md`, owner 2026-12-22): a deeper design study, a new design built, and a user guide with pictures. Phases 13 to 17 built and deployed to staging 2026-12-22. The design pass (owner, 2026-12-21: "it should look good") is done (below); next is what the owner finds on staging. Before it: phase 12 (written work and each member's חיבור, built 2026-12-21; `VISION_CHECK.md`). Phase 11's screens built 2026-12-21; the rest is the owner's (below). Phases 7, 8, 9, 9b's part for everyone and 10 built 2026-12-21; the under-18 part is post-MVP (owner, 2026-12-21; `SCOPE.md`). **Gate 2** (cohort 1 opens) is the owner's to run; the checklist is in `atlas/GATE_2.md`. The owner is trying **Gate 1** with friends on staging at the same time (owner, 2026-12-21: keep building while it runs; what it finds is fixed first).
+**Open phase:** 18, the school redesigned (`prompts/18-the-school-redesigned.md`, owner 2026-12-22). A next-generation learning experience: an entirely new user experience on the functionality the app already has. First the report: the best alternatives to university and high school in the AI age, with a design brief of how each works. Then three complete design ideas based on it. Then building the one the owner picks. **Next: the report.** Only first-pass notes exist (`atlas/research/schools-first-pass-2026-12-22.md`). Phases 13 to 17 are built.
 
-**Phase 18, where it stands (2026-12-22):** the design is finished; nothing in the app has changed yet. The why and the what: `atlas/NEXT_GENERATION.md`. The screens, phone and computer, day and night, and a page of moments to press: `design/next/index.html`. How to build it, in 14 slices a lower model can follow: `atlas/NEXT_GENERATION_BUILD.md`. **Next:** the owner looks at the screens and says yes, no or change. Then slice 0. The order (design first, technical work on lower models) is the owner's.
+**On this branch and not approved:** an experiment in the lesson page (`src/lib/app/lesson/play/`) and a sample statistics course. Known fault: the wheel lesson leaves an empty strip on a computer. Do not merge to `main` before the owner decides.
+
+**The earlier design study** (a Talmud-page form, rejected as the direction) is kept as research: `atlas/research/design-study-2026-12-22/`. Do not build from it as a plan.
 
 **Start here:** `atlas/WORKFLOWS.md`: how to add a course, and every workflow from the owner's, a guide's and a member's side, with what works and what is missing.
 

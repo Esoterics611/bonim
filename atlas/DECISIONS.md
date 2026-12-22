@@ -304,7 +304,7 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 
 **From the owner:** research and design first, on the strongest model. Running the app, photographs, the build and the guide come afterwards, on lower models.
 
-Proposed in `NEXT_GENERATION.md`, until the owner says otherwise. Nothing of it is built yet:
+Proposed in the design study (`atlas/research/design-study-2026-12-22/`). **Superseded as a plan by row 19.** Nothing of it is built yet:
 
 | # | Choice | Why |
 |---|---|---|
@@ -324,6 +324,9 @@ Proposed in `NEXT_GENERATION.md`, until the owner says otherwise. Nothing of it 
 | 14 | Guides see a pair's lines only once they are open, and the page says so | Rule 12 |
 | 15 | Cut: a rehearsal of the ninety seconds, bands on spines, turning books | They did not earn their place |
 | 16 | Days and weeks run right to left; a countdown is a tape in its case with digits left to right | 234 Hebrew speakers wanted digits left to right (65 to 91%), and a real tape measure is never mirrored |
+| 0 | **The owner approved the screens in `design/next/` as the target** (2026-12-22) | The build starts. Rows 1 to 17 hold unless the owner changes one |
+| 18 | We say "one page at a time", never "a page a week" | חכמת הצירוף has five lessons in three weeks, and rule 12. The front page's sentence was changed to match, after the screens were approved |
+| 19 | **The Talmud page is out as the direction** (owner, 2026-12-22). Row 0 no longer holds. What we are building is a **school**, and phase 18 redesigns its existing screens | It was one idea, chosen early and never shown beside others. The study is kept as research to draw on |
 | 17 | Members are told once how to use AI: let it explain, write your own line first | Fifteen trials: a small gain on average, which lasts when AI explains and fades when it writes |
 
 ## Lessons in Hebrew only (2026-12-22)

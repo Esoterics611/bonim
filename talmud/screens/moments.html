@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הרגעים, ללחוץ ולהרגיש · הדף</title>
+<link rel="stylesheet" href="next.css">
+<style>
+.wrap { max-width: 46rem; padding-block: 34px 70px; }
+h1 { font-size: 38px; }
+.lead { color: var(--ink-soft); margin-block: 8px 0; }
+.stage { margin-block-start: 58px; }
+.stage > h2 { font-size: 28px; padding-block-start: 14px; border-block-start: 2px solid var(--ink); }
+.stage > .why { color: var(--ink-soft); margin-block: 4px 16px; }
+.play { background: var(--paper); border: 1px solid var(--rule); padding: 24px 22px; perspective: 900px; }
+.play .acts { margin-block-start: 18px; }
+/* 1 */
+#read p { font: var(--w-page) var(--t-lg)/1.75 var(--font-page); margin-block-end: 14px; }
+#read .nowword { visibility: hidden; margin-block-end: 4px; } #read .on .nowword { visibility: visible; }
+/* 2 */
+#pair .field { display: block; min-height: 92px; resize: none; }
+#pair .slip { margin-block-end: 12px; backface-visibility: hidden; }
+#pair .late { opacity: 0; transform: translateY(8px); transition: opacity var(--mid), transform var(--mid) var(--ease-out); pointer-events: none; height: 0; overflow: hidden; }
+#pair .late.in { opacity: 1; transform: none; pointer-events: auto; height: auto; overflow: visible; }
+/* 3 */
+#knock .left { font: 600 44px/1 var(--font-ui); font-variant-numeric: tabular-nums; margin-block: 14px 0; }
+/* 4 */
+#bind .bench { display: grid; grid-template-columns: 1fr 86px; gap: 18px; align-items: end; border-block-end: 6px solid var(--ink); min-height: 344px; position: relative; }
+#bind .spine { width: 56px; height: 320px; justify-self: end; transition: width var(--bind) var(--ease-out); } #bind .spine.more { width: 72px; } #bind .spine b { font-size: 21px; max-height: none; }
+#bind .card { align-self: center; border: 1px solid var(--rule); background: var(--paper); padding: 16px; box-shadow: 0 1px 0 var(--rule); }
+#bind .card h3 { font-size: 21px; } #bind .card p { font: var(--w-page) var(--t-md)/1.45 var(--font-page); }
+/* 5 */
+#shelf .shelf { overflow: hidden; padding-block-start: 14px; gap: 5px; } #shelf .shelf span { flex: 1; height: 128px; border-radius: 3px 3px 0 0; transform: translateY(150px); transition: transform 500ms var(--ease-out); } #shelf .shelf span.in { transform: none; }
+.reduced { display: none; } @media (prefers-reduced-motion: reduce) { .reduced { display: block; } }
+</style>
+</head>
+<body>
+<main><div class="wrap">
+	<h1>הרגעים</h1><p class="lead">דף לנסות בו, לא מסך באפליקציה. כדאי עם קול.</p>
+	<p class="small reduced">במכשיר הזה התנועה מצומצמת, ולכן הכול קורה מיד. כך זה יהיה גם באפליקציה.</p>
+
+	<section class="stage" id="read"><h2>הדף שהחדר קורא</h2><p class="why">המנחה עובר לפסקה, וההדגשה רצה על המילים אצל כולם.</p>
+		<div class="play"><div class="on"><span class="nowword">עכשיו</span><p><span class="sweep on">השאלה אינה מתי. השאלה היא למה לומר את זה דרך אנשים, ולא דרך השמים.</span></p></div>
+			<div><span class="nowword">עכשיו</span><p><span class="sweep">התשובה קצרה: ״מלתא אגב אורחיה קמשמע לן״.</span></p></div>
+			<div><span class="nowword">עכשיו</span><p><span class="sweep">על הדרך, המשנה מלמדת דבר שלא שאלנו עליו: מתי הכהנים אוכלים בתרומה.</span></p></div>
+			<div class="acts"><button class="btn">לפסקה הבאה</button></div></div></section>
+
+	<section class="stage" id="pair"><h2>שורה, ואז שתיים, ואז אחת</h2><p class="why">כותבים לבד, סוגרים, ופותחים יחד.</p>
+		<div class="play"><p class="ask-two" style="margin:0"><span class="q" style="display:block;margin-block-start:0;font:500 21px/1.5 var(--font-page)">מה היה הולך לאיבוד אילו היה כתוב פשוט ״משעת צאת הכוכבים״?</span></p>
+			<div id="mine"><textarea class="field pen" aria-label="השורה שלי">כי אז היינו יודעים מתי, ולא היינו יודעים עם מי.</textarea></div>
+			<div id="theirs" class="late" style="margin-block-start:12px"></div>
+			<div class="acts"><button class="btn" data-step="0">לסגור את השורה</button></div>
+			<div class="late" id="joint" style="margin-block-start:20px"><label class="over" for="j">שורה אחת לשניכם</label><textarea class="field pen" id="j" style="min-height:70px">סימן של אנשים מלמד שני דברים במשפט אחד.</textarea></div>
+			<div class="late pencil" id="kushya" style="margin-block-start:18px"><span class="by">קושיה שכתב מחשב, על השורה שלכם</span><p class="say"><span class="on">״לתני משעת צאת הכוכבים״.</span> אם שתי הדרכים אומרות אותה שעה, למה זה הפריע לגמרא?</p></div>
+		</div></section>
+
+	<section class="stage" id="knock"><h2>הסרט והדפיקה</h2><p class="why">דפיקה, והזוגות יוצאים. הסרט חוזר לקופסה, ודפיקה מחזירה את כולם.</p>
+		<div class="play"><div class="tape" data-h="44" data-n="10" data-sub="2" data-left="1" data-labels="1,2,3,4,5,6,7,8,9,10" data-on="tick" data-say="עשר שניות"></div><p class="left">0:10</p><div class="acts"><button class="btn">לזוגות, עשר שניות</button></div></div></section>
+
+	<section class="stage" id="bind"><h2>הפרק נכרך</h2><p class="why">כל פרק שהוסבר מעבה את הספר. רק מי שכתבו רואים כמה הוא עבה: על המדף כל הספרים באותו עובי.</p>
+		<div class="play"><div class="bench"><div class="card"><h3>השעון של הכהנים</h3><p>המשנה מודדת את הלילה לפי אנשים.</p></div><div class="spine cloth c-pine"><b>מתי מתחיל הלילה</b><i>נעם</i></div></div>
+			<div class="acts"><button class="btn">עובר, ונכרך</button></div></div></section>
+
+	<section class="stage" id="shelf"><h2>הספרים עולים למדף</h2><p class="why">סוף ערב הסיום.</p>
+		<div class="play"><div class="shelf"></div><div class="acts"><button class="btn">להעלות את כולם</button></div></div></section>
+</div></main>
+<script src="next.js"></script>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, wait = (ms) => new Promise((r) => setTimeout(r, calm ? 0 : ms));
+// 1
+{ const parts = $$('#read .play > div:not(.acts)'); let i = 0; $('#read .btn').onclick = () => { parts[i].classList.remove('on'); $('.sweep', parts[i]).classList.remove('on'); i = (i + 1) % parts.length; parts[i].classList.add('on'); $('.sweep', parts[i]).classList.add('on'); }; }
+// 2
+{ const b = $('#pair .btn'), mine = $('#mine'), theirs = $('#theirs'); let line = '';
+	const sealed = (who, say) => `<div class="slip sealed"><span>${say}</span><span class="wax">${who}</span></div>`;
+	const open = (who, say) => `<div class="slip"><span class="by">${who}</span><span class="say"></span></div>`.replace('<span class="say"></span>', `<span class="say">${say.replace(/[<>&]/g, '')}</span>`);
+	const turn = async (el, html) => { if (!calm) await el.animate([{ transform: 'rotateX(0)' }, { transform: 'rotateX(88deg)' }], { duration: 130, easing: 'ease-in' }).finished; el.innerHTML = html; if (!calm) await el.animate([{ transform: 'rotateX(-88deg)' }, { transform: 'rotateX(0)' }], { duration: 170, easing: 'cubic-bezier(.16,1,.3,1)' }).finished; };
+	let step = 0;
+	b.onclick = async () => { b.disabled = true;
+		if (step === 0) { line = $('textarea', mine).value.trim() || 'כי אז היינו יודעים מתי, ולא היינו יודעים עם מי.'; await turn(mine, sealed('נ', 'השורה שלכם סגורה.')); theirs.classList.add('in'); theirs.innerHTML = '<p class="small">מחכים לשורה של עדן…</p>'; await wait(1300); await turn(theirs, sealed('ע', 'השורה של עדן.')); await wait(600); await Promise.all([turn(mine, open('אתם', line)), turn(theirs, open('עדן', 'לא הולך לאיבוד כלום. כוכבים זה כוכבים.'))]); await wait(700); $('#joint').classList.add('in'); b.textContent = 'שמירה לשנינו'; }
+		else if (step === 1) { b.textContent = 'נשמר'; await wait(900); $('#kushya').classList.add('in'); await wait(300); b.textContent = 'מהתחלה'; }
+		else { mine.innerHTML = '<textarea class="field pen" aria-label="השורה שלי">כי אז היינו יודעים מתי, ולא היינו יודעים עם מי.</textarea>'; theirs.className = 'late'; theirs.innerHTML = ''; $('#joint').classList.remove('in'); $('#kushya').classList.remove('in'); b.textContent = 'לסגור את השורה'; step = -1; }
+		step++; b.disabled = false; }; }
+// 3
+{ const t = $('#knock .tape'), n = $('#knock .left'), b = $('#knock .btn');
+	b.onclick = () => { b.disabled = true; window.bonim.knock(); const from = performance.now(), all = 10000; const tick = (now) => { const left = Math.max(0, 1 - (now - from) / all); t.dataset.left = left; window.bonim.tape(t); n.textContent = '0:' + String(Math.ceil(left * 10)).padStart(2, '0'); if (left > 0) requestAnimationFrame(tick); else { window.bonim.knock(); setTimeout(() => { t.dataset.left = 1; window.bonim.tape(t); n.textContent = '0:10'; b.disabled = false; }, calm ? 0 : 1400); } }; requestAnimationFrame(tick); }; }
+// 4
+{ const card = $('#bind .card'), book = $('#bind .spine'), b = $('#bind .btn'); let done = false;
+	b.onclick = async () => { b.disabled = true; if (!done) { const c = card.getBoundingClientRect(), s = $('#bind .spine').getBoundingClientRect(); if (!calm) await card.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${s.left + s.width / 2 - c.left - c.width / 2}px, ${s.top + s.height * 0.58 - c.top - c.height / 2}px) scale(.1, .06)`, opacity: 0.5 }], { duration: 400, easing: 'cubic-bezier(.5,0,.2,1)' }).finished; card.style.visibility = 'hidden'; book.classList.add('more'); await wait(420); b.textContent = 'עוד פעם'; } else { card.style.visibility = ''; book.classList.remove('more'); b.textContent = 'עובר, ונכרך'; } done = !done; b.disabled = false; }; }
+// 5
+{ const s = $('#shelf .shelf'), cl = ['wine', 'night', 'pine', 'clay', 'slate', 'olive', 'plum', 'earth', 'night', 'wine', 'pine', 'clay']; s.innerHTML = cl.map((c) => `<span class="cloth c-${c}"></span>`).join(''); const all = $$('span', s), b = $('#shelf .btn');
+	const up = () => all.forEach((x, i) => setTimeout(() => x.classList.add('in'), calm ? 0 : i * 110)); up();
+	b.onclick = async () => { all.forEach((x) => { x.style.transition = 'none'; x.classList.remove('in'); }); s.offsetHeight; all.forEach((x) => (x.style.transition = '')); up(); }; }
+</script>
+</body>
+</html>
