@@ -23,7 +23,7 @@
 
 <PlaceTitle title={t('corner.mine')} />
 <header class="top">
-	<p class="eyebrow"><a href="/me">{t('nav.me')}</a></p>
+	<p class="eyebrow"><a href="/made">{t('made.backTo')}</a></p>
 	<h1>{t('corner.mine')}</h1>
 </header>
 <section class="band">

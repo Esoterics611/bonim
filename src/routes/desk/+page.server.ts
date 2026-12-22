@@ -238,7 +238,7 @@ export const actions: Actions = {
 			// Every session of theirs ends now, on every device.
 			after: async (cmd) => {
 				if (cmd.type === 'removeMember') await auth.revokeRefreshTokens(cmd.userId);
-				await afterCommand(cmd, locals.actor!.uid);
+				await afterCommand(cmd, e.locals.actor!.uid);
 			}
 		}),
 	paid: (e) =>

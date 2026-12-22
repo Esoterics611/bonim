@@ -546,3 +546,21 @@ Walked on 2026-12-22 on the laptop stage with three browsers: a guide and a memb
 | W-G6 | Guide | Someone is missing: give their piece on, or mark it told | the door, the evening | works |
 | W-M8 | Member | Leave in the middle with one line to the team; the path goes on | the door → לצאת מהסדנה | works |
 | W-G7 | Guide | Close the workshop; it says how many works were not explained | the door → למנחה | works |
+
+# Phase 22: the proof
+
+Built on 2026-12-22. Checked by loading each page and sending each command to the running demo, without a browser (the owner asked for no browser scripts). So: the server's side works; **no screen of this phase has been looked at or pressed, and no real microphone was used.**
+
+| # | Who | What | Where | State |
+|---|---|---|---|---|
+| X-M1 | Member | One question from a real person, speak for up to 90 seconds with a ring | the path → `/path/explain/[card]` | built, page loads; microphone not tried |
+| X-M2 | Member | Start again as often as I like, hear it, send it | the same | sending works; recording not tried |
+| X-M3 | Member | Explain live at a table instead | the same | built, not pressed |
+| X-G1 | Guide | Hear it; pass with four marks and a line, ask more, or "not yet" | Desk → the card | as in phase 8, not walked again |
+| X-M4 | Member | My work hangs on the path | `/path`, `/made` | pages load with the demo works |
+| X-M5 | Member | Leave my voice: this cohort, or later ones too; take it down | Explain, a work's page | works on the server |
+| X-M6 | Member | Hear others only after my own sentence, and say "זה עזר לי" | the try | works on the server |
+| X-M7 | Member | Walk back; open a work with its reader, voice, marks, notes | `/made`, `/made/[card]` | pages load |
+| X-M8 | Member | Share, all from one place | `/made` → לשתף | built over the screens that exist; those keep their old look |
+| X-M9 | Member | Print the folding strip, and the book | `/made/strip`, `/me/work` | page loads; no PDF was made or looked at |
+| X-M10 | Member | Level, points, notices, my data, my hours | the bottom of `/made` → `/made/more` | page loads |

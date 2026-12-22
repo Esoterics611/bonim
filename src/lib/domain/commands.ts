@@ -139,7 +139,7 @@ function applyOne(state: Docs, actor: Actor, cmd: Command, now: string, newId: (
 			if (isWork(cmd)) return applyWork(state, actor, cmd, now, newId);
 			if (isPair(cmd)) return applyPair(state, actor, cmd, now);
 			if (isWorkshop(cmd)) return applyWorkshop(state, actor, cmd, now, newId);
-			if (isVoice(cmd)) return applyVoice(state, actor, cmd, now);
+			if (isVoice(cmd)) return applyVoice(state, actor, cmd, now, newId);
 			if (isPath(cmd)) return applyPath(state, actor, cmd, now);
 			if (isFinish(cmd)) return applyFinish(state, actor, cmd, now);
 			if (isBoard(cmd)) return applyBoard(state, actor, cmd, now, newId);

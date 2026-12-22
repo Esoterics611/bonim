@@ -370,6 +370,22 @@ Proposed in the design study (now HaDaf's, in `talmud/documents/design/`: a sepa
 | 6 | The weekly pair time has no notice yet | A scheduled notice needs a worker; Today shows it on the day |
 | 7 | The pair clock is the "go to your tables" button with minutes and the pair's Hall table, not breakout rooms in the session | SCOPE.md keeps breakout rooms out |
 
+## Phase 22 (2026-12-22)
+
+| # | Choice | Why |
+|---|---|---|
+| 1 | Built before the real evening was held | The owner said to keep building; what breaks in the evening is fixed when it is known |
+| 2 | A voice stands at the last try of the work's lesson | A work belongs to a lesson, and a voice needs one stop |
+| 3 | The speaker sees how many a voice helped, never who | A thank you should not be a list of listeners |
+| 4 | A voice is asked for anew each time and never kept by the browser | Taking it down has to work at once |
+| 5 | Explain names everyone who can hear: who asked, the reader, guides, and members at the level that hears explanations | The picture says "גל והמנחה", which is not the whole truth (rule 12) |
+| 6 | A work's small picture is drawn from the work: its table's numbers, or its lines | Nothing invented, and no upload to ask for |
+| 7 | `/me` leads to `/made`; its settings are at `/made/more` | One place for what is mine |
+
+**For the owner:** should "זה עזר לי" pay the speaker a point for helping? Today it pays none.
+
+**Audit of phase 21, fixed here:** a guide's note on a piece is refused and never sent; leaving a seat also leaves the room; a hidden draft leaves the table; a removed member's seat and pieces are freed; evenings no longer reach people outside the team through the path, a supporter's page, catching up or an old recording link. **Left as it was:** a card given back keeps its text for whoever takes it next. **Before under 18 opens:** an evening needs the rule that no adult is alone with one member.
+
 ## Phase 21 (2026-12-22)
 
 | # | Choice | Why |

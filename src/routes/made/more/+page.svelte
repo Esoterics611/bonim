@@ -11,7 +11,6 @@
 	import Button from '#lib/ui/Button.svelte';
 	import PlaceHeader from '#lib/ui/PlaceHeader.svelte';
 	import State from '#lib/ui/State.svelte';
-	import RecordBody from '#lib/app/record/RecordBody.svelte';
 	import { page } from '$app/state';
 
 	const MIX = ['shipping', 'helping', 'explaining', 'showing_up'] as const;
@@ -33,9 +32,10 @@
 	}
 </script>
 
-<PlaceTitle title={t('nav.me')} />
+<PlaceTitle title={t('made.more')} />
 
 <div class="page">
+<p class="to-made"><a href="/made">{t('made.backTo')}</a></p>
 {#if data.me}
 	<PlaceHeader eyebrow={data.points[0] ? `${t(`level.${data.points[0].level}`)}, ${data.points[0].cohortName}` : t('me.eyebrow')} title={data.me.name}>
 		{#snippet end()}<Avatar name={data.me!.name} size={60} />{/snippet}
@@ -53,15 +53,6 @@
 				</div>
 			</section>
 		{/each}
-		<RecordBody record={data.record} />
-		<section class="work-link" aria-labelledby="work-title">
-			<span class="star" aria-hidden="true">✦</span>
-			<div class="ww">
-				<h2 id="work-title">{t('work.title')}</h2>
-				<p class="hint">{t('me.workHint')}</p>
-			</div>
-			<Button tone="main" href="/me/work">{t('me.workOpen')}</Button>
-		</section>
 		{#if total}
 			<section class="mix" aria-labelledby="mix-title">
 				<h2 id="mix-title">{t('me.pointsFrom')}</h2>
@@ -105,7 +96,7 @@
 	{/if}
 
 	{#each data.points as p (p.cohortId)}
-		<section class="panel points" aria-labelledby="points-{p.cohortId}">
+		<section class="panel points" id="points" aria-labelledby="points-{p.cohortId}">
 			<h2 id="points-{p.cohortId}">{t('points.title')}{data.points.length > 1 ? ` · ${p.cohortName}` : ''}</h2>
 			<p class="big">{t('points.total', { n: p.total })} · {t(`level.${p.level}`)}</p>
 			{#if p.next.next}
@@ -168,7 +159,7 @@
 	</section>
 	{/if}
 
-	<section class="panel hours" aria-labelledby="hours-title">
+	<section class="panel hours" id="hours" aria-labelledby="hours-title">
 		<h2 id="hours-title">{t('me.hours')}</h2>
 		<p class="hint">{t('me.hoursHint')}</p>
 		<form method="POST" action="?/hours" {@attach fromAction(enhance, () => () => async ({ update }) => update({ reset: false }))}>
@@ -183,7 +174,7 @@
 		</form>
 	</section>
 
-	<section class="panel hours" aria-labelledby="notices-title">
+	<section class="panel hours" id="notices" aria-labelledby="notices-title">
 		<h2 id="notices-title">{t('me.notices')}</h2>
 		<p class="hint">{t('me.noticesHint')}</p>
 		<form method="POST" action="?/notices" {@attach fromAction(enhance, () => () => async ({ update }) => update({ reset: false }))}>
@@ -248,7 +239,7 @@
 		{/if}
 	</section>
 
-	<section class="panel account">
+	<section class="panel account" id="account">
 		<p class="corner-link"><Button tone="outline" href="/me/corner">{t('me.corner')}</Button> <span class="hint">{t('me.cornerHint')}</span></p>
 		<p class="corner-link"><a class="download" href="/me/data" download>{t('me.dataCopy')}</a> <span class="hint">{t('me.dataCopyHint')}</span></p>
 		{#if data.guides}<p><Button tone="outline" href="/desk">{t('desk.title')}</Button></p>{/if}
@@ -260,13 +251,19 @@
 	<PlaceHeader eyebrow={t('me.eyebrow')} title={t('me.visitor')} />
 	<State kind="empty" text={t('me.visitorHint')} />
 	<section class="panel row">
-		<Button tone="main" href="/sign-in?next=/me">{t('signIn.title')}</Button>
+		<Button tone="main" href="/sign-in?next=/made">{t('signIn.title')}</Button>
 		<Button href="/apply">{t('apply.title')}</Button>
 	</section>
 {/if}
 </div>
 
 <style>
+	.to-made a {
+		display: inline-grid;
+		place-items: center;
+		min-block-size: 44px;
+		padding-inline: 18px;
+	}
 	.page {
 		max-inline-size: 46rem;
 		margin-inline: auto;
@@ -341,12 +338,6 @@
 	}
 	.ww {
 		flex: 1 1 14rem;
-	}
-	.work-link h2 {
-		margin: 0;
-	}
-	.work-link .hint {
-		margin: 4px 0 0;
 	}
 	.bar {
 		display: flex;

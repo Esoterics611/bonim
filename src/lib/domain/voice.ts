@@ -3,7 +3,7 @@
 // this cohort, or of a later one that takes the course when the speaker said so. Taken down at once. Pure.
 
 import { Refused } from './types.ts';
-import type { Card, Cohort, Member, Reading, User, Voice } from './types.ts';
+import type { Card, Cohort, Member, Notice, Reading, User, Voice } from './types.ts';
 import type { Actor, Docs, Result } from './commands.ts';
 import { cardPath, CARD_KEY } from './board.ts';
 import { isGuide, lessonDocPaths, lessonIn } from './page.ts';
@@ -36,7 +36,7 @@ export function mayHear(v: Voice, cohortId: string, from: Pick<Cohort, 'id' | 'c
 	return !!reading?.tries?.[v.stop]?.said;
 }
 
-export function applyVoice(state: Docs, actor: Actor, cmd: VoiceCommand, now: string): Result {
+export function applyVoice(state: Docs, actor: Actor, cmd: VoiceCommand, now: string, newId: () => string): Result {
 	const c = cmd.cohortId;
 	if (cmd.type === 'thankVoice') {
 		const path = voicePath(c, cmd.id);
@@ -45,7 +45,10 @@ export function applyVoice(state: Docs, actor: Actor, cmd: VoiceCommand, now: st
 		const me = state[`cohorts/${cmd.from}/members/${actor.uid}`] as Member | null;
 		if (!v || !from || !mayHear(v, c, from, me, state[`cohorts/${cmd.from}/reading/${actor.uid}`] as Reading | null)) throw new Refused('refused.notFound');
 		if (v.userId === actor.uid || v.thanks.includes(actor.uid)) return { docs: {}, events: [] };
-		return { docs: { [path]: { ...v, thanks: [...v.thanks, actor.uid] } }, events: [] };
+		// The speaker hears that it helped, not whom.
+		const id = newId();
+		const notice: Notice = { id, kind: 'answer', cohortId: c, text: 'notice.voiceHelped', vars: {}, href: `/made/${v.cardKey}?c=${c}`, at: now, by: '' };
+		return { docs: { [path]: { ...v, thanks: [...v.thanks, actor.uid] }, [`users/${v.userId}/notices/${id}`]: notice }, events: [] };
 	}
 	const me = state[`cohorts/${c}/members/${actor.uid}`] as Member | null;
 	if (cmd.type === 'removeVoice') {

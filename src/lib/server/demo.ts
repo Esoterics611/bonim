@@ -95,6 +95,7 @@ export async function seedDemo(db: Firestore, auth: Auth): Promise<'seeded' | 'a
 	cohort.opened = courses.flatMap(({ course }) => course.lessons.filter((l) => l.id && (['statistics', 'economics', 'physics', 'programming', 'history'].includes(course.id) || l.n === 1)).map((l) => `${course.id}/${l.id}`));
 	const board = demoBoard(cohort);
 	const workshop = demoWorkshop(cohort, seated);
+	const works = demoMade(cohort);
 	for (const [path, doc] of Object.entries(made.docs)) batch.set(db.doc(path), doc!);
 	for (const { cohortId, event } of made.events) batch.set(db.doc(`cohorts/${cohortId}/events/${event.id}`), event);
 
@@ -109,7 +110,7 @@ export async function seedDemo(db: Firestore, auth: Auth): Promise<'seeded' | 'a
 	for (const [path, doc] of Object.entries(demoPage())) batch.set(db.doc(path), doc);
 	for (const [path, doc] of Object.entries(demoToday())) batch.set(db.doc(path), doc);
 	for (const [path, doc] of Object.entries(board)) batch.set(db.doc(path), doc);
-	for (const [path, doc] of Object.entries(workshop)) batch.set(db.doc(path), doc);
+	for (const [path, doc] of Object.entries({ ...workshop, ...works })) batch.set(db.doc(path), doc);
 	await batch.commit();
 	return 'seeded';
 }
@@ -191,6 +192,23 @@ function demoWorkshop(cohort: Cohort, seated: string[]): Record<string, object> 
 			]
 		} satisfies Card
 	};
+}
+
+/** Three works Noam finished, in three subjects, and one of Gal's that waits to be explained (phase 22). */
+function demoMade(cohort: Cohort): Record<string, object> {
+	const ago = (d: number) => new Date(Date.now() - d * 86_400_000).toISOString();
+	const docs: Record<string, object> = {};
+	const add = (days: number, title: string, why: string, lessonId: string, md: string, more: Partial<Card>) => {
+		const key = `${cohort.cardPrefix}-${cohort.nextCardNumber++}`;
+		docs[`cohorts/${DEMO_COHORT}/cards/${key}`] = { key, crewId: 'aleph', title, why, stage: 'shipped', lessonId, createdAt: ago(days + 5), movedAt: ago(days), piece: { md, at: ago(days + 1), handedIn: ago(days + 1) }, ...more } satisfies Card;
+	};
+	const [noam, ronnie] = [uidOf('Noam'), uidOf('Ronnie')];
+	const score = (note: string, days: number): Partial<Card> => ({ score: { works: 4, clear: 3, tested: 3, explained: 4, note, by: ronnie, at: ago(days) } });
+	add(12, 'שני מכתבים, יום אחד', 'שני עדים כתבו על אותו לילה. במה הם חלוקים, ולמה.', 'history/two-letters-one-night', 'המכתב הראשון נכתב באותו לילה, בידי מי שעמד ברחוב.\n\nהשני נכתב שבוע אחר כך, בידי מי ששמע מאחרים.\n\nשניהם מסכימים על השעה.\n\nהם חלוקים על מי התחיל, וזה בדיוק מה שהכותב השני לא יכול היה לראות.', { ownerId: noam, reviewerId: uidOf('Gal'), ...score('ההבחנה בין מה שנראה למה שנשמע חדה.', 12) });
+	add(7, 'מי משלם על הלחם', 'מס של שקל על כל כיכר: כמה ממנו מגיע לקונים.', 'economics/who-pays-the-tax', '| מי | חלק מהמס |\n|---|---|\n| קונים | 0.7 |\n| מאפייה | 0.2 |\n| טחנה | 0.1 |\n\nהמס כתוב על המאפייה, אבל רובו משולם בקופה.', { ownerId: noam, reviewerId: uidOf('Eden'), ...score('המספרים ברורים. חסר מקור לאחד מהם.', 7) });
+	add(2, 'הגרף שלא סיפר הכול', 'אותם מספרים בשני צירים.', 'statistics/the-one-far-away', '| חודש | עלייה |\n|---|---|\n| ינואר | 0.3 |\n| פברואר | 0.5 |\n| מרץ | 0.9 |\n| אפריל | 0.7 |\n| מאי | 0.8 |\n\nכשמתחילים את הציר מאפס, הקפיצה נעלמת.', { ownerId: noam, reviewerId: uidOf('Eden'), ...score('הסבר שלם, בלי דף.', 2), notes: [{ id: 'm1', by: uidOf('Gal'), kind: 'works', text: 'שני הגרפים זה ליד זה עושים את כל העבודה.', at: ago(4) }] });
+	add(1, 'מתי החציון עדיף', 'שלושה מקרים, ומה בחרתי בכל אחד.', 'statistics/the-one-far-away', 'כשיש אדם אחד רחוק מכולם, החציון נשאר במקום.', { ownerId: uidOf('Gal'), reviewerId: noam, stage: 'explain', explanation: { mode: 'recorded', tries: 0, by: ronnie, at: ago(1), questions: [{ text: 'מתי נכון להאמין דווקא לממוצע, ולא לחציון?' }] } });
+	return docs;
 }
 
 /** A few questions, answers and notes on the first lesson, so the page is not empty. */
