@@ -1,6 +1,8 @@
 # Progress
 
-**Open phase:** 18, the school redesigned (`prompts/18-the-school-redesigned.md`, owner 2026-12-22). The app's own screens, one at a time, shown to the owner in the running app before the next. First: the lesson. Phases 13 to 17 are built.
+**Open phase:** 18, the school redesigned (`prompts/18-the-school-redesigned.md`, owner 2026-12-22). Four steps with a stop after each: the report on the best next-generation schools, ideas for every part of the app, designs, then building. **Next: step 1, the report.** Nothing of it exists yet except first-pass notes (`atlas/research/schools-first-pass-2026-12-22.md`). Phases 13 to 17 are built.
+
+**On this branch and not approved:** an experiment in the lesson page (`src/lib/app/lesson/play/`) and a sample statistics course. Known fault: the wheel lesson leaves an empty strip on a computer. Do not merge to `main` before the owner decides.
 
 **The earlier design study** (a Talmud-page form, rejected as the direction) is kept as research: `atlas/research/design-study-2026-12-22/`. Do not build from it as a plan.
 
