@@ -307,6 +307,7 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | # | Choice | Why |
 |---|---|---|
 | 1 | The system check shows names and error codes only; `/api/health` says ok and the release, nothing more, and asks the server at most twice a minute | The owner can diagnose staging from the screen; nothing useful leaks to a stranger |
+| 1b | When not ok, `/api/health` also names the core parts that fail (`database:permissionDenied`, `keyFile:missing`) | Staging failed and the owner could not sign in to read Desk → מערכת; codes say nothing a stranger can use |
 | 2 | Testing stays light: check, unit tests, one click-through of what changed | Owner, 2026-12-22: no users yet; put the time into functionality |
 
 ## Open
