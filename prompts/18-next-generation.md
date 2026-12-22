@@ -2,6 +2,12 @@
 
 **For a fresh session.** The owner (2026-12-22): "Take it further and harder. Make something good, unique, the next generation: the place to learn in the AI age, to replace the old research academies. Design it well. Make me proud." The owner's biggest rule (top of `CLAUDE.md`): **do not stifle creativity**. Limits are reviewed when we get there. Inside the product it may be called an academy, or a better word if you find one; never in marketing material (rule 10). Make the thing the owner means.
 
+## Order, changed by the owner (2026-12-22)
+
+**Research and design first, on the strongest model. Everything technical afterwards, on lower models.** So: part B, then part C, then a build hand-off. Part A (run the app, take pictures), part D (build), staging's database and part E (the guide) come after that, in their own sessions.
+
+**Parts B and C are under way.** Do not start over: read `atlas/NEXT_GENERATION.md`, go to its last section, "Where this stands", and carry on from the first step that is not done. The sources are in `atlas/NEXT_GENERATION_RESEARCH.md`. Claims about today's app were checked in the code; the pictures come with part A.
+
 ## Start here
 
 1. **Branch.** Everything through phase 17 is on `main` and on staging (2026-12-22). Start from `main`; no other branch holds unmerged work.

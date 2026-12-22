@@ -2,6 +2,8 @@
 
 **Open phase:** 18, the next generation (`prompts/18-next-generation.md`, owner 2026-12-22): a deeper design study, a new design built, and a user guide with pictures. Phases 13 to 17 built and deployed to staging 2026-12-22. The design pass (owner, 2026-12-21: "it should look good") is done (below); next is what the owner finds on staging. Before it: phase 12 (written work and each member's חיבור, built 2026-12-21; `VISION_CHECK.md`). Phase 11's screens built 2026-12-21; the rest is the owner's (below). Phases 7, 8, 9, 9b's part for everyone and 10 built 2026-12-21; the under-18 part is post-MVP (owner, 2026-12-21; `SCOPE.md`). **Gate 2** (cohort 1 opens) is the owner's to run; the checklist is in `atlas/GATE_2.md`. The owner is trying **Gate 1** with friends on staging at the same time (owner, 2026-12-21: keep building while it runs; what it finds is fixed first).
 
+**Phase 18, where it stands (2026-12-22):** the research is done and the design is decided in words, in `atlas/NEXT_GENERATION.md` (sources in `atlas/NEXT_GENERATION_RESEARCH.md`). Its last section says what is next: contrast and the interface font, then the mockups in `design/next/`, the critique, and a build hand-off. **The order is the owner's:** research and design first, on the strongest model; running the app, photographs, the build and the guide afterwards, on lower models. Nothing in the app has changed yet, and no picture of it was taken.
+
 **Start here:** `atlas/WORKFLOWS.md`: how to add a course, and every workflow from the owner's, a guide's and a member's side, with what works and what is missing.
 
 | Phase | State | Notes |
