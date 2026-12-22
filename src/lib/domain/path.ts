@@ -3,7 +3,7 @@
 // chose. Pure: the time and everything read come in.
 
 import { Refused } from './types.ts';
-import type { Card, Cohort, Course, CourseWorkshop, Field, Lesson, LiveSession, Member, Pair, PairLine, PathChoice, Reading } from './types.ts';
+import type { Card, Cohort, Course, CourseWorkshop, Field, Guesses, Lesson, LiveSession, Member, Pair, PairLine, PathChoice, Reading } from './types.ts';
 import type { Actor, Docs, Result } from './commands.ts';
 import { isLessonOpen, lessonDocPaths, lessonIn } from './page.ts';
 import { pairLinePath, pairPath } from './pairs.ts';
@@ -375,13 +375,19 @@ export function bend(order: string[], change: Bend): { order: string[]; moved: s
 export type PathCommand =
 	| { type: 'setPath'; cohortId: string; order: string[] }
 	/** One sentence, and the try is done. `pair`: my pair now, whose line under the try's question it also becomes. */
-	| { type: 'finishTry'; cohortId: string; courseId: string; lessonId: string; portionId: string; said: string; pair?: { id: string; ask: string } };
-export const PATH_TYPES = new Set<string>(['setPath', 'finishTry']);
+	| { type: 'finishTry'; cohortId: string; courseId: string; lessonId: string; portionId: string; said: string; pair?: { id: string; ask: string } }
+	/** Commit to an answer. The first one counts, once per person. */
+	| { type: 'guess'; cohortId: string; courseId: string; lessonId: string; blockId: string; choice: number };
+export const PATH_TYPES = new Set<string>(['setPath', 'finishTry', 'guess']);
+export const guessPath = (c: string, courseId: string, lessonId: string, blockId: string) => `cohorts/${c}/guesses/${courseId}_${lessonId}_${blockId}`;
 export const SAID = 600;
 type Finish = Extract<PathCommand, { type: 'finishTry' }>;
 const MAX = 60;
 
 export function pathNeeds(cmd: PathCommand, actor: Actor): string[] {
+	if (cmd.type === 'guess') {
+		return [`cohorts/${cmd.cohortId}`, `cohorts/${cmd.cohortId}/members/${actor.uid}`, ...lessonDocPaths(cmd.courseId, cmd.lessonId), guessPath(cmd.cohortId, cmd.courseId, cmd.lessonId, cmd.blockId)];
+	}
 	if (cmd.type === 'finishTry') {
 		return [`cohorts/${cmd.cohortId}`, `cohorts/${cmd.cohortId}/members/${actor.uid}`, `cohorts/${cmd.cohortId}/reading/${actor.uid}`, ...lessonDocPaths(cmd.courseId, cmd.lessonId), ...(cmd.pair ? [pairPath(cmd.cohortId, cmd.pair.id), pairLinePath(cmd.cohortId, cmd.lessonId, cmd.pair.ask, cmd.pair.id)] : [])];
 	}
@@ -394,6 +400,7 @@ export function applyPath(state: Docs, actor: Actor, cmd: PathCommand, now: stri
 	const me = state[`cohorts/${cmd.cohortId}/members/${actor.uid}`] as Member | null;
 	if (!cohort) throw new Refused('refused.noCohort');
 	if (!me?.active) throw new Refused('refused.notInCohort');
+	if (cmd.type === 'guess') return guess(state, actor, cmd, now);
 	if (cmd.type === 'finishTry') return finishTry(state, actor, cmd, now);
 	const order = [...new Set(cmd.order)];
 	for (const key of order) {
@@ -447,10 +454,25 @@ function finishTry(state: Docs, actor: Actor, cmd: Finish, now: string): Result 
 	return { docs, events: [] };
 }
 
+function guess(state: Docs, actor: Actor, cmd: Extract<PathCommand, { type: 'guess' }>, now: string): Result {
+	const cohort = state[`cohorts/${cmd.cohortId}`] as Cohort;
+	const lesson = lessonIn(state, cmd.courseId, cmd.lessonId);
+	if (!lesson || !cohort.courseIds.includes(cmd.courseId)) throw new Refused('refused.noLesson');
+	if (!isLessonOpen(cohort, cmd.courseId, lesson, now)) throw new Refused('refused.lessonClosed');
+	const play = lesson.blocks.find((b) => b.id === cmd.blockId)?.play;
+	if (play?.tool !== 'guess') throw new Refused('refused.noBlock');
+	if (cmd.choice > play.choices.length) throw new Refused('refused.badInput');
+	const path = guessPath(cmd.cohortId, cmd.courseId, cmd.lessonId, cmd.blockId);
+	const was = state[path] as Guesses | null;
+	if (was?.answers[actor.uid]) return { docs: {}, events: [] };
+	return { docs: { [path]: { answers: { ...was?.answers, [actor.uid]: cmd.choice } } satisfies Guesses }, events: [] };
+}
+
 export function parsePath(c: Record<string, unknown>, bad: () => never): PathCommand | null {
-	if (c.type === 'finishTry') {
+	if (c.type === 'finishTry' || c.type === 'guess') {
 		const slug = (v: unknown) => (typeof v === 'string' && /^[a-z0-9-]{1,64}$/.test(v) ? v : bad());
 		const id = (v: unknown) => (typeof v === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(v) ? v : bad());
+		if (c.type === 'guess') return { type: 'guess', cohortId: id(c.cohortId), courseId: slug(c.courseId), lessonId: slug(c.lessonId), blockId: slug(c.blockId), choice: Number.isInteger(c.choice) && (c.choice as number) >= 1 && (c.choice as number) <= 5 ? (c.choice as number) : bad() };
 		return { type: 'finishTry', cohortId: id(c.cohortId), courseId: slug(c.courseId), lessonId: slug(c.lessonId), portionId: slug(c.portionId), said: typeof c.said === 'string' && c.said.length <= SAID * 2 ? c.said : bad(), ...(c.pair && typeof c.pair === 'object' ? { pair: { id: id((c.pair as Record<string, unknown>).id), ask: slug((c.pair as Record<string, unknown>).ask) } } : {}) };
 	}
 	if (c.type !== 'setPath') return null;

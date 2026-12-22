@@ -8,9 +8,10 @@ import { isGuide, isLessonOpen, lessonKey, lessonOpensOn, localDate } from '#lib
 import { pairOn } from '#lib/domain/pairs.ts';
 import { feedbackPath, type LessonFeedback } from '#lib/domain/finish.ts';
 import type { Cohort, Course, KeptQuestion, Lesson, Locale, Member, Pair, PairLine, PageNote, Question, Reading, User } from '#lib/domain/types.ts';
+import { splitOf } from './guesses.ts';
 import { renderBlock } from './render.ts';
 import { lessonReplay } from './recordings.ts';
-import type { LessonNote, PageData, PairLineView } from '#lib/app/lesson/types.ts';
+import type { LessonNote, PageData, PairLineView, Split } from '#lib/app/lesson/types.ts';
 
 export type { LessonNote, PageData };
 
@@ -99,10 +100,22 @@ export async function lessonPage(
 		notes.push(pageNoteView(n, guide));
 	}
 
+	// A guess tells how the group split, and which was right, only to someone who has answered.
+	const splits = new Map<string, Split | null>();
+	const asker = uid ?? '';
+	await Promise.all(lesson.blocks.map(async (b) => b.play?.tool === 'guess' && splits.set(b.id, await splitOf(db, cohort.id, course.id, lesson.id, b.id, b.play, asker, guide))));
+	const tool = (b: Lesson['blocks'][number]) => {
+		if (!b.play) return {};
+		const split = splits.get(b.id);
+		if (b.play.tool !== 'guess') return { play: b.play };
+		const { right: _, ...play } = b.play;
+		return { play, ...(split ? { split } : {}) };
+	};
+
 	return {
 		...base,
 		lesson: { ...base.lesson, home: lesson.home, explain: lesson.explain },
-		blocks: lesson.blocks.filter((b) => b.kind !== 'guide').map((b) => ({ id: b.id, kind: b.kind, html: renderBlock(b, course.id), ...(b.play ? { play: b.play } : {}) })),
+		blocks: lesson.blocks.filter((b) => b.kind !== 'guide').map((b) => ({ id: b.id, kind: b.kind, html: renderBlock(b, course.id), ...tool(b) })),
 		notes,
 		questions: questions.docs
 			.map((d) => d.data() as Question)

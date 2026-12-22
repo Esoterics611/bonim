@@ -403,7 +403,7 @@
 					{#if b.kind === 'show'}<p class="kicker">{t('page.show')}</p>{/if}
 					{#if b.kind === 'ship'}<p class="kicker">{t('page.ship')}</p>{/if}
 					{#if b.kind === 'discuss'}<p class="kicker">{t('page.discuss')}</p>{/if}
-					<div class={['md', { covered: covered(b.id) }]} inert={covered(b.id)}>{#if b.play}<div class="tool"><Tool play={b.play} /></div>{:else}{@html b.html}{/if}</div>
+					<div class={['md', { covered: covered(b.id) }]} inert={covered(b.id)}>{#if b.play}<div class="tool"><Tool play={b.play} blockId={b.id} split={b.split} /></div>{:else}{@html b.html}{/if}</div>
 					{#if covered(b.id)}<button type="button" class="uncover" onclick={() => done.push(play!.waits[b.id])}>{t('play.first')}</button>{/if}
 					{#if b.kind === 'discuss' && (page.pair || page.guide)}<PairLine blockId={b.id} />{/if}
 
@@ -477,8 +477,14 @@
 
 <style>
 	/* A tool stands in the lesson as it does in its try. */
+	.tool :global(p) {
+		font-family: var(--font-ui);
+		margin: 0;
+	}
 	.tool {
 		--f: var(--f-stat);
+		--on: var(--f-stat-on);
+		--pale: var(--f-stat-pale);
 		padding: 16px;
 		border-radius: 26px;
 		background: var(--f-stat-pale);

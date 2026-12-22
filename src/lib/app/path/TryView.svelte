@@ -133,7 +133,7 @@
 		{:else}
 			{#each lead as b (b.id)}<div class="lead" id="b-{b.id}">{@html b.html}</div>{/each}
 			{#if tool}
-				<div id="b-{tool.id}"><Tool play={tool.play!} /></div>
+				<div id="b-{tool.id}"><Tool play={tool.play!} blockId={tool.id} split={tool.split} /></div>
 				<div class="end">{@render end()}</div>
 				<Threads blockId={tool.id} main />
 			{/if}
@@ -147,9 +147,9 @@
 			<a class="whole" href="/learn/{path}{q}#b-{found.try.at}">{t('try.whole')}</a>
 		{/if}
 	</div>
+	<!-- Inside the page, so it has the field's colour. -->
+	{#if !page.guide && page.open}<Say bind:open={saying} {ask} partner={found.partner} was={said} send={finish} />{/if}
 </article>
-
-{#if !page.guide && page.open}<Say bind:open={saying} {ask} partner={found.partner} was={said} send={finish} />{/if}
 
 <style>
 	.try {

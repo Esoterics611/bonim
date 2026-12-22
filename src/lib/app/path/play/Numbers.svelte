@@ -15,6 +15,8 @@
 	const most = $derived(Math.max(play.to, ...play.values));
 	const x = (n: number) => 22 + ((n - least) * (W - 38)) / (most - least);
 	const rows = $derived(rowsOf(play.values.map(x), 10.8));
+	/** The one that moves stands above whoever is under it. */
+	const up = $derived(Math.min(LINE - 72, ...play.values.map((n, i) => (Math.abs(x(n) - x(v)) < 15 ? LINE - 56 - rows[i] * 22 : LINE))));
 	const all = $derived([...play.values, v]);
 	const avg = $derived(mean(all));
 	const mid = $derived(median(all));
@@ -36,8 +38,8 @@
 <div class="card">
 	<svg viewBox="0 0 {W} 202" direction="ltr" aria-hidden="true" focusable="false">
 		{#each play.values as n, i (i)}<rect x={x(n) - 6.5} y={LINE - 24 - rows[i] * 22} width="13" height="20" rx="6.5" class="person" />{/each}
-		<rect x={x(v) - 7.5} y={LINE - 72} width="15" height="24" rx="7.5" class="mover" />
-		<text x={Math.min(W - 12, Math.max(12, x(v)))} y={LINE - 82} text-anchor="middle" class="moverText">{v}</text>
+		<rect x={x(v) - 7.5} y={up} width="15" height="24" rx="7.5" class="mover" />
+		<text x={Math.min(W - 12, Math.max(12, x(v)))} y={up - 10} text-anchor="middle" class="moverText">{v}</text>
 		{#if shows('median')}
 			<path d="M{x(mid)} 4V{LINE - 4}" class="mid" />
 			<text x={midAt.x} y="16" text-anchor={midAt.anchor} class="midText">{t('try.medianAt', { n: short(mid) })}</text>

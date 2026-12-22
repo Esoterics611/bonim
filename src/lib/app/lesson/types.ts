@@ -6,12 +6,21 @@ export type PairLineView = Pick<PairLine, 'blockId' | 'pairId' | 'memberIds' | '
 
 import type { Play } from '#lib/domain/play.ts';
 
+/** How a group split on a guess: counts, my own choice (0 for a guide who made none), and the right one. */
+export interface Split {
+	mine: number;
+	counts: number[];
+	right?: number;
+}
+
 export interface PageBlock {
 	id: string;
 	kind: Lesson['blocks'][number]['kind'];
 	html: string;
 	/** A tool (phase 20): `html` is what it shows, in words. */
 	play?: Play;
+	/** A guess I have made: how the group split. */
+	split?: Split;
 }
 
 export interface LessonNote {

@@ -147,6 +147,20 @@ describe('one sentence closes a try', () => {
 	});
 });
 
+describe('a guess', () => {
+	const page = { ...lesson('stat', 'l1', 'a'), n: 1, week: 1 };
+	page.blocks.push({ id: 'who', kind: 'play', md: 'both', play: { tool: 'guess', ask: 'Who?', choices: ['x', 'y'], right: 2, still: 'both' } });
+	const state = (more: object = {}) => ({ 'cohorts/c': { id: 'c', courseIds: ['stat'], startsOn: '2027-01-10', timeZone: 'Asia/Jerusalem' }, 'cohorts/c/members/noam': { active: true }, 'courses/stat/lessons/l1_he': page, ...more });
+	const say = (s: object, choice: number, blockId = 'who') => applyPath(s as never, { uid: 'noam', owner: false }, { type: 'guess', cohortId: 'c', courseId: 'stat', lessonId: 'l1', blockId, choice }, NOW).docs;
+	const at = 'cohorts/c/guesses/stat_l1_who';
+	it('counts once for each person, and only where there is one', () => {
+		expect(say(state({ [at]: { answers: { gal: 2 } } }), 1)[at]).toEqual({ answers: { gal: 2, noam: 1 } });
+		expect(say(state({ [at]: { answers: { noam: 2 } } }), 1)).toEqual({});
+		expect(() => say(state(), 3)).toThrow('refused.badInput');
+		expect(() => say(state(), 1, 'a-t')).toThrow('refused.noBlock');
+	});
+});
+
 describe("a partner's line", () => {
 	it('does not tell that work was sent back or an explanation waits', () => {
 		const mine = pathOf(input({ me: 'gal' }), true);

@@ -404,6 +404,12 @@ export interface PathChoice {
   changedAt: string;
 }
 
+/** cohorts/{id}/guesses/{courseId}_{lessonId}_{blockId}: who chose what, once each. Read by the server only, which tells counts. */
+export interface Guesses {
+  /** uid -> the choice's number, from 1. */
+  answers: Record<string, number>;
+}
+
 /** cohorts/{id}/live/{id} */
 export interface LiveSession {
   id: string;
