@@ -362,13 +362,13 @@ The line grows when a stop is finished (400 ms). Stops slide when the path bends
 | Front page | A stranger walks real works along a path, then one button | Changed | there: not pressed on a phone |
 | Applying | The same three minutes, new look | Kept | there: the words on privacy did not change |
 | Inviting | Desk → הזמנה | Kept | there: Desk → הזמנה ואנשים |
-| Joining | The same steps; the last one is choosing the first try | Changed | there, worse: the first try is offered on the path, with "משהו אחר" beside it; it is not a step of joining |
+| Joining | The same steps; the last one is choosing the first try | Changed | there: the last step is choosing a first try, one from each field |
 | Today | Becomes the path's "now" and its sheet | Merged into Home | there |
 | Courses (Learn) | Fields and workshops on the path; the full list is inside Bend | Merged into Bend | there: the full list is reached from Bend |
 | The lesson | Split into tries, one portion each. "לקרוא ברצף" shows the whole lesson, for printing and for reading again | Changed | there |
 | Notes and questions | On their paragraphs, inside the try. Kept questions stay for the next cohort | Kept | there |
 | Live lessons | Workshop evenings with a running order | Changed | there: sound and pictures of a workshop evening were never tried |
-| Recordings | On the workshop and on each try it touched; tap a paragraph to hear it | Kept | there, worse: on the lesson and at the workshop's door. A try does not offer the recording of its own part yet |
+| Recordings | On the workshop and on each try it touched; tap a paragraph to hear it | Kept | there: a try plays the lesson's recording from where the guide came to it. Not heard yet with a real recording |
 | Pairs | The partner's line beside mine, the sentence that closes a try, the weekly time | Kept, seen more | there |
 | Crews | The workshop's team. The home crew remains for talk and care | Changed | there |
 | The hall's tables | Who is here; a table at every stop | Merged into Who is here | there: the quiet table and the others are under "עוד שולחנות" |
@@ -382,7 +382,7 @@ The line grows when a stop is finished (400 ms). Stops slide when the path bends
 | Levels | What each opens on the path: labs, hearing explanations, holding a table | Changed | there, worse: the level and what it needs are shown; labs are not in this phase |
 | The record | מה שיצרתי, and the same `/r/…` | Merged into Made | there |
 | Published work (חיבור) | מה שיצרתי → לשתף → the book | Kept | there |
-| The library | "What earlier groups made", at each workshop's door and at `/library` | Changed | there, worse: earlier works are at the workshop's door as titles, and at `/library` |
+| The library | "What earlier groups made", at each workshop's door and at `/library` | Changed | there: up to three earlier works at the door, to open and read, by their makers' choice of the library |
 | Pausing | One tap in the header; the path waits | Kept | there |
 | Notices | One card on Home, and on the phone's screen as today | Kept | there |
 | The teacher's desk | All paths, and who waits | Changed | there |

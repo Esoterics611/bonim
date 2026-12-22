@@ -25,13 +25,13 @@
 		const { connectGitHub } = await import('#lib/app/auth.ts');
 		githubProblem = await connectGitHub(data.config, pageLocale());
 		busy = false;
-		if (!githubProblem) location.replace('/path');
+		if (!githubProblem) location.replace('/path/first');
 	}
 </script>
 
 <PlaceTitle title={t('join.title')} />
 <PlaceHeader
-	eyebrow={n ? t('join.step', { n, of: 4 }) : t('join.title')}
+	eyebrow={n ? t('join.step', { n, of: 5 }) : t('join.title')}
 	title={data.cohortName ? t('join.cohort', { name: data.cohortName }) : t('join.title')}
 />
 
@@ -101,7 +101,7 @@
 		<p class="hint">{t('join.githubHint')}</p>
 		<div class="row">
 			<Button tone="main" onclick={connect} disabled={busy}>{t('me.githubConnect')}</Button>
-			<Button tone="quiet" href="/path">{t('join.later')}</Button>
+			<Button tone="quiet" href="/path/first">{t('join.later')}</Button>
 		</div>
 		{#if githubProblem && githubProblem !== 'cancelled'}
 			<p class="said refused" role="alert">{t(`signIn.problem.${githubProblem}`)}</p>

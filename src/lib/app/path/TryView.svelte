@@ -14,6 +14,7 @@
 	import { LessonState, provideLesson } from '../lesson/state.svelte.ts';
 	import Tool from './play/Tool.svelte';
 	import Voices from './Voices.svelte';
+	import HearPart from './HearPart.svelte';
 	import Say from './Say.svelte';
 	import Threads from './Threads.svelte';
 	import { fieldName } from './words.ts';
@@ -145,6 +146,7 @@
 				<div class="end">{@render end()}</div>
 				<Threads blockId={tool.id} main />
 			{/if}
+			{#if found.hear}<HearPart cohortId={page.cohort.id} liveId={found.hear.liveId} at={found.hear.at} />{/if}
 			{#each rest as b (b.id)}
 				<div class="block kind-{b.kind}" id="b-{b.id}">
 					{@html b.html}

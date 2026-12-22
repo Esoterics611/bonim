@@ -235,6 +235,17 @@ export interface Offer {
 /** Every workshop I have not finished, in the courses' order: what Bend can bring in. */
 export const offersOf = (x: PathInput): Offer[] => worksOf(x).filter((w) => !w.shipped).map((w) => ({ key: w.key, field: w.field, title: w.w.title, written: w.tries.length > 0 }));
 
+/** What a first day can begin with: the first open try of each workshop, one for each field first. */
+export function firstTries(x: PathInput): { workshop: string; key: string; field: Field; title: string; minutes: number; leads: string }[] {
+	const all = worksOf(x).flatMap((w) => {
+		const t = w.tries.find((t) => t.open && !t.done);
+		return t && !w.shipped && !w.left ? [{ workshop: w.key, key: t.key, field: w.field, title: t.title, minutes: t.minutes, leads: w.w.title }] : [];
+	});
+	const fields = new Set<Field>();
+	const news = all.filter((t) => !fields.has(t.field) && fields.add(t.field));
+	return [...news, ...all.filter((t) => !news.includes(t))].slice(0, 6);
+}
+
 /** A field's button: take the field off the path, or bring its next workshop in, first. */
 export function pressField(order: string[], offers: Offer[], field: Field): Bend | null {
 	const mine = offers.filter((o) => o.field === field);

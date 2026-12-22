@@ -2,6 +2,7 @@
 // what I said, and what my partner said once I have. The lesson's own page decides who may read.
 
 import type { Firestore } from 'firebase-admin/firestore';
+import { playTimes } from '#lib/domain/recording.ts';
 import { fieldOf, triesOf } from '#lib/domain/path.ts';
 import type { Course, Field, Locale, Reading } from '#lib/domain/types.ts';
 import type { PageData } from '#lib/app/lesson/types.ts';
@@ -25,6 +26,17 @@ export interface TryPage {
 	next: { href: string; title: string; field: Field } | null;
 	/** Left here by whoever explained at this stop. Sent only after my own sentence. */
 	voices: HeardVoice[];
+	/** Where the lesson's recording speaks about this try, in seconds. */
+	hear: { liveId: string; at: number } | null;
+}
+
+/** The first moment the guide moved the lesson to one of this try's paragraphs. */
+export function hearOf(replay: PageData['replay'], blocks: string[]): TryPage['hear'] {
+	const rec = replay?.live.recording;
+	if (rec?.state !== 'ready' || !rec.sound) return null;
+	const times = playTimes(replay!.live.marks, rec.pieces);
+	const at = blocks.flatMap((b) => times.get(b) ?? []);
+	return at.length ? { liveId: replay!.live.id, at: Math.floor(Math.min(...at)) } : null;
 }
 
 export async function tryPage(db: Firestore, seat: Seat, course: Course, lessonId: string, portionId: string, locale: Locale, now: string, many: boolean): Promise<TryPage | null> {
@@ -33,7 +45,8 @@ export async function tryPage(db: Firestore, seat: Seat, course: Course, lessonI
 	if (!page || !own) return null;
 	const c = seat.cohort.id;
 	const base = { page: { ...page, blocks: page.blocks.filter((b) => own.blocks.includes(b.id)), lesson: { ...page.lesson, explain: [], home: '' } }, try: { at: own.at, title: own.title, minutes: own.minutes, ask: own.ask ?? null }, field: fieldOf(course) };
-	const nobody = { here: [], partners: [], mine: null, theirs: [], everyone: null, next: null, voices: [] };
+	const hear = hearOf(page.replay, own.blocks);
+	const nobody = { here: [], partners: [], mine: null, theirs: [], everyone: null, next: null, voices: [], hear: page.open || seat.guide ? hear : null };
 	if (!page.open && !seat.guide) return { ...base, ...nobody };
 
 	if (seat.guide) {
@@ -65,6 +78,7 @@ export async function tryPage(db: Firestore, seat: Seat, course: Course, lessonI
 		mine,
 		theirs,
 		everyone: null,
+		hear,
 		voices: await voicesAt(db, own.key, seat.cohort, seat.me!, read.input.reading),
 		// The pair's lines hold what my partner wrote: not before I have written mine.
 		page: { ...base.page, pairLines: [] },

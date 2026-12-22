@@ -429,6 +429,11 @@ Also possible, already listed post-MVP: demo night with supporters and its scori
 - A rules-auditor pass over the GitHub webhook and the board's commands once the real App is connected.
 - The booklet for folding (phase 10).
 
+## For QA later (owner, 2026-12-22: "worry about it later, keep coding")
+
+- **Sound between two people on the demo.** A phone and a computer, microphones and speakers on: nothing was heard. Known so far: LiveKit accepts the demo's keys, and the same steps carry sound both ways between two browsers against a LiveKit server run in the cloud session (`livekit-server --dev`, simulated microphones). Not known: whether both circles showed in the bar, whether "לדבר" was pressed on both, and any message. Start there.
+- A real microphone when explaining, a workshop evening with sound, pictures and recording, and every screen on a real phone.
+
 ## Known problems
 
 - **Staging may not reach Firestore** (2026-12-21). The public page on staging shows no lesson sample, and before the fix the first Firestore read ended the server. Check Render → bonim-staging → Logs for `[front] no sample:` and `"error":true` lines with `GoogleAuth` in them, and that the secret file `firebase-admin.json` is still under Environment → Secret Files. If signing in and Today work for you on staging, the cause is narrower (the courses read only).

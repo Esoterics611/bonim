@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { applyPath, bend, isFirstDay, offersOf, orderOf, pressField, pathOf, triesOf, workshopsOf, type PathInput, type Stop } from './path.ts';
+import { hearOf } from '#lib/server/try.ts';
+import { applyPath, bend, firstTries, isFirstDay, offersOf, orderOf, pressField, pathOf, triesOf, workshopsOf, type PathInput, type Stop } from './path.ts';
 import { theirsFor } from '#lib/server/path.ts';
 import type { Block, Card, Course, PathChoice, Reading } from './types.ts';
 
@@ -113,6 +114,19 @@ describe('the path', () => {
 		expect(now(p).act).toBe('rest');
 		expect(keys(p, 'next')).toEqual([]);
 		expect(p.filter((s) => s.kind === 'workshop').map((s) => s.key)).toEqual(['card/BON-4', 'stat/lies', 'econ/l1', 'econ/l2']);
+	});
+});
+
+describe('beginning', () => {
+	it('offers the first open try of each workshop, a different field first', () => {
+		expect(firstTries(input()).map((t) => [t.workshop, t.key])).toEqual([['stat/lies', 'stat/l1/a'], ['econ/l1', 'econ/l1/a'], ['econ/l2', 'econ/l2/a']]);
+		// What is not open yet is not offered.
+		expect(firstTries(input({ courses: both.map((c) => ({ ...c, open: ['l2'] })) })).map((t) => t.key)).toEqual(['stat/l2/a', 'econ/l2/a']);
+	});
+	it('a try hears the recording from where the guide came to it, and nothing when they did not', () => {
+		const replay = { live: { id: 'v', marks: [{ blockId: 'x', at: 0 }, { blockId: 'b-t', at: 90 }, { blockId: 'b', at: 60 }], recording: { state: 'ready', sound: 's.m4a', seconds: 300, pieces: [{ start: 0, seconds: 300 }] } } } as never;
+		expect(hearOf(replay, ['b', 'b-t'])).toEqual({ liveId: 'v', at: 60 });
+		expect(hearOf(replay, ['c'])).toBeNull();
 	});
 });
 

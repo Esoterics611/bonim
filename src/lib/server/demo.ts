@@ -7,6 +7,7 @@ import type { Firestore } from 'firebase-admin/firestore';
 import { applyCommand, type Actor } from '#lib/domain/commands.ts';
 import { lessonPath, readCourseDir } from './courses.ts';
 import { wallTime, zonedToUtc } from '#lib/domain/live.ts';
+import type { Work } from '#lib/domain/work.ts';
 import { READY_PLAN } from '#lib/domain/workshop.ts';
 import type { Card, Cohort, KeptQuestion, Locale, Member, PageNote, Question, LiveSession, Sprint, User, Workshop, NightLine, OpenNight } from '#lib/domain/types.ts';
 
@@ -110,7 +111,7 @@ export async function seedDemo(db: Firestore, auth: Auth): Promise<'seeded' | 'a
 	for (const [path, doc] of Object.entries(demoPage())) batch.set(db.doc(path), doc);
 	for (const [path, doc] of Object.entries(demoToday())) batch.set(db.doc(path), doc);
 	for (const [path, doc] of Object.entries(board)) batch.set(db.doc(path), doc);
-	for (const [path, doc] of Object.entries({ ...workshop, ...works })) batch.set(db.doc(path), doc);
+	for (const [path, doc] of Object.entries({ ...workshop, ...works, ...demoEarlier(cohort) })) batch.set(db.doc(path), doc);
 	await batch.commit();
 	return 'seeded';
 }
@@ -218,6 +219,24 @@ function demoMade(cohort: Cohort): Record<string, object> {
 	const c = `cohorts/${DEMO_COHORT}`;
 	docs[`${c}/tables/office-${ronnie}`] = { id: `office-${ronnie}`, kind: 'office', guideId: ronnie, until: new Date(Date.now() + 2 * 3_600_000).toISOString() };
 	docs[`${c}/hands/${uidOf('Eden')}`] = { userId: uidOf('Eden'), name: HE.Eden, at: new Date().toISOString(), where: '/path/history/two-letters-one-night', room: 'open-demohand', text: 'איזה מכתב נכתב קודם?' };
+	return docs;
+}
+
+/** An earlier group, long finished: two books its makers put in the course's library and on the public shelf. */
+function demoEarlier(cohort: Cohort): Record<string, object> {
+	const id = 'demo-earlier';
+	const at = new Date(Date.now() - 200 * 86_400_000).toISOString();
+	const docs: Record<string, object> = {
+		[`cohorts/${id}`]: { ...cohort, id, name: 'מחזור קודם', startsOn: at.slice(0, 10), status: 'finished', crews: [{ id: 'one', name: 'צוות ראשון', memberIds: ['demo-shira', 'demo-omer'] }], opened: [], nextCardNumber: 3 } satisfies Cohort
+	};
+	const add = (n: number, uid: string, name: string, courseId: string, lessonId: string, title: string, why: string, book: string, md: string) => {
+		const key = `BON-${n}`;
+		docs[`cohorts/${id}/members/${uid}`] = { userId: uid, name, role: 'member', crewId: 'one', level: 'builder', away: false, active: true } satisfies Member;
+		docs[`cohorts/${id}/cards/${key}`] = { key, crewId: 'one', title, why, stage: 'shipped', ownerId: uid, lessonId: `${courseId}/${lessonId}`, createdAt: at, movedAt: at, piece: { md, at, handedIn: at } } satisfies Card;
+		docs[`works/${id}_${uid}`] = { id: `${id}_${uid}`, link: `demoearlier${n}book`, userId: uid, authorName: name, cohortId: id, courseId, title: book, opening: why, chapters: [key], on: true, library: true, shelf: true, at, publishedAt: at } satisfies Work;
+	};
+	add(1, 'demo-shira', 'שירה', 'statistics', 'one-person-moves-the-average', 'ממוצע של שכונה אחת', 'איך דירה אחת הזיזה את המחיר הממוצע של רחוב שלם.', 'רחוב אחד, שני מספרים', '| רבעון | מחיר ממוצע במיליונים |\n|---|---|\n| ראשון | 1.8 |\n| שני | 1.9 |\n| שלישי | 3.4 |\n| רביעי | 2.0 |\n\nברבעון השלישי נמכר בית אחד גדול. החציון כמעט לא זז.\n\nהנתונים מומצאים, כדי שיהיה קל לראות.');
+	add(2, 'demo-omer', 'עומר', 'history', 'two-letters-one-night', 'מי ראה, ומי שמע', 'שני תיאורים של אותו לילה, ומה כל כותב יכול היה לדעת.', 'שני חלונות אל רחוב אחד', 'הכותב הראשון עמד בחלון.\n\nהכותבת השנייה שמעה את הסיפור בבוקר, במאפייה.\n\nשניהם צודקים לגבי הגשם, ורק אחד מהם יכול לדעת מי צעק ראשון.\n\nהאירוע והמכתבים מומצאים.');
 	return docs;
 }
 

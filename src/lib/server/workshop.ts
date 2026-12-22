@@ -9,6 +9,8 @@ import { defOf, lessonIdsOf, mayRead, missingTries, partsOf } from '#lib/domain/
 import type { Card, Cohort, Course, CourseWorkshop, Lesson, LiveSession, Member, Reading, Stage, Workshop } from '#lib/domain/types.ts';
 import { db } from './firebase.ts';
 import { anyLesson, seatsOf } from './lessons.ts';
+import { thumbOf, type Thumb } from './made.ts';
+import type { Work } from '#lib/domain/work.ts';
 import { renderMarkdown } from './render.ts';
 
 export interface Found {
@@ -75,6 +77,21 @@ export interface WorkView {
 	notes: number;
 }
 
+/**
+ * What earlier groups made here, to open and read: works in the course's library, by their makers'
+ * own choice, with a chapter made in one of this workshop's lessons.
+ */
+async function earlierWorks(f: Found): Promise<{ href: string; title: string; author: string; thumb: Thumb }[]> {
+	const ids = new Set(f.lessons.map((l) => `${f.course.id}/${l.id}`));
+	const works = (await db.collection('works').where('courseId', '==', f.course.id).get()).docs.map((d) => d.data() as Work).filter((w) => w.on && w.library && w.cohortId !== f.cohort.id).sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? '')).slice(0, 12);
+	const found = await Promise.all(works.map(async (w) => {
+		const cards = w.chapters.length ? (await db.getAll(...w.chapters.map((k) => db.doc(`cohorts/${w.cohortId}/cards/${k}`)))).map((d) => d.data() as Card | undefined) : [];
+		const card = cards.find((c) => c?.stage === 'shipped' && c.ownerId === w.userId && !!c.lessonId && ids.has(c.lessonId));
+		return card ? [{ href: `/w/${w.link}#ch-${card.key}`, title: card.title, author: w.authorName, thumb: thumbOf(card) }] : [];
+	}));
+	return found.flat().slice(0, 3);
+}
+
 /** The door (design/path/workshop.png): what it makes, who sits, the pieces by name, the evenings. */
 export async function doorOf(f: Found) {
 	const { w, course, def, guide, uid } = f;
@@ -107,6 +124,7 @@ export async function doorOf(f: Found) {
 		planned: def.evenings ?? 2,
 		work: works.find((x) => x.owner === uid) ?? null,
 		works,
+		earlier: await earlierWorks(f),
 		before: (before?.docs ?? []).map((d) => d.data() as Card).filter((x) => x.stage === 'shipped' && x.crewId !== w?.crewId).slice(0, 3).map((x) => x.title),
 		// For the guide: who may be seated.
 		others: guide && w ? f.members.filter((m) => !w.memberIds.includes(m.userId)).map((m) => ({ uid: m.userId, name: m.name })) : []

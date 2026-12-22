@@ -85,6 +85,6 @@ export const actions: Actions = {
 		if (isFailed(ran)) {
 			return fail(ran.status, { ...ran.data, about: true, name: String(form.get('name') ?? ''), locale: isLocale(locale) ? locale : null });
 		}
-		redirect(303, githubLogin || locals.user?.githubLogin ? '/path' : `${url.pathname}?step=github`);
+		redirect(303, githubLogin || locals.user?.githubLogin ? '/path/first' : `${url.pathname}?step=github`);
 	}
 };

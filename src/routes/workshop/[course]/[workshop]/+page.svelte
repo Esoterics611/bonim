@@ -6,6 +6,7 @@
 	import { locale, t } from '#lib/app/i18n.ts';
 	import { act } from '#lib/app/workshop/act.ts';
 	import Face from '#lib/app/workshop/Face.svelte';
+	import Thumb from '#lib/app/path/Thumb.svelte';
 	import Heard from '#lib/app/workshop/Heard.svelte';
 	import Guide from '#lib/app/workshop/Guide.svelte';
 	import type { Key } from '#lib/i18n/index.ts';
@@ -63,7 +64,10 @@
 		<section class="white">
 			<p class="q">{t('ws.makes')}</p>
 			<p class="makes" dir="auto">{d.makes}</p>
-			{#if d.before.length}
+			{#if d.earlier.length}
+				<ul class="before open">{#each d.earlier as w (w.href)}<li><a href={w.href}><Thumb thumb={w.thumb} field={d.field} /><b dir="auto">{w.title}</b><span>{w.author}</span></a></li>{/each}</ul>
+				<p class="q">{t('ws.before')}</p>
+			{:else if d.before.length}
 				<ul class="before">{#each d.before as w, i (i)}<li dir="auto">{w}</li>{/each}</ul>
 				<p class="q">{t('ws.before')}</p>
 			{/if}
@@ -162,6 +166,16 @@
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 10px;
 		margin-block: 10px 6px;
+	}
+	.before.open li {
+		padding: 0;
+		border: 0;
+	}
+	.open a {
+		display: grid;
+		gap: 3px;
+		color: inherit;
+		text-decoration: none;
 	}
 	.before li {
 		min-block-size: 44px;
