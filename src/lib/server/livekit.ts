@@ -63,7 +63,7 @@ export async function closeRoom(room: string): Promise<void> {
 }
 
 /** What changes in LiveKit after a command: sharing allowed or taken back, the end, a removal. */
-export async function afterCommand(cmd: Command): Promise<void> {
+export async function afterCommand(cmd: Command, by: string): Promise<void> {
 	if (!livekitReady) return;
 	const quiet = <T,>(p: Promise<T>) => p.catch(() => undefined); // not in the room: nothing to change
 	switch (cmd.type) {
@@ -76,6 +76,17 @@ export async function afterCommand(cmd: Command): Promise<void> {
 		case 'cancelLive':
 			await quiet(rooms().deleteRoom(roomName(cmd.cohortId, cmd.liveId)));
 			return;
+		case 'leaveSeat':
+		case 'seatMember': {
+			// Out of the workshop's evenings and its table, not only out of its pages.
+			if (cmd.type === 'seatMember' && cmd.seated) return;
+			const uid = cmd.type === 'seatMember' ? cmd.userId : by;
+			const revokeTokenTs = BigInt(Math.floor(Date.now() / 1000));
+			const open = await db.collection(`cohorts/${cmd.cohortId}/live`).where('workshopId', '==', cmd.workshopId).get();
+			for (const d of open.docs) await quiet(rooms().removeParticipant(roomName(cmd.cohortId, d.id), uid, { revokeTokenTs }));
+			await quiet(rooms().removeParticipant(`hall_${cmd.cohortId}_crew-w-${cmd.workshopId}`, uid, { revokeTokenTs }));
+			return;
+		}
 		case 'removeMember': {
 			// On LiveKit Cloud this also cancels every token they hold.
 			const revokeTokenTs = BigInt(Math.floor(Date.now() / 1000));

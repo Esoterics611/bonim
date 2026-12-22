@@ -618,6 +618,22 @@ export interface PullRequest {
   approvedBy?: string;
 }
 
+/** cohorts/{c}/voices/{id}: an explanation left at a stop, by choice (phase 22). Read by the server only. */
+export interface Voice {
+	id: string;
+	userId: string;
+	cardKey: string;
+	/** The try it stands at: `${courseId}/${lessonId}/${portionId}`. */
+	stop: string;
+	question: string;
+	audioPath: string;
+	at: string;
+	/** Who may hear it: this cohort, or later cohorts of the course too. */
+	keep: 'cohort' | 'course';
+	/** Who said it helped. The speaker sees how many, not who. */
+	thanks: string[];
+}
+
 export interface Explanation {
   questions: { text: string; file?: string; lines?: string }[];
   mode: 'live' | 'recorded';

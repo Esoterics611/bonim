@@ -22,6 +22,7 @@ export const GET: RequestHandler = async ({ locals }) => {
 			points: await all(db.collection(`cohorts/${c}/points`).where('userId', '==', uid)),
 			cards: await all(db.collection(`cohorts/${c}/cards`).where('ownerId', '==', uid)),
 			questions: await all(db.collection(`cohorts/${c}/questions`).where('authorId', '==', uid)),
+			voices: await all(db.collection(`cohorts/${c}/voices`).where('userId', '==', uid)),
 			reports: await all(db.collection(`cohorts/${c}/reports`).where('by', '==', uid)),
 			messages: (await Promise.all(channels.map((ch) => all(ch.ref.collection('messages').where('authorId', '==', uid))))).flat()
 		});

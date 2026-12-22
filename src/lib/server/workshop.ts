@@ -61,6 +61,9 @@ const eveningsOf = async (f: Found) =>
 /** A draft the team may see: handed in, shown by its writer, or on GitHub. */
 export const seen = (card: Card) => !!card.piece?.handedIn || !!card.piece?.shown || !!card.pr;
 
+/** Its words: a linked pull request alone does not show what is still being written. */
+export const wordsShown = (card: Card) => !!card.piece?.handedIn || !!card.piece?.shown;
+
 export interface WorkView {
 	key: string;
 	who: string;

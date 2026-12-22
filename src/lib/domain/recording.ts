@@ -327,6 +327,7 @@ export function applyRecording(state: Docs, actor: Actor, cmd: RecordingCommand,
 
 function catchUp(state: Docs, actor: Actor, me: Member | null, live: LiveSession | null, cmd: Of<'catchUp'>, now: string): Result {
 	if (!me?.active && !isGuide(me, actor)) throw new Refused('refused.notInCohort');
+	if (live?.workshopId && !isGuide(me, actor) && !me?.seats?.includes(`w-${live.workshopId}`)) throw new Refused('refused.notSeated');
 	if (!live || live.state !== 'ended' || !live.startedAt || !live.endedAt || live.recording?.state !== 'ready') throw new Refused('refused.noRecording');
 	if (Date.parse(now) > Date.parse(live.endedAt) + RECORDING_LIMITS.catchUpDays * DAY_MS) throw new Refused('refused.catchUpOver');
 	const path = attendancePath(cmd.cohortId, cmd.liveId, actor.uid);

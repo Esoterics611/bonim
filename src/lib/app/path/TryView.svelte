@@ -13,6 +13,7 @@
 	import { beat } from '../hall/presence.svelte.ts';
 	import { LessonState, provideLesson } from '../lesson/state.svelte.ts';
 	import Tool from './play/Tool.svelte';
+	import Voices from './Voices.svelte';
 	import Say from './Say.svelte';
 	import Threads from './Threads.svelte';
 	import { fieldName } from './words.ts';
@@ -117,6 +118,7 @@
 			{/if}
 			<button type="button" class="link" onclick={() => (saying = true)}>{t(said ? 'try.change' : partner ? 'try.say' : 'try.sayAlone', { name: partner })}</button>
 		</section>
+		{#if found.voices.length}<Voices voices={found.voices} from={page.cohort.id} />{/if}
 		<a class="go" href={found.next?.href ?? '/path'}>{t(found.next ? 'try.nextStop' : 'try.back')}</a>
 	{:else}
 		<button type="button" class="go" onclick={() => (saying = true)}>{partner ? t('try.say', { name: partner }) : t('try.sayAlone')}</button>

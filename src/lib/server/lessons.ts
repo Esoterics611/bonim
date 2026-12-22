@@ -92,7 +92,7 @@ export async function lessonPage(
 	const mine = said?.data() as LessonFeedback | undefined;
 
 	const notes: LessonNote[] = lesson.blocks
-		.filter((b) => b.kind === 'guide')
+		.filter((b) => b.kind === 'guide' && !lesson.blocks.some((p) => p.id === b.on && p.kind === 'part')) // a note about a piece would tell it
 		.map((b) => ({ id: b.id, blockId: b.on!, body: b.md }));
 	for (const d of pageNotes.docs) {
 		const n = d.data() as PageNote;

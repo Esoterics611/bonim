@@ -43,7 +43,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 				kind: b.kind,
 				html: renderBlock(b, course.id).replace(' loading="lazy"', ''),
 				notes: [
-					...lesson.blocks.filter((g) => g.kind === 'guide' && at(g.on) === b.id).map((g) => ({ who: null as string | null, body: g.md })),
+					...lesson.blocks.filter((g) => g.kind === 'guide' && at(g.on) === b.id && !lesson.blocks.some((p) => p.id === g.on && p.kind === 'part')).map((g) => ({ who: null as string | null, body: g.md })),
 					...pageNotes.filter((n) => n.lessonId === lesson.id && at(n.blockId) === b.id).map((n) => ({ who: n.authorName as string | null, body: n.body }))
 				],
 				// Only what a guide kept; the asker's name only if they agreed (KeptQuestion keeps it only then).

@@ -7,6 +7,7 @@ import type { Course, Field, Locale, Reading } from '#lib/domain/types.ts';
 import type { PageData } from '#lib/app/lesson/types.ts';
 import { lessonPage, readLesson, type Seat } from './lessons.ts';
 import { readPath, stopsFor } from './path.ts';
+import { voicesAt, type HeardVoice } from './voices.ts';
 
 export interface TryPage {
 	page: PageData;
@@ -22,6 +23,8 @@ export interface TryPage {
 	/** Guides: everyone's, with names. */
 	everyone: { name: string; said: string }[] | null;
 	next: { href: string; title: string; field: Field } | null;
+	/** Left here by whoever explained at this stop. Sent only after my own sentence. */
+	voices: HeardVoice[];
 }
 
 export async function tryPage(db: Firestore, seat: Seat, course: Course, lessonId: string, portionId: string, locale: Locale, now: string, many: boolean): Promise<TryPage | null> {
@@ -30,7 +33,7 @@ export async function tryPage(db: Firestore, seat: Seat, course: Course, lessonI
 	if (!page || !own) return null;
 	const c = seat.cohort.id;
 	const base = { page: { ...page, blocks: page.blocks.filter((b) => own.blocks.includes(b.id)), lesson: { ...page.lesson, explain: [], home: '' } }, try: { at: own.at, title: own.title, minutes: own.minutes, ask: own.ask ?? null }, field: fieldOf(course) };
-	const nobody = { here: [], partners: [], mine: null, theirs: [], everyone: null, next: null };
+	const nobody = { here: [], partners: [], mine: null, theirs: [], everyone: null, next: null, voices: [] };
 	if (!page.open && !seat.guide) return { ...base, ...nobody };
 
 	if (seat.guide) {
@@ -62,6 +65,7 @@ export async function tryPage(db: Firestore, seat: Seat, course: Course, lessonI
 		mine,
 		theirs,
 		everyone: null,
+		voices: await voicesAt(db, own.key, seat.cohort, seat.me!, read.input.reading),
 		// The pair's lines hold what my partner wrote: not before I have written mine.
 		page: { ...base.page, pairLines: [] },
 		next: at && at.key !== own.key ? { href: at.act === 'rest' ? '/path' : at.href, title: at.title, field: at.field } : null

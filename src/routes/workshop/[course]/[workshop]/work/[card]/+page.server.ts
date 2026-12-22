@@ -6,7 +6,7 @@ import type { Card } from '#lib/domain/types.ts';
 import { translate } from '#lib/i18n/index.ts';
 import { db } from '#lib/server/firebase.ts';
 import { renderMarkdown } from '#lib/server/render.ts';
-import { findWorkshop, seen } from '#lib/server/workshop.ts';
+import { findWorkshop, seen, wordsShown } from '#lib/server/workshop.ts';
 
 export const load: PageServerLoad = async ({ params, url, locals }) => {
 	if (!locals.actor) redirect(303, `/sign-in?next=${encodeURIComponent(url.pathname)}`);
@@ -22,7 +22,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 		key: f.key, q: f.many ? `?c=${f.cohort.id}` : '', field: fieldOf(f.course), workshop: f.def.title, makes: f.def.makes, ship: f.lessons.at(-1)?.ship ?? '',
 		cohortId: f.cohort.id, crewId: card.crewId, mine, guide: f.guide,
 		keep: { ...(card.lessonId ? { lessonId: card.lessonId } : {}), ...(card.reviewerId ? { reviewerId: card.reviewerId } : {}) },
-		card: { key: card.key, title: card.title, stage: card.stage, who: f.names[card.ownerId ?? ''] ?? '', md: mine ? (card.piece?.md ?? '') : '', html: card.piece?.md ? renderMarkdown(card.piece.md) : '', shown: !!card.piece?.shown, handedIn: !!card.piece?.handedIn, pr: card.pr?.url ?? '', back: mine ? (card.notYet?.why ?? '') : '' },
+		card: { key: card.key, title: card.title, stage: card.stage, who: f.names[card.ownerId ?? ''] ?? '', md: mine ? (card.piece?.md ?? '') : '', html: card.piece?.md && (mine || wordsShown(card)) ? renderMarkdown(card.piece.md) : '', shown: !!card.piece?.shown, handedIn: !!card.piece?.handedIn, pr: card.pr?.url ?? '', back: mine ? (card.notYet?.why ?? '') : '' },
 		notes: (card.notes ?? []).map((n) => ({ id: n.id, kind: n.kind, text: n.text, name: f.names[n.by] ?? '', i: f.w?.memberIds.indexOf(n.by) ?? -1 }))
 	};
 };

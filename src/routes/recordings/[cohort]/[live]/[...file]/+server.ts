@@ -10,6 +10,7 @@ import { isGuide } from '#lib/domain/page.ts';
 import { recordingFolder } from '#lib/domain/recording.ts';
 import type { LiveSession, Member } from '#lib/domain/types.ts';
 import { bucket, db } from '#lib/server/firebase.ts';
+import { maySit } from '#lib/server/workshop.ts';
 import { byteRange, currentFiles, fileType, linkHolds } from '#lib/server/recordings.ts';
 
 const ID = /^[A-Za-z0-9-]{1,128}$/;
@@ -23,6 +24,8 @@ const serve: RequestHandler = async ({ params, url, locals, request }) => {
 	const [me, liveDoc] = await Promise.all([db.doc(`cohorts/${params.cohort}/members/${locals.actor!.uid}`).get(), db.doc(livePath(params.cohort, params.live)).get()]);
 	const member = me.data() as Member | undefined;
 	if (!member?.active && !isGuide(member, locals.actor!)) missing();
+	const team = liveDoc.get('workshopId') as string | undefined;
+	if (team && !(await maySit(db, params.cohort, locals.actor!.uid, team, isGuide(member, locals.actor!)))) missing();
 	if (!currentFiles((liveDoc.data() as LiveSession | undefined)?.recording).has(params.file)) missing();
 
 	const file = bucket().file(`${recordingFolder(params.cohort, params.live)}/${params.file}`);

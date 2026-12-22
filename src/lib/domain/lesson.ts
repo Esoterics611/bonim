@@ -247,6 +247,7 @@ export function parseLesson(source: string, opts: ParseOptions): ParseResult {
 	for (const b of blocks) {
 		if (b.kind !== 'guide') continue;
 		const target = blocks.find((t) => t.id === b.on && t.kind !== 'guide');
+		if (target?.kind === 'part') fail(b.line, `This guide note is on the piece "${b.on}". A piece is one person's: a note about it would reach everyone.`);
 		if (!target) fail(b.line, `This guide note is on "${b.on}", which is not a block in this lesson.`);
 		const count = (perTarget.get(b.on!) ?? 0) + 1;
 		perTarget.set(b.on!, count);

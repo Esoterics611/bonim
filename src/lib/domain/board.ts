@@ -79,6 +79,8 @@ export type BoardCommand =
 	| { type: 'scoreCard'; cohortId: string; key: string; works: Mark; clear: Mark; tested: Mark; explained: Mark; note: string }
 	| { type: 'setLevel'; cohortId: string; userId: string; level: Level }
 	/** From the server only, after the answer's sound is stored: never parsed from a browser. */
+	/** Whoever explains may choose a table instead of a recording, until something was recorded. */
+	| { type: 'explainMode'; cohortId: string; key: string; mode: 'live' | 'recorded' }
 	| { type: 'recordAnswer'; cohortId: string; key: string; q: number; audioPath: string }
 	/** From GitHub's webhooks, through the server only: never parsed from a browser. */
 	| GithubCommand;
@@ -92,7 +94,7 @@ export type GithubCommand =
 	| { type: 'githubChecks'; cohortId: string; crewId: string; key: string; number: number; checks: PullRequest['checks'] }
 	| { type: 'githubIssue'; cohortId: string; crewId: string; title: string; number: number; url: string };
 
-export const BOARD_TYPES = new Set<string>(['addCard', 'addLessonCards', 'editCard', 'moveCard', 'linkPullRequest', 'writePiece', 'planSprint', 'writeSprintLine', 'closeSprint', 'setCrewRepo', 'writeReview', 'markReview', 'setQuestions', 'askMore', 'notYet', 'scoreCard', 'setLevel']);
+export const BOARD_TYPES = new Set<string>(['addCard', 'addLessonCards', 'editCard', 'moveCard', 'linkPullRequest', 'writePiece', 'planSprint', 'writeSprintLine', 'closeSprint', 'setCrewRepo', 'writeReview', 'markReview', 'setQuestions', 'explainMode', 'askMore', 'notYet', 'scoreCard', 'setLevel']);
 /** Commands only the server sends. */
 export const SERVER_TYPES = new Set<string>(['recordAnswer']);
 export const GITHUB_TYPES = new Set<string>(['githubBranch', 'githubPullRequest', 'githubApproved', 'githubChecks', 'githubIssue']);
@@ -372,7 +374,7 @@ export function applyBoard(state: Docs, actor: Actor, cmd: BoardCommand, now: st
 			const md = cmd.md.trim();
 			if (cmd.handIn && !md) throw new Refused('refused.pieceEmpty');
 			const handedIn = cmd.handIn ? now : card.piece?.handedIn;
-			const next: Card = { ...card, piece: { md, at: now, ...(handedIn ? { handedIn } : {}) } };
+			const next: Card = { ...card, piece: { md, at: now, ...(handedIn ? { handedIn } : {}), ...(card.piece?.shown ? { shown: true } : {}) } };
 			if (cmd.handIn && rank(card.stage) < rank('show')) return moved(next, 'show');
 			return { docs: write(next), events: [] };
 		}
@@ -462,6 +464,13 @@ export function applyBoard(state: Docs, actor: Actor, cmd: BoardCommand, now: st
 			if (before.questions.length >= BOARD_LIMITS.questions + 1) throw new Refused('refused.questions', { max: BOARD_LIMITS.questions + 1 });
 			const explanation = { ...before, questions: [...before.questions, clean(cmd.question)], tries: before.tries + 1 };
 			return { docs: write({ ...card, explanation }), events: [ev('question_more', { cardKey: card.key, crewId: crew.id })] };
+		}
+
+		case 'explainMode': {
+			if (!owner) throw new Refused('refused.notYourCard');
+			if (card.stage !== 'explain' || !card.explanation?.questions.length) throw new Refused('refused.notInExplain');
+			if (Object.keys(card.explanation.answers ?? {}).length) throw new Refused('refused.answered');
+			return { docs: write({ ...card, explanation: { ...card.explanation, mode: cmd.mode } }), events: [] };
 		}
 
 		case 'recordAnswer': {
@@ -602,6 +611,8 @@ export function parseBoard(c: Record<string, unknown>, bad: () => never): BoardC
 			if (!Array.isArray(qs) || qs.length > 10) bad();
 			return { type: 'setQuestions', cohortId, key: key(c.key), mode: c.mode === 'live' ? 'live' : c.mode === 'recorded' ? 'recorded' : bad(), questions: (qs as unknown[]).map(question) };
 		}
+		case 'explainMode':
+			return { type: 'explainMode', cohortId, key: key(c.key), mode: c.mode === 'live' || c.mode === 'recorded' ? c.mode : bad() };
 		case 'askMore':
 			return { type: 'askMore', cohortId, key: key(c.key), question: question(c.question) };
 		case 'notYet':

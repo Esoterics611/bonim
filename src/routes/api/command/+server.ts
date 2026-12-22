@@ -43,7 +43,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		if (!ran.repeated) {
 			// Removed: every session of theirs ends now, on every device.
 			if (command.type === 'removeMember') await auth.revokeRefreshTokens(command.userId);
-			await afterCommand(command);
+			await afterCommand(command, locals.actor.uid);
 			await afterRecordingCommand(command, bucket());
 		}
 		return json({ ok: true, ...ran });

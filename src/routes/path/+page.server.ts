@@ -31,7 +31,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const since = new Date(Math.max(Date.parse(now) - 7 * DAY, Date.parse(locals.user.noticesSeenAt ?? '1970-01-01'))).toISOString();
 	const [read, ended, ...news] = await Promise.all([
 		readPath(db, cohort, uid, now),
-		db.collection(`cohorts/${cohort.id}/live`).where('state', '==', 'ended').get().then((s) => s.docs.map((d) => d.data() as LiveSession)),
+		db.collection(`cohorts/${cohort.id}/live`).where('state', '==', 'ended').get().then((s) => s.docs.map((d) => d.data() as LiveSession).filter((x) => !x.workshopId || !!seat.me?.seats?.includes(`w-${x.workshopId}`))),
 		db.collection(`users/${uid}/notices`).where('at', '>', since).get(),
 		db.collection(`cohorts/${cohort.id}/notices`).where('at', '>', since).get()
 	]);

@@ -14,7 +14,8 @@ import type {
 	Member,
 	MemberPrivate,
 	Rate,
-	User
+	User,
+	Workshop
 } from './types.ts';
 import type { Actor, Docs, Result } from './commands.ts';
 
@@ -299,6 +300,10 @@ function setUpOwner(state: Docs, actor: Actor, cmd: Of<'setUpOwner'>, now: strin
 
 // ── The guide desk ───────────────────────────────────────────────────
 
+/** The workshops someone sits in: their seats are freed when they are removed. */
+export const seatsOfMember = (state: Docs, c: string, uid: string): string[] =>
+	((state[at(c)] as Cohort | null)?.crews ?? []).filter((x) => x.workshopId && x.memberIds.includes(uid)).map((x) => `cohorts/${c}/workshops/${x.workshopId}`);
+
 function removeMember(state: Docs, actor: Actor, cmd: Of<'removeMember'>, now: string, newId: () => string): Result {
 	const { owner } = mustGuide(state, actor, cmd.cohortId);
 	const them = read<Member>(state, memberPath(cmd.cohortId, cmd.userId));
@@ -315,6 +320,12 @@ function removeMember(state: Docs, actor: Actor, cmd: Of<'removeMember'>, now: s
 			...cohort,
 			crews: cohort.crews.map((c) => ({ ...c, memberIds: c.memberIds.filter((id) => id !== cmd.userId) }))
 		};
+	}
+	for (const path of seatsOfMember(state, cmd.cohortId, cmd.userId)) {
+		const w = state[path] as Workshop | null | undefined;
+		if (!w) continue;
+		const { [cmd.userId]: _w, ...works } = w.works ?? {};
+		docs[path] = { ...w, memberIds: w.memberIds.filter((u) => u !== cmd.userId), parts: Object.fromEntries(Object.entries(w.parts ?? {}).filter(([p, u]) => u !== cmd.userId || w.told?.[p])), marks: Object.fromEntries(Object.entries(w.marks ?? {}).filter(([p]) => w.parts?.[p] !== cmd.userId || w.told?.[p])), works };
 	}
 	return {
 		docs,

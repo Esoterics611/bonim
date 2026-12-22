@@ -272,8 +272,9 @@ export function applyWorkshop(state: Docs, actor: Actor, cmd: WorkshopCommand, n
 		if (!w.memberIds.includes(uid)) return nothing;
 		// What was told stays told; a piece not told yet waits for someone else.
 		const parts = Object.fromEntries(Object.entries(w.parts ?? {}).filter(([p, u]) => u !== uid || w.told?.[p]));
+		const marks = Object.fromEntries(Object.entries(w.marks ?? {}).filter(([p]) => w.parts?.[p] !== uid || w.told?.[p]));
 		const { [uid]: work, ...works } = w.works ?? {};
-		const next: Workshop = { ...w, memberIds: w.memberIds.filter((u) => u !== uid), parts, works };
+		const next: Workshop = { ...w, memberIds: w.memberIds.filter((u) => u !== uid), parts, marks, works };
 		const docs: Result['docs'] = { [path]: next };
 		const card = work ? (state[cardPath(c, work)] as Card | null) : null;
 		docs[cohortPath(c)] = crews((x) => {

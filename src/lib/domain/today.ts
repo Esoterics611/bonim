@@ -279,7 +279,7 @@ export function noticesFrom(actor: Actor, before: Docs, after: Record<string, ob
 			const vars = { key: card.key };
 			if (card.ownerId && card.notYet && card.notYet.at !== old?.notYet?.at) add(card.ownerId, { kind: 'sentBack', cohortId: c, text: 'notice.sentBack', vars, href });
 			const qs = card.explanation?.questions.length ?? 0;
-			if (card.ownerId && card.stage === 'explain' && qs && card.explanation?.mode === 'recorded' && qs !== (old?.explanation?.questions.length ?? 0)) add(card.ownerId, { kind: 'waits', cohortId: c, text: 'notice.questions', vars, href });
+			if (card.ownerId && card.stage === 'explain' && qs && card.explanation?.mode === 'recorded' && qs !== (old?.explanation?.questions.length ?? 0)) add(card.ownerId, { kind: 'waits', cohortId: c, text: 'notice.questions', vars, href: `/path/explain/${card.key}?c=${c}` });
 			if (card.stage === 'show' && old?.stage !== 'show' && card.reviewerId) add(card.reviewerId, { kind: 'waits', cohortId: c, text: 'notice.read', vars, href });
 			const n = Object.keys(card.explanation?.answers ?? {}).length;
 			if (card.explanation?.by && qs && n === qs && n > Object.keys(old?.explanation?.answers ?? {}).length) add(card.explanation.by, { kind: 'waits', cohortId: c, text: 'notice.hear', vars, href });

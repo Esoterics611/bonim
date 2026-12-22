@@ -11,7 +11,7 @@
 
 import { Refused } from './types.ts';
 import type { Cohort, Course, Event, Locale, Member, User } from './types.ts';
-import { applyDoors, doorsNeeds, parseDoors, type DoorsCommand } from './doors.ts';
+import { applyDoors, doorsNeeds, seatsOfMember, parseDoors, type DoorsCommand } from './doors.ts';
 import { applyPage, pageNeeds, parsePage, type PageCommand } from './page.ts';
 import { applyLive, LIVE_TYPES, liveNeeds, parseLive, type LiveCommand } from './live.ts';
 import { applyRecording, parseRecording, RECORDING_TYPES, recordingNeeds, type RecordingCommand } from './recording.ts';
@@ -24,6 +24,7 @@ import { applyRecord, parseRecord, RECORD_TYPES, recordNeeds, type RecordCommand
 import { applyWork, parseWork, WORK_TYPES, workNeeds, type WorkCommand } from './work.ts';
 import { applyPair, PAIR_TYPES, pairNeeds, parsePair, type PairCommand } from './pairs.ts';
 import { applyPath, PATH_TYPES, parsePath, pathNeeds, type PathCommand } from './path.ts';
+import { applyVoice, parseVoice, VOICE_TYPES, voiceNeeds, type VoiceCommand } from './voice.ts';
 import { applyWorkshop, parseWorkshop, WORKSHOP_TYPES, workshopNeeds, type WorkshopCommand } from './workshop.ts';
 import { applyFinish, FINISH_TYPES, finishNeeds, parseFinish, type FinishCommand } from './finish.ts';
 
@@ -52,6 +53,7 @@ export type Command =
 	| WorkCommand
 	| PairCommand
 	| PathCommand
+	| VoiceCommand
 	| WorkshopCommand
 	| FinishCommand;
 
@@ -93,6 +95,7 @@ export function needs(cmd: Command, actor: Actor, read?: Docs): string[] {
 			if (isWork(cmd)) return workNeeds(cmd, actor);
 			if (isPair(cmd)) return pairNeeds(cmd, actor);
 			if (isWorkshop(cmd)) return workshopNeeds(cmd, actor, read);
+			if (isVoice(cmd)) return voiceNeeds(cmd, actor, read);
 			if (isPath(cmd)) return pathNeeds(cmd, actor);
 			if (isFinish(cmd)) return finishNeeds(cmd, actor);
 			if (isBoard(cmd)) return boardNeeds(cmd, actor);
@@ -100,7 +103,7 @@ export function needs(cmd: Command, actor: Actor, read?: Docs): string[] {
 			if (isHall(cmd)) return hallNeeds(cmd, actor);
 			if (isRecording(cmd)) return recordingNeeds(cmd, actor);
 			if (isLive(cmd)) return liveNeeds(cmd, actor);
-			return isPage(cmd) ? pageNeeds(cmd, actor) : doorsNeeds(cmd, actor);
+			return isPage(cmd) ? pageNeeds(cmd, actor) : [...doorsNeeds(cmd, actor), ...(cmd.type === 'removeMember' && read ? seatsOfMember(read, cmd.cohortId, cmd.userId) : [])];
 	}
 }
 
@@ -136,6 +139,7 @@ function applyOne(state: Docs, actor: Actor, cmd: Command, now: string, newId: (
 			if (isWork(cmd)) return applyWork(state, actor, cmd, now, newId);
 			if (isPair(cmd)) return applyPair(state, actor, cmd, now);
 			if (isWorkshop(cmd)) return applyWorkshop(state, actor, cmd, now, newId);
+			if (isVoice(cmd)) return applyVoice(state, actor, cmd, now);
 			if (isPath(cmd)) return applyPath(state, actor, cmd, now);
 			if (isFinish(cmd)) return applyFinish(state, actor, cmd, now);
 			if (isBoard(cmd)) return applyBoard(state, actor, cmd, now, newId);
@@ -222,6 +226,7 @@ const isRecord = (cmd: Command): cmd is RecordCommand => RECORD_TYPES.has(cmd.ty
 const isWork = (cmd: Command): cmd is WorkCommand => WORK_TYPES.has(cmd.type);
 const isPair = (cmd: Command): cmd is PairCommand => PAIR_TYPES.has(cmd.type);
 const isWorkshop = (cmd: Command): cmd is WorkshopCommand => WORKSHOP_TYPES.has(cmd.type);
+const isVoice = (cmd: Command): cmd is VoiceCommand => VOICE_TYPES.has(cmd.type);
 const isPath = (cmd: Command): cmd is PathCommand => PATH_TYPES.has(cmd.type);
 const isFinish = (cmd: Command): cmd is FinishCommand => FINISH_TYPES.has(cmd.type);
 
@@ -284,6 +289,6 @@ export function parseCommand(x: unknown): Command {
 		case 'setVoice':
 			return typeof c.voiceMayBeRecorded === 'boolean' ? { type: 'setVoice', voiceMayBeRecorded: c.voiceMayBeRecorded } : bad();
 		default:
-			return parseDoors(c, bad) ?? parsePage(c, bad) ?? parseLive(c, bad) ?? parseRecording(c, bad) ?? parseHall(c, bad) ?? parseBoard(c, bad) ?? parseToday(c, bad) ?? parseCorner(c, bad) ?? parseRecord(c, bad) ?? parseWork(c, bad) ?? parsePair(c, bad) ?? parsePath(c, bad) ?? parseWorkshop(c, bad) ?? parseFinish(c, bad) ?? bad();
+			return parseDoors(c, bad) ?? parsePage(c, bad) ?? parseLive(c, bad) ?? parseRecording(c, bad) ?? parseHall(c, bad) ?? parseBoard(c, bad) ?? parseToday(c, bad) ?? parseCorner(c, bad) ?? parseRecord(c, bad) ?? parseWork(c, bad) ?? parsePair(c, bad) ?? parsePath(c, bad) ?? parseVoice(c, bad) ?? parseWorkshop(c, bad) ?? parseFinish(c, bad) ?? bad();
 	}
 }

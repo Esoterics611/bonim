@@ -108,6 +108,7 @@ export function stopsFor(read: PathRead, cohort: Cohort, many: boolean): (Stop &
 		if (s.act === 'live' || s.act === 'soon') return s.evening && s.of ? `/workshop/${s.of}/live${w}` : `/learn/${s.lessonKey}${q}`;
 		// A workshop opens its door; a thing made in one is read there.
 		if (s.kind === 'workshop' || s.kind === 'lab') return s.key.startsWith('card/') ? `/build?c=${cohort.id}&crew=${crewOf.get(s.cardKey!)}&card=${s.cardKey}` : `/workshop/${s.key}${w}`;
+		if (s.act === 'explain' && s.cardKey) return `/path/explain/${s.cardKey}${w}`;
 		if (s.cardKey && s.of && teams.has(crewOf.get(s.cardKey) ?? '') && s.act !== 'explain') return `/workshop/${s.of}/work/${s.cardKey}${w}`;
 		if (s.act === 'make' && s.of) return `/workshop/${s.of}${w}`;
 		if (s.cardKey) return `/build?c=${cohort.id}&crew=${crewOf.get(s.cardKey)}&card=${s.cardKey}`;

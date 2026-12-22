@@ -42,7 +42,7 @@ export async function weekView(support: Support, now = new Date().toISOString())
 	const member = (await db.doc(`users/${support.memberId}`).get()).data() as User | undefined;
 	const seat = member ? await cohortOf(member) : null;
 	if (!seat) return base;
-	const { cohort } = seat;
+	const { cohort, me } = seat;
 	const c = cohort.id;
 	const priv = (await db.doc(`cohorts/${c}/private/${support.memberId}`).get()).data() as MemberPrivate | undefined;
 	// Away: a supporter sees nothing (atlas/IN_YOUR_CORNER.md), not even that.
@@ -85,7 +85,7 @@ export async function weekView(support: Support, now = new Date().toISOString())
 		const titles = new Map<string, string>();
 		for (const id of cohort.courseIds) for (const l of ((await db.doc(`courses/${id}`).get()).data() as Course | undefined)?.lessons ?? []) if (l.id) titles.set(lessonKey(id, l.id), l.title);
 		view.coming = live
-			.filter((s) => s.startsAt >= now)
+			.filter((s) => s.startsAt >= now && (!s.workshopId || !!me.seats?.includes(`w-${s.workshopId}`)))
 			.sort((a, b) => a.startsAt.localeCompare(b.startsAt))
 			.slice(0, 3)
 			.map((s) => ({ startsAt: s.startsAt, title: titles.get(lessonKey(s.courseId, s.lessonId)) ?? '', minutes: s.minutes }));

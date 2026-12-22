@@ -38,7 +38,7 @@ describe('LiveKit webhooks', () => {
 describe('after a command', () => {
 	it('closes the room when a planned session is cancelled, so no one stays in it', async () => {
 		const { afterCommand } = await load('key', 'secret');
-		await afterCommand({ type: 'cancelLive', cohortId: 'c1', liveId: 'l1' });
+		await afterCommand({ type: 'cancelLive', cohortId: 'c1', liveId: 'l1' }, 'ronnie');
 		expect(deleteRoom).toHaveBeenCalledWith('live_c1_l1');
 	});
 });
