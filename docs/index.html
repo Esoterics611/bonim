@@ -71,6 +71,7 @@ sup a { font: 600 0.72em/1 var(--ui); text-decoration: none; padding: 0.35em 0.2
 .d-main mark { background: none; color: inherit; box-shadow: inset 0 -1.5px 0 var(--edge); transition: background-color 160ms, box-shadow 160ms; }
 .d-main mark.lit-inner { background: var(--stroke); box-shadow: none; }
 .d-main mark.lit-outer { background: var(--pen-weak); box-shadow: inset 0 -2px 0 var(--pen); }
+@media (hover: none) { .mouse { display: none; } }
 .leaf figcaption { margin-block-start: 22px; padding-block-start: 12px; border-block-start: 1px solid var(--rule); }
 @media (min-width: 1000px) {
 	.daf { position: relative; }
@@ -106,6 +107,7 @@ figcaption { margin-block-start: 12px; }
 .shot img { width: 100%; border: 1px solid var(--rule); background: #fff; }
 .phone { max-width: 300px; }
 .phone img { border-radius: 24px; }
+@media (max-width: 600px) { .sized { display: block; max-width: 300px; } .sized img { border-radius: 24px; } } /* on a phone, the phone's own screens */
 @media (min-width: 900px) { .step { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); } .step.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 
 /* ---------- try it ---------- */
@@ -195,7 +197,7 @@ figcaption { margin-block-start: 12px; }
 <body>
 
 <header class="wrap">
-	<div class="mast"><b lang="he">בונים</b><span>Bonim. Research and design, December 2026</span></div>
+	<div class="mast"><b lang="he">בונים</b><span>Research and design, December 2026</span></div>
 	<div class="top">
 		<h1><span>A machine can do the homework now.</span> <span>Learning still takes people.</span></h1>
 		<p class="lead">Bonim is a place where twelve people read one hard page a week together, and each leaves with a book they wrote. This is what we read before designing it, what we drew, and what we got wrong.</p>
@@ -226,7 +228,7 @@ figcaption { margin-block-start: 12px; }
 				<p class="note" data-w="book"><b class="on">A book they wrote.</b> Has anyone done it yet? No. The first group has not started. Below we say what is built, what is only drawn, and what we don’t know.</p>
 			</div></div>
 		</div>
-		<figcaption>This is set the way a page of Talmud is set: the text in the middle, the teacher on the inner side, and the people who argue on the outer side. Point at a bold phrase to see what it is about.</figcaption>
+		<figcaption>This is set the way a page of Talmud is set: the text in the middle, the teacher on the inner side, and the people who argue on the outer side.<span class="mouse"> Point at a bold phrase to see what it is about.</span></figcaption>
 	</div>
 </figure>
 
@@ -263,7 +265,7 @@ figcaption { margin-block-start: 12px; }
 	<div class="week">
 		<article class="step">
 			<div><h3>Read one page, together</h3><p>Everyone has the page open, and it follows the reading. The lines being read are highlighted for everyone. The guide is one small picture, because the text is what we came for. If your connection is weak, the picture goes and the page stays.</p></div>
-			<figure class="shot"><img src="img/live.webp" width="1800" height="1125" loading="lazy" alt="A live lesson on a computer, in Hebrew. The run of the session is a yellow tape at the top. In the text, the paragraph being read is highlighted. The guide's picture is small, at the side."></figure>
+			<figure class="shot"><picture class="sized"><source media="(max-width: 600px)" srcset="img/live-phone.webp" width="780" height="1688"><img src="img/live.webp" width="1800" height="1125" loading="lazy" alt="A live lesson on a computer, in Hebrew. The run of the session is a yellow tape at the top. In the text, the paragraph being read is highlighted. The guide's picture is small, at the side."></picture></figure>
 		</article>
 		<article class="step even">
 			<div><h3>Argue in twos</h3><p>Each of you writes one line alone and closes it, like a letter. When both are in, they open together. Then you talk, with sound only, and write one line for both: what we said, and what is still open.</p><p>Only after that may a computer speak. It asks one hard question, in pencil, and it has to quote the page word for word.</p><p class="small" style="margin-block-start:16px">Try it here. Nothing you write leaves this page.</p></div>
@@ -277,11 +279,11 @@ figcaption { margin-block-start: 12px; }
 		</article>
 		<article class="step">
 			<div><h3>Make a chapter</h3><p>Everyone makes something from what they read: a few pages, or a small program. Use any tool you like, any AI. Your partner reads it and asks about the exact words that aren’t clear.</p></div>
-			<figure class="shot"><img src="img/chapter.webp" width="1800" height="1209" loading="lazy" alt="A member's chapter in Hebrew, set as a page with margins. The partner's question stands in blue beside the words it is about, and a computer's remark stands in a dashed grey box."></figure>
+			<figure class="shot"><picture class="sized"><source media="(max-width: 600px)" srcset="img/chapter-phone.webp" width="780" height="1688"><img src="img/chapter.webp" width="1800" height="1209" loading="lazy" alt="A member's chapter in Hebrew, set as a page with margins. The partner's question stands in blue beside the words it is about, and a computer's remark stands in a dashed grey box."></picture></figure>
 		</article>
 		<article class="step even">
 			<div><h3>Explain it in ninety seconds</h3><p>The guide picks one question about your own lines. A tape runs out, and nobody helps. When you have explained it, the chapter counts.</p>
-				<div class="try" id="knock" style="margin-block-start:26px"><div class="tape" role="img" aria-label="A tape measure, ten seconds long"></div><div class="clock"><span id="left">0:10</span><button class="btn" id="run">Ten seconds, with sound</button></div><p class="small" style="margin-block-start:14px">A wooden knock starts the time and ends it, whoever is speaking.</p></div>
+				<div class="try" id="knock" style="margin-block-start:26px"><div class="tape" role="img" aria-label="A tape measure, ten seconds long"></div><div class="clock"><span id="left">0:10</span><button class="btn" id="run">Try ten seconds</button></div><p class="small" style="margin-block-start:14px">With sound. A wooden knock starts the time and ends it, whoever is speaking.</p></div>
 			</div>
 			<figure class="shot phone"><img src="img/explain.webp" width="780" height="1688" loading="lazy" alt="A phone while a member explains: the guide's question in large letters, the member's own lines with a phrase highlighted, a tape measure with 37 seconds left, and one red button."></figure>
 		</article>
