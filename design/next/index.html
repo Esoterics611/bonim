@@ -1,65 +1,166 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bonim, the next generation: the screens</title>
+<meta charset="utf-8">
+<title>Bonim new screens</title>
+<meta name="claude:search" content="A gallery of 22 screens for the redesign of Bonim, a Hebrew learning network: the week, the lesson, the pair, the hall, the book, the desk and the front page. Tap a picture to open the live screen, switch between phone and computer and between day and night, and step to the next one. Also: mockups, design prototype, UI kit.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="next.css">
 <style>
 .wrap { max-width: 78rem; padding-block: 40px 80px; }
 .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px; }
-h1 { font-size: 44px; max-width: 16em; } .lead { max-width: 40rem; color: var(--ink-soft); margin-block: 10px 0; }
-.sw { display: inline-flex; border: 1px solid var(--edge); border-radius: 8px; overflow: hidden; } .sw button { border: 0; background: var(--paper); min-height: 44px; padding: 0 18px; } .sw button[aria-pressed='true'] { background: var(--ink); color: var(--paper); font-weight: 600; }
-.grp { margin-block-start: 56px; border-block-start: 2px solid var(--ink); padding-block-start: 12px; } .grp > h2 { font-size: 30px; margin-block-end: 18px; }
+h1 { font-size: 44px; max-width: 16em; }
+.lead { max-width: 42rem; color: var(--ink-soft); margin-block: 10px 0; }
+.start { margin-block-start: 12px; }
+.start button { border: 0; background: none; padding: 11px 0; margin-inline-end: 24px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+.sw { display: inline-flex; border: 1px solid var(--edge); border-radius: 8px; overflow: hidden; }
+.sw button { border: 0; background: var(--paper); min-height: 44px; padding: 0 18px; }
+.sw button[aria-pressed='true'] { background: var(--ink); color: var(--paper); font-weight: 600; }
+.grp { margin-block-start: 56px; border-block-start: 2px solid var(--ink); padding-block-start: 12px; }
+.grp > h2 { font-size: 30px; margin-block-end: 18px; }
 .set { display: grid; gap: 40px 28px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
-.set h3 { font-size: 23px; } .set p { font-size: 15px; color: var(--ink-soft); margin-block: 4px 12px; min-height: 4.2em; }
+.set h3 { font-size: 23px; }
+.set p { font-size: 15px; color: var(--ink-soft); margin-block: 4px 12px; min-height: 4.2em; }
 .pic { display: grid; grid-template-columns: 112px 1fr; gap: 10px; align-items: start; }
-.pic a { display: block; border: 1px solid var(--rule); overflow: hidden; background: var(--paper); } .pic a:hover { border-color: var(--ink); }
-.pic img { display: block; width: 100%; } .pic .ph { height: 242px; } .pic .pc { height: 242px; }  .pic .pc img { height: 100%; object-fit: cover; object-position: 50% 0; }
+.pic a { display: block; border: 1px solid var(--rule); overflow: hidden; background: var(--paper); height: 242px; }
+.pic a:hover { border-color: var(--ink); }
+.pic img { display: block; width: 100%; }
+.pic .pc img { height: 100%; object-fit: cover; object-position: 50% 0; }
+
+/* the live screen, over the gallery */
+dialog { border: 0; padding: 0; margin: 0; width: 100%; height: 100%; max-width: none; max-height: none; background: var(--sunk); color: var(--ink); overflow: hidden; }
+dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.over { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 14px; background: #14161a; color: #fff; }
+.over .name { font: 700 21px/1.2 var(--font-page); margin-inline-end: auto; }
+.over button { min-height: 44px; border: 0; border-radius: 8px; padding: 0 14px; background: none; color: #fff; font-size: 15px; }
+.over .to { min-width: 44px; padding: 0; font-size: 24px; line-height: 1; }
+.over .out { background: #fff; color: #14161a; font-weight: 600; }
+.over .sw { border-color: #79808a; }
+.over .sw button { border-radius: 0; }
+.over .sw button[aria-pressed='true'] { background: var(--guide); color: #14161a; }
+.over :focus-visible { outline-color: var(--guide); }
+.stage { position: relative; overflow: hidden; }
+.stage iframe { position: absolute; border: 0; background: var(--ground); transform-origin: 0 0; }
+.stage iframe.phone { border-radius: 26px; box-shadow: 0 0 0 7px #14161a; }
+@media (max-width: 600px) {
+	h1 { font-size: 34px; }
+	.over { gap: 6px 8px; padding: 6px 10px; }
+	.over .name { flex: 1 1 60%; font-size: 18px; }
+	.over .size { display: none; }
+	.over .out { margin-inline-start: auto; }
+}
 </style>
 </head>
 <body>
 <main><div class="wrap">
-	<div class="top"><div><h1>Bonim, the next generation</h1><p class="lead">One page together, one book of your own. Every screen on a phone and on a computer. Tap a picture to open the live page; the small print is real Hebrew from lesson 3 of חכמת הצירוף.</p></div>
-	<div class="sw" role="group" aria-label="Light"><button aria-pressed="true" data-l="day">Day</button><button aria-pressed="false" data-l="night">Night</button></div></div>
-	<section class="grp"><h2>One page</h2><div class="set">
-		<article><h3>היום</h3><p>What do I do now? The thing itself is laid in front of you, and the week is a tape.</p><div class="pic"><a class="ph" href="today.html"><img loading="lazy" src="png/today-390-day.png" alt="היום, phone"></a><a class="pc" href="today.html"><img loading="lazy" src="png/today-1280-day.png" alt="היום, computer"></a></div></article>
-		<article><h3>לומדים</h3><p>Where are we in the course? Weeks as a tape; each finished lesson is a small picture of the page the cohort made.</p><div class="pic"><a class="ph" href="learn.html"><img loading="lazy" src="png/learn-390-day.png" alt="לומדים, phone"></a><a class="pc" href="learn.html"><img loading="lazy" src="png/learn-1280-day.png" alt="לומדים, computer"></a></div></article>
-		<article><h3>The lesson, alone</h3><p>Read before we meet. Questions hang on exact words. The line for your partner is sealed.</p><div class="pic"><a class="ph" href="lesson.html"><img loading="lazy" src="png/lesson-390-day.png" alt="The lesson, alone, phone"></a><a class="pc" href="lesson.html"><img loading="lazy" src="png/lesson-1280-day.png" alt="The lesson, alone, computer"></a></div></article>
-		<article><h3>The lesson, live</h3><p>The text is the stage. The highlighter runs over what is being read; the guide is a small picture.</p><div class="pic"><a class="ph" href="live.html"><img loading="lazy" src="png/live-390-day.png" alt="The lesson, live, phone"></a><a class="pc" href="live.html"><img loading="lazy" src="png/live-1280-day.png" alt="The lesson, live, computer"></a></div></article>
-		<article><h3>The pair</h3><p>Your line, their line, then one line for both. Then one hard question, in pencil.</p><div class="pic"><a class="ph" href="pair.html"><img loading="lazy" src="png/pair-390-day.png" alt="The pair, phone"></a><a class="pc" href="pair.html"><img loading="lazy" src="png/pair-1280-day.png" alt="The pair, computer"></a></div></article>
-		<article><h3>הדף שלנו</h3><p>After the session the lesson closes as a page of Talmud: the source, the guide inside, the members outside.</p><div class="pic"><a class="ph" href="daf.html"><img loading="lazy" src="png/daf-390-day.png" alt="הדף שלנו, phone"></a><a class="pc" href="daf.html"><img loading="lazy" src="png/daf-1280-day.png" alt="הדף שלנו, computer"></a></div></article>
-		<article><h3>האולם</h3><p>Who is here? My table first, then the wall with this week's finished chapters.</p><div class="pic"><a class="ph" href="hall.html"><img loading="lazy" src="png/hall-390-day.png" alt="האולם, phone"></a><a class="pc" href="hall.html"><img loading="lazy" src="png/hall-1280-day.png" alt="האולם, computer"></a></div></article>
-	</div></section>
-	<section class="grp"><h2>One book</h2><div class="set">
-		<article><h3>בנייה</h3><p>This week's chapter and its four steps. The crew second.</p><div class="pic"><a class="ph" href="build.html"><img loading="lazy" src="png/build-390-day.png" alt="בנייה, phone"></a><a class="pc" href="build.html"><img loading="lazy" src="png/build-1280-day.png" alt="בנייה, computer"></a></div></article>
-		<article><h3>The chapter</h3><p>The same page with margins, for a member's own writing. The partner reads and asks here.</p><div class="pic"><a class="ph" href="chapter.html"><img loading="lazy" src="png/chapter-390-day.png" alt="The chapter, phone"></a><a class="pc" href="chapter.html"><img loading="lazy" src="png/chapter-1280-day.png" alt="The chapter, computer"></a></div></article>
-		<article><h3>מסבירים</h3><p>Ninety seconds on your own lines, without help.</p><div class="pic"><a class="ph" href="explain.html"><img loading="lazy" src="png/explain-390-day.png" alt="מסבירים, phone"></a><a class="pc" href="explain.html"><img loading="lazy" src="png/explain-1280-day.png" alt="מסבירים, computer"></a></div></article>
-		<article><h3>אני</h3><p>My book, open from the first week.</p><div class="pic"><a class="ph" href="me.html"><img loading="lazy" src="png/me-390-day.png" alt="אני, phone"></a><a class="pc" href="me.html"><img loading="lazy" src="png/me-1280-day.png" alt="אני, computer"></a></div></article>
-		<article><h3>The published חיבור</h3><p>What anyone with the link reads.</p><div class="pic"><a class="ph" href="work.html"><img loading="lazy" src="png/work-390-day.png" alt="The published חיבור, phone"></a><a class="pc" href="work.html"><img loading="lazy" src="png/work-1280-day.png" alt="The published חיבור, computer"></a></div></article>
-		<article><h3>הסיום</h3><p>The closing evening: three minutes each, on your own book.</p><div class="pic"><a class="ph" href="siyum.html"><img loading="lazy" src="png/siyum-390-day.png" alt="הסיום, phone"></a><a class="pc" href="siyum.html"><img loading="lazy" src="png/siyum-1280-day.png" alt="הסיום, computer"></a></div></article>
-	</div></section>
-	<section class="grp"><h2>The desk</h2><div class="set">
-		<article><h3>שולחן ההנחיה</h3><p>One thing at a time, the next session, and the whole cohort in one look.</p><div class="pic"><a class="ph" href="desk.html"><img loading="lazy" src="png/desk-390-day.png" alt="שולחן ההנחיה, phone"></a><a class="pc" href="desk.html"><img loading="lazy" src="png/desk-1280-day.png" alt="שולחן ההנחיה, computer"></a></div></article>
-		<article><h3>The guide, live</h3><p>One big button for what comes next.</p><div class="pic"><a class="ph" href="guide-live.html"><img loading="lazy" src="png/guide-live-390-day.png" alt="The guide, live, phone"></a><a class="pc" href="guide-live.html"><img loading="lazy" src="png/guide-live-1280-day.png" alt="The guide, live, computer"></a></div></article>
-		<article><h3>The course studio</h3><p>The real page, with AI in pencil and what the last cohort said beside its paragraph.</p><div class="pic"><a class="ph" href="studio.html"><img loading="lazy" src="png/studio-390-day.png" alt="The course studio, phone"></a><a class="pc" href="studio.html"><img loading="lazy" src="png/studio-1280-day.png" alt="The course studio, computer"></a></div></article>
-	</div></section>
-	<section class="grp"><h2>Everyone else</h2><div class="set">
-		<article><h3>The front page</h3><p>It shows a real page before it explains anything.</p><div class="pic"><a class="ph" href="front.html"><img loading="lazy" src="png/front-390-day.png" alt="The front page, phone"></a><a class="pc" href="front.html"><img loading="lazy" src="png/front-1280-day.png" alt="The front page, computer"></a></div></article>
-		<article><h3>Joining</h3><p>The last step: your name on an empty book.</p><div class="pic"><a class="ph" href="join.html"><img loading="lazy" src="png/join-390-day.png" alt="Joining, phone"></a><a class="pc" href="join.html"><img loading="lazy" src="png/join-1280-day.png" alt="Joining, computer"></a></div></article>
-		<article><h3>המדף</h3><p>The books, standing.</p><div class="pic"><a class="ph" href="shelf.html"><img loading="lazy" src="png/shelf-390-day.png" alt="המדף, phone"></a><a class="pc" href="shelf.html"><img loading="lazy" src="png/shelf-1280-day.png" alt="המדף, computer"></a></div></article>
-		<article><h3>לצידך</h3><p>For someone who cares: one chapter, one question, one invitation.</p><div class="pic"><a class="ph" href="corner.html"><img loading="lazy" src="png/corner-390-day.png" alt="לצידך, phone"></a><a class="pc" href="corner.html"><img loading="lazy" src="png/corner-1280-day.png" alt="לצידך, computer"></a></div></article>
-	</div></section>
-	<section class="grp"><h2>The system</h2><div class="set">
-		<article><h3>The states</h3><p>Empty, loading, failed, offline, paused.</p><div class="pic"><a class="ph" href="states.html"><img loading="lazy" src="png/states-390-day.png" alt="The states, phone"></a><a class="pc" href="states.html"><img loading="lazy" src="png/states-1280-day.png" alt="The states, computer"></a></div></article>
-		<article><h3>The moments</h3><p>Press and feel: the highlighter, the sealed lines, the tape and its knock, the binding.</p><div class="pic"><a class="ph" href="moments.html"><img loading="lazy" src="png/moments-390-day.png" alt="The moments, phone"></a><a class="pc" href="moments.html"><img loading="lazy" src="png/moments-1280-day.png" alt="The moments, computer"></a></div></article>
-	</div></section>
+	<div class="top">
+		<div>
+			<h1>Bonim, the next generation</h1>
+			<p class="lead">One page together, one book of your own. Every screen, on a phone and on a computer: tap a picture to open it live. The lesson's words are the real ones from חכמת הצירוף. People, dates and chapters are samples.</p>
+			<p class="start"><button data-open="moments">Start here: the moments you can press</button><button data-open="pair">The pair</button><button data-open="daf">Our page of Talmud</button></p>
+		</div>
+		<div class="sw" role="group" aria-label="Light"><button data-l="day">Day</button><button data-l="night">Night</button></div>
+	</div>
+	<div id="all"></div>
 </div></main>
+
+<dialog id="view" aria-labelledby="name">
+	<div class="over">
+		<span class="name" id="name"></span>
+		<button class="to" data-step="-1" aria-label="Previous screen">‹</button><button class="to" data-step="1" aria-label="Next screen">›</button>
+		<div class="sw size" role="group" aria-label="Size"><button data-s="ph">Phone</button><button data-s="pc">Computer</button></div>
+		<div class="sw" role="group" aria-label="Light"><button data-l="day">Day</button><button data-l="night">Night</button></div>
+		<button class="out">Close</button>
+	</div>
+	<div class="stage"><iframe title="The live screen"></iframe></div>
+</dialog>
+
 <script>
-document.querySelector('.sw').onclick = (e) => { const l = e.target.dataset.l; if (!l) return; document.documentElement.dataset.theme = l;
-	document.querySelectorAll('.sw button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.l === l));
-	document.querySelectorAll('.pic img').forEach((i) => (i.src = i.src.replace(/-(day|night)\.png/, `-${l}.png`)));
-	document.querySelectorAll('.pic a').forEach((a) => (a.href = a.getAttribute('href').replace(/\?.*/, '') + '?' + l)); };
-document.documentElement.dataset.theme = 'day';
+{
+	const groups = [
+		['One page', [
+			['today', 'היום', 'What do I do now? The thing itself is laid in front of you, and the week is a tape.'],
+			['learn', 'לומדים', 'Where are we in the course? Weeks as a tape; each finished lesson is a small picture of the page the cohort made.'],
+			['lesson', 'The lesson, alone', 'Read before we meet. Questions hang on exact words. The line for your partner is sealed.'],
+			['live', 'The lesson, live', 'The text is the stage. The highlighter runs over what is being read; the guide is a small picture.'],
+			['pair', 'The pair', 'Your line, their line, then one line for both. Then one hard question, in pencil.'],
+			['daf', 'הדף שלנו', 'After the session the lesson closes as a page of Talmud: the source, the guide inside, the members outside.'],
+			['hall', 'האולם', "Who is here? My table first, then the wall with this week's finished chapters."]
+		]],
+		['One book', [
+			['build', 'בנייה', "This week's chapter and its four steps. The crew second."],
+			['chapter', 'The chapter', "The same page with margins, for a member's own writing. The partner reads and asks here."],
+			['explain', 'מסבירים', 'Ninety seconds on your own lines, without help.'],
+			['me', 'אני', 'My book, open from the first week.'],
+			['work', 'The published חיבור', 'What anyone with the link reads.'],
+			['siyum', 'הסיום', 'The closing evening: three minutes each, on your own book.']
+		]],
+		['The desk', [
+			['desk', 'שולחן ההנחיה', 'One thing at a time, the next session, and the whole cohort in one look.'],
+			['guide-live', 'The guide, live', 'One big button for what comes next.'],
+			['studio', 'The course studio', 'The real page, with AI in pencil and what the last cohort said beside its paragraph.']
+		]],
+		['Everyone else', [
+			['front', 'The front page', 'It shows a real page before it explains anything.'],
+			['join', 'Joining', 'The last step: your name on an empty book.'],
+			['shelf', 'המדף', 'The books, standing.'],
+			['corner', 'לצידך', 'For someone who cares: one chapter, one question, one invitation.']
+		]],
+		['The system', [
+			['states', 'The states', 'Empty, loading, failed, offline, paused.'],
+			['moments', 'The moments', 'Press and feel: the highlighter, the sealed lines, the tape and its knock, the binding.']
+		]]
+	];
+	const one = (q) => document.querySelector(q), many = (q) => [...document.querySelectorAll(q)];
+	const picture = (id, name, size, word) => `<a class="${size}" href="${id}.html" data-id="${id}"><img loading="lazy" data-pic="${id}-${size === 'ph' ? 390 : 1280}" alt="${name}, ${word}"></a>`;
+	one('#all').innerHTML = groups.map(([title, list]) => `<section class="grp"><h2>${title}</h2><div class="set">${list.map(([id, name, say]) =>
+		`<article><h3>${name}</h3><p>${say}</p><div class="pic">${picture(id, name, 'ph', 'phone')}${picture(id, name, 'pc', 'computer')}</div></article>`).join('')}</div></section>`).join('');
+
+	const all = groups.flatMap(([, list]) => list), view = one('#view'), stage = one('.stage'), live = one('.stage iframe');
+	let light = 'day', size = 'ph', at = 0, shown = '';
+
+	const press = () => {
+		many('[data-l]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.l === light));
+		many('[data-s]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === size));
+	};
+	// a phone at its own size; a computer at 1280 or more, made smaller when there is less room
+	const fit = () => {
+		const W = stage.clientWidth, H = stage.clientHeight, small = W < 560, phone = size === 'ph';
+		const w = phone ? (small ? W : 390) : Math.max(1280, W), k = phone ? 1 : W / w, h = phone ? (small ? H : Math.min(844, H - 40)) : H / k;
+		live.className = phone && !small ? 'phone' : '';
+		live.style.cssText = `width:${w}px;height:${h}px;transform:scale(${k});left:${(W - w * k) / 2}px;top:${phone && !small ? (H - h) / 2 : 0}px`;
+	};
+	const show = () => {
+		const to = `${all[at][0]}.html?${light}`;
+		one('#name').textContent = all[at][1];
+		press();
+		if (!view.open) view.showModal();
+		fit();
+		if (to !== shown) live.src = shown = to;
+	};
+	const turn = (l) => {
+		light = l;
+		document.documentElement.dataset.theme = l;
+		many('[data-pic]').forEach((i) => (i.src = `png/${i.dataset.pic}-${l}.png`));
+		press();
+	};
+	const find = (id) => all.findIndex((x) => x[0] === id), step = (d) => { at = (at + d + all.length) % all.length; show(); };
+
+	document.addEventListener('click', (e) => {
+		const a = e.target.closest('.pic a'), b = e.target.closest('button');
+		if (a && !e.metaKey && !e.ctrlKey) { e.preventDefault(); at = find(a.dataset.id); size = a.className === 'pc' && innerWidth > 700 ? 'pc' : 'ph'; show(); }
+		if (!b) return;
+		if (b.dataset.open) { at = find(b.dataset.open); size = 'ph'; show(); }
+		if (b.dataset.l) { turn(b.dataset.l); if (view.open) show(); }
+		if (b.dataset.s) { size = b.dataset.s; show(); }
+		if (b.dataset.step) step(+b.dataset.step);
+		if (b.className === 'out') view.close();
+	});
+	view.addEventListener('close', () => { live.src = 'about:blank'; shown = ''; });
+	view.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) step(d); });
+	addEventListener('resize', () => view.open && fit());
+	turn('day');
+}
 </script>
 </body>
 </html>
