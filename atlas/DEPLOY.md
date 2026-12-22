@@ -11,7 +11,12 @@ Both sleep after 15 minutes with no visitors. The first visit after that takes a
 
 ## Day to day
 
-**The mock site (demo)** needs nothing: https://bonim-demo.onrender.com. Every push to `main` rebuilds it (about 10 minutes). It sleeps after 15 minutes with no visitors, and waking it starts again from the made-up cohort: open it two minutes before a demo, and expect what you made to be gone after a quiet break. No sound or video in live sessions there (no LiveKit in the container).
+**The mock site (demo)** needs nothing: https://bonim-demo.onrender.com. Every push to `main` rebuilds it (about 10 minutes). It sleeps after 15 minutes with no visitors, and waking it starts again from the made-up cohort: open it two minutes before a demo, and expect what you made to be gone after a quiet break. Everything in it is made up and anyone can be anyone: nothing private goes in.
+
+**Sound and video in the demo** (about 5 minutes, free):
+1. https://cloud.livekit.io → sign up → create a project.
+2. The project → Settings → Keys → create a key. It shows a URL (`wss://…`), an API key and a secret.
+3. Render → `bonim-demo` → Environment → add `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` → Save. It restarts by itself. Never paste the secret in a chat or commit it.
 
 **Deploy:** a change reaches staging and the demo when it is on `main`. A Claude session can fast-forward `main` when you ask it to deploy.
 
