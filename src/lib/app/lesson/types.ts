@@ -11,6 +11,8 @@ export interface Split {
 	mine: number;
 	counts: number[];
 	right?: number;
+	/** What the answer is, in words. Not sent before answering. */
+	still: string;
 }
 
 export interface PageBlock {

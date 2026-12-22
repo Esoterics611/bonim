@@ -120,30 +120,27 @@ describe('one sentence closes a try', () => {
 	const page = { ...lesson('stat', 'l1', 'a', 'b'), n: 1, week: 1, locale: 'he', version: 1, ship: '', explain: [], home: '' };
 	const world = (more: object = {}) => ({
 		'cohorts/c': { id: 'c', courseIds: ['stat'], startsOn: '2027-01-10', timeZone: 'Asia/Jerusalem' }, 'cohorts/c/members/noam': { active: true, role: 'member' }, 'courses/stat/lessons/l1_he': page,
-		'cohorts/c/pairs/r1-0': { id: 'r1-0', memberIds: ['noam', 'gal'] }, ...more
+		...more
 	});
-	const say = (state: object, portionId: string, said = 'הממוצע הולך אחרי מי שרחוק', pair?: { id: string; ask: string }, now = NOW) =>
-		applyPath(state as never, { uid: 'noam', owner: false }, { type: 'finishTry', cohortId: 'c', courseId: 'stat', lessonId: 'l1', portionId, said, ...(pair ? { pair } : {}) }, now).docs;
+	const say = (state: object, portionId: string, said = 'הממוצע הולך אחרי מי שרחוק', now = NOW) =>
+		applyPath(state as never, { uid: 'noam', owner: false }, { type: 'finishTry', cohortId: 'c', courseId: 'stat', lessonId: 'l1', portionId, said }, now).docs;
 	const reading = 'cohorts/c/reading/noam';
 	it('keeps the sentence, finishes the lesson with its last try, and keeps the first day when changed', () => {
 		const first = say(world(), 'a')[reading] as Reading;
 		expect(first.tries).toEqual({ 'stat/l1/a': { at: NOW, said: 'הממוצע הולך אחרי מי שרחוק' } });
 		expect(first.done).toEqual({});
 		const later = '2027-01-13T18:00:00.000Z';
-		const second = say(world({ [reading]: first }), 'b', 'עוד', undefined, later)[reading] as Reading;
+		const second = say(world({ [reading]: first }), 'b', 'עוד', later)[reading] as Reading;
 		expect(second.done).toEqual({ 'stat/l1': later });
-		expect((say(world({ [reading]: second }), 'a', 'אחרת', undefined, later)[reading] as Reading).tries!['stat/l1/a']).toEqual({ at: NOW, said: 'אחרת' });
+		expect((say(world({ [reading]: second }), 'a', 'אחרת', later)[reading] as Reading).tries!['stat/l1/a']).toEqual({ at: NOW, said: 'אחרת' });
 	});
-	it("becomes the pair's line, and never writes over my partner's", () => {
-		const at = 'cohorts/c/pairLines/l1_a-q_r1-0';
-		expect(say(world(), 'a', 'שלי', { id: 'r1-0', ask: 'a-q' })[at]).toMatchObject({ text: 'שלי', by: 'noam', memberIds: ['noam', 'gal'] });
-		expect(say(world({ [at]: { by: 'gal', text: 'של גל' } }), 'a', 'שלי', { id: 'r1-0', ask: 'a-q' })[at]).toBeUndefined();
-		expect(() => say(world({ 'cohorts/c/pairs/r1-0': { id: 'r1-0', memberIds: ['eden', 'gal'] } }), 'a', 'שלי', { id: 'r1-0', ask: 'a-q' })).toThrow('refused.notYours');
+	it('is kept with my reading only: nothing my partner could read before writing theirs', () => {
+		expect(Object.keys(say(world(), 'a'))).toEqual([reading]);
 	});
 	it('is refused when empty, for a portion that is not there, and before the lesson opens', () => {
 		expect(() => say(world(), 'a', '  ')).toThrow('refused.emptyText');
 		expect(() => say(world(), 'z')).toThrow('refused.noBlock');
-		expect(() => say(world(), 'a', 'x', undefined, '2027-01-01T10:00:00.000Z')).toThrow('refused.lessonClosed');
+		expect(() => say(world(), 'a', 'x', '2027-01-01T10:00:00.000Z')).toThrow('refused.lessonClosed');
 	});
 });
 

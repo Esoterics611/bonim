@@ -11,7 +11,6 @@
 	import type { Split } from '#lib/app/lesson/types.ts';
 	import type { Guess } from '#lib/domain/play.ts';
 	import Result from './Result.svelte';
-	import Still from './Still.svelte';
 
 	let { play, blockId, split }: { play: Guess; blockId: string; split?: Split } = $props();
 	/** None in the desk's preview: there an answer is tried and not kept. */
@@ -26,7 +25,7 @@
 	async function choose(n: number) {
 		if (now || busy) return;
 		if (!lesson) {
-			got = { mine: n, counts: play.choices.map((_, i) => Number(i + 1 === n)), right: play.right };
+			got = { mine: n, counts: play.choices.map((_, i) => Number(i + 1 === n)), right: play.right, still: play.still };
 			return;
 		}
 		busy = true;
@@ -35,7 +34,7 @@
 		const sent = await send({ type: 'guess', ...at, choice: n }, t('app.offline'));
 		if (sent.ok) {
 			const res = await fetch(`/api/guess?${new URLSearchParams({ cohort: at.cohortId, course: at.courseId, lesson: at.lessonId, block: blockId })}`).catch(() => null);
-			got = res?.ok ? ((await res.json()) as Split) : { mine: n, counts: play.choices.map((_, i) => Number(i + 1 === n)) };
+			got = res?.ok ? ((await res.json()) as Split) : { mine: n, counts: play.choices.map((_, i) => Number(i + 1 === n)), still: '' };
 		} else if ('message' in sent) toast(sent.message, 'refused');
 		busy = false;
 	}
@@ -53,8 +52,8 @@
 		{:else}<button type="button" class="choice" dir="auto" onclick={() => choose(n)}>{c}</button>{/if}
 	{/each}
 </fieldset>
-{#if !awake}<Still still={play.still} />{:else if now && now.mine}
-	<Result n={String(now.counts[now.mine - 1])} text={t('try.sameAsYou', { of: all })} note={play.still} />
+{#if now && now.mine}
+	<Result n={String(now.counts[now.mine - 1])} text={t('try.sameAsYou', { of: all })} note={now.still} />
 {:else if !now}<p class="hint">{t('try.guessHint')}</p>{/if}
 
 <style>

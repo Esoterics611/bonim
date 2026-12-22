@@ -129,6 +129,10 @@ export function parseLesson(source: string, opts: ParseOptions): ParseResult {
 		}
 
 		if (line.startsWith(':::')) {
+			if (line.length > 300) {
+				fail(at, 'This ::: line is too long. The words of a block go on the lines under it.');
+				break;
+			}
 			const head = /^:::\s*([a-z]+)\s*(?:\{(#|on=)([^}]*?)(?:\s+tool=([a-z]*))?\s*\})?\s*(.*)$/.exec(line);
 			const kind = head?.[1] ?? '';
 			const rest = head?.[5]?.trim() ?? '';

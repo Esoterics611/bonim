@@ -10,5 +10,5 @@ export async function splitOf(db: Firestore, c: string, courseId: string, lesson
 	const answers = ((await db.doc(guessPath(c, courseId, lessonId, blockId)).get()).data() as Guesses | undefined)?.answers ?? {};
 	const mine = answers[uid];
 	if (!mine && !guide) return null;
-	return { mine: mine ?? 0, counts: play.choices.map((_, i) => Object.values(answers).filter((n) => n === i + 1).length), ...(play.right ? { right: play.right } : {}) };
+	return { mine: mine ?? 0, counts: play.choices.map((_, i) => Object.values(answers).filter((n) => n === i + 1).length), ...(play.right ? { right: play.right } : {}), still: play.still };
 }

@@ -507,3 +507,20 @@ Walked on 2026-12-22 on the laptop stage, in Chromium at 390 and 1280 px. Not ye
 | P-M8 | Member | First day: one circle, one button | `/path` | works |
 | P-G1 | Guide | Open a member's path, read only | Desk → אנשים → המסלול | works |
 | P-O1 | Owner | A course's field and workshops; the checker says what is wrong | `course.yaml`, `npm run course:check`, Desk → קורסים | works: the checker by command and by test; the desk uses the same checker and was not clicked through |
+
+# Phase 20: the try
+
+Walked on 2026-12-22 on the laptop stage, in Chromium at 390 and 1280 px; no connection was tried on the built app. Not yet on a real phone.
+
+| # | Who | What | Where | State |
+|---|---|---|---|---|
+| T-M1 | Member | Open the try at "now": a title, a few sentences, a thing to move | `/path` → להתחיל → `/path/[course]/[lesson]/[portion]` | works |
+| T-M2 | Member | Use it with a finger, a mouse or the arrow keys; the result in large numbers | the try | works |
+| T-M3 | Member | Read it with no script and no connection | the try | works. A guess shows its question and choices only: its answer is not sent before answering |
+| T-M4 | Member | Say it in one sentence; the circle fills, the line grows, my partner's sentence appears | the try → להגיד את זה | works |
+| T-M5 | Member | With no partner, the same way | the try | works |
+| T-M6 | Member | Ask on a paragraph or on the tool, read answers and notes | the try → the line under it | asking works, and arrives by itself; answering and notes use the lesson page's parts and were not walked here |
+| T-M7 | Member | Commit to a guess, then see the group's counts | a `guess` | works |
+| T-M8 | Member | Read the whole lesson in one go, and print it | the try → לקרוא ברצף | reading works; printing is the browser's own and was not tried |
+| T-G1 | Guide | See every sentence said at a stop, with names | the try, as a guide | works |
+| T-O1 | Owner | Put a tool in a lesson, try it in the preview, publish | Desk → קורסים → כתיבה | works |

@@ -370,6 +370,19 @@ Proposed in the design study (now HaDaf's, in `talmud/documents/design/`: a sepa
 | 6 | The weekly pair time has no notice yet | A scheduled notice needs a worker; Today shows it on the day |
 | 7 | The pair clock is the "go to your tables" button with minutes and the pair's Hall table, not breakout rooms in the session | SCOPE.md keeps breakout rooms out |
 
+## Phase 20 (2026-12-22)
+
+| # | Choice | Why |
+|---|---|---|
+| 1 | Finishing a try does **not** write the pair's shared line, though `prompts/20` asked for it | The old lesson page shows that line to the partner at once, and the screen promises "only after yours". The sentence is kept in `Reading.tries` |
+| 2 | Only the one who wrote a pair's line on the lesson page has finished that try | Replaces phase 19, choice 3 |
+| 3 | A `guess` sends neither the right answer nor `still` before a person answers | Someone who commits should not find the answer in the page |
+| 4 | `curve` takes a formula, read by a small parser and never run as code | One tool serves every subject without a program for each |
+| 5 | "Who is here" at a try uses the lesson's own address with its portion | The hall and the path already read it; no new rule |
+| 6 | The rest of the portion is read under the button, as in `try.png` | One idea first |
+| 7 | The wheel of letters stays beside its own lesson, outside the five tools | It is one course's tool (`prompts/20`, step 8) |
+| 8 | Physics, programming and history are one-lesson sample courses, written with AI | Each tool needs a real try in another subject. The owner reads them before anyone is taught from them |
+
 ## Phase 19 (2026-12-22)
 
 | # | Choice | Why |

@@ -3,10 +3,9 @@
 // chose. Pure: the time and everything read come in.
 
 import { Refused } from './types.ts';
-import type { Card, Cohort, Course, CourseWorkshop, Field, Guesses, Lesson, LiveSession, Member, Pair, PairLine, PathChoice, Reading } from './types.ts';
+import type { Card, Cohort, Course, CourseWorkshop, Field, Guesses, Lesson, LiveSession, Member, PairLine, PathChoice, Reading } from './types.ts';
 import type { Actor, Docs, Result } from './commands.ts';
 import { isLessonOpen, lessonDocPaths, lessonIn } from './page.ts';
-import { pairLinePath, pairPath } from './pairs.ts';
 import { stepsFor, type SessionLike, type Step } from './today.ts';
 
 /** Workshops shown ahead. The rest are in Bend. */
@@ -374,8 +373,8 @@ export function bend(order: string[], change: Bend): { order: string[]; moved: s
 
 export type PathCommand =
 	| { type: 'setPath'; cohortId: string; order: string[] }
-	/** One sentence, and the try is done. `pair`: my pair now, whose line under the try's question it also becomes. */
-	| { type: 'finishTry'; cohortId: string; courseId: string; lessonId: string; portionId: string; said: string; pair?: { id: string; ask: string } }
+	/** One sentence, and the try is done. It is kept with my own reading, and never becomes the pair's shared line: my partner sees it only after writing theirs. */
+	| { type: 'finishTry'; cohortId: string; courseId: string; lessonId: string; portionId: string; said: string }
 	/** Commit to an answer. The first one counts, once per person. */
 	| { type: 'guess'; cohortId: string; courseId: string; lessonId: string; blockId: string; choice: number };
 export const PATH_TYPES = new Set<string>(['setPath', 'finishTry', 'guess']);
@@ -389,7 +388,7 @@ export function pathNeeds(cmd: PathCommand, actor: Actor): string[] {
 		return [`cohorts/${cmd.cohortId}`, `cohorts/${cmd.cohortId}/members/${actor.uid}`, ...lessonDocPaths(cmd.courseId, cmd.lessonId), guessPath(cmd.cohortId, cmd.courseId, cmd.lessonId, cmd.blockId)];
 	}
 	if (cmd.type === 'finishTry') {
-		return [`cohorts/${cmd.cohortId}`, `cohorts/${cmd.cohortId}/members/${actor.uid}`, `cohorts/${cmd.cohortId}/reading/${actor.uid}`, ...lessonDocPaths(cmd.courseId, cmd.lessonId), ...(cmd.pair ? [pairPath(cmd.cohortId, cmd.pair.id), pairLinePath(cmd.cohortId, cmd.lessonId, cmd.pair.ask, cmd.pair.id)] : [])];
+		return [`cohorts/${cmd.cohortId}`, `cohorts/${cmd.cohortId}/members/${actor.uid}`, `cohorts/${cmd.cohortId}/reading/${actor.uid}`, ...lessonDocPaths(cmd.courseId, cmd.lessonId)];
 	}
 	const courses = [...new Set(cmd.order.map((k) => k.split('/')[0]))];
 	return [`cohorts/${cmd.cohortId}`, `cohorts/${cmd.cohortId}/members/${actor.uid}`, pathPath(cmd.cohortId, actor.uid), ...courses.map((id) => `courses/${id}`)];
@@ -441,16 +440,6 @@ function finishTry(state: Docs, actor: Actor, cmd: Finish, now: string): Result 
 			tries: done
 		} satisfies Reading
 	};
-	// The pair keeps one line under the question. Mine becomes it, unless my partner's is there.
-	if (cmd.pair && cmd.pair.ask === mine.ask) {
-		const pair = state[pairPath(c, cmd.pair.id)] as Pair | null;
-		if (!pair?.memberIds.includes(actor.uid)) throw new Refused('refused.notYours');
-		const at = pairLinePath(c, cmd.lessonId, cmd.pair.ask, cmd.pair.id);
-		const line = state[at] as PairLine | null;
-		if (!line || line.by === actor.uid) {
-			docs[at] = { id: at.split('/').pop()!, cohortId: c, courseId: cmd.courseId, lessonId: cmd.lessonId, blockId: cmd.pair.ask, pairId: pair.id, memberIds: pair.memberIds, text: said, by: actor.uid, at: now } satisfies PairLine;
-		}
-	}
 	return { docs, events: [] };
 }
 
@@ -473,7 +462,7 @@ export function parsePath(c: Record<string, unknown>, bad: () => never): PathCom
 		const slug = (v: unknown) => (typeof v === 'string' && /^[a-z0-9-]{1,64}$/.test(v) ? v : bad());
 		const id = (v: unknown) => (typeof v === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(v) ? v : bad());
 		if (c.type === 'guess') return { type: 'guess', cohortId: id(c.cohortId), courseId: slug(c.courseId), lessonId: slug(c.lessonId), blockId: slug(c.blockId), choice: Number.isInteger(c.choice) && (c.choice as number) >= 1 && (c.choice as number) <= 5 ? (c.choice as number) : bad() };
-		return { type: 'finishTry', cohortId: id(c.cohortId), courseId: slug(c.courseId), lessonId: slug(c.lessonId), portionId: slug(c.portionId), said: typeof c.said === 'string' && c.said.length <= SAID * 2 ? c.said : bad(), ...(c.pair && typeof c.pair === 'object' ? { pair: { id: id((c.pair as Record<string, unknown>).id), ask: slug((c.pair as Record<string, unknown>).ask) } } : {}) };
+		return { type: 'finishTry', cohortId: id(c.cohortId), courseId: slug(c.courseId), lessonId: slug(c.lessonId), portionId: slug(c.portionId), said: typeof c.said === 'string' && c.said.length <= SAID * 2 ? c.said : bad() };
 	}
 	if (c.type !== 'setPath') return null;
 	const cohortId = typeof c.cohortId === 'string' && /^[A-Za-z0-9-]{1,128}$/.test(c.cohortId) ? c.cohortId : bad();

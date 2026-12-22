@@ -3,7 +3,7 @@
 
 import type { Firestore } from 'firebase-admin/firestore';
 import { fieldOf, triesOf } from '#lib/domain/path.ts';
-import type { Course, Field, Locale, PairLine, Reading } from '#lib/domain/types.ts';
+import type { Course, Field, Locale, Reading } from '#lib/domain/types.ts';
 import type { PageData } from '#lib/app/lesson/types.ts';
 import { lessonPage, readLesson, type Seat } from './lessons.ts';
 import { readPath, stopsFor } from './path.ts';
@@ -12,12 +12,13 @@ export interface TryPage {
 	page: PageData;
 	try: { at: string; title: string; minutes: number; ask: string | null };
 	field: Field;
-	/** Who is at this try now, my partner first. */
+	/** Who is at this try now, my partners first. */
 	here: string[];
-	partner: string;
+	/** My partners now: one, or two in a group of three. Each of them may see my sentence, once they have written theirs. */
+	partners: string[];
 	mine: { said: string; at: string } | null;
-	/** My partner's sentence. Sent only after mine. */
-	theirs: string | null;
+	/** What my partners said. Sent only after mine. */
+	theirs: { name: string; said: string }[];
 	/** Guides: everyone's, with names. */
 	everyone: { name: string; said: string }[] | null;
 	next: { href: string; title: string; field: Field } | null;
@@ -29,7 +30,7 @@ export async function tryPage(db: Firestore, seat: Seat, course: Course, lessonI
 	if (!page || !own) return null;
 	const c = seat.cohort.id;
 	const base = { page: { ...page, blocks: page.blocks.filter((b) => own.blocks.includes(b.id)), lesson: { ...page.lesson, explain: [], home: '' } }, try: { at: own.at, title: own.title, minutes: own.minutes, ask: own.ask ?? null }, field: fieldOf(course) };
-	const nobody = { here: [], partner: '', mine: null, theirs: null, everyone: null, next: null };
+	const nobody = { here: [], partners: [], mine: null, theirs: [], everyone: null, next: null };
 	if (!page.open && !seat.guide) return { ...base, ...nobody };
 
 	if (seat.guide) {
@@ -39,21 +40,25 @@ export async function tryPage(db: Firestore, seat: Seat, course: Course, lessonI
 	}
 	const uid = seat.me!.userId;
 	const read = await readPath(db, seat.cohort, uid, now);
-	const other = read.input.partners[0];
+	const others = read.input.partners;
 	const line = own.ask ? page.pairLines.filter((l) => l.blockId === own.ask) : [];
 	const kept = read.input.reading?.tries?.[own.key];
 	const before = line.find((l) => l.by === uid);
 	const mine = kept ? { said: kept.said ?? '', at: kept.at } : before ? { said: before.text, at: before.at } : read.input.reading?.done[own.lessonKey] ? { said: '', at: read.input.reading.done[own.lessonKey] } : null;
-	let theirs: string | null = null;
-	if (mine?.said && other) {
-		theirs = ((await db.doc(`cohorts/${c}/reading/${other}`).get()).data() as Reading | undefined)?.tries?.[own.key]?.said ?? (line.find((l) => l.by === other) as Pick<PairLine, 'text'> | undefined)?.text ?? null;
+	let theirs: TryPage['theirs'] = [];
+	if (mine?.said && others.length) {
+		const readings = await db.getAll(...others.map((u) => db.doc(`cohorts/${c}/reading/${u}`)));
+		theirs = others.flatMap((u, i) => {
+			const said = (readings[i].data() as Reading | undefined)?.tries?.[own.key]?.said ?? line.find((l) => l.by === u)?.text;
+			return said ? [{ name: read.names[u] ?? '', said }] : [];
+		});
 	}
 	const at = stopsFor(read, seat.cohort, many).find((s) => s.state === 'now');
-	const there = (read.input.here?.[own.key] ?? []).sort((a, b) => Number(b === other) - Number(a === other));
+	const there = (read.input.here?.[own.key] ?? []).sort((a, b) => Number(others.includes(b)) - Number(others.includes(a)));
 	return {
 		...base,
 		here: there.map((u) => read.names[u] ?? '').filter(Boolean),
-		partner: other ? (read.names[other] ?? '') : '',
+		partners: others.map((u) => read.names[u] ?? '').filter(Boolean),
 		mine,
 		theirs,
 		everyone: null,

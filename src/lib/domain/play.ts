@@ -96,7 +96,7 @@ export function readPlay(tool: string, raw: unknown): { play: Play } | { problem
 	const base = { still: words('still', 600), ...(f.note !== undefined ? { note: words('note') } : {}) };
 	const strings = (v: unknown[], k: string) => {
 		if (v.some((x) => (typeof x !== 'string' && typeof x !== 'number') || !String(x).trim() || String(x).length > 200)) bad(`each of ${k} must be words, up to 200 letters.`);
-		return v.map((x) => String(x).trim());
+		return v.map((x) => (typeof x === 'string' || typeof x === 'number' ? String(x).trim() : ''));
 	};
 	const range = (from: number, to: number, start: number, name: string) => {
 		if (from >= to) bad('from must be smaller than to.');

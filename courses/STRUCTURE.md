@@ -113,7 +113,7 @@ A portion is a **try** on the member's path: 8 to 15 minutes, and it opens on so
 | `numbers` | Move one value on a line | `values` (those that stay), `move` (where the one that moves starts), `from`, `to`, `label` (what the slider moves), `show: [mean, median, below]` |
 | `curve` | Turn one dial, watch a curve | `formula` in `x` and the dial `d`, `dial`, `from`, `to`, `start`, `step`, `x` and `y` (the size of the drawing), `xLabel`, `yLabel`, `show: top`, `top-at`, `reach` or `end`, `result` (words beside the large number) |
 | `order` | Put cards in order | `cards`: 3 to 7, written in the right order. The page mixes them |
-| `guess` | Commit, then see how the group split | `ask`, `choices` (2 to 5), `right` (the number of the right one; leave out when there is none). Until a person answers, they do not see which was right |
+| `guess` | Commit, then see how the group split | `ask`, `choices` (2 to 5), `right` (the number of the right one; leave out when there is none). Until a person answers, neither the right one nor `still` is sent to them, so the text after it should not be needed to understand the question |
 | `compare` | Mark where two things differ | `a`, `b` (their names), `rows: - [one says, the other says]`, `differ` (the rows that matter) |
 
 ```

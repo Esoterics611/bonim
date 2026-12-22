@@ -38,12 +38,13 @@
 	let held = $state('');
 	let grown = $state(false);
 	const said = $derived(held || found.mine?.said || '');
+	const partner = $derived(found.partners.join(' ו'));
+	const missing = $derived(found.partners.filter((n) => !found.theirs.some((x) => x.name === n)));
 	const done = $derived(!!held || !!found.mine);
 
 	const mineWaiting = () => waiting().map((w) => w.command).findLast((c) => c.type === 'finishTry' && c.lessonId === page.lesson.id && c.portionId === found.try.at && c.cohortId === page.cohort.id);
 	async function finish(text: string): Promise<boolean> {
-		const pair = page.pair && found.try.ask ? { pair: { id: page.pair.id, ask: found.try.ask } } : {};
-		const sent = await send({ type: 'finishTry', cohortId: page.cohort.id, courseId: page.course.id, lessonId: page.lesson.id, portionId: found.try.at, said: text, ...pair }, t('app.offline'), true);
+		const sent = await send({ type: 'finishTry', cohortId: page.cohort.id, courseId: page.course.id, lessonId: page.lesson.id, portionId: found.try.at, said: text }, t('app.offline'), true);
 		if (!sent.ok && !sent.queued) {
 			toast(sent.message, 'refused');
 			return false;
@@ -73,6 +74,8 @@
 		// Where I am, for whoever is at the same try. Presence loads after the page has settled.
 		const settle = setTimeout(() => {
 			if (page.open || page.guide) beat.at(page.cohort.id, `/learn/${path}#b-${found.try.at}`);
+			// Reached by a press, only its data was kept. Keep the page too, so its address opens with no connection.
+			if (navigator.serviceWorker?.controller && navigator.onLine) void caches.open('pages').then((c) => c.add(location.pathname + location.search)).catch(() => {});
 		}, 2500);
 		// New questions without reloading, as on the lesson page.
 		let events: EventSource | undefined;
@@ -108,12 +111,15 @@
 			</svg>
 			{#if said}<p dir="auto"><b>{t('try.mine')}</b> {said}</p>{/if}
 			{#if held}<p class="wait">{t('try.waiting')}</p>
-			{:else if found.partner && said}<p dir="auto"><b>{found.theirs ? t('try.theirs', { name: found.partner }) : ''}</b> {found.theirs ?? t('try.theirsNot', { name: found.partner })}</p>{/if}
-			<button type="button" class="link" onclick={() => (saying = true)}>{t(said ? 'try.change' : found.partner ? 'try.say' : 'try.sayAlone', { name: found.partner })}</button>
+			{:else if said}
+				{#each found.theirs as x (x.name)}<p dir="auto"><b>{t('try.theirs', { name: x.name })}</b> {x.said}</p>{/each}
+				{#each missing as name (name)}<p>{t('try.theirsNot', { name })}</p>{/each}
+			{/if}
+			<button type="button" class="link" onclick={() => (saying = true)}>{t(said ? 'try.change' : partner ? 'try.say' : 'try.sayAlone', { name: partner })}</button>
 		</section>
 		<a class="go" href={found.next?.href ?? '/path'}>{t(found.next ? 'try.nextStop' : 'try.back')}</a>
 	{:else}
-		<button type="button" class="go" onclick={() => (saying = true)}>{found.partner ? t('try.say', { name: found.partner }) : t('try.sayAlone')}</button>
+		<button type="button" class="go" onclick={() => (saying = true)}>{partner ? t('try.say', { name: partner }) : t('try.sayAlone')}</button>
 	{/if}
 {/snippet}
 
@@ -148,7 +154,7 @@
 		{/if}
 	</div>
 	<!-- Inside the page, so it has the field's colour. -->
-	{#if !page.guide && page.open}<Say bind:open={saying} {ask} partner={found.partner} was={said} send={finish} />{/if}
+	{#if !page.guide && page.open}<Say bind:open={saying} {ask} {partner} was={said} send={finish} />{/if}
 </article>
 
 <style>

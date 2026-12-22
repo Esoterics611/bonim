@@ -109,7 +109,8 @@ export async function lessonPage(
 		const split = splits.get(b.id);
 		if (b.play.tool !== 'guess') return { play: b.play };
 		const { right: _, ...play } = b.play;
-		return { play, ...(split ? { split } : {}) };
+		// Its words tell the answer: they come with the split.
+		return { play: { ...play, still: '' }, html: '', ...(split ? { split } : {}) };
 	};
 
 	return {

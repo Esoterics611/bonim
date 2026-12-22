@@ -17,6 +17,9 @@ describe('a tool in a lesson file', () => {
 		expect(problems('guess', { ask: 'מי?', choices: ['א', 'ב'], right: 3, still: 'x' })).toEqual(['The guess tool: right must be the number of one of the choices.']);
 		expect(problems('compare', { a: 'א', b: 'ב', rows: [['1', '2'], ['3']], differ: [1], still: 'x' })[0]).toMatch(/each row must be a pair/);
 	});
+	it('reports a list that holds no words, and does not break on it', () => {
+		expect(problems('order', { cards: [{ toString: 1 }, 'ב', 'ג'], still: 'x' })).toEqual(['The order tool: each of cards must be words, up to 200 letters.']);
+	});
 	it('says what the lesson on the average says', () => {
 		const at = (v: number) => [...plank.values, v];
 		expect([mean(at(52)), median(at(52)), below(at(52), mean(at(52)))]).toEqual([15.4, 12, 8]);

@@ -379,6 +379,17 @@ describe('phase 6: a cohort under 18', () => {
 	});
 });
 
+describe('phase 20: sentences and guesses', () => {
+	it('are never read or written from the browser, not even by their own person', async () => {
+		for (const path of [`cohorts/c1/reading/${NOAM}`, 'cohorts/c1/guesses/economics_l1_who']) {
+			await env.withSecurityRulesDisabled(async (ctx) => setDoc(doc(ctx.firestore(), path), { answers: { [NOAM]: 1 } }));
+			await assertFails(getDoc(doc(as(NOAM), path)));
+			await assertFails(setDoc(doc(as(NOAM), path), { answers: { [NOAM]: 2 } }));
+		}
+		await assertFails(getDocs(collection(as(NOAM), 'cohorts/c1/guesses')));
+	});
+});
+
 describe('phase 19: what a member chose for their path', () => {
 	const GUIDE = 'u-guide';
 	const MAYA = 'u-maya';
