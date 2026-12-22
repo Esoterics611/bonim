@@ -7,6 +7,7 @@ title: Transaction Structuring
 locale: en
 minutes: 17
 status: draft
+book: true
 sources:
   - vanguard-academy/english-book/part-3-mergers-acquisitions/chapter-9-structuring/README.md
   - vanguard-academy/english-book/part-3-mergers-acquisitions/chapter-9-structuring/9.1-token-exchange.md

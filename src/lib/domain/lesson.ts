@@ -205,7 +205,7 @@ export function parseLesson(source: string, opts: ParseOptions): ParseResult {
 				if (claim(blockId, at, `This ::: ${kind} block has no id. Write ::: ${kind} {#some-id} and its title`)) {
 					if (!md) fail(at, `This ::: ${kind} block is empty.`);
 					else if (kind === 'reveal' && !rest) fail(at, 'A hidden answer says what it hides after its id: ::: reveal {#some-id} Full solution');
-					else if (rest.length > 120) fail(at, `The title of a ::: ${kind} block has up to 120 letters.`);
+					else if (rest.length > 200) fail(at, `The title of a ::: ${kind} block has up to 200 letters.`);
 					else blocks.push({ id: blockId!, kind: kind === 'reveal' ? 'reveal' : 'note', ...(kind === 'reveal' ? {} : { tone: kind as Block['tone'] }), ...(rest ? { ref: rest } : {}), md, line: at });
 				}
 			} else if (kind === 'explain') {
@@ -298,6 +298,7 @@ export function parseLesson(source: string, opts: ParseOptions): ParseResult {
 			ship: ship?.md ?? '',
 			explain: explain?.items ?? [],
 			home,
+			...(fm.book === true ? { book: true as const } : {}),
 			blocks: blocks.map(({ line: _, ...b }) => Object.fromEntries(Object.entries(b).filter(([, v]) => v !== undefined)) as unknown as Block)
 		}
 	};

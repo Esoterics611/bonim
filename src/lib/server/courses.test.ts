@@ -2,11 +2,11 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { readCourseDir } from './courses.ts';
+import { courseDirs, readCourseDir } from './courses.ts';
 
 describe('readCourseDir', () => {
 	it('finds no problem in the courses in this repository', () => {
-		for (const id of ['build-with-ai', 'chochmat-hatzeruf', 'playwright', 'blockchain']) {
+		for (const id of courseDirs()) {
 			expect(readCourseDir(id).problems, id).toEqual([]);
 		}
 	});

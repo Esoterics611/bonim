@@ -53,7 +53,7 @@ describe('a course outline', () => {
 
 	it('refuses a course with no field, or one it does not know', () => {
 		const r = parseCourse(OUTLINE.replace('field: write', 'field: magic'), parse);
-		expect(r.ok ? [] : r.errors.map((e) => e.message)).toEqual(['field is "magic". It must be one of stat, phys, econ, code, hist, write.']);
+		expect(r.ok ? [] : r.errors.map((e) => e.message)).toEqual(['field is "magic". It must be one of stat, phys, econ, law, code, hist, write.']);
 		expect(parseCourse(OUTLINE.replace('field: write\n', ''), parse).ok).toBe(false);
 	});
 });

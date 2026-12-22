@@ -1,0 +1,33 @@
+# From meridian-markets/courses/options-desk/docs. The text is the book's own, in its own language. Which pages make each lesson: book.yaml.
+id: options-desk
+title: 'Long-Horizon Options'
+field: econ
+language: en
+weeks: 13
+for: 'Anyone comfortable with undergraduate probability and with reading code who wants to understand options as insurance, bought and sold with open eyes. No PhD.'
+ends_with: 'The plan of a small options desk - its books, its limits, its insurance and its gate - in which every number has a source.'
+teaches: 'Read a chapter, find with your partner the day on which its strategy fails, and write its book for the desk.'
+rules:
+  - Public data and paper trading only. No real money is needed, and nothing here is advice to buy or sell anything.
+  - Results in the text carry their own dates and sample sizes. Quote them with both, or measure again.
+lessons:
+  - { n: 1, week: 1, title: 'What long-horizon options investing actually is', ship: 'One option as an insurance policy: who buys, who sells, and why at this price' }
+  - { n: 2, week: 2, title: 'The pricing engine — BS, Greeks, inverse options', ship: 'One option priced by hand, with its five Greeks in words' }
+  - { n: 3, week: 3, title: 'The variance risk premium — the structural edge', ship: 'The gap between implied and realized volatility, for one asset and one month' }
+  - { n: 4, week: 4, title: 'Selling puts & the wheel', ship: 'A year of the wheel on one asset, including the assignment' }
+  - { n: 5, week: 5, title: 'Collars — buying the drawdown bound', ship: 'The floor and the ceiling of one position, and what they cost' }
+  - { n: 6, week: 6, title: 'Delta-hedged short vol — bands, error, the ladder', ship: 'A re-hedging rule, and what it costs in a calm week and in a wild one' }
+  - { n: 7, week: 7, title: 'The term structure — calendars & rolldown', ship: 'One calendar spread, with the reason the curve should come back' }
+  - { n: 8, week: 8, title: 'Skew — the smile as a tradable object', ship: 'What the smile says about fear and greed on two dates' }
+  - { n: 9, week: 9, title: 'Tail hedging — the honest cost of insurance', ship: 'A yearly budget for insurance, and how you will report it' }
+  - { n: 10, week: 10, title: 'Capital efficiency — synthetics & stock replacement', ship: 'The same exposure in two ways, and what the freed capital must earn' }
+  - { n: 11, week: 11, title: 'Portfolio construction — Greeks budgets & stress-as-sizing', ship: 'A Greeks budget for the whole desk, and the scenario that sets its size' }
+  - { n: 12, week: 12, title: 'Validating slow strategies — the gate problem', ship: 'The evidence you will accept for a strategy that gives twelve results a year' }
+  - { n: 13, week: 13, title: 'The Meridian options desk — the build map', ship: 'The plan of your desk, from the edge to the gate, published' }
+  - { n: 14, week: 1, title: Glossary and Appendices, shelf: true }
+workshops:
+  - { id: the-edge, title: 'What is being sold', makes: 'The one edge, stated and measured', lessons: [1, 2, 3] }
+  - { id: income, title: 'The income books', makes: 'Three ways to be paid for the same risk', lessons: [4, 5, 6] }
+  - { id: shape, title: 'The shape of volatility', makes: 'A book on the curve and a book on the smile', lessons: [7, 8] }
+  - { id: insurance, title: 'Insurance and efficiency', makes: 'What protects the desk and what frees its capital', lessons: [9, 10] }
+  - { id: the-desk, title: 'The desk', makes: 'The plan of the whole desk', lessons: [11, 12, 13], kind: lab }

@@ -23,7 +23,7 @@ Answer with the course outline only: YAML in exactly this shape, and nothing bef
 
 id: a-short-english-id-with-hyphens
 title: the course title in Hebrew
-field: one of stat (statistics, mathematics), phys (physics, engineering), econ (economics, business), code (programming), hist (history, society), write (writing, language, texts)
+field: one of stat (statistics, mathematics), phys (physics, engineering), econ (economics, business), law (law, regulation), code (programming), hist (history, society), write (writing, language, texts)
 weeks: 4
 for: who it is for and what they need, in Hebrew, one or two sentences
 ends_with: what exists at the end that did not exist before, in Hebrew, one sentence

@@ -7,6 +7,7 @@ title: The Emergence of DAO Investment Banking
 locale: en
 minutes: 36
 status: draft
+book: true
 sources:
   - vanguard-academy/english-book/part-1-foundations/README.md
   - vanguard-academy/english-book/part-1-foundations/chapter-1-emergence/README.md

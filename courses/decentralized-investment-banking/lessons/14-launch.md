@@ -7,6 +7,7 @@ title: Market Making, Listings, and Launch
 locale: en
 minutes: 28
 status: draft
+book: true
 sources:
   - vanguard-academy/english-book/part-4-token-generation/chapter-14-launch/README.md
   - vanguard-academy/english-book/part-4-token-generation/chapter-14-launch/14.1-market-making.md

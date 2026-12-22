@@ -1,0 +1,6 @@
+flowchart LR
+  A[log A_t<br/>non-stationary] --> S[Spread S_t]
+  B[log B_t<br/>non-stationary] --> S
+  S --> ST{Stationary?}
+  ST -- Yes --> T[Tradable spread<br/>mean reverts]
+  ST -- No --> X[Not cointegrated.<br/>Move on.]

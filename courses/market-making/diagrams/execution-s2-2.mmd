@@ -1,0 +1,30 @@
+sequenceDiagram
+  autonumber
+  participant S as Strategy<br/>(A-S quoter)
+  participant Q as QuoteScheduler
+  participant R as SOR / OrderRouter
+  participant V as Venue (Binance/OKX/…)
+  participant B as LocalBook<br/>(reconstructed)
+
+  S->>Q: emit desired bid/ask (price, size)
+  Q->>Q: rate-limit gate<br/>(skip if too soon)
+  Q->>R: place post-only limit
+  R->>V: REST POST /order (post-only=true)
+  V-->>R: ack {orderId, status=NEW}
+  V-->>B: book delta (your order at level L)
+  Note over B: queue position p₀ = Σ sizes ahead of you on level L
+  V-->>B: more book deltas as others trade<br/>(your p decays)
+  S->>Q: mid moved → new desired quote
+  Q->>R: cancel-replace decision (§4.3)
+  alt within band
+    Q->>Q: keep resting order; no cancel
+  else outside band
+    R->>V: REST DELETE /order/{orderId}
+    V-->>R: ack {canceled}
+    R->>V: REST POST /order (new price)
+    V-->>R: ack {new orderId}
+    Note over B: queue position resets to back-of-queue
+  end
+  V-->>R: WS fill event {orderId, qty, price, fee}
+  R-->>S: fill notification
+  S->>S: inventory += filled size<br/>recompute reservation price

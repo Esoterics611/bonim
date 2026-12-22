@@ -7,6 +7,7 @@ title: The Landscape of DAO M&A
 locale: en
 minutes: 17
 status: draft
+book: true
 sources:
   - vanguard-academy/english-book/part-3-mergers-acquisitions/README.md
   - vanguard-academy/english-book/part-3-mergers-acquisitions/chapter-7-landscape/README.md

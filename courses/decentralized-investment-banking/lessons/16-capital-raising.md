@@ -7,6 +7,7 @@ title: Capital Raising Strategies
 locale: en
 minutes: 45
 status: draft
+book: true
 sources:
   - vanguard-academy/english-book/part-5-capital-raising/chapter-16-capital-raising/README.md
   - vanguard-academy/english-book/part-5-capital-raising/chapter-16-capital-raising/16.1-capital-needs-instruments.md

@@ -7,6 +7,7 @@ title: Advanced Valuation Frameworks
 locale: en
 minutes: 56
 status: draft
+book: true
 sources:
   - vanguard-academy/english-book/part-2-valuation/chapter-6-advanced/README.md
   - vanguard-academy/english-book/part-2-valuation/chapter-6-advanced/6.1-network-value-models.md

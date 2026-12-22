@@ -1,0 +1,18 @@
+flowchart TB
+  subgraph z["Zero inventory: q = 0"]
+    Z1[Mid 65000]
+    Z2[Ask 65014.5]
+    Z3[Bid 64985.5]
+  end
+  subgraph l["Long inventory: q = +2"]
+    L1[Mid 65000]
+    L2[Reservation 64950]
+    L3[Ask 64964]
+    L4[Bid 64936]
+  end
+  subgraph s["Short inventory: q = -2"]
+    S1[Mid 65000]
+    S2[Reservation 65050]
+    S3[Ask 65064]
+    S4[Bid 65036]
+  end

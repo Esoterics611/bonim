@@ -5,7 +5,7 @@ description: Turn one of the owner's existing repos or books into lessons for a 
 
 Every lesson has the shape in `courses/STRUCTURE.md`, the same shape the desk's AI prompts ask for (`src/lib/config/prompts.ts`). Work one lesson at a time. The owner approves each before the next.
 
-**A whole book is not rewritten.** When the source is one of the owner's books, its own text is the lesson, in its own language (owner, 2026-12-22). Use `scripts/course-from-book.ts` and "A course from a book" in `courses/STRUCTURE.md`; the model is `courses/decentralized-investment-banking`. Then check that no words were lost, look at three pages on a phone and a computer, and list facts that have gone stale for the owner instead of changing them. The steps below are for a lesson written for the platform.
+**A whole book is not rewritten.** For one of the owner's books use the `course-from-book` skill. The steps below are for a single lesson written for the platform.
 
 1. Read the course's `course.yaml`, `courses/STRUCTURE.md`, and the model lesson `courses/chochmat-hatzeruf/lessons/01-the-231-gates.he.md` for voice, length and shape.
 2. Open every source the lesson names in `reference/`. If one is missing, say so and stop. Never fill a gap from memory.

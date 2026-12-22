@@ -16,7 +16,7 @@ A course is one outline (`course.yaml`) and one file per lesson.
 ```yaml
 id: chochmat-hatzeruf          # small letters, digits, hyphens. Never changes.
 title: חכמת הצירוף             # or { he: ..., en: ... }
-field: write                   # the subject and its colour: stat, phys, econ, code, hist, write
+field: write                   # the subject and its colour: stat, phys, econ, law, code, hist, write
 weeks: 3                       # 1 to 52. Lessons open week by week from the cohort's start.
 for: מי שרוצה להבין ...         # who it is for, and what they need (a laptop?)
 ends_with: כל צוות מפרסם ...    # what exists at the end that did not exist before
@@ -175,22 +175,30 @@ The checker also lists portions with no question to discuss. That does not stop 
 
 ## A course from a book
 
+The way to do it, step by step: `.claude/skills/course-from-book/SKILL.md`. In short:
+
 ```
-node scripts/course-from-book.ts <course> [folder with the books' repositories, or reference/]
+npm run book:new   -- <course> <repo>/<folder with the pages>    drafts course.yaml and book.yaml
+npm run book:lay   -- <course>                                   writes the lessons
+npm run book:draw  -- <course>                                   draws its diagrams, if it has any
+npm run book:check -- <course> [--dates]                         nothing lost, nothing broken, what may have aged
 ```
 
-It reads `courses/<course>/book.yaml` (which pages make each lesson) and the book's Markdown (GitBook; MkDocs books with other marks need a look first), and writes the lesson files. It lays the text out and changes no word. Run it before publishing; after that the lesson files are the source, because questions hang on their ids.
+Each takes the folder that holds the books as a last argument; without it, `reference/`. The converter reads GitBook and MkDocs, lays the text out and changes no word. After a course is published the lesson files are the source, because questions hang on their ids.
 
 | In the book | In the course |
 |---|---|
-| Part | Workshop |
-| Chapter | Lesson |
+| Part, or a group of chapters | Workshop |
+| Chapter | Lesson, marked `book: true` |
 | Section, case study, exercise, review questions | Portion: a stop on the path, read on a page of its own |
 | Heading inside a section | `### ` or `#### ` with an id |
-| Call-out | `::: note {#id} Title`, `::: key` (the point to keep), `::: warn` (a mistake to avoid) |
+| Box | `::: note {#id} Title`, `::: key` (the point to keep), `::: warn` (a mistake to avoid) |
 | "Think About It", a review question | `::: discuss`: the pair writes one answer |
 | Solution, hidden guidance | `::: reveal {#id} Full solution`: closed until it is opened |
+| Formula | `\( x \)` in a sentence; a code block with the language `math` for one of its own. TeX |
+| Diagram | A picture in `lessons/img/`, with its words as its description |
 | Practice exercise | A portion with its full text; the lesson's `ship` points to it |
+| List of sources at the end of a chapter | Under the last section, not a stop |
 | Glossary, appendices | A lesson with `shelf: true` in the outline: on the course's list, never on the path, with nothing to make |
 
-Tables stay tables. The id goes on a line of its own under a table or a list. `ship` and `explain` in `book.yaml` are the only words written for the course. `home` is optional.
+Tables stay tables: a column of figures lines up at its end, and a line in bold is a total. The id goes on a line of its own under a table or a list. `ship` and `explain` in `book.yaml` are the only words that may be written for the course; a number there means the chapter's own review question. `home` is optional.

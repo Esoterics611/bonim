@@ -621,7 +621,7 @@ Walked on the laptop stage with four browsers. No sound between people, and no r
 
 ---
 
-# A real course: the owner's book (2026-12-22)
+# A real course: the owner's books (2026-12-22)
 
 ## A member
 
@@ -640,4 +640,4 @@ Walked on the laptop stage with four browsers. No sound between people, and no r
 |---|---|---|---|
 | 1 | Reads any section, sees every pair's answer under its question | The same pages | works |
 | 2 | Publishes the course | Desk, Courses: "פרסום מהקוד": all 21 at once | works |
-| 3 | Turns another book into a course | A script, on the laptop: `scripts/course-from-book.ts` | works; no button, because the book's repository is not on the server |
+| 3 | Turns another book into a course | On the laptop or with Claude Code: the `course-from-book` skill and `npm run book:new`, `book:lay`, `book:draw`, `book:check` | works for six books; no button, because the books' repositories are not on the server |

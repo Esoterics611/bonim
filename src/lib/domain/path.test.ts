@@ -37,6 +37,8 @@ describe('a lesson as tries', () => {
 		expect(t[0].minutes).toBeGreaterThan(t[1].minutes); // the opening belongs to the first
 	});
 	it('is one try when it has no portions, and a course with no groups has a workshop for each lesson', () => {
+		// A chapter of a book: its questions stand where they come up, and none closes the section.
+		expect(triesOf({ ...lesson('stat', 'l1', 'a'), book: true })[0].ask).toBeUndefined();
 		expect(triesOf(lesson('stat', 'l1'))).toMatchObject([{ key: 'stat/l1/open', title: 'l1', minutes: 20 }]);
 		expect(workshopsOf(econ).map((w) => [w.id, w.lessons])).toEqual([['l1', [1]], ['l2', [2]]]);
 	});

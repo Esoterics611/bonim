@@ -1,0 +1,11 @@
+stateDiagram-v2
+  [*] --> Posted: place limit @ p, size q_own
+  Posted --> Posted: cancel behind / post behind
+  Posted --> Advancing: cancel ahead OR trade at p
+  Advancing --> Posted: still depth ahead
+  Advancing --> PartialFill: trade > queue_pos
+  PartialFill --> Filled: own_remaining = 0
+  PartialFill --> Posted: own_remaining > 0
+  Posted --> Cancelled: strategy.cancel()
+  Filled --> [*]
+  Cancelled --> [*]

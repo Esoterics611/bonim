@@ -109,7 +109,7 @@ export function drawUp(stops: Stop[]): Drawing {
 /** On a computer the path lies down: the past on the right, the future on the left, a band for each field. */
 export const WIDE = { band: 86, line: 20, theirs: 5 };
 /** The bands from the top, as in design/path/desktop.png. */
-export const BANDS: Field[] = ['phys', 'stat', 'econ', 'code', 'hist', 'write'];
+export const BANDS: Field[] = ['phys', 'stat', 'econ', 'law', 'code', 'hist', 'write'];
 
 export interface WideMark {
 	stop: Stop;

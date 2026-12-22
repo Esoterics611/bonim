@@ -1,0 +1,10 @@
+flowchart TD
+  A[Cointegration found<br/>in backtest] --> B{Does it hold<br/>out-of-sample?}
+  B -- No --> C[Overfit. Throw it away.]
+  B -- Yes --> D{Does the spread<br/>mean-revert fast enough<br/>to be tradable?}
+  D -- No --> E[Half-life too long.<br/>Capital tied up forever.]
+  D -- Yes --> F{Are fees + slippage<br/>less than expected profit?}
+  F -- No --> G[Strategy looks good<br/>only in zero-fee world]
+  F -- Yes --> H{Have you sized<br/>for 3σ tail moves?}
+  H -- No --> I[One bad week kills you]
+  H -- Yes --> J[OK. Run it small.]

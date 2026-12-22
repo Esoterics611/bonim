@@ -7,6 +7,7 @@ title: Glossary and Appendices
 locale: en
 minutes: 28
 status: draft
+book: true
 shelf: true
 sources:
   - vanguard-academy/english-book/GLOSSARY.md

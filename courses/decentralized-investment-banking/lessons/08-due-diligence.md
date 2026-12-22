@@ -7,6 +7,7 @@ title: Due Diligence for DAO Acquisitions
 locale: en
 minutes: 28
 status: draft
+book: true
 sources:
   - vanguard-academy/english-book/part-3-mergers-acquisitions/chapter-8-due-diligence/README.md
   - vanguard-academy/english-book/part-3-mergers-acquisitions/chapter-8-due-diligence/8.1-smart-contract-dd.md

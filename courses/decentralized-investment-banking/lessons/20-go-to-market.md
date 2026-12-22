@@ -7,6 +7,7 @@ title: Go-to-Market and Advisory Delivery
 locale: en
 minutes: 75
 status: draft
+book: true
 sources:
   - vanguard-academy/english-book/part-6-strategic-advisory/chapter-20-gtm-advisory/README.md
   - vanguard-academy/english-book/part-6-strategic-advisory/chapter-20-gtm-advisory/20.1-go-to-market-strategy.md

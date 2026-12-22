@@ -1,0 +1,13 @@
+flowchart TB
+  A[Calibrate σ_long, σ_short<br/>k^a, k^b, A] --> B[Shrunk σ = max(σ_long, σ_short)]
+  C[Choose γ from §3.7.4 heuristic] --> D[Rolling horizon τ = const]
+  B --> E[Compute inventoryRisk = γ σ² τ]
+  D --> E
+  C --> E
+  F[Current inventory q] --> G{|q| ≥ Q_max?}
+  G -- yes, long --> H[Suppress bid<br/>Quote ask only]
+  G -- yes, short --> I[Suppress ask<br/>Quote bid only]
+  G -- no --> J[Quote both with<br/>asymmetric k^a, k^b]
+  E --> J
+  E --> H
+  E --> I

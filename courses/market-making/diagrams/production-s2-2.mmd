@@ -1,0 +1,8 @@
+flowchart LR
+  A[mock<br/>synthetic LOB<br/>synthetic venue] --> B[paper<br/>real LOB feed<br/>simulated fills]
+  B --> C[canary<br/>real venue<br/>100 USD inventory cap]
+  C --> D[live<br/>full allocation<br/>real money]
+  A -. failure .-> A
+  B -. failure .-> A
+  C -. failure .-> B
+  D -. failure .-> C

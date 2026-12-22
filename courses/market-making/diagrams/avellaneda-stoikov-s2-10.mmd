@@ -1,0 +1,11 @@
+flowchart LR
+  A[Mid price S_t<br/>arithmetic BM] --> B[Quoting choice<br/>δ^a, δ^b]
+  C[Inventory q_t] --> B
+  B --> D[Fill rates<br/>λ^a(δ), λ^b(δ)]
+  D --> E[Inventory drift<br/>+1 on bid-fill, -1 on ask-fill]
+  E --> C
+  D --> F[Cash drift<br/>+p^a on ask-fill, -p^b on bid-fill]
+  F --> G[Wealth at T<br/>X_T + q_T S_T]
+  C --> G
+  G --> H[Maker utility<br/>-exp(-γ · wealth)]
+  H -.optimise.-> B

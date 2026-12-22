@@ -1,0 +1,7 @@
+flowchart LR
+  A[Market-maker risk] --> B[Inventory risk<br/>you accumulate<br/>a position you<br/>didn't pick]
+  A --> C[Adverse-selection risk<br/>your fills are<br/>biased toward<br/>the bad ones]
+  A --> D[Operational risk<br/>venue / connectivity /<br/>your-own-code<br/>failure]
+  B --> B1[Steered by §3 skew<br/>Bounded by §5.2 hard caps]
+  C --> C1[Detected by §5.4 VPIN / mark-out<br/>Gated by §5.5 toxicity]
+  D --> D1[Monitored by §5.10 heartbeats<br/>Backstopped by §5.8 kill switch]

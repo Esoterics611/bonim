@@ -1,0 +1,11 @@
+flowchart TD
+  A[Quoter goes live] --> B{Are quotes<br/>getting filled<br/>at all?}
+  B -- Some, but mostly<br/>before mid moves<br/>against me --> C[Toxic flow.<br/>Section 5: detect and pull.]
+  B -- Yes, both sides --> D{Is inventory<br/>drifting?}
+  D -- Yes, unboundedly --> E[Inventory blow-up.<br/>Section 3 skew + Section 5 limits.]
+  D -- No --> F{Are my quotes<br/>still at the right<br/>price when filled?}
+  F -- No, stale --> G[Picked off.<br/>Section 4: latency budget.]
+  F -- Yes --> H{Does live PnL<br/>match the backtest?}
+  H -- No --> I[Backtest assumed<br/>unrealistic fills.<br/>Section 6: queue + slippage.]
+  H -- Yes, then suddenly no --> J[Regime change.<br/>Section 5: circuit breakers.]
+  H -- Yes consistently --> K[OK. Scale carefully.]

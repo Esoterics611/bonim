@@ -1,0 +1,18 @@
+flowchart LR
+    subgraph Bids["Bid side (buyers, descending price)"]
+        B1["100.02 × 5"]
+        B2["100.01 × 12"]
+        B3["100.00 × 30"]
+        B4["99.99 × 50"]
+    end
+    subgraph Asks["Ask side (sellers, ascending price)"]
+        A1["100.03 × 4"]
+        A2["100.04 × 9"]
+        A3["100.05 × 25"]
+        A4["100.06 × 40"]
+    end
+    ME(["Matching engine<br/>price-time priority"])
+    Incoming["Incoming<br/>marketable order"] --> ME
+    Bids --- ME
+    Asks --- ME
+    ME -->|"fills + book updates"| Tape["Public trade + book feed"]

@@ -34,11 +34,25 @@ describe('a table of figures', () => {
 	});
 });
 
+describe('formulas', () => {
+	it('are drawn as MathML, in a sentence and alone, and money stays money', () => {
+		const html = renderMarkdown('**The gap \\(\\sigma_i^* - \\sigma_r\\)** is worth $137, or $800 a month.');
+		expect(html).toContain('<strong>The gap <span class="math-in"');
+		expect(html).toContain('<msubsup>');
+		expect(html).toContain('is worth $137, or $800 a month.');
+		expect(renderBlock({ id: 'm', kind: 'code', lang: 'math', md: '\\frac{\\mu}{\\sigma^2}' }, 'c')).toContain('display="block"');
+	});
+	it('run nothing and link nowhere', () => {
+		const html = renderBlock({ id: 'm', kind: 'code', lang: 'math', md: '\\href{javascript:alert(1)}{x} <img src=x onerror=alert(1)>' }, 'c');
+		expect(html).not.toMatch(/href=|<img/);
+	});
+});
+
 describe('renderBlock', () => {
 	it('escapes code and points pictures at the course route', () => {
 		expect(renderBlock({ id: 'c', kind: 'code', lang: 'html', md: '<b>x</b>' }, 'tz')).toContain('&lt;b&gt;x&lt;/b&gt;');
-		expect(renderBlock({ id: 'f', kind: 'image', md: 'A "fold"', src: 'img/gates22.svg' }, 'tz')).toBe(
-			'<img src="/learn/tz/img/gates22.svg" alt="A &quot;fold&quot;" loading="lazy" decoding="async">'
+		expect(renderBlock({ id: 'f', kind: 'image', md: 'A "fold"', src: 'img/gates22.png' }, 'tz')).toBe(
+			'<img src="/learn/tz/img/gates22.png" alt="A &quot;fold&quot;" loading="lazy" decoding="async">'
 		);
 	});
 });

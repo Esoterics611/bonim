@@ -1,0 +1,4 @@
+flowchart TB
+  P[Per-strategy sizing<br/>Kelly + shrinkage] --> V[Per-venue caps<br/>notional ceiling]
+  V --> PT[Portfolio-level<br/>VaR + drawdown gate]
+  PT --> CB[Circuit breakers<br/>kill switches]

@@ -1,3 +1,6 @@
+/* Roots, sums and integrals need a font that has them. Fetched only by a page that holds a formula, after its text. */
+@import '@fontsource/noto-sans-math/latin-400.css';
+
 /* The words of a lesson, wherever they are read: tables of figures, call-outs, closed answers and
    headings. For the book's pages (Reading.svelte) and the whole lesson (LessonView.svelte). */
 .prose :is(h3, h4) {
@@ -177,6 +180,47 @@
 }
 .prose .aside :is(pre, code) {
 	background: rgb(255 255 255 / 0.6);
+}
+.prose pre.words {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+/* A formula slides in its own frame when it is wider than the page. */
+.prose .math {
+	overflow-x: auto;
+	padding-block: 6px;
+	text-align: center;
+	font-size: 1.12em;
+	scrollbar-width: thin;
+}
+.prose .math:focus-visible {
+	outline: 3px solid var(--ink);
+	outline-offset: 2px;
+	border-radius: 6px;
+}
+.prose math {
+	font-family: 'Noto Sans Math', math;
+}
+.prose .math-in {
+	white-space: nowrap;
+}
+.prose .drawing {
+	display: block;
+	overflow-x: auto;
+	scrollbar-width: thin;
+}
+.prose .drawing img {
+	display: block;
+	/* On a phone a wide drawing slides, so its words can be read. */
+	max-inline-size: max(100%, 580px);
+	block-size: auto;
+	margin-inline: auto;
+	box-sizing: border-box;
+	padding: 14px;
+	border: 0;
+	border-radius: 20px;
+	background: #ffffff;
+	box-shadow: 0 0 0 1px var(--rule);
 }
 @media (prefers-color-scheme: dark) {
 	.prose .aside:not(.warn) :is(pre, code) {

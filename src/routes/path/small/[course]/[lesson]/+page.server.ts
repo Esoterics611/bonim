@@ -34,7 +34,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 	const listed = course.lessons.find((l) => l.id === params.lesson)!;
 	return {
 		// A chapter of a book asks for more than a few lines: its words in full, and the way back to the exercise.
-		book: isReading(lesson.blocks) ? { brief: renderMarkdown(lesson.ship), href: `/path/${at}/${(triesOf(lesson).find((t) => /^(practice|capstone)/i.test(t.title)) ?? triesOf(lesson)[0]).at}` } : null,
+		book: isReading(lesson) ? { brief: renderMarkdown(lesson.ship), href: `/path/${at}/${(triesOf(lesson).find((t) => /^(practice|capstone)/i.test(t.title)) ?? triesOf(lesson)[0]).at}` } : null,
 		cohortId: c, courseId: course.id, lessonId: params.lesson, field: fieldOf(course), lesson: listed.title, ship: renderMarkdown(listed.ship),
 		said: triesOf(lesson).flatMap((t) => (tries[t.key]?.said ? [tries[t.key].said!] : [])),
 		partner: partner ? { uid: partner, name: name(partner) } : null,

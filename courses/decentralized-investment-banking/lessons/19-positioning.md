@@ -7,6 +7,7 @@ title: Market Positioning and Growth Strategy
 locale: en
 minutes: 37
 status: draft
+book: true
 sources:
   - vanguard-academy/english-book/part-6-strategic-advisory/chapter-19-market-positioning/README.md
   - vanguard-academy/english-book/part-6-strategic-advisory/chapter-19-market-positioning/19.1-positioning-frameworks.md

@@ -49,7 +49,7 @@ export async function tryPage(db: Firestore, seat: Seat, course: Course, lessonI
 	const own = found && triesOf(found.lesson).find((t) => t.at === portionId);
 	if (!page || !own) return null;
 	const c = seat.cohort.id;
-	const reading = isReading(page.blocks.filter((b) => own.blocks.includes(b.id)));
+	const reading = isReading(found.lesson);
 	const w = workshopsOf(course).find((w) => w.lessons.includes(found.lesson.n));
 	const where = many ? `?c=${c}` : '';
 	const work = found.lesson.ship && w ? { html: renderMarkdown(found.lesson.ship), href: smallLessons(course).includes(lessonId) ? `/path/small/${course.id}/${lessonId}${where}` : `/workshop/${course.id}/${w.id}${where}` } : null;

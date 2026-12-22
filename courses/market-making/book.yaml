@@ -1,0 +1,89 @@
+# Which of the book's pages make each lesson (npm run book:lay). The words are the book's.
+# chapter: a page and everything the table of contents lists under it. page.md#*: each section of one long page.
+# The book has no exercises of its own: ship and explain were written for the course.
+source: meridian-markets/courses/market-making/docs
+contents: ../mkdocs.yml
+math: true
+lessons:
+  1:
+    id: introduction
+    pages: ['index.md', '00-charter-and-sources.md', '01-introduction.md#*']
+    ship: 'Pick one public order book and write down its bid, its ask and its size at five moments of one day. Split the spread you saw into the three components of 1.3, as well as you can, and say which one you could not see.'
+    explain:
+      - 'Who pays the market maker, and for what?'
+      - 'Which of the standard failure modes would have caught you first, and why?'
+  2:
+    id: microstructure
+    pages: ['02-microstructure.md#*']
+    ship: 'Explain Glosten-Milgrom and Kyle to someone who has never traded, in one page and with no formulas. Then add the one formula from each that you could not do without, and say what every letter in it is.'
+    explain:
+      - 'Why is there a spread even when nobody is greedy?'
+      - 'Your order is the last in the queue. What do you know that the first in the queue does not?'
+  3:
+    id: avellaneda-stoikov
+    pages: ['03-avellaneda-stoikov.md#*']
+    ship: 'Take one set of values for the mid, volatility, risk aversion and time. Work out the reservation price, the bid and the ask by hand for no inventory, a long one and a short one. Put them in a table, and say in a sentence what the quoter is trying to do in each row.'
+    explain:
+      - 'Which of the three knobs would you turn first in a wild market, and what do you give up?'
+      - 'What does the model assume that your order book does not do?'
+  4:
+    id: execution
+    pages: ['04-execution.md#*']
+    ship: 'Write the life of one quote on a venue you choose: when it is placed, when it is replaced, when it is left alone and when it is pulled. Use the venue''s real fees and rate limits, with a link, and mark the step where most of the money is lost.'
+    explain:
+      - 'When is it better to leave a stale quote where it is?'
+      - 'How would you find out your place in the queue if the venue does not tell you?'
+  5:
+    id: risk
+    pages: ['05-risk.md#*']
+    ship: 'Write the circuit-breaker table of your desk: every limit, the number that trips it, what happens in the next second, and who may switch it back on. Defend each number.'
+    explain:
+      - 'Which limit protects you from the market, and which protects you from yourself?'
+      - 'Your kill switch fired by mistake. What did it cost, and would you change it?'
+  6:
+    id: backtesting
+    pages: ['06-backtesting.md#*']
+    ship: 'Take one published market-making backtest, or your own, and audit it: how it fills, what it assumes about the queue, how it was validated, and which of the three pathologies it may hide. End with the number you would believe.'
+    explain:
+      - 'Why does a market-making backtest lie more easily than a stat-arb one?'
+      - 'What would shadow mode tell you that the replay cannot?'
+  7:
+    id: production
+    pages: ['07-production.md#*']
+    ship: 'Write the ramp for one strategy, from shadow mode through the canary to full size. For each step: how long, what is measured, what lets it through and what sends it back.'
+    explain:
+      - 'What demotes a strategy that is still making money?'
+      - 'Who is woken at three in the morning, and what do they read first?'
+  8:
+    id: desk-stack
+    pages: ['08-the-meridian-desk-stack.md#*']
+    ship: 'Write the runbook of one session on your desk - scan, capture, tune, launch, forward-paper - so that your partner can run it without asking you anything. Then have them try.'
+    explain:
+      - 'What changes when you quote in dollars and not in units?'
+      - 'Why is filling on touch the most expensive assumption in this chapter?'
+  9:
+    id: fair-value
+    pages: ['09-the-fair-value-result.md#*']
+    ship: 'Make the argument of this chapter again in one page, in your own order: why widening the spread does not fix adverse selection, and what does. Mark the number you trust least and say what sample would settle it.'
+    explain:
+      - 'Can the spread alone make money? What would change your mind?'
+      - 'What is left when the price and the speed are both right?'
+  10:
+    id: fair-value-engine
+    pages: ['10-the-fair-value-engine.md#*']
+    ship: 'Choose three signals for a fair price. For each: where it comes from, how fast it goes stale, how sure you are of it, and how far it is allowed to move the quote. Show one worked example in which two of them disagree.'
+    explain:
+      - 'Why is a price without its uncertainty not enough to quote around?'
+      - 'Which layer would you build last, and why?'
+  11:
+    id: directional
+    pages: ['11-directional-market-making.md#*']
+    ship: 'Write the case for one directional bias, before testing it: why it should exist, over what horizon, how it is measured, and the result that would make you switch it off. Then gather your chapters into one desk document, add an opening, and publish it from "Me".'
+    explain:
+      - 'How is a bias different from an opinion?'
+      - 'Which of the three acts of the cautionary tale could happen on your desk?'
+  12:
+    id: shelf
+    pages:
+      - appendix-a-code-shapes.md
+      - appendix-b-sources.md

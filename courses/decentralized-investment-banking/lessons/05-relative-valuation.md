@@ -7,6 +7,7 @@ title: Relative Valuation
 locale: en
 minutes: 20
 status: draft
+book: true
 sources:
   - vanguard-academy/english-book/part-2-valuation/chapter-5-relative-valuation/README.md
   - vanguard-academy/english-book/part-2-valuation/chapter-5-relative-valuation/5.1-comparable-framework.md

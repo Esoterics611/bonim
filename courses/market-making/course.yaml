@@ -1,0 +1,30 @@
+# From meridian-markets/courses/market-making/docs. The text is the book's own, in its own language. Which pages make each lesson: book.yaml.
+id: market-making
+title: 'Market Making'
+field: stat
+language: en
+weeks: 11
+for: 'Anyone comfortable in code, with undergraduate probability, who wants to know how the people who quote both sides of a market make a living. Having met Brownian motion once is enough.'
+ends_with: 'A market-making desk on paper - a quoter, its risk limits, an honest replay and a runbook - and the evidence for whether it should trade.'
+teaches: 'Read a chapter, take its formula apart with your partner until both of you can say it in words, and write the piece of the desk it describes.'
+rules:
+  - Public data and paper trading only. No real money is needed, and nothing here is advice to buy or sell anything.
+  - Results in the text carry their own dates and sample sizes. Quote them with both, or measure again.
+lessons:
+  - { n: 1, week: 1, title: 'What market making actually is', ship: 'One real order book, and who is paid what in its spread' }
+  - { n: 2, week: 2, title: 'Microstructure foundations', ship: 'Two models of the same spread, explained without formulas' }
+  - { n: 3, week: 3, title: 'Avellaneda-Stoikov & inventory-aware quoting', ship: 'The reservation price and the spread, worked by hand for three inventories' }
+  - { n: 4, week: 4, title: 'Execution & queue position', ship: 'The life of one quote, from decision to fill, with its rules' }
+  - { n: 5, week: 5, title: 'Risk, inventory, kill switches', ship: 'A circuit-breaker table for your desk: what trips, at what number, and what happens' }
+  - { n: 6, week: 6, title: 'Backtesting & LOB replay', ship: 'An audit of one backtest, against the pathologies of chapter 6' }
+  - { n: 7, week: 7, title: 'From paper to production', ship: 'A ramp from shadow to live, with the gate at each step' }
+  - { n: 8, week: 8, title: 'The Meridian desk stack — Hyperliquid, queue-aware fills, tuning', ship: 'A runbook someone else could follow for one session' }
+  - { n: 9, week: 9, title: 'The decisive result — market making is a fair-value problem', ship: 'The argument of chapter 9, made again with its weakest number marked' }
+  - { n: 10, week: 10, title: 'The fair-value engine — building a theo & re-quoting fast', ship: 'A fair price from three signals, and how much each may move it' }
+  - { n: 11, week: 11, title: 'Directional market making — carry as a chosen bet', ship: 'The case for one bias, written so that it can be proved wrong' }
+  - { n: 12, week: 1, title: Glossary and Appendices, shelf: true }
+workshops:
+  - { id: foundations, title: 'Why a spread exists', makes: 'A quoter you can defend line by line', lessons: [1, 2, 3] }
+  - { id: live-quotes, title: 'Quotes that survive', makes: 'A quoter with an execution layer and limits', lessons: [4, 5] }
+  - { id: honest-tests, title: 'Honest tests', makes: 'A replay you believe and a ramp to go live', lessons: [6, 7] }
+  - { id: the-desk, title: 'The desk', makes: 'A desk with a price of its own', lessons: [8, 9, 10, 11], kind: lab }

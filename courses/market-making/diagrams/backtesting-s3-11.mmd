@@ -1,0 +1,10 @@
+flowchart LR
+  A[L2/L3 LOB stream] --> B[Replay engine]
+  B --> C[Maintain simulated book state]
+  B --> D[Track own queue positions]
+  E[Strategy.onTick] --> F[Place/cancel orders]
+  F --> D
+  C --> G{Taker arrives at own price?}
+  G -->|yes| H[Resolve queue → fill or pass]
+  H --> I[Update inventory & P&L]
+  G -->|no| B

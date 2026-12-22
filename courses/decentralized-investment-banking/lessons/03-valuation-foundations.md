@@ -7,6 +7,7 @@ title: Foundations of Protocol Valuation
 locale: en
 minutes: 18
 status: draft
+book: true
 sources:
   - vanguard-academy/english-book/part-2-valuation/README.md
   - vanguard-academy/english-book/part-2-valuation/chapter-3-foundations/README.md

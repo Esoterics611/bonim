@@ -6,7 +6,7 @@ import type { LessonError } from './lesson.ts';
 
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-export const FIELDS: Field[] = ['stat', 'phys', 'econ', 'code', 'hist', 'write'];
+export const FIELDS: Field[] = ['stat', 'phys', 'econ', 'law', 'code', 'hist', 'write'];
 
 export type CourseResult = { ok: true; course: Course } | { ok: false; errors: LessonError[] };
 

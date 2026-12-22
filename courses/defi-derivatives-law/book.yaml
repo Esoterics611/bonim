@@ -1,0 +1,137 @@
+# Which of the book's pages make each lesson, for npm run book:lay. The words are the book's.
+# `chapter` brings a chapter's page and everything the table of contents lists under it. The numbers
+# under ship and explain are the chapter's own review questions, taken as they are written.
+source: defi-derivatives-law/docs
+contents: ../SUMMARY.md
+lessons:
+  1:
+    id: landscape
+    before: [[index.md, About This Book], part-1-regulatory-architecture/README.md]
+    chapter: part-1-regulatory-architecture/chapter-1-landscape/README.md
+    ship: 10
+    explain: [1, 5]
+  2:
+    id: instruments
+    chapter: part-1-regulatory-architecture/chapter-2-instruments/README.md
+    ship: 8
+    explain: [1, 5]
+  3:
+    id: cea-dodd-frank
+    chapter: part-1-regulatory-architecture/chapter-3-cea-dodd-frank/README.md
+    ship: 8
+    explain: [4, 5]
+  4:
+    id: swap-definitions
+    before: [part-2-swap-regulation/README.md]
+    chapter: part-2-swap-regulation/chapter-4-swap-definitions/README.md
+    ship: 6
+    explain: [2, 4]
+  5:
+    id: swap-dealers
+    chapter: part-2-swap-regulation/chapter-5-dealers-participants/README.md
+    ship: 7
+    explain: [3, 5]
+  6:
+    id: clearing
+    chapter: part-2-swap-regulation/chapter-6-clearing-execution/README.md
+    ship: 9
+    explain: [1, 7]
+  7:
+    id: cross-border
+    chapter: part-2-swap-regulation/chapter-7-cross-border/README.md
+    ship: 10
+    explain: [4, 6]
+  8:
+    id: defi-platforms
+    before: [part-3-defi-derivatives/README.md]
+    chapter: part-3-defi-derivatives/chapter-8-defi-as-derivatives/README.md
+    ship: 2
+    explain: [1, 6]
+  9:
+    id: perpetuals
+    chapter: part-3-defi-derivatives/chapter-9-perpetuals-synthetics/README.md
+    ship: 9
+    explain: [1, 5]
+  10:
+    id: liquidity-compliance
+    chapter: part-3-defi-derivatives/chapter-10-liquidity-compliance/README.md
+    ship: 10
+    explain: [1, 8]
+  11:
+    id: dao-liability
+    chapter: part-3-defi-derivatives/chapter-11-dao-regulatory/README.md
+    ship: 10
+    explain: [5, 7]
+  12:
+    id: isda
+    before: [part-4-contract-structures/README.md]
+    chapter: part-4-contract-structures/chapter-12-isda-smart-contracts/README.md
+    ship: 10
+    explain: [2, 3]
+  13:
+    id: collateral
+    chapter: part-4-contract-structures/chapter-13-collateral-credit/README.md
+    ship: 7
+    explain: [1, 6]
+  14:
+    id: netting
+    chapter: part-4-contract-structures/chapter-14-netting-closeout/README.md
+    ship: 10
+    explain: [1, 5]
+  15:
+    id: structured-products
+    chapter: part-4-contract-structures/chapter-15-structured-products/README.md
+    ship: 10
+    explain: [1, 8]
+  16:
+    id: compliance-program
+    before: [part-5-compliance-enforcement/README.md]
+    chapter: part-5-compliance-enforcement/chapter-16-compliance-programs/README.md
+    ship: 10
+    explain: [3, 6]
+  17:
+    id: manipulation
+    chapter: part-5-compliance-enforcement/chapter-17-manipulation-integrity/README.md
+    ship: 10
+    explain: [5, 6]
+  18:
+    id: position-limits
+    chapter: part-5-compliance-enforcement/chapter-18-position-limits/README.md
+    ship: 10
+    explain: [1, 7]
+  19:
+    id: enforcement
+    chapter: part-5-compliance-enforcement/chapter-19-enforcement-cases/README.md
+    ship: 9
+    explain: [1, 3]
+  20:
+    id: ai-contracts
+    before: [part-6-ai-augmented-practice/README.md]
+    chapter: part-6-ai-augmented-practice/chapter-20-ai-contract-analysis/README.md
+    ship: 2
+    explain: [4, 10]
+  21:
+    id: ai-monitoring
+    chapter: part-6-ai-augmented-practice/chapter-21-ai-regulatory-monitoring/README.md
+    ship: 3
+    explain: [1, 2]
+  22:
+    id: ai-agents
+    chapter: part-6-ai-augmented-practice/chapter-22-managing-ai-agents/README.md
+    ship: 4
+    explain: [3, 7]
+  23:
+    id: future-practice
+    chapter: part-6-ai-augmented-practice/chapter-23-future-practice/README.md
+    ship: 10
+    explain: [1, 4]
+  24:
+    id: shelf
+    pages:
+      - GLOSSARY.md
+      - appendices/cftc-rule-reference.md
+      - appendices/isda-templates.md
+      - appendices/ai-prompt-library.md
+      - appendices/defi-classification-matrix.md
+      - appendices/enforcement-digest.md
+      - appendices/recommended-reading.md

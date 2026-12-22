@@ -7,6 +7,7 @@ title: The TGE as Decentralized IPO
 locale: en
 minutes: 11
 status: draft
+book: true
 sources:
   - vanguard-academy/english-book/part-4-token-generation/README.md
   - vanguard-academy/english-book/part-4-token-generation/chapter-11-tge-overview/README.md

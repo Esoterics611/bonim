@@ -54,7 +54,7 @@
 			</div>
 			<p {lang}>{chapter}</p>
 			<h1 {lang}>{found.try.title}</h1>
-			<p><bdi>{t('read.time', { n: found.try.minutes })}</bdi></p>
+			<p><bdi>{found.try.minutes === 1 ? t('read.time1') : t('read.time', { n: found.try.minutes })}</bdi></p>
 		</div>
 	</div>
 </header>

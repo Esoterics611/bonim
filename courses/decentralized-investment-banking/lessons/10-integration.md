@@ -7,6 +7,7 @@ title: Post-Merger Integration
 locale: en
 minutes: 26
 status: draft
+book: true
 sources:
   - vanguard-academy/english-book/part-3-mergers-acquisitions/chapter-10-integration/README.md
   - vanguard-academy/english-book/part-3-mergers-acquisitions/chapter-10-integration/10.1-hundred-day-plan.md

@@ -7,6 +7,7 @@ title: Tokenomics Design
 locale: en
 minutes: 18
 status: draft
+book: true
 sources:
   - vanguard-academy/english-book/part-4-token-generation/chapter-12-tokenomics/README.md
   - vanguard-academy/english-book/part-4-token-generation/chapter-12-tokenomics/12.1-supply-allocation.md

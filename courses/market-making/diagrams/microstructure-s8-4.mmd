@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant Book as "Best bid: 12 lots resting"
+    participant You as "Your 1-lot at position 8"
+    participant Tape as "Public trade tape"
+
+    Note over Book: Initial queue: [A4, B3, C2, D1, You1, F1]
+    Tape->>Book: Trade: 3 lots sell to bid
+    Note over Book: A4 fills 3, queue: [A1, B3, C2, D1, You1, F1]
+    Tape->>Book: Cancel: B cancels 3
+    Note over Book: queue: [A1, C2, D1, You1, F1]
+    Tape->>Book: Cancel: C cancels 2
+    Note over Book: queue: [A1, D1, You1, F1] — you advanced 2 places
+    Tape->>Book: Trade: 2 lots sell to bid
+    Note over Book: A1, D1 fill — queue: [You1, F1]
+    Tape->>Book: Trade: 1 lot sell to bid
+    Note over Book: You fill 1. Done.

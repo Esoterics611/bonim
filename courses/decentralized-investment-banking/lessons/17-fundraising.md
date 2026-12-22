@@ -7,6 +7,7 @@ title: Fundraising Execution
 locale: en
 minutes: 50
 status: draft
+book: true
 sources:
   - vanguard-academy/english-book/part-5-capital-raising/chapter-17-fundraising-execution/README.md
   - vanguard-academy/english-book/part-5-capital-raising/chapter-17-fundraising-execution/17.1-capital-raising-process.md

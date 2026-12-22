@@ -7,6 +7,7 @@ title: Distribution Strategy and Execution
 locale: en
 minutes: 10
 status: draft
+book: true
 sources:
   - vanguard-academy/english-book/part-4-token-generation/chapter-13-distribution/README.md
   - vanguard-academy/english-book/part-4-token-generation/chapter-13-distribution/13.1-airdrop-design.md

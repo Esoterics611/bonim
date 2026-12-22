@@ -1,0 +1,6 @@
+flowchart LR
+  A[Normal] -- "VPIN > 0.4 OR<br/>mark-out(10s) < -t1" --> B[Widen]
+  B -- "VPIN > 0.5 OR<br/>mark-out(10s) < -t2 OR<br/>|q| > Q_soft AND mark-out negative" --> C[Pull]
+  C -- "cooldown window<br/>elapsed AND<br/>signals normalised" --> A
+  B -- "cooldown AND<br/>signals normalised" --> A
+  C -- "still toxic" --> C

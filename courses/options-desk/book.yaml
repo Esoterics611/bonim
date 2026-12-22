@@ -1,0 +1,103 @@
+# Which of the book's pages make each lesson (npm run book:lay). The words are the book's.
+# chapter: a page and everything the table of contents lists under it. page.md#*: each section of one long page.
+# The book has no exercises of its own: ship and explain were written for the course.
+source: meridian-markets/courses/options-desk/docs
+contents: ../mkdocs.yml
+math: true
+lessons:
+  1:
+    id: introduction
+    pages: ['index.md', '00-charter-and-sources.md', '01-introduction.md#*']
+    ship: 'Take one listed option and write it as an insurance policy: what is insured, for how long, the premium, who would want to buy it and who would sell. End with the day on which the seller regrets it.'
+    explain:
+      - 'Which of the three franchise lines is closest to insurance, and which to a loan?'
+      - 'Why does the premium exist after everyone knows about it?'
+  2:
+    id: pricing-engine
+    pages: ['02-pricing-engine.md#*']
+    ship: 'Price one option with the engine of this chapter, by hand or in code. Show the inputs, the price and the five Greeks, and say in one plain sentence each what every Greek warns you about.'
+    explain:
+      - 'What does the gamma-theta identity say to someone who sells options?'
+      - 'What changes when the option is settled in the coin itself?'
+  3:
+    id: variance-premium
+    pages: ['03-variance-risk-premium.md#*']
+    ship: 'Choose one asset and one past month. Compare the implied volatility at its start with the volatility that followed, using two of the estimators in this chapter. Show the gap, and how much of it is the estimator.'
+    explain:
+      - 'Why is the seller paid even without a view on direction?'
+      - 'What happened to the desk when one old price left the window?'
+  4:
+    id: the-wheel
+    pages: ['04-the-wheel.md#*']
+    ship: 'Write the rules of a wheel on one asset - strike, tenor, size, what happens at assignment - and walk them through one past year month by month, the bad month in full.'
+    explain:
+      - 'When is being assigned good news?'
+      - 'What does the wheel give up in a strong year?'
+  5:
+    id: collars
+    pages: ['05-collars.md#*']
+    ship: 'Build a collar on one position. Give the floor, the ceiling and the net cost, and draw or describe the value at expiry in three markets. Say who should not want it.'
+    explain:
+      - 'Why is this a contract and not a statistic?'
+      - 'What did you sell to pay for the floor?'
+  6:
+    id: delta-hedged
+    pages: ['06-delta-hedged-short-vol.md#*']
+    ship: 'Write a re-hedging rule for a short strangle: the band, the instrument, the cost of each hedge. Work out what it costs in a calm week and in a wild one, and where it stops you out.'
+    explain:
+      - 'What does the theorem hide from a real hedger?'
+      - 'Why not simply hedge more often?'
+  7:
+    id: term-structure
+    pages: ['07-term-structure.md#*']
+    ship: 'Find a curve of implied volatility by tenor for one asset and one date. Propose one calendar spread on it: which tenor is rich, what brings it back, and the shape of the curve that hurts you.'
+    explain:
+      - 'What is the bet when the level of volatility no longer matters?'
+      - 'What does an inverted curve usually tell you, and would you trade it?'
+  8:
+    id: skew
+    pages: ['08-skew.md#*']
+    ship: 'Compare the skew of one asset on two dates, one calm and one frightened. Say who was paying up on each and for what, and what a trade on its return would have needed to survive.'
+    explain:
+      - 'Why does one volatility not price every strike?'
+      - 'How is a skew that changes sign different from one that never does?'
+  9:
+    id: tail-hedging
+    pages: ['09-tail-hedging.md#*']
+    ship: 'Write the insurance budget of your desk: how much a year, which puts, when they are rolled, and when they are cashed in. Then write the paragraph in which you report it to an investor in a quiet year.'
+    explain:
+      - 'How do you tell honest insurance from an excuse?'
+      - 'What may the income books do because this one exists?'
+  10:
+    id: synthetics
+    pages: ['10-synthetics.md#*']
+    ship: 'Hold the same exposure in two ways, directly and through a deep call. Compare the capital, the yearly cost and the worst day, and say what the freed capital has to earn to be worth it.'
+    explain:
+      - 'Where did the risk go when the capital was freed?'
+      - 'Who is lending to whom in this trade?'
+  11:
+    id: portfolio
+    pages: ['11-portfolio-construction.md#*']
+    ship: 'Set the limits of the whole desk: a small table of Greeks with a hard number each. Then choose the one scenario that decides the size, run your books through it, and show which one you had to cut.'
+    explain:
+      - 'Why is volatility the wrong number for an options book?'
+      - 'Which two of your books are secretly the same bet?'
+  12:
+    id: slow-strategies
+    pages: ['12-validating-slow-strategies.md#*']
+    ship: 'Write, in advance, the evidence you will accept for one of your books: what is measured, how often, what counts as failure and when you will look. Sign and date it with your partner.'
+    explain:
+      - 'Why not simply wait for enough months?'
+      - 'Which check needs no statistics at all?'
+  13:
+    id: the-desk
+    pages: ['13-the-meridian-options-desk.md#*']
+    ship: 'Gather your books into the plan of one desk: what it runs, in what order it is built, what each phase must prove first, and what you refuse to build. Add an opening and publish it from "Me".'
+    explain:
+      - 'Which temptation did you refuse, and why?'
+      - 'If you could keep only one book, which, and what would you lose?'
+  14:
+    id: shelf
+    pages:
+      - appendix-a-code-shapes.md
+      - appendix-b-sources.md

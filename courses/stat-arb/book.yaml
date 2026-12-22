@@ -1,0 +1,83 @@
+# Which of the book's pages make each lesson (npm run book:lay). The words are the book's.
+# chapter: a page and everything the table of contents lists under it. page.md#*: each section of one long page.
+# The book has no exercises of its own: ship and explain were written for the course.
+source: meridian-markets/courses/stat-arb/docs
+contents: ../mkdocs.yml
+math: true
+lessons:
+  1:
+    id: introduction
+    pages: ['index.md', '00-charter-and-sources.md', '01-introduction.md#*']
+    ship: 'Choose two assets you will follow through the course. Write why they should move together - the reason, before any chart - and what could end it. Your partner argues that it is a coincidence.'
+    explain:
+      - 'What is the bet, in one sentence, with no formula?'
+      - 'Which standard failure mode is your pair most exposed to?'
+  2:
+    id: cointegration
+    pages: ['02-cointegration.md#*']
+    ship: 'Run the two steps of Engle-Granger on your pair, on public daily prices. Show the hedge ratio, the test result, the half-life, the dates and the number of observations. Say what you would conclude if you had tried fifty pairs before this one.'
+    explain:
+      - 'Why is correlation not enough?'
+      - 'How would you notice, in week three, that the pair has broken?'
+  3:
+    id: ou-process
+    pages: ['03-ou-process.md#*']
+    ship: 'Fit the process to your spread and turn it into two numbers: where to enter and where to leave. Show the fit, the half-life and one diagnostic that worries you. Compare with plain two-sigma thresholds.'
+    explain:
+      - 'What does the half-life tell you about how much capital is stuck?'
+      - 'When does the fit lie, and how did you check?'
+  4:
+    id: execution
+    pages: ['04-execution.md#*']
+    ship: 'Price one full round trip in your pair at a real venue: fees, spread, slippage, funding or borrow. Give a source for each line, and say how many basis points the signal must earn before you are paid.'
+    explain:
+      - 'Which leg do you send first, and what happens if the second one does not fill?'
+      - 'Where would you use a passive order, and where never?'
+  5:
+    id: risk
+    pages: ['05-risk.md#*']
+    ship: 'Size your pair: the full Kelly number, the shrunk one you would use, and why the difference. Then list the limits above it - for the strategy, the venue and the whole book - and the order in which they stop you.'
+    explain:
+      - 'Why shrink a number that is mathematically optimal?'
+      - 'What is the difference between a stop and a circuit breaker on your desk?'
+  6:
+    id: backtesting
+    pages: ['06-backtesting.md#*']
+    ship: 'Backtest your pair with the costs from chapter 4 and purged cross-validation. Report the Sharpe, the deflated Sharpe, and how many things you tried on the way. List every choice that could flatter the result.'
+    explain:
+      - 'How many trials did you really run, counting the ones you gave up on?'
+      - 'What would survivorship bias look like in your data?'
+  7:
+    id: production
+    pages: ['07-production.md#*']
+    ship: 'Write the plan from shadow to small capital for your pair: how long each phase lasts, what is compared with the backtest, and the difference at which you stop. Add the daily checklist, short enough to be used.'
+    explain:
+      - 'What can a shadow phase not tell you?'
+      - 'What would an auditor ask to see first?'
+  8:
+    id: more-strategies
+    pages: ['08-more-strategies.md#*']
+    ship: 'Take your idea one step wider: a basket built around the same reason, or the funding-carry trade on the same asset. Say what is truly different in the bet and what is only a variation.'
+    explain:
+      - 'Is this a new strategy, or the same one in other clothes? How do you know?'
+      - 'What does the second strategy do on the day the first one loses?'
+  9:
+    id: testing
+    pages: ['09-testing-in-meridian.md#*']
+    ship: 'Choose one lesson of the course and run it on real public data, in the lab of this chapter or in your own code. Write it as a lab report: question, data and dates, method, result, and what it does not show.'
+    explain:
+      - 'What did the data refuse to do?'
+      - 'Which honest gap in the lab matters most for your result?'
+  10:
+    id: equities
+    pages: ['10-equities-stat-arb.md#*']
+    ship: 'Take a pair of shares from one sector through the gated workflow of this chapter, with its cost stack, and give a verdict: trade, wait or drop. Then gather your chapters in order, add an opening, and publish them from "Me".'
+    explain:
+      - 'Why should shares in one sector be bound together more firmly than two coins?'
+      - 'Which cost surprised you, and did it change the verdict?'
+  11:
+    id: shelf
+    pages:
+      - appendix-a-code-shapes.md
+      - appendix-b-sources.md
+      - appendix-c-practitioner-lore.md

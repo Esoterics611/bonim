@@ -1,0 +1,7 @@
+flowchart LR
+  K[Alpaca paper key] --> S1[Step 1: cliff test<br/>cointegration-stability]
+  S1 -- holds ≥2 horizons --> S2[Step 2: OOS gate<br/>oos-candidates]
+  S1 -- collapses to 0 --> X[Equities dead too. Stop.]
+  S2 -- DSR≥0.95, n≥20 --> S3[Step 3: paper-trade<br/>reconcile weekly]
+  S2 -- INSUFFICIENT --> H[Get more history<br/>P0.5]
+  S3 -- tracking error in band --> R[Real edge]

@@ -1,0 +1,29 @@
+# From meridian-markets/courses/stat-arb/docs. The text is the book's own, in its own language. Which pages make each lesson: book.yaml.
+id: stat-arb
+title: 'Statistical Arbitrage'
+field: stat
+language: en
+weeks: 10
+for: 'Anyone who reads code and remembers undergraduate statistics - regression, p-values, matrices - and wants to test honestly whether two prices really belong together.'
+ends_with: 'One pair or basket taken from the first idea to a verdict - the test, the thresholds, the costs, the risk and the honest backtest - published with its evidence.'
+teaches: 'Read a chapter, argue with your partner about where the result breaks, and carry one real pair a step further.'
+rules:
+  - Public data and paper trading only. No real money is needed, and nothing here is advice to buy or sell anything.
+  - Results in the text carry their own dates and sample sizes. Quote them with both, or measure again.
+lessons:
+  - { n: 1, week: 1, title: 'What stat arb actually is', ship: 'Two prices that should move together, and why' }
+  - { n: 2, week: 2, title: 'Cointegration & pairs trading', ship: 'The Engle-Granger test on your pair, step by step' }
+  - { n: 3, week: 3, title: 'Ornstein-Uhlenbeck mean reversion', ship: 'Entry and exit thresholds for your spread, from the fit to the numbers' }
+  - { n: 4, week: 4, title: 'Execution & venue abstraction', ship: 'The cost of one round trip in your pair, line by line' }
+  - { n: 5, week: 5, title: 'Risk, sizing, circuit breakers', ship: 'How much of the capital your pair may use, and what stops it' }
+  - { n: 6, week: 6, title: 'Backtesting honestly', ship: 'A backtest of your pair with a deflated Sharpe, and what you left out' }
+  - { n: 7, week: 7, title: 'From paper to production', ship: 'The checklist that decides whether your pair goes live' }
+  - { n: 8, week: 8, title: 'More strategies — baskets & funding carry', ship: 'Your pair as a basket, or the funding trade next to it' }
+  - { n: 9, week: 9, title: 'Testing the lessons in Meridian Markets', ship: 'A lab report: one lesson of the course, run on real data' }
+  - { n: 10, week: 10, title: 'Stat-arb in equities', ship: 'A verdict on one pair of shares, with its costs - and your whole path, published' }
+  - { n: 11, week: 1, title: Glossary and Appendices, shelf: true }
+workshops:
+  - { id: the-signal, title: 'The signal', makes: 'A pair with a reason, a test and thresholds', lessons: [1, 2, 3] }
+  - { id: trading-it, title: 'Trading it', makes: 'The same pair with its costs and its limits', lessons: [4, 5] }
+  - { id: the-truth, title: 'The truth about it', makes: 'A verdict on your pair that you would sign', lessons: [6, 7] }
+  - { id: more, title: 'Further', makes: 'One strategy carried to another market, and published', lessons: [8, 9, 10], kind: lab }

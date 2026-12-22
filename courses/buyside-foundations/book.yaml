@@ -1,0 +1,82 @@
+# Which of the book's pages make each lesson (npm run book:lay). The words are the book's.
+# chapter: a page and everything the table of contents lists under it. page.md#*: each section of one long page.
+# The book has no exercises of its own: ship and explain were written for the course.
+source: sal-capital/courses/buyside-foundations/docs
+contents: ../mkdocs.yml
+math: true
+lessons:
+  1:
+    id: introduction
+    pages: ['index.md', '00-charter-and-sources.md', '01-introduction.md#*']
+    ship: 'Write the mandate of your desk on one page: whose capital it is, for how long, what risk it takes on purpose, and three things it will never do.'
+    explain:
+      - 'What is the desk paid for, if not for forecasts?'
+      - 'Where on the mandate spectrum does yours sit, and who should not invest in it?'
+  2:
+    id: the-edge
+    pages: ['02-where-is-the-edge.md#*']
+    ship: 'Take one idea and place it in one of the durable kinds of edge in this chapter. Say who is on the other side and why they are willing to lose. If it fits no bucket, write why you are dropping it.'
+    explain:
+      - 'Who pays you, and why do they go on paying?'
+      - 'Which popular idea feels like edge and is not?'
+  3:
+    id: behavioral-edge
+    pages: ['03-behavioral-edge.md#*']
+    ship: 'Write the rules your desk will hold when it hurts: what you do after a fall of a fifth, of a third, and after a year behind the market. Say what you will be tempted to do instead, and who will stop you.'
+    explain:
+      - 'How large is the gap between what markets pay and what people collect, and where does it go?'
+      - 'Why does everyone believe this edge is already theirs?'
+  4:
+    id: portfolio
+    pages: ['04-portfolio-construction.md#*']
+    ship: 'Size one strategy from the risk budget: what the whole desk may lose, what share this strategy rents, and the size that follows. Then show the size conviction would have given you.'
+    explain:
+      - 'Why is size a lever on risk and not on skill?'
+      - 'What happens to a desk that sizes at full Kelly on a number it only guessed?'
+  5:
+    id: benchmarks
+    pages: ['05-benchmarks-and-attribution.md#*']
+    ship: 'Write down the benchmark, the ungated twin and the risk-free rate for your strategy, and compare them over one public period. Say what is left once the market''s own return is taken out.'
+    explain:
+      - 'Were you right for the reason you gave?'
+      - 'Which benchmark would a skeptic choose for you?'
+  6:
+    id: discovery-data
+    pages: ['06-discovery-and-data.md#*']
+    ship: 'Choose one figure your strategy needs, such as earnings. Find three past values and the date each became public. Show what a backtest would have known too early if you had used the wrong date.'
+    explain:
+      - 'What does point-in-time mean, to someone who has never seen a database?'
+      - 'Which companies are missing from your list because they no longer exist?'
+  7:
+    id: fees-taxes
+    pages: ['07-fees-taxes-and-frictions.md#*']
+    ship: 'Charge your strategy every cost in this chapter at a realistic rate, with taxes for one country you name and a source for each. Show the return before and after, and whether it still beats its dumb version.'
+    explain:
+      - 'Which cost is the largest, and could the strategy be built around it?'
+      - 'When does trading less beat trading better?'
+  8:
+    id: slow-validation
+    pages: ['08-validating-slow-strategies.md#*']
+    ship: 'Pre-register your strategy: the claim, the data you will look at, how often, what counts as support and what counts as failure, and when you will stop. Sign it with your partner before anyone runs anything.'
+    explain:
+      - 'Why will profit alone never settle it in a working lifetime?'
+      - 'Which part of your case is a proof and not a statistic?'
+  9:
+    id: to-production
+    pages: ['09-research-to-production.md#*']
+    ship: 'Write the promotion ladder for your strategy: scored paper, token capital, full size. Give the bar and the sample for each rung in advance, and what sends it back down.'
+    explain:
+      - 'Why may a winning streak not vote?'
+      - 'What must be reproducible a year from now, and by whom?'
+  10:
+    id: the-desk
+    pages: ['10-the-sal-capital-desk.md#*']
+    ship: 'Gather your pages into one mandate: the promise, the edge, the size, the benchmark, the costs, the evidence and the ladder. Mark plainly what is not built yet. Add an opening and publish it from "Me".'
+    explain:
+      - 'What in this mandate would you be ashamed to be caught without?'
+      - 'What would you tell an investor who wants it to go faster?'
+  11:
+    id: shelf
+    pages:
+      - A-code-shapes.md
+      - B-sources.md

@@ -165,7 +165,7 @@ export interface PausePeriod {
 }
 
 /** A subject, with its colour (atlas/PATH.md section 7). */
-export type Field = 'stat' | 'phys' | 'econ' | 'code' | 'hist' | 'write';
+export type Field = 'stat' | 'phys' | 'econ' | 'law' | 'code' | 'hist' | 'write';
 
 /** Lessons that lead to one thing made together. In the outline: `workshops`. */
 export interface CourseWorkshop {
@@ -305,6 +305,8 @@ export interface Lesson {
   explain: string[];
   /** One question anyone can ask at home. */
   home: string;
+  /** A chapter of a book: read as pages, and talked about beside them. Written by book:lay. */
+  book?: true;
   blocks: Block[];
 }
 

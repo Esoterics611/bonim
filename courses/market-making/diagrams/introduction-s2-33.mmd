@@ -1,0 +1,9 @@
+sequenceDiagram
+    participant Quoter
+    participant Venue
+    participant Taker
+    Quoter->>Venue: place(bid, ask) [post-only]
+    Venue-->>Quoter: ack (queue position k)
+    Taker->>Venue: marketable buy
+    Venue->>Quoter: fill on ask (size s)
+    Quoter->>Venue: replace(bid, ask) [inventory-skewed]

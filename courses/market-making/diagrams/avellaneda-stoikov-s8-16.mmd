@@ -1,0 +1,5 @@
+flowchart LR
+  A[Historical quotes<br/>(δ, τ, filled?)] --> B[Bin by δ]
+  B --> C[Empirical intensity<br/>λ̂(δ) = fills / quote-time]
+  C --> D[Regress<br/>log λ̂ on δ]
+  D --> E[Slope = -k<br/>Intercept = log A]

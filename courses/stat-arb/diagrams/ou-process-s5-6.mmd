@@ -1,0 +1,5 @@
+flowchart LR
+  A[Fitted OU params<br/>θ, μ, σ] --> B[Per-trade cost c]
+  B --> C[Bertram solver<br/>numerical]
+  C --> D[Entry threshold a<br/>Exit threshold m]
+  D --> E[Trading rule:<br/>open when y > a<br/>close when y < m]

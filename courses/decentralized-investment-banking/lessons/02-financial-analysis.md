@@ -7,6 +7,7 @@ title: Financial Analysis Frameworks
 locale: en
 minutes: 40
 status: draft
+book: true
 sources:
   - vanguard-academy/english-book/part-1-foundations/chapter-2-financial-analysis/README.md
   - vanguard-academy/english-book/part-1-foundations/chapter-2-financial-analysis/2.1-dao-financial-statements.md

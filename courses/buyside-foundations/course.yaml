@@ -1,0 +1,29 @@
+# From sal-capital/courses/buyside-foundations/docs. The text is the book's own, in its own language. Which pages make each lesson: book.yaml.
+id: buyside-foundations
+title: 'Buy-Side Foundations'
+field: econ
+language: en
+weeks: 10
+for: 'Anyone who can read code and simple probability and asks how patient capital earns its keep - where the edge is, and how to know it is not luck.'
+ends_with: 'The mandate of a small investment desk, with one strategy taken from its reason to its promotion rule.'
+teaches: 'Read a chapter, let your partner play the investor who asks the hard question, and write the page of the mandate that answers it.'
+rules:
+  - Public data and paper trading only. No real money is needed, and nothing here is advice to buy or sell anything.
+  - Results in the text carry their own dates and sample sizes. Quote them with both, or measure again.
+lessons:
+  - { n: 1, week: 1, title: 'What buy-side investing actually is', ship: 'A mandate on one page: whose money, for how long, and what you will never do' }
+  - { n: 2, week: 2, title: 'Where is the edge — a taxonomy, not a hope', ship: 'One strategy idea, placed in its bucket - or thrown out' }
+  - { n: 3, week: 3, title: 'The behavioral edge — not being the average investor', ship: 'A rule for the worst day, written on a calm one' }
+  - { n: 4, week: 4, title: 'Portfolio construction — risk budgets, not conviction', ship: 'The size of one position, from the risk budget and not from conviction' }
+  - { n: 5, week: 5, title: 'Benchmarks & attribution — the hurdle that keeps you honest', ship: 'The dumb version of your strategy, and whether you beat it' }
+  - { n: 6, week: 6, title: 'Discovery & data — point-in-time or it didn''t happen', ship: 'One data field, and the day it was really known' }
+  - { n: 7, week: 7, title: 'Fees, taxes & frictions — the cost stack that decides thin edges', ship: 'Your strategy after every cost, and its new place in the ranking' }
+  - { n: 8, week: 8, title: 'Validating slow strategies — the master chapter', ship: 'A pre-registration: what would convince you, decided before you look' }
+  - { n: 9, week: 9, title: 'From research to production — the ladder, the plumbing, the ledger', ship: 'The ladder your strategy climbs, and the bar on each rung' }
+  - { n: 10, week: 10, title: 'The Sal Capital desk — the build map', ship: 'The mandate of your desk with one strategy inside it, published' }
+  - { n: 11, week: 1, title: Glossary and Appendices, shelf: true }
+workshops:
+  - { id: the-edge, title: 'Where the edge is', makes: 'A strategy that can name its edge', lessons: [1, 2, 3] }
+  - { id: the-book, title: 'The book', makes: 'Its size and the benchmark it must beat', lessons: [4, 5] }
+  - { id: the-evidence, title: 'The evidence', makes: 'A case that survives data, costs and time', lessons: [6, 7, 8] }
+  - { id: the-desk, title: 'The desk', makes: 'The mandate of one desk', lessons: [9, 10], kind: lab }

@@ -13,6 +13,8 @@ Both sleep after 15 minutes with no visitors. The first visit after that takes a
 
 **The mock site (demo)** needs nothing: https://bonim-demo.onrender.com. Every push to `main` rebuilds it (about 10 minutes). It sleeps after 15 minutes with no visitors, and waking it starts again from the made-up cohort: open it two minutes before a demo, and expect what you made to be gone after a quiet break. Everything in it is made up and anyone can be anyone: nothing private goes in.
 
+**The demo's memory** (measured 2026-12-22, in a box of 512 MB like Render's): with one book the old settings peaked at 492 MB, and with six the database emulator was killed after four pages. `demo/start.sh` runs one process fewer and caps each of the others: six books, six people loading 22 pages each at once, no failures, peak 466 MB. That leaves room for a small book or two, not for another six. Past that: fewer courses in the demo's `BOOKS`, or a larger plan. Real members use staging and production, where the database is not in the container.
+
 **Sound and video in the demo** (about 5 minutes, free):
 1. https://cloud.livekit.io → sign up → create a project.
 2. The project → Settings → Keys → create a key. It shows a URL (`wss://…`), an API key and a secret.

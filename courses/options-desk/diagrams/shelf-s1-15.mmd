@@ -1,0 +1,9 @@
+graph TD
+  DC[DeribitClient — repo] --> TAPE[SurfaceTapeRow collector O-E1]
+  TAPE --> RV[EwmaRv O-E2] --> GATES[vrp / calendar-z / skew-z gates]
+  BS[IOptionPricer — repo, validated #12] --> MLB[MultiLegBook O-E3]
+  GATES --> BOOKS[O1..O7]
+  MLB --> BOOKS
+  STRESS[stressAdmits O-E5] --> BOOKS
+  BOOKS --> SCORE[ScoredCycle harness O-E4] --> PROMOTE[promotionVerdict]
+  BOOKS --> NAV[mm_nav desk='options' + DeskEvents — repo spine]

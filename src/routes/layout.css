@@ -98,6 +98,7 @@
 	--f-stat-ink: #1b3bd6;
 	--f-phys-ink: #b3301a;
 	--f-econ-ink: #0a6b45;
+	--f-law-ink: #00616f;
 	--f-hist-ink: #5f2bc4;
 	--f-code-ink: #7a5200;
 	--f-write-ink: #a3245f;
@@ -113,6 +114,10 @@
 	--f-econ-on: #ffffff;
 	--f-econ-pale: #c9ecda;
 	--f-econ-soft: #075f3d;
+	--f-law: #007a8c;
+	--f-law-on: #ffffff;
+	--f-law-pale: #c4e9ef;
+	--f-law-soft: #005c6a;
 	--f-hist: #8447f5;
 	--f-hist-on: #ffffff;
 	--f-hist-pale: #e3d6ff;
@@ -154,12 +159,14 @@
 		--f-stat-ink: #a9b8ff;
 		--f-phys-ink: #ff9a87;
 		--f-econ-ink: #5fd3a1;
+		--f-law-ink: #6fd3e3;
 		--f-hist-ink: #c3a4ff;
 		--f-code-ink: #ffc94d;
 		--f-write-ink: #ff9cc4;
 		--f-stat-pale: #1b2359;
 		--f-phys-pale: #522425;
 		--f-econ-pale: #122f2c;
+		--f-law-pale: #10333b;
 		--f-hist-pale: #322157;
 		--f-code-pale: #523d17;
 		--f-write-pale: #4e2740;

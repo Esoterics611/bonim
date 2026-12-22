@@ -7,6 +7,7 @@ title: DCF Analysis for Protocols
 locale: en
 minutes: 23
 status: draft
+book: true
 sources:
   - vanguard-academy/english-book/part-2-valuation/chapter-4-dcf/README.md
   - vanguard-academy/english-book/part-2-valuation/chapter-4-dcf/4.1-protocol-dcf-framework.md

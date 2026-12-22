@@ -1,0 +1,47 @@
+# The owner's second book, "The DeFi Derivatives Lawyer" (Esoterics611/defi-derivatives-law), as a
+# course. The text is the book's own, in English: a part is a workshop, a chapter is a lesson, a
+# section or a case study is a portion. The written work and the questions to explain are the book's
+# own review questions. Which pages make each lesson: book.yaml.
+id: defi-derivatives-law
+title: The DeFi Derivatives Lawyer
+field: law
+language: en
+weeks: 23
+for: Anyone who builds, governs, invests in or advises a protocol and needs to see it the way a derivatives regulator does. It helps to know how DeFi protocols work, or to have read Investment Banking for DAOs. No legal background.
+ends_with: A one-page brief for a founder who is about to launch, with the regulatory work behind it - classification, liability, contracts, compliance.
+teaches: Read a chapter, take a real case apart with your partner, answer the book's questions, and write the one that asks for a piece of work.
+rules:
+  - A course about the law, not legal advice. Nobody's protocol is judged here.
+  - The law moves. Check every rule, case and penalty against the official source and its date before relying on it.
+lessons:
+  - { n: 1, week: 1, title: The Derivatives Regulatory Landscape, ship: 'Advice to a protocol with spot trading, perpetuals and a prediction market: who regulates what' }
+  - { n: 2, week: 2, title: Core Derivative Instruments, ship: 'One protocol you did not know, classified with the seven-question framework' }
+  - { n: 3, week: 3, title: The Commodity Exchange Act & Dodd-Frank Title VII, ship: 'A memo on a DAO that wants to run a DeFi clearinghouse' }
+  - { n: 4, week: 4, title: Swap Definitions & Classification, ship: 'Is it a swap? A crude oil protocol, taken through the definition' }
+  - { n: 5, week: 5, title: Swap Dealers & Major Swap Participants, ship: 'Is this protocol a swap dealer? An analysis' }
+  - { n: 6, week: 6, title: 'Clearing, Execution & Reporting', ship: 'A protocol of your choice against the definition of a swap execution facility' }
+  - { n: 7, week: 7, title: Cross-Border Derivatives Regulation, ship: 'The cross-border exposure of a protocol of your choice' }
+  - { n: 8, week: 8, title: DeFi Protocols as Derivatives Platforms, ship: 'The regulatory function map of Hyperliquid' }
+  - { n: 9, week: 9, title: 'Perpetual Futures, Synthetics & Prediction Markets', ship: 'A regulatory migration strategy for a perpetuals protocol' }
+  - { n: 10, week: 10, title: Liquidity Provision & Compliance Obligations, ship: 'A compliance roadmap for a team with five million dollars' }
+  - { n: 11, week: 11, title: DAO Governance & Regulatory Liability, ship: 'The governance liability of one real DAO' }
+  - { n: 12, week: 12, title: The ISDA Master Agreement & Smart Contract Equivalents, ship: 'A hybrid contract: what stays in ISDA documents and what goes into code' }
+  - { n: 13, week: 13, title: 'Collateral, Credit Support & Margin', ship: 'A margin system for a perpetuals protocol' }
+  - { n: 14, week: 14, title: 'Netting, Close-Out & Termination', ship: 'An automated liquidation after a bankruptcy filing: both sides of the argument' }
+  - { n: 15, week: 15, title: Structured Products & Tokenized Derivatives, ship: 'A yield optimizer vault, taken apart into its products' }
+  - { n: 16, week: 16, title: Building a Derivatives Compliance Program, ship: 'A compliance architecture a DAO could really run' }
+  - { n: 17, week: 17, title: Anti-Manipulation & Market Integrity, ship: 'A manipulation prevention framework for a perpetuals protocol' }
+  - { n: 18, week: 18, title: Position Limits & Reporting, ship: 'A comment letter to the CFTC on position limits in DeFi' }
+  - { n: 19, week: 19, title: Enforcement Actions & Case Law, ship: 'A cooperation strategy for a protocol that received a subpoena' }
+  - { n: 20, week: 20, title: AI for Contract Analysis & Drafting, ship: 'A review workflow for a 35-page ISDA Schedule' }
+  - { n: 21, week: 21, title: AI for Regulatory Monitoring & Research, ship: 'A regulatory monitoring pipeline for one protocol' }
+  - { n: 22, week: 22, title: Managing AI Legal Agents, ship: 'A multi-agent workflow that answers a proposed rule in 60 days' }
+  - { n: 23, week: 23, title: The Future of AI-Augmented Derivatives Practice, ship: 'A one-page brief for a founder about to launch, from all six parts' }
+  - { n: 24, week: 1, title: Glossary and Appendices, shelf: true }
+workshops:
+  - { id: architecture, title: The Regulatory Architecture, makes: A first opinion on who regulates what, lessons: [1, 2, 3] }
+  - { id: swaps, title: Swap Regulation, makes: The cross-border exposure of one protocol, lessons: [4, 5, 6, 7] }
+  - { id: defi, title: DeFi as a Derivatives Market, makes: The governance liability of one real DAO, lessons: [8, 9, 10, 11] }
+  - { id: contracts, title: Contract Structures, makes: One product taken apart to its contracts, lessons: [12, 13, 14, 15] }
+  - { id: enforcement, title: Compliance & Enforcement, makes: A plan for the day the subpoena arrives, lessons: [16, 17, 18, 19] }
+  - { id: practice, title: AI-Augmented Practice, makes: A one-page brief for a founder, lessons: [20, 21, 22, 23], kind: lab }

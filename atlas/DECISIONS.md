@@ -521,6 +521,9 @@ Everything in the demo is made up, anyone can be anyone there, and it starts ove
 | 2 | Testing stays light: check, unit tests, one click-through of what changed | Owner, 2026-12-22: no users yet; put the time into functionality |
 | 2026-12-22 | **Real courses replace the samples, starting with the owner's Decentralized Investment Banking book.** The book's text is the lesson, whole and in English, with conversation, joint answers and written work around it (owner). A part is a workshop, a chapter a lesson, a section a stop. |
 | 2026-12-22 | So: no upper limit of words, a page for reading (`Reading.svelte`), sub-headings, call-outs and closed solutions in the format, answers of up to 4,000 letters for a pair and works of up to 60,000. The five sample courses moved to `courses/samples`: examples of the tools, in no cohort and not at the desk. |
+| 2026-12-22 | **All the owner's books except Playwright** (owner): derivatives law, market making, statistical arbitrage, options, buy-side foundations. The way in is kept as tools: `scripts/book/` and the `course-from-book` skill (owner: "we will be doing this a lot"). |
+| 2026-12-22 | Formulas are drawn by the browser (MathML, made on the server with KaTeX) and diagrams are pictures made ahead of time: a page sends no script for either. A formula page fetches one font of 270 KB, after its text. |
+| 2026-12-22 | Law is a field of its own (`law`, משפט), since a book of regulation is neither economics nor history. |
 | 2026-12-22 | One chapter a week, 20 weeks: my reading of the book's own times (2 to 6 hours a chapter, plus exercises). The owner may change it in `course.yaml`. |
 
 ## Open

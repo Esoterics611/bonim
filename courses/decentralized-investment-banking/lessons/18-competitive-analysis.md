@@ -7,6 +7,7 @@ title: Competitive Analysis for Protocols
 locale: en
 minutes: 49
 status: draft
+book: true
 sources:
   - vanguard-academy/english-book/part-6-strategic-advisory/README.md
   - vanguard-academy/english-book/part-6-strategic-advisory/chapter-18-competitive-analysis/README.md

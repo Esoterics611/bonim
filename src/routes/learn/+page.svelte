@@ -9,6 +9,7 @@
 
 	let { data } = $props();
 
+	const lessonsIn = (g: (typeof data.groups)[number]) => g.weeks.flatMap((w) => w.lessons);
 	const day = (iso: string) =>
 		new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
 </script>
@@ -44,9 +45,13 @@
 {/snippet}
 
 	{#each data.groups as g (g.cohort.id + g.course.id)}
-		<section class="course" aria-labelledby="c-{g.cohort.id}-{g.course.id}">
-			<p class="cohort">{g.cohort.name}</p>
-			<h2 id="c-{g.cohort.id}-{g.course.id}">{g.course.title}</h2>
+		<!-- With many courses, only the ones I am in stand open. -->
+		<details class="course" open={data.groups.length < 4 || lessonsIn(g).some((l) => l.done || l.resume)}>
+			<summary>
+				<span class="cohort">{g.cohort.name}</span>
+				<h2 id="c-{g.cohort.id}-{g.course.id}" dir="auto">{g.course.title}</h2>
+				<span class="cohort">{t('learn.size', { n: lessonsIn(g).length, done: lessonsIn(g).filter((l) => l.done).length })}</span>
+			</summary>
 			{#each g.weeks as w (w.n)}
 				<h3 class="over">{w.n ? t('learn.week', { n: w.n }) : t('read.shelf')}</h3>
 				<ol class="lessons surface">
@@ -81,7 +86,7 @@
 					{/each}
 				</ul>
 			{/if}
-		</section>
+		</details>
 	{/each}
 {/if}
 </div>
@@ -92,7 +97,41 @@
 		margin-inline: auto;
 	}
 	.course {
-		padding: 4px var(--gutter) 28px;
+		padding: 0 var(--gutter);
+	}
+	summary {
+		position: relative;
+		display: grid;
+		gap: 2px;
+		padding-block: 14px;
+		padding-inline-end: 40px;
+		cursor: pointer;
+		list-style: none;
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	summary::after {
+		content: '';
+		position: absolute;
+		inset-inline-end: 12px;
+		inset-block-start: calc(50% - 8px);
+		inline-size: 11px;
+		block-size: 11px;
+		border: solid currentcolor;
+		border-width: 0 3px 3px 0;
+		rotate: 45deg;
+	}
+	[open] > summary::after {
+		rotate: -135deg;
+		translate: 0 5px;
+	}
+	summary:focus-visible {
+		outline: 3px solid var(--ink);
+		border-radius: 14px;
+	}
+	summary h2 {
+		text-align: start;
 	}
 	.cohort {
 		margin: 0;

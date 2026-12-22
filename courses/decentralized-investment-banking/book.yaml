@@ -1,4 +1,4 @@
-# Which of the book's pages make each lesson, for scripts/course-from-book.ts. The words are the book's.
+# Which of the book's pages make each lesson, for npm run book:lay. The words are the book's.
 # Only what stands here under ship and explain was written for the course: a line on the work, and
 # questions about it (from Part II on, taken from the book's own "Assessment Questions").
 source: vanguard-academy/english-book

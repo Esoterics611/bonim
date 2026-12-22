@@ -1,0 +1,7 @@
+flowchart LR
+  S[Strategy.onBar<br/>emits desiredOrders] --> R1[Per-strategy sizer<br/>scales to Kelly fraction]
+  R1 --> R2[Per-venue cap<br/>truncates if oversize]
+  R2 --> R3[Portfolio gate<br/>blocks if drawdown / VaR]
+  R3 --> CB{Circuit breaker<br/>tripped?}
+  CB -- Yes --> X[Reject. Log.]
+  CB -- No --> EX[Execution router]

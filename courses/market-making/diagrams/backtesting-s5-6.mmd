@@ -1,0 +1,12 @@
+flowchart LR
+  A[Live LOB feed] --> B[Strategy.onTick]
+  B --> C[Order intents]
+  C --> D[Shadow queue model]
+  A --> D
+  D --> E[Predicted fills]
+  A --> F[Realised taker flow at own prices]
+  E --> G{Compare}
+  F --> G
+  G --> H[Calibration deltas]
+  H --> I[Refit queue model parameters]
+  I --> D

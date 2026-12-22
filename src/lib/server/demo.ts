@@ -12,9 +12,11 @@ import { READY_PLAN } from '#lib/domain/workshop.ts';
 import type { Card, Cohort, KeptQuestion, Locale, Member, PageNote, PathChoice, Question, LiveSession, Sprint, User, Workshop, NightLine, OpenNight } from '#lib/domain/types.ts';
 
 export const DEMO_COHORT = 'demo-cohort';
-/** The owner's book, whole, as a course in English; then the first two courses. */
+/** The owner's books, whole, as courses in English; then the first two courses. */
 const BANKING = 'decentralized-investment-banking';
-const COURSES = [BANKING, 'build-with-ai', 'chochmat-hatzeruf'];
+const LAW = 'defi-derivatives-law';
+const BOOKS = [BANKING, LAW, 'market-making', 'stat-arb', 'options-desk', 'buyside-foundations'];
+const COURSES = [...BOOKS, 'build-with-ai', 'chochmat-hatzeruf'];
 /** The book's first two chapters, and a section of either: where the demo's people are. */
 const [ONE, TWO] = [`${BANKING}/emergence`, `${BANKING}/financial-analysis`];
 const AT = '2026-12-01T09:00:00.000Z';
@@ -76,9 +78,12 @@ export async function seedDemo(db: Firestore, auth: Auth): Promise<'seeded' | 'a
 	const seated = ['Eden', 'Sam', 'Tal', 'Lior'];
 	for (const p of DEMO_PEOPLE) batch.set(db.doc(`users/${p.uid}`), user(p));
 	const courses = COURSES.map((id) => readCourseDir(id));
+	// A book is large: each course is written on its own, before the cohort that takes it.
 	for (const { course, lessons } of courses) {
-		batch.set(db.doc(`courses/${course.id}`), course);
-		for (const lesson of lessons) batch.set(db.doc(lessonPath(lesson)), lesson);
+		const own = db.batch();
+		own.set(db.doc(`courses/${course.id}`), course);
+		for (const lesson of lessons) own.set(db.doc(lessonPath(lesson)), lesson);
+		await own.commit();
 	}
 
 	// The owner makes the cohort the way the app does: with the createCohort command.
@@ -94,9 +99,9 @@ export async function seedDemo(db: Firestore, auth: Auth): Promise<'seeded' | 'a
 	);
 	const cohort = made.docs[`cohorts/${DEMO_COHORT}`] as Cohort;
 	cohort.crews = CREWS.map((c) => ({ id: c.id, name: c.name, memberIds: c.members.map(uidOf) }));
-	// The cohort starts later; the guide has opened the whole book early, and the first lesson of
+	// The cohort starts later; the guide has opened the books whole, and the first lesson of
 	// each of the others.
-	cohort.opened = courses.flatMap(({ course }) => course.lessons.filter((l) => l.id && (course.id === BANKING || l.n === 1)).map((l) => `${course.id}/${l.id}`));
+	cohort.opened = courses.flatMap(({ course }) => course.lessons.filter((l) => l.id && (BOOKS.includes(course.id) || l.n === 1)).map((l) => `${course.id}/${l.id}`));
 	const board = demoBoard(cohort);
 	const workshop = demoWorkshop(cohort, seated);
 	const works = demoMade(cohort);
@@ -122,7 +127,8 @@ export async function seedDemo(db: Firestore, auth: Auth): Promise<'seeded' | 'a
 /**
  * Twelve people at different points of their path (phase 19). Noam is in the second chapter of the
  * book, with Gal for a partner a section ahead; Eden finished both and has work sent back; Alex
- * builds; Sam reads Tal's change; Maya and Uri are in the first chapter; Dani is away; Ben is just
+ * builds; Sam reads Tal's change; Maya is in the first chapter and Uri
+ * at the start of the law book; Dani is away; Ben is just
  * back; Yael is on the first day. One session ended two days ago, with "what you missed".
  */
 function demoToday(): Record<string, object> {
@@ -151,7 +157,8 @@ function demoToday(): Record<string, object> {
 	read('Alex', { [gates]: 90, [ONE]: 30 });
 	const [first, why, entity] = ['part-i-overview', '1-1-why-this-field-must-exist', '1-2-the-dao-as-an-economic-entity'].map((x) => `${ONE}/${x}`);
 	read('Dani', {}, { [first]: [102], [why]: [100] });
-	for (const name of ['Maya', 'Uri']) read(name, {}, { [first]: [50], [why]: [48], [entity]: [30] });
+	read('Maya', {}, { [first]: [50], [why]: [48], [entity]: [30] });
+	read('Uri', {}, { [`${LAW}/landscape/about-this-book`]: [50], [`${LAW}/landscape/part-i-overview`]: [30] });
 	for (const name of ['Sam', 'Tal', 'Lior', 'Ben']) read(name, { [ONE]: 50 });
 	// The pairs of these two weeks.
 	const day = (d: number) => new Date(now + d * 86_400_000).toISOString().slice(0, 10);

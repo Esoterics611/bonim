@@ -7,6 +7,7 @@ title: Treasury Management
 locale: en
 minutes: 48
 status: draft
+book: true
 sources:
   - vanguard-academy/english-book/part-5-capital-raising/README.md
   - vanguard-academy/english-book/part-5-capital-raising/chapter-15-treasury-management/README.md

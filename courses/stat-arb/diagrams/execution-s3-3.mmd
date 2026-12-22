@@ -1,0 +1,6 @@
+flowchart TB
+  S[Strategy<br/>emits desired orders] --> R[Execution router<br/>routes to a venue]
+  R --> V[ITradingVenue]
+  V --> M[MockTradingVenue<br/>deterministic fills]
+  V --> B[RealBinanceVenue<br/>dormant until KYB]
+  V --> H[Other venues, e.g. Hyperliquid<br/>added later]

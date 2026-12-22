@@ -6,7 +6,7 @@
 	import Button from '#lib/ui/Button.svelte';
 
 	let { course, requestId, problems, saved }: { course: Course; requestId: string; problems: string[]; saved: boolean } = $props();
-	const FIELDS = ['stat', 'phys', 'econ', 'hist', 'code', 'write'] as const;
+	const FIELDS = ['stat', 'phys', 'econ', 'law', 'hist', 'code', 'write'] as const;
 	// The form is drawn again after each save, so it starts from what is stored.
 	// svelte-ignore state_referenced_locally
 	let rows = $state((course.workshops ?? []).map((w) => ({ id: w.id, title: w.title, makes: w.makes, seats: String(w.seats ?? 6), opensAfter: w.opensAfter ? String(w.opensAfter) : '', lessons: w.lessons })));
