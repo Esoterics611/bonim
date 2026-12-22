@@ -1,6 +1,7 @@
 <script lang="ts">
 	import './layout.css';
 	import type { LayoutProps } from './$types';
+	import { onMount } from 'svelte';
 	import { beforeNavigate, onNavigate } from '$app/navigation';
 	import { brand } from '#lib/config/brand.ts';
 	import { dirOf } from '#lib/i18n/index.ts';
@@ -10,12 +11,15 @@
 	import { t } from '#lib/app/i18n.ts';
 	import { dismiss, toasts } from '#lib/app/toast.svelte.ts';
 	import { presses, working } from '#lib/app/press.ts';
+	import { giveBackTyped } from '#lib/app/typed.ts';
 	import Toasts from '#lib/ui/Toasts.svelte';
 
 	let { data, children }: LayoutProps = $props();
 
 	// Every press answers at once (press.ts), and moving to another page shows that it is on its way.
 	$effect(() => presses());
+	// And nothing typed before the page woke up is lost. The layout wakes last, after every form on it.
+	onMount(giveBackTyped);
 	beforeNavigate((nav) => void ((nav.type === 'link' || nav.type === 'form') && !nav.willUnload && working(nav.complete.catch(() => {}))));
 
 	// Moving to another place cross-fades (layout.css). Staying on the page (a form, a filter) does not.

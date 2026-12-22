@@ -42,9 +42,12 @@
 		const stop = talk.watch(c, ch);
 		beat.at(c, `/hall/${ch}`);
 		origin = location.origin;
-		body = localStorage.getItem(draftKey) ?? '';
 		const every = setInterval(() => (now = Date.now()), 30_000);
 		return () => (stop(), clearInterval(every));
+	});
+	// On its own: only another conversation brings another draft. Beside the rest, it came back over what was being written.
+	$effect(() => {
+		body = localStorage.getItem(draftKey) ?? '';
 	});
 	$effect(() => {
 		if (body) localStorage.setItem(draftKey, body);

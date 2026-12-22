@@ -20,6 +20,25 @@
 				setTimeout(off, 20000);
 				addEventListener('pageshow', off);
 			});
+			// And what is typed or chosen before it is kept, and given back when it comes (src/lib/app/typed.ts).
+			(function () {
+				var fields = new Map();
+				function keep(e) {
+					var el = e.target;
+					if (!el || !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
+					fields.delete(el);
+					fields.set(el, el.type === 'checkbox' || el.type === 'radio' ? el.checked : el.value);
+				}
+				addEventListener('input', keep, true);
+				addEventListener('change', keep, true);
+				window.bonimTyped = {
+					fields: fields,
+					stop: function () {
+						removeEventListener('input', keep, true);
+						removeEventListener('change', keep, true);
+					}
+				};
+			})();
 		</script>
 		<div style="display: contents">%sveltekit.body%</div>
 	</body>

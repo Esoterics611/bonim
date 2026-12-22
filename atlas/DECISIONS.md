@@ -535,7 +535,7 @@ Everything in the demo is made up, anyone can be anyone there, and it starts ove
 | 2026-12-22 | Waiting for a course needs an address and no account. It is erased once a letter was written, or when they ask |
 | 2026-12-22 | In the line of a full group everyone is told at once and the first to sit has the seat. Holding it for one person would need a clock that runs by itself; the guide can give the seat by hand |
 | 2026-12-22 | A calendar follows a secret address, one for each person, because a calendar cannot sign in |
-| 2026-12-22 | **A form is bound to its values, never set from outside**: on a slow phone the script arrived after the name was typed and wiped it |
+| 2026-12-22 | **What is typed before the app's script arrives is given back, in one place for every form** (`src/app.html` remembers it, `src/lib/app/typed.ts` returns it). On a slow phone the script came after the words and wiped them: 82 of 248 fields across the app lost what was entered. A new form needs nothing of its own |
 
 ## Open
 
