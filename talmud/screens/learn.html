@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>לומדים · הדף</title>
+<link rel="stylesheet" href="next.css">
+<style>
+.head { padding-block: 26px 18px; }
+.head p { color: var(--muted); font-size: var(--t-sm); margin-block-start: 4px; }
+/* the course runs down the side as a tape, one unit a week */
+.course { display: grid; grid-template-columns: 40px 1fr; column-gap: 18px; margin-inline-start: calc(-1 * var(--gutter)); }
+.wk { position: relative; background: var(--guide-weak); border-inline-end: 1px solid var(--ink); border-block-start: 1.5px solid var(--ink); }
+.wk.gone { background: var(--guide); color: var(--on-guide); }
+.wk.nowk { background: linear-gradient(to bottom, var(--guide) 34%, var(--guide-weak) 34%); }
+.wk.nowk b { color: var(--on-guide); }
+.wk.nowk::before { inset-block: 34% 0 !important; } .wk.nowk::after { content: ''; position: absolute; inset-block: 0 66%; inset-inline-end: 0; width: 9px; color: var(--on-guide); background: repeating-linear-gradient(to bottom, transparent 0 calc(100% / 3 - 1px), currentColor calc(100% / 3 - 1px) calc(100% / 3)); opacity: 0.8; }
+.wk::before { content: ''; position: absolute; inset-block: 0; inset-inline-end: 0; width: 9px; background: repeating-linear-gradient(to bottom, transparent 0 calc(100% / 7 - 1px), currentColor calc(100% / 7 - 1px) calc(100% / 7)); opacity: 0.8; }
+.wk b { position: absolute; inset-block-start: 10px; inset-inline-start: 11px; font: 600 17px/1 var(--font-ui); }
+.wk:last-of-type { border-block-end: 1.5px solid var(--ink); }
+.les { padding-block: 0 30px; min-width: 0; }
+.les > li { padding-block: 16px; border-block-start: 1px solid var(--rule); }
+.les > li:first-child { border-block-start-color: transparent; padding-block-start: 8px; }
+.les h2 { font-size: 23px; }
+.les .st { font-size: var(--t-sm); color: var(--muted); margin-block-start: 3px; }
+.closed { position: relative; } .closed a::after { content: ''; position: absolute; inset: 0; }
+.closed { display: grid; grid-template-columns: 74px 1fr; gap: 16px; align-items: center; }
+/* a small picture of the page the cohort closed: as many lines on each side as there really are */
+.tiny { display: grid; grid-template-columns: 1fr 1.7fr 1fr; gap: 3px; background: var(--paper); border: 1px solid var(--rule); width: 74px; height: 98px; padding: 8px 6px; }
+.tiny i { display: block; background: repeating-linear-gradient(to bottom, currentColor 0 1.5px, transparent 1.5px 4px); }
+.tiny i:nth-child(1) { color: var(--guide); height: var(--g); filter: brightness(0.86); } .tiny i:nth-child(2) { color: var(--ink); height: 58%; margin-block-start: 9px; background: repeating-linear-gradient(to bottom, currentColor 0 2px, transparent 2px 5.5px); } .tiny i:nth-child(3) { color: var(--member); height: var(--m); }
+.tonight { background: var(--paper); border: 1px solid var(--rule); padding: 18px 18px 16px; }
+.tonight h2 { font-size: 27px; }
+.tonight .st { margin-block: 6px 14px; color: var(--ink); }
+.later h2 { color: var(--muted); font-weight: 500; }
+.finale { padding-block: 22px 8px; border-block-start: 1px solid var(--ink); }
+.finale .shelf { margin-block: 14px 8px; }
+.finale .shelf { gap: 4px; }
+.blank { flex: 1; max-width: 46px; height: 118px; border: 1.5px dashed var(--edge); border-block-end: 0; border-radius: 3px 3px 0 0; }
+.blank.mine { border: 0; background-color: var(--cloth); }
+@media (min-width: 1000px) {
+	.wrap.narrow { max-width: 60rem; }
+	.head { padding-block: 34px 26px; }
+	.head h1 { font-size: var(--t-3xl); }
+	.course { grid-template-columns: 56px 1fr; column-gap: 34px; margin-inline-start: 0; }
+	.wk { border-inline-start: 1px solid var(--ink); }
+	.wk b { inset-inline-start: 20px; font-size: 20px; }
+	.les { display: grid; grid-template-columns: 1fr 1fr; column-gap: 34px; padding-block-end: 44px; }
+	.les > li { border: 0; padding-block: 4px; }
+	.blank { height: 150px; }
+}
+</style>
+</head>
+<body data-place="learn">
+<main><div class="wrap narrow">
+	<header class="head"><h1>ברכות, פרק ראשון</h1><p>שלושה שבועות, חמישה דפים. בסוף: ספר משלכם.</p></header>
+	<div class="course">
+		<div class="wk gone"><b>1</b></div>
+		<ol class="les">
+			<li class="closed"><span class="tiny" style="--g:78%;--m:96%" aria-hidden="true"><i></i><i></i><i></i></span><div><h2><a href="daf.html">מאימתי</a></h2><p class="st">הדף שלנו: 7 שאלות, 6 זוגות</p></div></li>
+			<li class="closed"><span class="tiny" style="--g:52%;--m:74%" aria-hidden="true"><i></i><i></i><i></i></span><div><h2><a href="daf.html">ערב לפני בוקר</a></h2><p class="st">הדף שלנו: 4 שאלות, 6 זוגות</p></div></li>
+		</ol>
+		<div class="wk nowk"><b>2</b></div>
+		<ol class="les">
+			<li><div class="tonight"><h2>שעת הכהנים</h2><p class="st">הערב ב־20:30 קוראים יחד. קראתם שני חלקים מתוך ארבעה, ונשארו 13 דקות.</p><a class="btn" href="lesson.html">להמשיך לקרוא</a></div></li>
+			<li class="later"><h2>העני והמלח</h2><p class="st">יום חמישי, 20:30</p></li>
+		</ol>
+		<div class="wk"><b>3</b></div>
+		<ol class="les">
+			<li class="later"><h2>שלוש אשמורות</h2><p class="st">יום שלישי, 26 בינואר</p></li>
+			<li class="later"><h2>החיבור שלכם</h2><p class="st">אוספים את הפרקים לספר אחד</p></li>
+		</ol>
+	</div>
+	<section class="finale"><h2>הסיום, יום חמישי 4 בפברואר</h2><p class="st quiet">שנים עשר ספרים על המדף. השלישי מימין שלכם.</p>
+		<div class="shelf" aria-hidden="true"><span class="blank"></span><span class="blank"></span><span class="blank mine cloth c-pine"></span><span class="blank"></span><span class="blank"></span><span class="blank"></span><span class="blank"></span><span class="blank"></span><span class="blank"></span><span class="blank"></span><span class="blank"></span><span class="blank"></span></div>
+		<p class="small">ספרים ממחזורים קודמים יעמדו כאן לידכם. עוד אין: אתם הראשונים.</p>
+	</section>
+</div></main>
+<script src="next.js"></script>
+<script src="walk.js"></script>
+</body>
+</html>

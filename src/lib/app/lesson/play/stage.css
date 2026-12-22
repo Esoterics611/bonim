@@ -1,0 +1,87 @@
+/* What every thing beside a lesson shares: the dark table, the question on top, the controls below. */
+.play-stage {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	block-size: 100%;
+	padding: 16px 16px 14px;
+	background: #16150f;
+	color: #f4f1e4;
+	font-family: var(--font-ui);
+	user-select: none;
+}
+.play-ask {
+	margin: 0;
+	min-block-size: 2.5em;
+	display: grid;
+	place-items: center;
+	text-align: center;
+	text-wrap: balance;
+	font-size: 17px;
+	font-weight: 600;
+	line-height: 1.25;
+}
+.play-room {
+	flex: 1 1 0;
+	min-block-size: 0;
+	inline-size: 100%;
+}
+.play-foot {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	inline-size: 100%;
+	min-block-size: 48px;
+}
+.play-choices {
+	display: flex;
+	gap: 10px;
+}
+.play-foot button {
+	min-block-size: var(--tap);
+	padding: 0 22px;
+	border: 0;
+	border-radius: var(--r-pill);
+	background: #f4f1e4;
+	color: #16150f;
+	font: inherit;
+	font-size: 17px;
+	font-weight: 700;
+	cursor: pointer;
+}
+.play-foot button.play-quiet {
+	background: #2d2a1f;
+	color: #f4f1e4;
+	font-size: 15px;
+	font-weight: 600;
+}
+@media (min-width: 1180px) {
+	.play-stage {
+		padding: 28px 24px 24px;
+	}
+	.play-ask {
+		font-size: 23px;
+		max-inline-size: 24em;
+	}
+	.play-foot {
+		min-block-size: 90px;
+		justify-content: flex-start;
+	}
+}
+@media (max-width: 759px) {
+	.play-stage {
+		gap: 4px;
+		padding: 10px 12px 8px;
+	}
+	.play-ask {
+		font-size: 15.5px;
+		min-block-size: 2.4em;
+	}
+	.play-foot {
+		gap: 4px;
+		min-block-size: 44px;
+	}
+}

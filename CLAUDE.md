@@ -2,6 +2,25 @@
 
 An online network based on knowledge, skills, community and building. Members work in pairs and crews, build real things, publish them, and explain them without help. One web app serves phone and computer.
 
+## Stay on the rails (owner, 2026-12-22)
+
+Read this before every step, and again when a task gets long.
+
+1. **Say the owner's goal in one line. Does this step move it?** If not, do not do it.
+2. **Design before testing.** When the job is design, spend the time on design. One look at the result is enough; no test scripts, no counting, no checking what is known to work.
+3. **Show it early.** One screen or a short list, before building on an idea. Never hours of work the owner has not seen.
+4. **More than one idea.** Do not fall in love with the first. Do not let the first course, or anything else lying around, become the idea.
+5. **Going off the goal needs a yes first.** Something else worth doing is one line at the end.
+6. When the owner says **"back to the goal"**: stop, say the goal in one line, and continue from there.
+
+## What we are building (owner, 2026-12-22)
+
+**A school. A new type of school, with a next-generation way of learning.** Redesign the app that runs; do not invent another product.
+
+- **It is not a Kabbalah school, a Torah school or a text-study site.** It covers academic subjects and concepts of every kind. חכמת הצירוף and the `sefer-forge` texts are one example of source material, nothing more. Never take the product's form, look, words or story from them.
+- Test every screen and idea on an academic subject too (statistics, physics, economics, history, programming), not only on the first course.
+- Show the owner early and small: one screen or a short list, before building on an idea.
+
 ## The biggest rule (owner, 2026-12-22)
 
 **Do not stifle creativity.** This overrides everything below. Think big and design the best thing you can. The limits in this file and in `atlas/SCOPE.md` (the scope lists, the word list, the MVP cuts) are reviewed when we get there; they are not a reason to drop an idea now. Propose it, say what it costs, and build it when it earns its place. Three rules still hold because they keep people safe and the product honest: no secrets in the repo (8), never claim what is not so (12), and members under 18 (13).

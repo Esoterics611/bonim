@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A page, a partner, a book</title>
+<meta name="claude:search" content="The public story of Bonim: how twelve people can learn together, one hard page at a time, now that AI can do the homework, and leave with a book each. It opens as a page of Talmud in English, with the claim in the middle and the evidence and objections around it. You can try the sealed lines and the tape measure. Also: design essay, research summary, case study.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A machine can do the homework now. Learning still takes people. The research and the design behind Bonim.">
+<meta property="og:title" content="A page, a partner, a book">
+<meta property="og:description" content="A machine can do the homework now. Learning still takes people.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300..900&family=IBM+Plex+Sans+Hebrew:wght@400;600&display=swap">
+<style>
+/* Bonim's own design system (design/next/next.css): print is black, yellow is "now", blue is people, a dashed grey line is a computer's. */
+:root {
+	color-scheme: light dark;
+	--ground: light-dark(#eceeee, #14161a); --paper: light-dark(#ffffff, #1d2025); --rule: light-dark(#cfd4d4, #363a41); --edge: light-dark(#7c838a, #79808a);
+	--ink: light-dark(#14161a, #eceae4); --soft: light-dark(#33373d, #cfd1d3); --muted: light-dark(#575d65, #a5aab0);
+	--pen: light-dark(#2437d6, #a6b0ff); --pen-weak: light-dark(#e6e9ff, #252b52); --pen-flap: light-dark(#b9c1fb, #46508f); --on-pen: light-dark(#ffffff, #14161a);
+	--pencil: light-dark(#5a6068, #a9aeb5); --pencil-line: light-dark(#7f868d, #7c838b);
+	--stroke: light-dark(#ffe37a, #4f4000); --live: light-dark(#c2221a, #ff8378);
+	--tape: #ffce1f; --black: #14161a;
+	--page: 'Frank Ruhl Libre', Georgia, 'Times New Roman', serif; --ui: 'IBM Plex Sans Hebrew', system-ui, sans-serif;
+}
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 20px/1.6 var(--page); font-kerning: none; overflow-x: clip; }
+h1, h2, h3, p, ul, ol, figure, table { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3 { font-family: var(--page); font-weight: 700; font-kerning: none; text-wrap: balance; }
+h1 { font-size: clamp(37px, 5vw, 64px); line-height: 1.06; letter-spacing: -0.012em; }
+@media (min-width: 900px) { h1 span { display: block; } }
+h2 { font-size: clamp(32px, 4.2vw, 52px); line-height: 1.08; letter-spacing: -0.008em; }
+h3 { font-size: clamp(24px, 2.5vw, 31px); line-height: 1.18; }
+p { text-wrap: pretty; }
+p + p { margin-block-start: 0.75em; }
+a { color: inherit; text-decoration: underline; text-decoration-color: var(--pen); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+a:hover { color: var(--pen); }
+:focus-visible { outline: 2px solid var(--pen); outline-offset: 3px; border-radius: 2px; }
+img, svg { max-width: 100%; height: auto; display: block; }
+b { font-weight: 700; }
+sup { line-height: 0; }
+sup a { font: 600 0.72em/1 var(--ui); text-decoration: none; padding: 0.35em 0.2em; }
+.wrap { max-width: 1240px; margin-inline: auto; padding-inline: max(5vw, 20px); }
+.sec { padding-block: clamp(64px, 9vw, 136px); }
+.small, figcaption { font: 400 14px/1.5 var(--ui); color: var(--muted); }
+.lead { font-size: clamp(20px, 2vw, 26px); line-height: 1.48; color: var(--soft); max-width: 38em; }
+.col { max-width: 33em; }
+
+/* ---------- top ---------- */
+.mast { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding-block: 26px 0; font: 400 15px/1.4 var(--ui); color: var(--muted); }
+.mast b { font: 900 34px/1 var(--page); color: var(--ink); }
+.top { padding-block: clamp(34px, 4.6vw, 64px) clamp(28px, 3.4vw, 46px); }
+.top .lead { margin-block-start: 24px; }
+
+/* ---------- the page of Talmud ---------- */
+.leaf { background: var(--paper); border: 1px solid var(--rule); padding: clamp(22px, 3.6vw, 52px); }
+.crown { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; gap: 20px; padding-block-end: 12px; margin-block-end: 20px; border-block-end: 1.5px solid var(--ink); font: 600 15px/1.3 var(--ui); }
+.crown b { font: 700 25px/1.1 var(--page); }
+.crown span:last-child { text-align: end; }
+.d-main { font-size: clamp(23px, 2.35vw, 29px); font-weight: 500; line-height: 1.5; }
+.d-main .cap { float: left; font-size: 3.1em; line-height: 0.76; font-weight: 700; padding: 0.075em 0.07em 0 0; }
+.d-main p + p { margin-block-start: 0.5em; }
+.who { font: 600 15px/1.3 var(--ui); color: var(--muted); margin-block: 26px 6px; }
+.d-inner, .d-outer { font-size: 17px; line-height: 1.5; }
+.d-inner p + p, .d-outer p + p { margin-block-start: 0.7em; }
+.d-inner .on { background: linear-gradient(to bottom, transparent 0.14em, var(--stroke) 0.14em calc(100% - 0.1em), transparent calc(100% - 0.1em)); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.d-outer .on { color: var(--pen); }
+.d-t .note { cursor: default; }
+.d-main mark { background: none; color: inherit; box-shadow: inset 0 -1.5px 0 var(--edge); transition: background-color 160ms, box-shadow 160ms; }
+.d-main mark.lit-inner { background: var(--stroke); box-shadow: none; }
+.d-main mark.lit-outer { background: var(--pen-weak); box-shadow: inset 0 -2px 0 var(--pen); }
+@media (hover: none) { .mouse { display: none; } }
+.leaf figcaption { margin-block-start: 22px; padding-block-start: 12px; border-block-start: 1px solid var(--rule); }
+@media (min-width: 1000px) {
+	.daf { position: relative; }
+	.daf.set { overflow: hidden; }
+	.daf.set .d-main, .daf.set .d-inner, .daf.set .d-outer { position: absolute; top: 0; left: 0; pointer-events: none; }
+	.daf.set .d-t { pointer-events: auto; text-align: justify; }
+	.daf.set :is(.d-inner, .d-outer) .d-t { hyphens: auto; -webkit-hyphens: auto; }
+	.daf .on { hyphens: none; -webkit-hyphens: none; }
+	.daf.set .d-main .d-t { padding-block: 10px 12px; }
+	.daf.set .who { display: none; }
+	.daf.set .d-inner, .daf.set .d-outer { font-size: 16.5px; line-height: 1.46; }
+	.daf.set .note { display: inline; }
+}
+@media (max-width: 999px) { .crown span { display: none; } .crown { grid-template-columns: 1fr; } }
+
+/* ---------- old page, new page ---------- */
+.pages { display: grid; gap: clamp(28px, 4vw, 56px); align-items: start; }
+.pages figure { position: relative; }
+.zones { position: relative; }
+.zones svg { width: 100%; background: #fff; box-shadow: 0 0 0 1px var(--rule); }
+.zones polygon { mix-blend-mode: multiply; }
+.tag { position: absolute; transform: translate(-50%, -50%); background: var(--black); color: #fff; font: 600 13px/1.25 var(--ui); padding: 5px 9px; border-radius: 3px; white-space: nowrap; }
+.tag.g { background: var(--tape); color: var(--black); box-shadow: 0 0 0 1.5px var(--black); }
+.tag.m { background: #2437d6; }
+figcaption { margin-block-start: 12px; }
+@media (min-width: 900px) { .pages { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } .pages .new { grid-column: 1 / -1; } }
+
+/* ---------- one week ---------- */
+.week { border-block-start: 1px solid var(--rule); }
+.step { display: grid; gap: 28px clamp(36px, 5vw, 80px); padding-block: clamp(40px, 5vw, 76px); align-items: start; }
+.step + .step { border-block-start: 1px solid var(--rule); }
+.step h3 { margin-block-end: 12px; }
+.shot img { width: 100%; border: 1px solid var(--rule); background: #fff; }
+.phone { max-width: 300px; }
+.phone img { border-radius: 24px; }
+@media (max-width: 600px) { .sized { display: block; max-width: 300px; } .sized img { border-radius: 24px; } } /* on a phone, the phone's own screens */
+@media (min-width: 900px) { .step { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); } .step.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+
+/* ---------- try it ---------- */
+.try { background: var(--paper); border: 1px solid var(--rule); padding: clamp(20px, 2.6vw, 34px); perspective: 900px; }
+.try .q { font-size: clamp(21px, 2vw, 25px); font-weight: 600; line-height: 1.35; margin-block-end: 16px; }
+.try label { display: block; font: 600 14px/1.4 var(--ui); color: var(--pen); margin-block-end: 6px; }
+.try textarea { display: block; width: 100%; min-height: 84px; resize: vertical; font: 400 19px/1.45 var(--page); font-kerning: none; color: var(--ink); background: var(--ground); border: 1.5px solid var(--pen); border-radius: 8px; padding: 12px 14px; }
+.btn { font: 600 17px/1 var(--ui); min-height: 48px; padding: 0 20px; border: 0; border-radius: 8px; background: var(--ink); color: var(--paper); cursor: pointer; }
+.btn:disabled { opacity: 0.55; cursor: default; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-block-start: 16px; }
+.slip { position: relative; background: var(--pen-weak); padding: 13px 16px; border-radius: 2px; }
+.slip + .slip, #theirs:not(:empty) { margin-block-start: 12px; }
+.slip .by { display: block; font: 600 14px/1.4 var(--ui); color: var(--pen); }
+.slip.closed { min-height: 62px; display: flex; align-items: center; font: 400 16px/1.4 var(--ui); padding-inline-end: 92px; overflow: hidden; }
+.slip.closed::after { content: ''; position: absolute; inset-block: 0; inset-inline-end: 0; width: 60px; background: var(--pen-flap); clip-path: polygon(100% 0, 0 50%, 100% 100%); }
+.slip.closed i { position: absolute; z-index: 1; inset-inline-end: 44px; inset-block-start: calc(50% - 15px); width: 30px; height: 30px; border-radius: 50%; background: var(--pen); color: var(--on-pen); display: grid; place-items: center; font: 600 13px/1 var(--ui); }
+.joint { border-block-start: 2px solid var(--ink); margin-block-start: 20px; padding-block-start: 12px; }
+.joint p + p { margin-block-start: 6px; }
+.pencil { border: 1.5px dashed var(--pencil-line); border-radius: 8px; padding: 14px 17px; margin-block-start: 18px; color: var(--pencil); }
+.pencil .by { display: block; font: 400 14px/1.4 var(--ui); margin-block-end: 3px; }
+.clock { display: flex; align-items: center; gap: 18px; font: 600 38px/1 var(--ui); font-variant-numeric: tabular-nums; margin-block-start: 14px; }
+.tape svg { overflow: visible; }
+
+/* ---------- night: the book ---------- */
+.night { background: #14161a; color: #eceae4; color-scheme: dark; }
+.night .lead { color: #cfd1d3; }
+.night .in { display: grid; gap: 22px 80px; }
+.night figure { margin-block-start: clamp(30px, 5vw, 64px); }
+.night img { width: 100%; }
+.night figcaption { color: #a5aab0; }
+@media (min-width: 900px) { .night .in { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+
+/* ---------- what else we learned ---------- */
+.found { margin-block-start: 34px; border-block-start: 2px solid var(--ink); }
+.found li { display: grid; gap: 8px 48px; padding-block: 24px; border-block-end: 1px solid var(--rule); }
+.found h3 { font-size: clamp(22px, 2.1vw, 27px); }
+.found p { font-size: 18px; line-height: 1.55; }
+.found .to { color: var(--soft); }
+.found .to b { font: 600 15px/1.4 var(--ui); display: block; color: var(--ink); }
+.sure { display: flex; align-items: center; gap: 9px; font: 400 14px/1.4 var(--ui); color: var(--muted); margin-block-start: 9px; }
+.lv { flex: none; display: inline-grid; grid-template-columns: repeat(3, 14px); height: 14px; border: 1.5px solid var(--black); background: #fff1b8; }
+.lv i + i { border-inline-start: 1.5px solid var(--black); }
+.lv i.on { background: var(--tape); }
+@media (min-width: 900px) { .found li { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 4fr); } }
+
+/* ---------- the tools ---------- */
+.tools { display: grid; gap: 1px; background: var(--rule); border: 1px solid var(--rule); margin-block-start: 34px; }
+.tools > div { background: var(--paper); padding: clamp(20px, 2.4vw, 32px); display: grid; align-content: space-between; gap: 22px; min-height: 210px; }
+.tools .say { font-size: clamp(23px, 2.1vw, 28px); line-height: 1.36; }
+.tools .hl span { background: linear-gradient(to bottom, transparent 0.12em, var(--stroke) 0.12em calc(100% - 0.08em), transparent calc(100% - 0.08em)); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.tools .pn { color: var(--pen); font-weight: 600; }
+.tools .pc { color: var(--pencil); border: 1.5px dashed var(--pencil-line); border-radius: 8px; padding: 12px 15px; }
+.tools .rd { color: var(--live); font: 600 21px/1.4 var(--ui); display: flex; align-items: center; gap: 10px; }
+.tools .rd::before { content: ''; width: 13px; height: 13px; border-radius: 50%; background: currentColor; }
+.tools .letters { font: 700 clamp(58px, 7vw, 92px)/1 var(--page); direction: rtl; text-align: start; }
+@media (min-width: 700px) { .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tools .full { grid-column: 1 / -1; min-height: 0; } }
+@media (min-width: 1060px) { .tools { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* ---------- wrong, and where it stands ---------- */
+.two { display: grid; gap: 40px 72px; }
+.wrong li { padding-block: 22px; border-block-start: 1px solid var(--rule); }
+.wrong h3 { font-size: 24px; margin-block-end: 5px; }
+.wrong p { font-size: 18px; line-height: 1.55; color: var(--soft); }
+@media (min-width: 900px) { .two { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); } .two > :first-child { position: sticky; top: 40px; align-self: start; } }
+.stand { display: grid; gap: 34px 48px; margin-block-start: 34px; }
+.stand h3 { font-size: 24px; padding-block-start: 14px; border-block-start: 6px solid var(--ink); margin-block-end: 10px; }
+.stand .draw h3 { border-block-start-color: var(--pencil-line); border-block-start-style: dashed; border-block-start-width: 3px; padding-block-start: 17px; }
+.stand .not h3 { border-block-start: 1.5px solid var(--edge); padding-block-start: 18px; }
+.stand li { font: 400 17px/1.5 var(--ui); padding-block: 5px; color: var(--soft); }
+@media (min-width: 900px) { .stand { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* ---------- you ---------- */
+.you { background: var(--tape); color: var(--black); }
+.you ul { margin-block: 30px 26px; border-block-start: 1.5px solid var(--black); }
+.you li { font: 600 clamp(23px, 2.6vw, 33px)/1.25 var(--page); font-kerning: none; padding-block: 16px; border-block-end: 1.5px solid var(--black); }
+.you p { max-width: 36em; }
+.src { columns: 2 400px; column-gap: 64px; font: 400 15px/1.5 var(--ui); color: var(--soft); margin-block-start: 22px; counter-reset: s; }
+.src li { break-inside: avoid; padding: 7px 0 7px 30px; position: relative; counter-increment: s; }
+.src li::before { content: counter(s); position: absolute; left: 0; font-weight: 600; color: var(--ink); }
+.src li:target { background: var(--stroke); }
+.end { display: grid; gap: 26px 72px; border-block-start: 1px solid var(--rule); padding-block: 44px 72px; }
+.end .name { font: 900 46px/1 var(--page); }
+@media (min-width: 900px) { .end { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="wrap">
+	<div class="mast"><b lang="he">בונים</b><span>Research and design, December 2026</span></div>
+	<div class="top">
+		<h1><span>A machine can do the homework now.</span> <span>Learning still takes people.</span></h1>
+		<p class="lead">Bonim is a place where twelve people read together, one hard page at a time, and each leaves with a book they wrote. This is what we read before designing it, what we drew, and what we got wrong.</p>
+	</div>
+</header>
+
+<main>
+<figure class="wrap">
+	<div class="leaf">
+		<div class="crown" aria-hidden="true"><span>What we read</span><b>The text</b><span>What people ask</span></div>
+		<div class="daf" id="daf">
+			<div class="d-main"><div class="d-t">
+				<p><span class="cap" aria-hidden="true">A</span><span class="sr">A</span> machine can <mark data-w="do">do the homework</mark> now. It writes the essay and builds the app, so the work you hand in <mark data-w="shows">no longer shows</mark> what you understand. What still shows it is old and simple: read something hard <mark data-w="person">with another person</mark>, argue about it, <mark data-w="make">make something</mark> from it, and <mark data-w="explain">explain it</mark> out loud to someone who asks. Bonim is a place to do that. <mark data-w="twelve">Twelve people</mark> read together, one page at a time, and each leaves with <mark data-w="book">a book they wrote</mark>.</p>
+			</div></div>
+			<div class="d-inner"><p class="who">What we read</p><div class="d-t">
+				<p class="note" data-w="do"><b class="on">Do the homework.</b> Of 1,054 students asked in Britain, 94% use AI to help with graded work. Two years earlier it was 53%.<sup><a href="#s1">1</a></sup> </p>
+				<p class="note" data-w="shows"><b class="on">No longer shows.</b> In a trial with 211 students, those who let AI write handed in better-rated essays. A week later they wrote alone, and the advantage was gone.<sup><a href="#s2">2</a></sup> </p>
+				<p class="note" data-w="person"><b class="on">With another person.</b> When students answer alone first and only then talk, they argue more: in one physics course, 90% more time spent on real argument.<sup><a href="#s3">3</a></sup> </p>
+				<p class="note" data-w="explain"><b class="on">Explain it.</b> 64 studies, nearly 6,000 people: being asked to explain something teaches you more than being given the explanation.<sup><a href="#s4">4</a></sup> </p>
+				<p class="note" data-w="book"><b class="on">A book they wrote.</b> People need a finish. In one year Harvard and MIT’s online courses were started 980,589 times, and 3% were finished. Among people who had paid, 46%.<sup><a href="#s5">5</a></sup></p>
+			</div></div>
+			<div class="d-outer"><p class="who">What people ask</p><div class="d-t">
+				<p class="note" data-w="do"><b class="on">Do the homework.</b> Then why learn at all? Because someone still has to know whether the answer is right. And because understanding a thing is one of the pleasures of being alive. </p>
+				<p class="note" data-w="shows"><b class="on">No longer shows.</b> Is AI bad for learning, then? No. Fifteen trials found a small gain. It lasts when AI explains and fades when it writes.<sup><a href="#s2">2</a></sup> </p>
+				<p class="note" data-w="person"><b class="on">With another person.</b> Two people can be wrong together. They can. That is why there is a page between them and a guide beside it. </p>
+				<p class="note" data-w="make"><b class="on">Make something.</b> With AI? Yes, with any tool. The last page of your book says what it did. </p>
+				<p class="note" data-w="twelve"><b class="on">Twelve people.</b> Why so few? Because in a group of twelve someone notices when you are missing. </p>
+				<p class="note" data-w="book"><b class="on">A book they wrote.</b> Has anyone done it yet? No. The first group has not started. Below we say what is built, what is only drawn, and what we don’t know.</p>
+			</div></div>
+		</div>
+		<figcaption>This is set the way a page of Talmud is set: the text in the middle, the teacher on the inner side, and the people who argue on the outer side.<span class="mouse"> Point at a bold phrase to see what it is about.</span></figcaption>
+	</div>
+</figure>
+
+<section class="sec wrap pages">
+	<div>
+		<h2>A page where everyone can speak</h2>
+		<p class="lead" style="margin-block:20px 18px">This is the first page of the Talmud, in an edition first printed in the 1870s and 1880s and still reprinted today.<sup><a href="#s6">6</a></sup></p>
+		<div class="col">
+			<p>The text keeps the middle. Rashi, one teacher, explains it from the inner side. On the outer side are the Tosafot, the people who came after him and argued. Nobody interrupts, and nobody is lost.</p>
+			<p>We borrowed the form, not the subject. The page can hold any text: a poem, a proof, a law, a page of code. The guide writes on one side and the group on the other, and the best questions stay for the next twelve.</p>
+		</div>
+	</div>
+	<figure>
+		<div class="zones"><svg viewBox="0 0 572 808" role="img" aria-label="The first page of the Talmud. The text is in the middle, Rashi is tinted yellow on the inner side, the Tosafot are tinted blue on the outer side and below.">
+			<image href="img/vilna.webp" width="572" height="808"/>
+			<polygon fill="#ffe37a" points="289,47 524,47 524,622 399,622 399,104 289,104"/>
+			<polygon fill="#cfd6ff" points="50,47 285,47 285,96 176,96 176,668 522,668 522,768 50,768"/>
+		</svg><span class="tag g" style="left:80.6%;top:42%">Rashi</span><span class="tag" style="left:50.2%;top:50%">The text</span><span class="tag m" style="left:19.8%;top:42%">Tosafot</span></div>
+		<figcaption>Tractate Berakhot, page 2a, Vilna edition. Public domain.</figcaption>
+	</figure>
+	<figure class="new">
+		<div class="zones"><svg viewBox="0 0 960 653" role="img" aria-label="A Bonim lesson in Hebrew laid out the same way: the source in the middle, the guide on the inner side, the members' questions and names on the outer side.">
+			<image href="img/daf.webp" width="960" height="653"/>
+			<polygon fill="#ffe37a" fill-opacity=".62" points="486,88 914,88 914,438 674,438 674,209 486,209"/>
+			<polygon fill="#cfd6ff" points="46,88 474,88 474,209 286,209 286,438 46,438"/>
+		</svg><span class="tag g" style="left:82.4%;top:51%">The guide</span><span class="tag" style="left:50%;top:87.5%">The text</span><span class="tag m" style="left:17.4%;top:51%">The group</span></div>
+		<figcaption>How a lesson in Bonim will look once a group has learned it. It is in Hebrew, because the first group is. The people and their notes are samples.</figcaption>
+	</figure>
+</section>
+
+<section class="wrap" id="week">
+	<h2 style="margin-block-end:16px">One week</h2>
+	<p class="lead" style="margin-block-end:clamp(30px,4vw,56px)">Four things happen, always in the same order. All of them can be done from a phone.</p>
+	<div class="week">
+		<article class="step">
+			<div><h3>Read one page, together</h3><p>Everyone has the page open, and it follows the reading. The lines being read are highlighted for everyone. The guide is one small picture, because the text is what we came for. If your connection is weak, the picture goes and the page stays.</p></div>
+			<figure class="shot"><picture class="sized"><source media="(max-width: 600px)" srcset="img/live-phone.webp" width="780" height="1688"><img src="img/live.webp" width="1800" height="1125" loading="lazy" alt="A live lesson on a computer, in Hebrew. The run of the session is a yellow tape at the top. In the text, the paragraph being read is highlighted. The guide's picture is small, at the side."></picture></figure>
+		</article>
+		<article class="step even">
+			<div><h3>Argue in twos</h3><p>Each of you writes one line alone and closes it, like a letter. When both are in, they open together. Then you talk, with sound only, and write one line for both: what we said, and what is still open.</p><p>Only after that may a computer speak. It asks one hard question, in pencil, and it has to quote the page word for word.</p><p class="small" style="margin-block-start:16px">Try it here. Nothing you write leaves this page.</p></div>
+			<div class="try" id="pair">
+				<p class="q">Can you understand something that you can’t explain?</p>
+				<div id="mine"><label for="line">Your line. A question counts too</label><textarea id="line" maxlength="280" placeholder="Write one line, then close it"></textarea></div>
+				<div id="theirs" aria-live="polite"></div>
+				<div id="after" aria-live="polite"></div>
+				<div class="acts"><button class="btn" id="go">Close my line</button><span class="small" id="hint"></span></div>
+			</div>
+		</article>
+		<article class="step">
+			<div><h3>Make a chapter</h3><p>Everyone makes something from what they read: a few pages, or a small program. Use any tool you like, any AI. Your partner reads it and asks about the exact words that aren’t clear.</p></div>
+			<figure class="shot"><picture class="sized"><source media="(max-width: 600px)" srcset="img/chapter-phone.webp" width="780" height="1688"><img src="img/chapter.webp" width="1800" height="1209" loading="lazy" alt="A member's chapter in Hebrew, set as a page with margins. The partner's question stands in blue beside the words it is about, and a computer's remark stands in a dashed grey box."></picture></figure>
+		</article>
+		<article class="step even">
+			<div><h3>Explain it in ninety seconds</h3><p>The guide picks one question about your own lines. A tape runs out, and nobody helps. When you have explained it, the chapter counts.</p>
+				<div class="try" id="knock" style="margin-block-start:26px"><div class="tape" role="img" aria-label="A tape measure, ten seconds long"></div><div class="clock"><span id="left">0:10</span><button class="btn" id="run">Try ten seconds</button></div><p class="small" style="margin-block-start:14px">With sound. A wooden knock starts the time and ends it, whoever is speaking.</p></div>
+			</div>
+			<figure class="shot phone"><img src="img/explain.webp" width="780" height="1688" loading="lazy" alt="A phone while a member explains: the guide's question in large letters, the member's own lines with a phrase highlighted, a tape measure with 37 seconds left, and one red button."></figure>
+		</article>
+	</div>
+</section>
+
+<section class="night"><div class="sec wrap">
+	<div class="in">
+		<h2>And then you have a book</h2>
+		<div><p class="lead">It is yours from the first day, with your name on it and nothing in it. Every chapter you explain is bound in.</p>
+		<p style="margin-block-start:18px;max-width:34em">After the last week there is one evening. Each person gets three minutes on a page of their own book. The knock ends it, your partner asks first, and people who care about you may come and listen. Then the books go up on the shelf, and the next twelve start from the page you left.</p></div>
+	</div>
+	<figure><img src="img/shelf-night.webp" width="2200" height="802" loading="lazy" alt="Twelve books bound in cloth of different colours, standing on a shelf in the dark. Titles and names are on their spines, in Hebrew. All are equally wide."><figcaption>Twelve sample books. The real shelf is empty until the first group finishes.</figcaption></figure>
+</div></section>
+
+<section class="sec wrap">
+	<h2>What else we learned, and what it became</h2>
+	<p class="lead" style="margin-block-start:18px">Some of this is well tested and some is only a good idea. The mark says which.</p>
+	<ul class="found">
+		<li><div><h3>For two people, a voice is enough</h3><p class="sure"><span class="lv" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></span>Fair: one good study, of pairs who had just met</p></div>
+			<p>99 pairs solved problems together at a distance. Seeing each other made no difference to how well they did, and pairs without video took turns better.<sup><a href="#s7">7</a></sup></p>
+			<p class="to"><b>So we drew</b>A pair’s room that opens with sound only. The question has the whole screen.</p></li>
+		<li><div><h3>An ending needs a wall</h3><p class="sure"><span class="lv" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></span>Fair: an old custom, never measured for us</p></div>
+			<p>At KTH in Stockholm a thesis must be public three weeks before it is defended. The author may hang a copy on a tree in the library.<sup><a href="#s8">8</a></sup></p>
+			<p class="to"><b>So we drew</b>A wall where finished chapters hang. Each week everyone reads two and asks one question on each.</p></li>
+		<li><div><h3>Show whose words are whose</h3><p class="sure"><span class="lv" aria-hidden="true"><i class="on"></i><i></i><i></i></span>Thin: a good product’s choice, not a finding</p></div>
+			<p>In the writing app iA Writer your own words look normal and a machine’s look different. You say which is which.<sup><a href="#s9">9</a></sup></p>
+			<p class="to"><b>So we drew</b>A pencil. And a last page in every book that says what AI did in it.</p></li>
+		<li><div><h3>The best tools step back</h3><p class="sure"><span class="lv" aria-hidden="true"><i class="on"></i><i></i><i></i></span>Thin: craft, not science</p></div>
+			<p>Linear, which makes a planning tool, spent a redesign on being quieter. Its rule: “Don’t compete for attention you haven’t earned.”<sup><a href="#s10">10</a></sup></p>
+			<p class="to"><b>So we drew</b>Screens where yellow means one thing only: now.</p></li>
+		<li><div><h3>People do learn together, by the hundred thousand</h3><p class="sure"><span class="lv" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></span>Strong: official statistics</p></div>
+			<p>About 608,000 people in Sweden took part in the groups of its study associations in 2025. Over 76,000 of them were in choirs.<sup><a href="#s11">11</a></sup></p>
+			<p class="to"><b>So we believe</b>Small groups are not a small idea.</p></li>
+	</ul>
+</section>
+
+<section class="wrap" style="padding-block-end:clamp(64px,9vw,136px)">
+	<h2>The tools on the desk</h2>
+	<p class="lead" style="margin-block-start:18px">We drew Bonim as a page and the few tools people use on it. Every colour has one job, and a word always goes with it.</p>
+	<div class="tools">
+		<div><p class="say">The text, and everything that is final.</p><p class="small">Print is black</p></div>
+		<div><p class="say hl"><span>What is happening now, and the guide.</span></p><p class="small">The highlighter is yellow</p></div>
+		<div><p class="say pn">The people in the group.</p><p class="small">The pen is blue</p></div>
+		<div><p class="say pc">A computer wrote this. It does not count until a person has gone over it.</p><p class="small">The pencil is grey and dashed</p></div>
+		<div><p class="rd">Live, or recording. Nothing else.</p><p class="small">Red is kept for this</p></div>
+		<div><p class="letters" lang="he" aria-label="Hebrew letters">אבגדה</p><p class="small">The letters were drawn around 1910 after the first Hebrew books printed in Venice<sup><a href="#s12">12</a></sup></p></div>
+		<div class="full"><div class="tape" data-week role="img" aria-label="The week as a tape measure, from Sunday to Saturday, with a window over Tuesday"></div><p class="small">All time is one thing, a tape measure: the week, the lesson, the minutes you have left</p></div>
+	</div>
+</section>
+
+<section class="wrap" style="padding-block-end:clamp(64px,9vw,136px)"><div class="two">
+	<h2>What we got wrong</h2>
+	<ul class="wrong">
+		<li><h3>We quoted only the study we liked</h3><p>Our first draft told of one trial in which AI harmed learning. A second look found fifteen that show a small gain. We changed the text and added a rule: tell people once how to use AI well. Let it explain, and write your own line first.</p></li>
+		<li><h3>The countdown ran backwards</h3><p>Hebrew reads from right to left, so we turned the tape measure around, digits too. Then we found a survey of 234 people, nearly all native Hebrew speakers. For anything with digits most of them wanted left to right.<sup><a href="#s13">13</a></sup> Now it runs like every tape measure in the world.</p></li>
+		<li><h3>One tap moved twelve people</h3><p>On the guide’s screen, touching a paragraph sent everyone to it. A slip of the finger would have moved the whole room. Now it asks first.</p></li>
+		<li><h3>We built too much, too early</h3><p>There were earlier versions of this. Each one grew before a single group had finished a course. This time there is one rule: nothing new until twelve people finish.</p></li>
+	</ul>
+</div></section>
+
+<section class="wrap" style="padding-block-end:clamp(64px,9vw,136px)">
+	<h2>Where it stands</h2>
+	<p class="lead" style="margin-block-start:18px">On 22 December 2026.</p>
+	<div class="stand">
+		<div><h3>Built, and waiting for people</h3><ul>
+			<li>Lessons with notes and questions beside each paragraph</li><li>Live lessons on the page, with recording</li><li>Pairs, and one shared line for each pair</li><li>Chapters, a partner’s reading, and the ninety seconds</li><li>A book for each person, on the web and in print</li><li>A workshop where a guide makes a course from a text, with AI</li><li>The first course: five lessons in Hebrew</li></ul></div>
+		<div class="draw"><h3>Drawn, and being built next</h3><ul>
+			<li>Everything pictured on this page</li><li>The closed lines, and the pencil’s one question</li><li>The lesson as a page of Talmud</li><li>The wall</li><li>The closing evening</li></ul></div>
+		<div class="not"><h3>Not yet</h3><ul>
+			<li>One real group that has finished</li><li>Twelve real phones in one live lesson</li><li>Proof that these parts work together. We found no study of this mix, so the first group is the test</li></ul></div>
+	</div>
+</section>
+
+<section class="you"><div class="sec wrap">
+	<h2>If one of these is you</h2>
+	<ul>
+		<li>You have a text you would love to read with twelve people.</li>
+		<li>You would like to be one of the first twelve.</li>
+		<li>You print books.</li>
+		<li>You would help pay for the first groups.</li>
+	</ul>
+	<p>Write to the person who sent you this page.</p>
+</div></section>
+
+<section class="sec wrap">
+	<h2>Sources</h2>
+	<ol class="src">
+		<li id="s1"><a href="https://www.hepi.ac.uk/reports/student-generative-ai-survey-2026/">Higher Education Policy Institute, Student Generative AI Survey 2026</a>, and <a href="https://www.hepi.ac.uk/2025/02/26/student-generative-ai-survey-2025/">the one before it</a>.</li>
+		<li id="s2"><a href="https://arxiv.org/abs/2607.08849">Contractor and Reyes, Experimental evidence on the learning impact of generative AI</a>, 2026. Their own trial, and a review of 14 others.</li>
+		<li id="s3"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4353089/">Research-based implementation of Peer Instruction: a literature review</a>, 2015. It reports more argument, and no proof of more learning from this step alone.</li>
+		<li id="s4"><a href="https://www.bps.org.uk/research-digest/self-explanation-powerful-learning-technique-according-meta-analysis-64-studies">British Psychological Society, on Bisra and others</a>, 2018. Mostly explaining in writing.</li>
+		<li id="s5"><a href="https://webs.um.es/jruiperez/papers/journals/2019_Science_MOOCPivot_postprint.pdf">Reich and Ruipérez-Valiente, The MOOC Pivot</a>, Science, 2019. Figures for 2017 to 2018.</li>
+		<li id="s6"><a href="https://en.wikipedia.org/wiki/Vilna_Edition_Shas">The Vilna edition of the Talmud</a>.</li>
+		<li id="s7"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7971580">Tomprou and others, Speaking out of turn</a>, PLOS ONE, 2021.</li>
+		<li id="s8"><a href="https://www.kth.se/biblioteket/publicera-analysera/vagledning-for-publicering/spika-avhandling/om-att-spika-avhandling-1.854781">KTH Library, on “nailing up” a thesis</a>, in Swedish.</li>
+		<li id="s9"><a href="https://ia.net/writer/support/editor/authorship">iA Writer, Authorship</a>.</li>
+		<li id="s10"><a href="https://linear.app/now/behind-the-latest-design-refresh">Linear, A calmer interface for a product in motion</a>, 2026.</li>
+		<li id="s11"><a href="https://www.scb.se/KU0401-en">Statistics Sweden, Study associations</a>, April 2026.</li>
+		<li id="s12"><a href="https://en.wikipedia.org/wiki/Frank-R%C3%BChl">Frank-Rühl</a>. We use Frank Ruhl Libre.</li>
+		<li id="s13"><a href="https://arxiv.org/abs/2101.08070">Goldenberg and Tractinsky, Towards the right direction in bidirectional user interfaces</a>, CHI 2021.</li>
+	</ol>
+</section>
+
+<footer class="wrap"><div class="end">
+	<p class="name" lang="he" dir="rtl">בונים</p>
+	<p><b>Bonim means builders.</b> An old reading of a verse about children who learn: don’t read “your children”, read “your builders”. <a href="https://he.wikisource.org/wiki/ברכות_סד_א">Berakhot 64a</a></p>
+	<p class="pencil" style="margin:0">By our own rule, what a computer wrote has to say so. This page was written and drawn by one, Claude, working for Bonim’s founder.</p>
+</div></footer>
+</main>
+
+<style>.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }</style>
+<script>
+{
+	const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)];
+	const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, wait = (ms) => new Promise((r) => setTimeout(r, calm ? 0 : ms));
+
+	/* ---------- the page of Talmud ----------
+	   Three texts lie over one another; empty floats keep each off the others' places, and heights are measured.
+	   The method is daf-renderer's (MIT, github.com/GT-Jewish-DH/daf-renderer), turned around for English. */
+	const daf = $('#daf'), [main, inner, outer] = ['main', 'inner', 'outer'].map((c) => $('.d-' + c, daf));
+	const lay = () => {
+		const all = [main, inner, outer];
+		$$('.sp', daf).forEach((s) => s.remove());
+		daf.classList.remove('set');
+		daf.style.height = '';
+		all.forEach((e) => (e.style.cssText = ''));
+		if (!matchMedia('(min-width: 1000px)').matches) return;
+		daf.classList.add('set');
+		const W = daf.clientWidth, gap = 28, side = Math.round(W * 0.245), half = Math.round((W - gap) / 2);
+		const lh = parseFloat(getComputedStyle(inner).lineHeight), start = Math.round(lh * 4);
+		all.forEach((e) => (e.style.width = W + 'px'));
+		main.style.paddingInline = side + gap + 'px';
+		main.style.top = start + 'px';
+		let mid = 0;
+		const put = (el, float, list) => {
+			$$('.sp', el).forEach((s) => s.remove());
+			list.slice().reverse().forEach(([w, h]) => { const d = document.createElement('div'); d.className = 'sp'; d.style.cssText = `float:${float};clear:${float};width:${w}px;height:${Math.max(0, h)}px`; el.prepend(d); });
+		};
+		const tall = (el) => { const t = el.getBoundingClientRect().top; return Math.max(...$$('.note', el).flatMap((n) => [...n.getClientRects()].map((r) => r.bottom - t))); };
+		const set = (li, lo) => { put(inner, 'right', [[W - half, start], [W - side, mid], [W - half, li]]); put(outer, 'left', [[W - half, start], [W - side, mid], [W - half, lo]]); };
+		let hi = 0, ho = 0;
+		for (let size = 29; size >= 20; size -= 0.5) { // the middle shrinks until both margins run on beneath it
+			main.style.fontSize = size + 'px';
+			mid = main.offsetHeight;
+			set(4000, 4000); hi = tall(inner); ho = tall(outer);
+			if (Math.min(hi, ho) > start + mid + lh * 1.5) break;
+		}
+		const end = Math.max(0, Math.ceil((Math.min(hi, ho) - start - mid) / lh) * lh);
+		set(hi > ho ? end : 4000, ho > hi ? end : 4000); // when one margin ends, the other takes the whole width
+		daf.style.height = Math.ceil(Math.max(tall(inner), tall(outer), start + mid)) + 4 + 'px';
+	};
+	lay();
+	document.fonts?.ready.then(lay);
+	let wide = innerWidth;
+	addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; lay(); } });
+	const light = (note, on) => { const m = $(`mark[data-w="${note.dataset.w}"]`, main), c = 'lit-' + (inner.contains(note) ? 'inner' : 'outer'); m?.classList.toggle(c, on); };
+	$$('.note', daf).forEach((n) => { n.addEventListener('pointerenter', () => light(n, true)); n.addEventListener('pointerleave', () => light(n, false)); n.addEventListener('focusin', () => light(n, true)); n.addEventListener('focusout', () => light(n, false)); });
+
+	/* ---------- the tape ---------- */
+	const INK = 'var(--black)';
+	const tape = (el, left) => { // time left: a tape in its case, digits left to right
+		const W = Math.max(200, el.clientWidth), H = 44, n = 10, span = W - H, x = (f) => H + f * span, e = x(left);
+		let s = `<path d="M${H} ${H - 0.5}H${W}" stroke="var(--edge)" stroke-dasharray="2 5"/><rect x="${H - 1}" y="4" width="${span * left + 1}" height="${H - 8}" fill="var(--tape)" stroke="${INK}"/>`;
+		for (let i = 1; i <= n * 2; i++) { const f = i / (n * 2); if (f > left) break; s += `<path d="M${Math.round(x(f)) + 0.5} 4v${i % 2 ? 7 : 16}" stroke="${INK}" stroke-width="1.25"/>`; }
+		for (let i = 1; i <= n; i++) if (i / n <= left - 0.02) s += `<text x="${x(i / n) - 6}" y="${H - 12}" text-anchor="end" fill="${INK}" style="font:400 15px var(--ui)">${i}</text>`;
+		s += `<rect x="${e - 1}" y="1" width="5" height="${H - 2}" rx="1" fill="var(--ink)"/><rect width="${H}" height="${H}" rx="9" fill="var(--ink)"/><circle cx="${H / 2}" cy="${H / 2}" r="${H * 0.2}" fill="var(--tape)"/>`;
+		el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${s}</svg>`;
+	};
+	const week = (el) => {
+		const W = Math.max(260, el.clientWidth), H = 46, d = W / 7, at = 2.75 * d, small = W < 520;
+		let s = `<rect width="${W}" height="${H}" fill="#fff1b8"/><rect width="${at}" height="${H}" fill="var(--tape)"/><path d="M0 .5H${W}M0 ${H - 0.5}H${W}" stroke="${INK}"/>`;
+		for (let i = 1; i < 28; i++) s += `<path d="M${Math.round((i * d) / 4) + 0.5} 0v${i % 4 ? (i % 2 ? 8 : 13) : 19}" stroke="${INK}"/>`;
+		['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].forEach((w, i) => (s += `<text x="${(i + 0.5) * d}" y="${H - 9}" text-anchor="middle" fill="${INK}" style="font:${i === 2 ? 600 : 400} 14px var(--ui)">${small ? w[0] : w}</text>`));
+		s += `<rect x="${2 * d}" y="-5" width="${d}" height="${H + 10}" rx="3" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
+		el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${s}</svg>`;
+	};
+	const clock = $('#knock .tape'), weekly = $('[data-week]');
+	const draw = () => { if (!running) tape(clock, 1); week(weekly); };
+	let running = false, sound;
+	draw();
+	addEventListener('resize', draw);
+
+	const knock = () => {
+		sound ??= new (window.AudioContext ?? window.webkitAudioContext)();
+		sound.resume?.();
+		for (const [when, f, loud] of [[0, 210, 0.9], [0.17, 185, 0.7]]) {
+			const t = sound.currentTime + 0.02 + when, o = sound.createOscillator(), g = sound.createGain(), n = sound.createBufferSource(), ng = sound.createGain(), lp = sound.createBiquadFilter();
+			o.type = 'triangle'; o.frequency.setValueAtTime(f * 1.7, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.03);
+			g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5 * loud, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+			const b = sound.createBuffer(1, 2000, sound.sampleRate), d = b.getChannelData(0);
+			for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 4;
+			n.buffer = b; lp.type = 'bandpass'; lp.frequency.value = 900; ng.gain.value = 0.35 * loud;
+			o.connect(g).connect(sound.destination); n.connect(lp).connect(ng).connect(sound.destination);
+			o.start(t); o.stop(t + 0.16); n.start(t);
+		}
+	};
+	const ring = () => { try { knock(); } catch { /* no sound here: the clock still says it */ } };
+	$('#run').onclick = () => {
+		if (running) return;
+		running = true; $('#run').disabled = true; ring();
+		const from = performance.now(), tick = (now) => {
+			const left = Math.max(0, 1 - (now - from) / 10000);
+			tape(clock, left); $('#left').textContent = '0:' + String(Math.ceil(left * 10)).padStart(2, '0');
+			if (left > 0) return requestAnimationFrame(tick);
+			ring(); setTimeout(() => { running = false; tape(clock, 1); $('#left').textContent = '0:10'; $('#run').disabled = false; }, 1500);
+		};
+		requestAnimationFrame(tick);
+	};
+
+	/* ---------- your line, their line, one line for both ---------- */
+	const mine = $('#mine'), theirs = $('#theirs'), after = $('#after'), go = $('#go'), hint = $('#hint'), form = mine.innerHTML;
+	const el = (cls, ...kids) => { const d = document.createElement('div'); d.className = cls; d.append(...kids); return d; };
+	const by = (w) => { const s = document.createElement('span'); s.className = 'by'; s.textContent = w; return s; };
+	const para = (t) => { const p = document.createElement('p'); p.append(...(Array.isArray(t) ? t : [t])); return p; };
+	const strong = (t) => { const b = document.createElement('b'); b.textContent = t; return b; };
+	const seal = (who, say) => { const i = document.createElement('i'); i.textContent = who; const s = document.createElement('span'); s.textContent = say; return el('slip closed', s, i); };
+	const turn = async (box, kid) => {
+		if (!calm && box.firstChild) await box.animate([{ transform: 'rotateX(0)' }, { transform: 'rotateX(88deg)' }], { duration: 130, easing: 'ease-in' }).finished;
+		box.replaceChildren(kid);
+		if (!calm) await box.animate([{ transform: 'rotateX(-88deg)' }, { transform: 'rotateX(0)' }], { duration: 180, easing: 'cubic-bezier(.16,1,.3,1)' }).finished;
+	};
+	let step = 0;
+	go.onclick = async () => {
+		if (step === 0) {
+			const line = $('#line').value.trim();
+			if (!line) { hint.textContent = 'Write something first. “I don’t know” is fine.'; $('#line').focus(); return; }
+			hint.textContent = ''; go.disabled = true;
+			await turn(mine, seal('You', 'Your line is closed.'));
+			await wait(900);
+			await turn(theirs, seal('E', 'Eden’s line is in.'));
+			await wait(800);
+			await Promise.all([turn(mine, el('slip', by('You'), para(line))), turn(theirs, el('slip', by('Eden, a sample'), para('Yes. I can ride a bicycle, and I couldn’t explain it to you.')))]);
+			await wait(700);
+			go.textContent = 'Write one line for both'; step = 1;
+		} else if (step === 1) {
+			after.append(el('joint', para([strong('We said: '), 'some things the hands know better than the words.']), para([strong('Still open: '), 'is that understanding?'])));
+			go.disabled = true; await wait(1100);
+			after.append(el('pencil', by('A hard question, written by a computer, about your line'), para([strong('“explain it out loud to someone who asks”.'), ' If riding a bicycle can’t be explained, how would you show someone that you understand it?'])));
+			go.textContent = 'Start again'; step = 2;
+		} else { mine.innerHTML = form; theirs.replaceChildren(); after.replaceChildren(); go.textContent = 'Close my line'; step = 0; $('#line').focus(); }
+		go.disabled = false;
+	};
+}
+</script>
+</body>
+</html>

@@ -23,6 +23,7 @@
 	import { beat } from '../hall/presence.svelte.ts';
 	import { seat } from '../hall/seat.svelte.ts';
 	import { placeGroups } from './place.ts';
+	import { playFor, sceneAt } from './play/index.ts';
 	import { LessonState, provideLesson } from './state.svelte.ts';
 	import type { PageData } from './types.ts';
 
@@ -99,6 +100,34 @@
 	// svelte-ignore state_referenced_locally
 	const blocks = page.blocks;
 	const first = blocks[0]?.id;
+	// ── The thing in your hands ─────────────────────────────────────────────
+	// svelte-ignore state_referenced_locally
+	const play = page.open || page.guide ? playFor(page.course.id, page.lesson.id) : null;
+	const ids = blocks.map((b) => b.id);
+	/** The paragraph being read: the live one when following the guide, or the one on the reading line. */
+	let onLine = $state(first ?? '');
+	const readingNow = $derived(live?.liveBlockId && (room.following || page.guide) ? live.liveBlockId : onLine);
+	const stage = $derived(play ? sceneAt(play, ids, readingNow) : null);
+	/** Scenes answered. Until then the paragraph that holds the answer is covered; one tap opens it. Never in a live lesson, and never without scripts. */
+	let done = $state<string[]>([]);
+	let awake = $state(false);
+	const covered = (id: string) => awake && !live && !page.guide && !!play?.waits[id] && !done.includes(play.waits[id]);
+	let ticking = false;
+	function findLine() {
+		if (!play || !root || ticking) return;
+		ticking = true;
+		requestAnimationFrame(() => {
+			ticking = false;
+			const y = innerHeight * (matchMedia(WIDE).matches ? 0.42 : 0.64);
+			let id = first ?? '';
+			for (const el of root!.querySelectorAll<HTMLElement>('[data-block]')) {
+				if (!el.offsetParent) continue;
+				if (el.getBoundingClientRect().top > y) break;
+				id = el.dataset.block!;
+			}
+			onLine = id;
+		});
+	}
 	// svelte-ignore state_referenced_locally
 	const day = new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${page.opensOn}T00:00:00Z`));
 
@@ -117,7 +146,8 @@
 
 	function place() {
 		if (!root) return;
-		wide = matchMedia(WIDE).matches;
+		// Beside a thing to handle, notes and questions open in place at every width.
+		wide = !play && matchMedia(WIDE).matches;
 		if (!wide) {
 			placed = false;
 			return;
@@ -166,6 +196,11 @@
 		place();
 		const wide = matchMedia(WIDE);
 		wide.addEventListener('change', place);
+		window.addEventListener('scroll', findLine, { passive: true });
+		findLine();
+		awake = true;
+		// Someone who has been past the guess before is not asked again.
+		if (play && page.place) done = Object.values(play.waits).filter((k) => ids.indexOf(k) < ids.indexOf(page.place!));
 
 		// A link to a question opens it: its paragraph's questions, then the question itself.
 		const asked = new URL(location.href).searchParams.get('q');
@@ -249,6 +284,7 @@
 			clearTimeout(settle);
 			savePlace();
 			wide.removeEventListener('change', place);
+			window.removeEventListener('scroll', findLine);
 			document.removeEventListener('visibilitychange', hide);
 			window.removeEventListener('online', back);
 			events?.close();
@@ -272,17 +308,21 @@
 	}
 </script>
 
-<header class="head">
-	<div class="words">
-		<p class="eyebrow">{t('page.eyebrow', { course: page.course.title, week: page.lesson.week, n: page.lesson.n })}</p>
-		<h1>{page.lesson.title}</h1>
-	</div>
-	{#if live && !page.guide}
-		<Button tone={room.following ? 'outline' : 'now'} aria-pressed={room.following} onclick={() => room.setFollowing(!room.following)}>
-			{t(room.following ? 'live.following' : 'live.follow', { name: room.name(live.guideId) })}
-		</Button>
-	{/if}
-</header>
+{#snippet top()}
+	<header class="head">
+		<div class="words">
+			<p class="eyebrow">{t('page.eyebrow', { course: page.course.title, week: page.lesson.week, n: page.lesson.n })}</p>
+			<h1>{page.lesson.title}</h1>
+		</div>
+		{#if live && !page.guide}
+			<Button tone={room.following ? 'outline' : 'now'} aria-pressed={room.following} onclick={() => room.setFollowing(!room.following)}>
+				{t(room.following ? 'live.following' : 'live.follow', { name: room.name(live.guideId) })}
+			</Button>
+		{/if}
+	</header>
+{/snippet}
+
+{#if !play}{@render top()}{/if}
 
 <Live {room} questions={lesson.questions} crew={page.crew} pair={page.pair} />
 
@@ -305,15 +345,18 @@
 	{/if}
 	{#if lesson.live === 'lost'}<p class="notice" role="status">{t('page.liveLost')}</p>{/if}
 
-	<div class={["lesson", { placed }]} bind:this={root} data-live={lesson.live} lang={page.fallback ? 'en' : undefined} dir={page.fallback ? 'ltr' : undefined}>
+	<div class={["lesson", { placed, 'with-play': play }]} bind:this={root} data-live={lesson.live} lang={page.fallback ? 'en' : undefined} dir={page.fallback ? 'ltr' : undefined}>
+		{#if play && stage}
+			<div class="stage"><play.tool scene={stage.scene} key={stage.key} ondone={(k) => done.push(k)} /></div>
+		{/if}
 		<!-- The two opening notes run across the top (computer). -->
-		{#if wide !== false && first && (lesson.notesFor(first).length || page.guide)}
+		{#if !play && wide !== false && first && (lesson.notesFor(first).length || page.guide)}
 			<section class="band guide-band wide-only" aria-labelledby="band-guide">
 				<h2 class="label guide-label" id="band-guide">{t('page.guide')}</h2>
 				<Notes blockId={first} prefix="band" />
 			</section>
 		{/if}
-		{#if wide !== false && first}
+		{#if !play && wide !== false && first}
 			<section class="band members-band wide-only" aria-labelledby="band-members">
 				<h2 class="label members-label" id="band-members">{t('page.members')}</h2>
 				<div id="m-{first}"><Questions blockId={first} prefix="band" /></div>
@@ -321,7 +364,7 @@
 		{/if}
 
 		<aside class="col guide-col wide-only" data-col="guide" aria-label={t('page.guide')}>
-			{#each wide === false ? [] : blocks.slice(1) as b (b.id)}
+			{#each play || wide === false ? [] : blocks.slice(1) as b (b.id)}
 				{#if lesson.notesFor(b.id).length || lesson.noting?.blockId === b.id}
 					<section class="group" data-for={b.id} id="g-{b.id}" tabindex="-1" aria-label={t('page.toThread')}>
 						<Notes blockId={b.id} prefix="col" />
@@ -332,10 +375,11 @@
 		</aside>
 
 		<article class="text">
+			{#if play}{@render top()}{/if}
 			{#each blocks as b, i (b.id)}
 				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 				<div
-					class={['block', `kind-${b.kind}`, { now: live?.liveBlockId === b.id, pointable: (page.guide && live && b.kind !== 'guide') || playable(b.id), playing: !live && player && (player.playing || player.pos > 0) && player.block === b.id }]}
+					class={['block', `kind-${b.kind}`, { here: play && readingNow === b.id, stood: play?.replaces.includes(b.id), now: live?.liveBlockId === b.id, pointable: (page.guide && live && b.kind !== 'guide') || playable(b.id), playing: !live && player && (player.playing || player.pos > 0) && player.block === b.id }]}
 					id="b-{b.id}"
 					data-block={b.id}
 					data-kind={b.kind}
@@ -358,7 +402,8 @@
 					{#if b.kind === 'show'}<p class="kicker">{t('page.show')}</p>{/if}
 					{#if b.kind === 'ship'}<p class="kicker">{t('page.ship')}</p>{/if}
 					{#if b.kind === 'discuss'}<p class="kicker">{t('page.discuss')}</p>{/if}
-					<div class="md">{@html b.html}</div>
+					<div class={['md', { covered: covered(b.id) }]} inert={covered(b.id)}>{@html b.html}</div>
+					{#if covered(b.id)}<button type="button" class="uncover" onclick={() => done.push(play!.waits[b.id])}>{t('play.first')}</button>{/if}
 					{#if b.kind === 'discuss' && (page.pair || page.guide)}<PairLine blockId={b.id} />{/if}
 
 					{#if asksAbout(b.kind)}
@@ -417,7 +462,7 @@
 		</article>
 
 		<aside class="col members-col wide-only" data-col="members" aria-label={t('page.members')}>
-			{#each wide === false ? [] : blocks.slice(1) as b (b.id)}
+			{#each play || wide === false ? [] : blocks.slice(1) as b (b.id)}
 				{#if lesson.countQuestions(b.id) || lesson.asking === b.id}
 					<section class="group" data-for={b.id} id="m-{b.id}" tabindex="-1" aria-label={t('page.toThread')}>
 						<Questions blockId={b.id} prefix="col" />
@@ -647,6 +692,9 @@
 	.kind-discuss {
 		border-inline-start: 3px solid var(--guide);
 		padding-inline-start: 14px;
+	}
+	.kind-ship .md :global(code) {
+		background: rgb(255 255 255 / 0.16);
 	}
 	.kind-ship {
 		background: var(--ink);
@@ -997,6 +1045,142 @@
 	@media (prefers-reduced-motion: reduce) {
 		.ask-side {
 			transition: none;
+		}
+	}
+	/* ── A lesson with a thing to handle: it stays beside the text, and the text drives it ── */
+	.with-play {
+		inline-size: 100%;
+		padding: 0;
+		background: var(--paper);
+	}
+	.with-play .stage {
+		position: sticky;
+		inset-block-start: 0;
+		z-index: 3;
+		block-size: 47svh;
+		min-block-size: 330px;
+		overflow: hidden;
+		border-radius: 0 0 var(--r-hero) var(--r-hero);
+	}
+	.with-play .text {
+		gap: 26px;
+		padding: 4px 20px 30svh;
+	}
+	.with-play .head {
+		padding: 22px 0 0;
+		margin: 0;
+		max-inline-size: none;
+	}
+	.with-play .stood {
+		display: none;
+	}
+	.with-play .block {
+		position: relative;
+		scroll-margin-block-start: calc(47svh + 20px);
+	}
+	.covered {
+		filter: blur(7px);
+		opacity: 0.55;
+		user-select: none;
+	}
+	.md {
+		transition:
+			filter var(--slow, 500ms) var(--ease),
+			opacity var(--slow, 500ms) var(--ease);
+	}
+	.uncover {
+		position: absolute;
+		inset: 0;
+		inline-size: 100%;
+		border: 0;
+		background: none;
+		color: var(--ink);
+		font: inherit;
+		font-family: var(--font-ui);
+		font-size: 16px;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	/* The two of you: blue, like people everywhere in the app. */
+	.with-play .kind-discuss {
+		border: 0;
+		padding: 16px 18px;
+		border-radius: 16px;
+		background: var(--member-weak);
+	}
+	.with-play .kind-discuss .kicker {
+		background: var(--member);
+		color: var(--on-member);
+	}
+	.with-play .block::before {
+		content: '';
+		position: absolute;
+		inset-block: 4px;
+		inset-inline-start: -14px;
+		inline-size: 4px;
+		border-radius: 4px;
+		background: var(--guide);
+		opacity: 0;
+		transition: opacity var(--mid) var(--ease);
+	}
+	.with-play .block.here:not(.now)::before {
+		opacity: 1;
+	}
+	@media print {
+		.with-play .stage {
+			display: none;
+		}
+		.with-play .stood {
+			display: revert;
+		}
+	}
+	@media (min-width: 760px) {
+		.with-play {
+			overflow: clip;
+		}
+		.with-play .text {
+			padding-inline: 40px;
+		}
+	}
+	@media (min-width: 1180px) {
+		.lesson.with-play {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+			column-gap: 0;
+			padding: 0;
+			overflow: visible;
+		}
+		.with-play .stage {
+			grid-column: 2;
+			grid-row: 1;
+			block-size: 100svh;
+			border-radius: 0;
+		}
+		.with-play .text {
+			grid-column: 1;
+			grid-row: 1;
+			justify-self: center;
+			inline-size: 100%;
+			max-inline-size: 36rem;
+			background: none;
+			box-shadow: none;
+			border-radius: 0;
+			gap: 34px;
+			padding: 40px 40px 45svh;
+		}
+		.with-play .head {
+			padding: 0 0 6px;
+		}
+		.with-play .block {
+			scroll-margin-block: 24svh;
+		}
+		.with-play .narrow-only {
+			display: revert;
+		}
+		.with-play .tabs.narrow-only {
+			display: flex;
+		}
+		.with-play .wide-only {
+			display: none;
 		}
 	}
 </style>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>השיעור, לבד · הדף</title>
+<link rel="stylesheet" href="next.css">
+<style>
+main { background: var(--paper); }
+.place { position: sticky; inset-block-start: 0; z-index: 4; background: var(--paper); }
+.head { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; font-size: var(--t-sm); }
+.top { padding-block: 26px 10px; }
+.top h1 { font-size: 34px; margin-block-end: 10px; }
+.top p { font-size: var(--t-sm); color: var(--muted); }
+.pick { position: relative; background: color-mix(in srgb, var(--member) 20%, transparent); }
+.pick + .askbtn { display: inline-flex; }
+.askline { display: none; position: relative; height: 34px; }
+/* on a phone the words are marked with the finger, and the action waits at the thumb: the phone's own menu sits over the words */
+.askbar { position: sticky; inset-block-end: calc(var(--bar) + 11px); z-index: 4; display: flex; align-items: center; gap: 14px; background: var(--member); color: var(--on-member); padding: 10px var(--gutter); }
+.askbar .words { flex: 1; min-width: 0; font: 500 var(--t-md)/1.3 var(--font-page); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.askbar button { min-height: 44px; border: 0; border-radius: var(--r-btn); padding: 0 18px; background: var(--on-member); color: var(--member); font-weight: 600; }
+.askbar .no { background: none; color: inherit; padding: 0 4px; font-weight: 400; }
+.askbtn { position: absolute; inset-block-start: -8px; inset-inline-start: 74px; z-index: 2; min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--r-btn); background: var(--member); color: var(--on-member); font: 600 var(--t-sm)/1 var(--font-ui); white-space: nowrap; }
+.askbtn::before { content: ''; position: absolute; inset-block-start: -7px; inset-inline-start: 24px; border: 8px solid transparent; border-block-start: 0; border-block-end-color: var(--member); }
+.gloss .reply { margin-block-start: 8px; padding-inline-end: 14px; }
+figure { margin-block: 6px 26px; }
+figcaption { font-size: var(--t-xs); color: var(--muted); margin-block-start: 8px; }
+.mine textarea { display: block; margin-block-end: 12px; min-height: 84px; resize: none; }
+.mine .slip { margin-block-start: 18px; }
+.mine p.small { font: 400 var(--t-xs)/1.4 var(--font-ui); margin: 0; }
+.end { margin-block-start: 44px; border-block-start: 1px solid var(--ink); }
+.end li { display: grid; grid-template-columns: 5.6em 1fr; gap: 12px; padding-block: 14px; border-block-end: 1px solid var(--rule); }
+.end li span:last-child { font-family: var(--font-page); font-size: var(--t-lg); line-height: 1.5; }
+@media (min-width: 760px) { .askline { display: block; } .askbar { display: none; } }
+@media (min-width: 1100px) {
+	.top { padding-block: 44px 22px; }
+	.top h1 { font-size: 44px; }
+	.askbtn { inset-inline-start: 250px; }
+}
+</style>
+</head>
+<body data-place="learn">
+<main>
+	<div class="place">
+		<div class="tape" data-h="14" data-n="5" data-sub="5" data-at="2.3" data-needle="no" data-say="קראתם 46 אחוז מהשיעור"></div>
+	</div>
+	<div class="wrap margins">
+		<div class="row top"><aside class="in"></aside><div class="body">
+			<h1>שעת הכהנים</h1>
+			<p>ברכות, פרק ראשון, שבוע 2. 25 דקות. קוראים יחד הערב ב־20:30.</p>
+		</div></div>
+
+		<div class="row"><div class="body">
+			<p>המשנה הראשונה שואלת על זמן: מאימתי קורין את שמע בערבין. התשובה מפתיעה. היא לא אומרת שעה, ולא אומרת כוכבים. היא אומרת מה אנשים אחרים עושים באותו רגע.</p>
+		</div></div>
+		<div class="row"><div class="body">
+			<p>״משעה שהכהנים נכנסים לאכול בתרומתן״. תרומה היא מאכל שניתן לכהנים, והם אוכלים אותו בטהרה. מי שנטמא טובל ומחכה לערב. כך מפרש רש״י: ״כהנים שנטמאו וטבלו <span class="hl">והעריב שמשן</span> והגיע עתם לאכול בתרומה״.</p>
+		</div>
+			<aside class="in"><div class="gloss guide"><span class="by"><span class="gn">רוני</span></span><p><span class="on">והעריב שמשן.</span> השמש שלהם שקעה. שאלו את עצמכם מה קובע את הרגע: השמש, או מי שמחכה לה?</p></div></aside>
+		</div>
+
+		<div class="row"><div class="body"><h2>השאלה של הגמרא</h2></div></div>
+		<div class="row"><div class="body">
+			<p>הגמרא עוצרת: ״מכדי כהנים אימת קא אכלי תרומה, משעת צאת הכוכבים״. הרי ידוע מתי הכהנים אוכלים: כשיוצאים הכוכבים. המשנה נתנה לנו סימן, <span class="asked">ולא את השעה עצמה<sup>2</sup></span>.</p>
+		</div>
+			<aside class="out open"><div class="gloss pen"><span class="by"><span class="pn">מאיה</span>, היום</span><p><span class="on">ולא את השעה עצמה.</span> ומה עושים בלילה מעונן?</p><div class="reply"><span class="by"><span class="gn">רוני</span></span><p>שמרו אותה. בדף הבא יגיע סימן אחר, של עני.</p></div></div></aside>
+		</div>
+
+		<div class="row"><div class="body"><figure id="fig"><figcaption>לילה אחד במשנה: התחלה אחת, ושלושה סופים.</figcaption></figure></div></div>
+
+		<div class="row"><div class="body">
+			<p>התשובה קצרה: <span class="hl">״מלתא <span class="help">אגב אורחיה</span> קמשמע לן״</span>. על הדרך, המשנה מלמדת <span class="pick">דבר שלא שאלנו עליו</span>: מתי הכהנים אוכלים בתרומה.</p>
+			<div class="askline"><button class="askbtn">לשאול על המילים האלה</button></div>
+		</div>
+			<aside class="in"><div class="gloss guide"><span class="by"><span class="gn">רוני</span></span><p><span class="on">מלתא אגב אורחיה.</span> נסו לכתוב את המשנה מחדש, רק עם כוכבים. אחר כך שאלו: מה כבר אי אפשר ללמוד ממנה?</p></div>
+				<div class="gloss"><p><span class="on">אגב אורחיה:</span> בדרך אגב, על הדרך.</p></div></aside>
+		</div>
+
+		<div class="row ask-two"><div class="body mine">
+			<span class="over">לדיון בזוג</span>
+			<p class="q">הגמרא עונה שהמשנה מלמדת דבר נוסף על הדרך. מה היה הולך לאיבוד אילו היה כתוב פשוט ״משעת צאת הכוכבים״?</p>
+			<label class="over" for="line">השורה שלי. אפשר גם שאלה, או מה לא ברור</label>
+			<textarea class="field pen" id="line" rows="3">כי אז היינו יודעים מתי, ולא היינו יודעים עם מי.</textarea>
+			<div class="acts"><button class="btn">לסגור את השורה</button><span class="small">אחרי שסוגרים אי אפשר לשנות.</span></div>
+			<p class="small" style="margin-block-start:10px">היא תיפתח יחד עם השורה של עדן. מאותו רגע גם המנחה רואה אותה.</p>
+			<div class="slip sealed"><span>השורה של עדן כבר כאן. שתי השורות ייפתחו יחד.</span><span class="wax">ע</span></div>
+		</div></div>
+
+		<div class="row"><div class="body"><ul class="end">
+			<li><b>השבוע כותבים</b><span>פרק קצר: דבר אחד שהבנתם על הזמן במשנה, עם מקור אחד מהדף.</span></li>
+			<li><b>ומסבירים</b><span>תשעים שניות על השורות שלכם, בלי עזרה.</span></li>
+		</ul></div></div>
+	</div>
+	<div class="askbar" role="toolbar" aria-label="מילים מסומנות"><span class="words">״דבר שלא שאלנו עליו״</span><button>לשאול</button><button class="no">ביטול</button></div>
+</main>
+<script src="next.js"></script>
+<script src="walk.js"></script>
+<template id="drawing"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 214" font-family="Frank Ruhl Libre, serif" role="img" aria-label="קו של לילה אחד, מימין לשמאל. ההתחלה: הכהנים נכנסים לאכול. רבי אליעזר עד סוף האשמורה הראשונה, חכמים עד חצות, רבן גמליאל עד עמוד השחר.">
+<g stroke="var(--ink)" fill="none"><path d="M630 34V196" stroke-width="1.5"/><path d="M30 34V196M330 34V196M430 34V196" stroke="var(--edge)" stroke-dasharray="3 5"/></g>
+<g font-size="17" fill="var(--ink)" text-anchor="middle" direction="rtl"><text x="588" y="24">הכהנים אוכלים</text><text x="430" y="24">שליש הלילה</text><text x="330" y="24">חצות</text><text x="62" y="24">עמוד השחר</text></g>
+<g fill="var(--stroke)" stroke="var(--ink)" stroke-width="1"><rect x="430" y="48" width="200" height="38"/><rect x="330" y="100" width="300" height="38"/><rect x="30" y="152" width="600" height="38"/></g>
+<g font-size="19" font-weight="700" fill="var(--ink)" text-anchor="start" direction="rtl"><text x="618" y="73">רבי אליעזר</text><text x="618" y="125">חכמים</text><text x="618" y="177">רבן גמליאל</text></g>
+</svg></template>
+<script>
+/* the lesson's own figure, coloured by the tokens so it lives in day and night */
+const fig = document.getElementById('fig');
+const DRAWING = document.getElementById('drawing').innerHTML;
+const cut = (box, w) => `<div style="max-width:${w}px;margin:0 auto 10px">${DRAWING.replace(/viewBox="[^"]+"/, `viewBox="${box}"`)}</div>`;
+// On a phone each opinion gets its own line of words above its bar, so they stay readable.
+const rows = [['רבי אליעזר: שליש הלילה', 200], ['חכמים: עד חצות', 300], ['רבן גמליאל: עד עמוד השחר', 600]];
+const small = `<svg viewBox="0 0 660 330" font-family="Frank Ruhl Libre, serif" role="img" aria-label="קו של לילה אחד, מימין לשמאל, ושלושה סופים">${rows.map(([say, w], i) => `<text x="630" y="${38 + i * 106}" font-size="34" fill="var(--ink)" direction="rtl">${say}</text><rect x="${630 - w}" y="${54 + i * 106}" width="${w}" height="32" fill="var(--stroke)" stroke="var(--ink)"/>`).join('')}</svg>`;
+fig.insertAdjacentHTML('afterbegin', innerWidth < 700 ? small : cut('0 0 660 214', 660));
+</script>
+</body>
+</html>
