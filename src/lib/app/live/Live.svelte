@@ -18,7 +18,7 @@
 	import { show, type LiveRoom } from './room.svelte.ts';
 	import { seat } from '../hall/seat.svelte.ts';
 
-	let { room, questions, crew = null }: { room: LiveRoom; questions: Question[]; crew?: { id: string; name: string } | null } = $props();
+	let { room, questions, crew = null, pair = null }: { room: LiveRoom; questions: Question[]; crew?: { id: string; name: string } | null; pair?: { id: string; partners: string[] } | null } = $props();
 
 	const live = $derived(room.live);
 	const inside = $derived(room.phase !== 'out');
@@ -68,19 +68,41 @@
 	const linked = (body: string) =>
 		body.split(/(https?:\/\/[^\s<>"']+)/g).map((part, i) => ({ part, link: i % 2 === 1 }));
 
-	// "Go to your tables": out of the session's room, to my crew's table. The call back brings everyone back.
+	// "Go to your tables": out of the session's room, to my pair's table or my crew's. The call back,
+	// or the end of the pair clock, brings everyone back.
+	const toPairs = $derived(live?.tablesTo === 'pairs' && !!pair);
+	const tableId = $derived(toPairs ? `pair-${pair!.id}` : crew ? `crew-${crew.id}` : '');
 	async function toTable() {
-		if (!crew) return;
+		if (!tableId) return;
 		await room.leave();
-		const said = await seat.sit(room.cohortId, `crew-${crew.id}`, t('hall.crewTable', { name: crew.name }), room.me);
+		const label = toPairs ? pair!.partners.join(' ו־') : t('hall.crewTable', { name: crew!.name });
+		const said = await seat.sit(room.cohortId, tableId, label, room.me);
 		if (said !== null) toast(said || t('room.cantSit'), 'refused');
 	}
-	let wasTables = false;
+	// The pair clock ticks each second while it runs.
+	let tick = $state(Date.now());
 	$effect(() => {
-		const on = live?.state === 'live' && !!live.tables;
-		if (wasTables && !on && !room.guide && seat.room.startsWith('crew-')) {
+		if (!live?.tablesUntil) return;
+		const id = setInterval(() => (tick = Date.now()), 1000);
+		return () => clearInterval(id);
+	});
+	const until = $derived(live?.tablesUntil ? Date.parse(live.tablesUntil) : 0);
+	const atTables = $derived(live?.state === 'live' && !!live.tables && (!until || tick < until));
+	const left = $derived(until ? Math.max(0, Math.ceil((until - tick) / 1000)) : 0);
+	const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+	let minutes = $state(6);
+	let wasTables = false;
+	let calling = false;
+	$effect(() => {
+		const on = atTables;
+		if (wasTables && !on && !room.guide && (seat.room.startsWith('crew-') || seat.room.startsWith('pair-'))) {
 			void seat.getUp();
 			toast(t('live.calledBack'));
+		}
+		// The clock ended: the guide's page calls everyone back, once.
+		if (room.guide && live?.tables && until && !on && !calling) {
+			calling = true;
+			void act(room.command({ type: 'sendToTables', on: false })).finally(() => (calling = false));
 		}
 		wasTables = on;
 	});
@@ -149,7 +171,17 @@
 					{:else}
 						<Button tone="outline" onclick={() => room.startRecording()} disabled={room.phase !== 'in'}>{t('live.record')}</Button>
 					{/if}
-					<Button tone="outline" onclick={() => act(room.command({ type: 'sendToTables', on: !live.tables }))} data-tables={live.tables ? 'on' : 'off'}>{live.tables ? t('live.callBack') : t('live.toTables')}</Button>
+					{#if live.tables}
+						<Button tone="outline" onclick={() => act(room.command({ type: 'sendToTables', on: false }))} data-tables="on">{until ? t('live.callBackClock', { left: mmss(left) }) : t('live.callBack')}</Button>
+					{:else}
+						<div class="pairs-go" role="group" aria-label={t('live.toPairs')}>
+							<select bind:value={minutes} aria-label={t('live.pairMinutes')}>
+								{#each [3, 6, 10, 15] as m (m)}<option value={m}>{t('live.minutes', { n: m })}</option>{/each}
+							</select>
+							<Button tone="outline" onclick={() => act(room.command({ type: 'sendToTables', on: true, minutes, to: 'pairs' }))} data-tables="off">{t('live.toPairs')}</Button>
+						</div>
+						<Button tone="quiet" onclick={() => act(room.command({ type: 'sendToTables', on: true, to: 'crews' }))}>{t('live.toTables')}</Button>
+					{/if}
 					<Button tone="main" onclick={end}>{t('live.end')}</Button>
 				{/if}
 			</div>
@@ -198,10 +230,13 @@
 	<p class="note sending" role="status">{t('live.sending', { n: rec.left })} {t('live.unsent')}</p>
 {/if}
 
-{#if live?.state === 'live' && live.tables && !room.guide}
+{#if atTables && !room.guide}
 	<div class="before tables" role="status" data-go-tables>
-		<p>{t('live.tablesNow')}</p>
-		{#if crew}
+		{#if until}<p class="pair-clock" aria-label={t('live.clockLeft', { left: mmss(left) })}>{mmss(left)}</p>{/if}
+		<p>{toPairs ? t('live.pairsNow') : t('live.tablesNow')}</p>
+		{#if toPairs}
+			<Button tone="now" onclick={toTable} disabled={seat.room === tableId}>{t('live.goToPair', { names: pair!.partners.join(' ו־') })}</Button>
+		{:else if crew}
 			<Button tone="now" onclick={toTable} disabled={seat.room === `crew-${crew.id}`}>{t('live.goToTable', { name: crew.name })}</Button>
 		{:else}
 			<Button tone="now" href="/hall">{t('live.goToHall')}</Button>
@@ -330,6 +365,23 @@
 		color: var(--on-guide);
 		border: 1px solid var(--rule-strong);
 		box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
+	}
+	.before.tables .pair-clock {
+		margin: 0;
+		font-family: var(--font-ui);
+		font-size: var(--t-2xl, 28px);
+		font-weight: 800;
+		font-variant-numeric: tabular-nums;
+		line-height: 1;
+	}
+	.pairs-go {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+	}
+	.pairs-go select {
+		min-height: 44px;
+		padding-inline: 10px;
 	}
 	.before {
 		display: flex;

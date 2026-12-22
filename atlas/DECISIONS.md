@@ -292,6 +292,17 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 5 | At most three toasts; many new points become one toast | Four toasts covered the board |
 | 6 | `design/*.png` stay the structure; the finish follows `DESIGN.md` "The look" | The owner asked for a modern finish after the designs were drawn |
 
+## Phase 16 (2026-12-22)
+
+| # | Choice | Why |
+|---|---|---|
+| 1 | The pair, before the finish line | `atlas/COMPETITIVE.md`: the chavruta is Bonim's heart and left no trace; every strong program makes the pair's work visible |
+| 2 | One line per pair per discussion question, kept with the lesson, written by either; a member reads only their own pairs' lines, a guide reads all | Small enough to write in a minute; private between the pair and the guide |
+| 3 | Lines are read by the server only (lesson page and its stream); no Firestore rule opens them | Rule 2: closed by default |
+| 4 | The pair clock ends by itself on every page; the guide's open page also calls everyone back once | Nobody waits for a guide who forgot; the session is never stuck "at tables" |
+| 5 | A pair's current or next round counts as "my pair" | Before the cohort starts, the first round is already the pair |
+| 6 | The weekly pair time has no notice yet | A scheduled notice needs a worker; Today shows it on the day |
+
 ## Phase 15 (2026-12-22)
 
 | # | Choice | Why |

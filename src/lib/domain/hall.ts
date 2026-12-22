@@ -213,7 +213,7 @@ export type HallCommand =
 	| { type: 'hideMessage'; cohortId: string; channelId: string; messageId: string }
 	| { type: 'openOfficeHours'; cohortId: string; until: string }
 	| { type: 'closeOfficeHours'; cohortId: string }
-	| { type: 'sendToTables'; cohortId: string; liveId: string; on: boolean };
+	| { type: 'sendToTables'; cohortId: string; liveId: string; on: boolean; minutes?: number; to?: 'pairs' | 'crews' };
 
 export const HALL_TYPES = new Set<string>(['planPairs', 'announcePairs', 'setHours', 'block', 'unblock', 'report', 'answerReport', 'hideMessage', 'openOfficeHours', 'closeOfficeHours', 'sendToTables']);
 export const HALL_LIMITS = { why: 1000, answer: 2000, officeHours: 12 * 3600 * 1000, rounds: 100, group: 4 };
@@ -377,8 +377,11 @@ export function applyHall(state: Docs, actor: Actor, cmd: HallCommand, now: stri
 			const path = livePath(cmd.cohortId, cmd.liveId);
 			const live = read<LiveSession>(path);
 			if (live.state !== 'live') throw new Refused('refused.liveNotStarted');
-			if (!!live.tables === cmd.on) return nothing;
-			return { docs: { [path]: { ...live, tables: cmd.on } }, events: [] };
+			const { tablesTo: _to, tablesUntil: _until, ...rest } = live;
+			if (!cmd.on) return live.tables ? { docs: { [path]: { ...rest, tables: false } }, events: [] } : nothing;
+			// To pairs or crews, with a clock when the guide gave minutes: everyone comes back when it ends.
+			const until = cmd.minutes ? new Date(Date.parse(now) + cmd.minutes * 60_000).toISOString() : undefined;
+			return { docs: { [path]: { ...rest, tables: true, tablesTo: cmd.to ?? 'crews', ...(until ? { tablesUntil: until } : {}) } }, events: [] };
 		}
 	}
 }
@@ -423,7 +426,14 @@ export function parseHall(c: Record<string, unknown>, bad: () => never): HallCom
 		case 'closeOfficeHours':
 			return { type: 'closeOfficeHours', cohortId };
 		case 'sendToTables':
-			return { type: 'sendToTables', cohortId, liveId: id(c.liveId), on: typeof c.on === 'boolean' ? c.on : bad() };
+			return {
+				type: 'sendToTables',
+				cohortId,
+				liveId: id(c.liveId),
+				on: typeof c.on === 'boolean' ? c.on : bad(),
+				...(c.minutes === undefined ? {} : { minutes: Number.isInteger(c.minutes) && (c.minutes as number) >= 1 && (c.minutes as number) <= 30 ? (c.minutes as number) : bad() }),
+				...(c.to === undefined ? {} : { to: c.to === 'pairs' || c.to === 'crews' ? c.to : bad() })
+			};
 	}
 	return bad();
 }

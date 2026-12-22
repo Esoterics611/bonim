@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
 	import { page } from '$app/state';
-	import { goto } from '$app/navigation';
+	import { goto, invalidateAll } from '$app/navigation';
 	import type { PageProps } from './$types';
 	import PlaceTitle from '#lib/app/PlaceTitle.svelte';
 	import { locale, t } from '#lib/app/i18n.ts';
@@ -65,6 +65,24 @@
 		// The same page open: go where a partner is reading.
 		const at = partners.map((id) => presence.of(id)).find((p) => p?.where.startsWith('/learn/'));
 		if (at) await goto(at.where);
+	}
+
+	// ── The pair's fixed weekly time (phase 16) ────────────────────────
+	/** A weekday's name: 0 is Sunday (3 January 2027 was a Sunday). */
+	const weekday = (d: number) => new Intl.DateTimeFormat(locale(), { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2027, 0, 3 + d)));
+	let setting = $state(false);
+	let when = $state({ day: 0, time: '20:30' });
+	function editTime() {
+		when = { day: h?.pair?.weekly?.day ?? 0, time: h?.pair?.weekly?.time ?? '20:30' };
+		setting = true;
+	}
+	async function saveTime(clear = false) {
+		if (!h?.pair) return;
+		const r = await send({ type: 'setPairTime', cohortId: h.cohort.id, pairId: h.pair.id, day: clear ? null : Number(when.day), time: clear ? '' : when.time }, t('app.offline'));
+		if (!r.ok) return void toast('message' in r && r.message ? r.message : t('app.offline'), 'refused');
+		setting = false;
+		toast(t(clear ? 'pair.timeCleared' : 'pair.timeSet'));
+		await invalidateAll();
 	}
 
 	// ── Tables ─────────────────────────────────────────────────────────
@@ -137,6 +155,34 @@
 				>
 				{t('hall.sitWith', { names: partnerNames })}
 			</button>
+			<div class="weekly" data-pair-time>
+				{#if setting}
+					<div class="when">
+						<select bind:value={when.day} aria-label={t('pair.day')}>
+							{#each [0, 1, 2, 3, 4, 5, 6] as d (d)}<option value={d}>{weekday(d)}</option>{/each}
+						</select>
+						<input type="time" bind:value={when.time} aria-label={t('pair.hour')} />
+					</div>
+					<div class="acts">
+						<button type="button" class="light" onclick={() => saveTime()}>{t('pair.setTime')}</button>
+						{#if h.pair.weekly}<button type="button" class="ghost" onclick={() => saveTime(true)}>{t('pair.clearTime')}</button>{/if}
+						<button type="button" class="ghost" onclick={() => (setting = false)}>{t('build.cancel')}</button>
+					</div>
+				{:else if h.pair.weekly}
+					<p><strong>{t('pair.fixed')}</strong> {t('pair.at', { day: weekday(h.pair.weekly.day), time: h.pair.weekly.time })} <button type="button" class="link" onclick={editTime}>{t('pair.change')}</button></p>
+				{:else}
+					<p>{t('pair.noTime')} <button type="button" class="link" onclick={editTime}>{t('pair.pickTime')}</button></p>
+				{/if}
+			</div>
+			<details class="rules">
+				<summary>{t('pair.rules')}</summary>
+				<ol>
+					<li>{t('pair.rule1')}</li>
+					<li>{t('pair.rule2')}</li>
+					<li>{t('pair.rule3')}</li>
+					<li>{t('pair.rule4')}</li>
+				</ol>
+			</details>
 		</section>
 	{:else if !h.guide}
 		<p class="hint pad">{t('hall.noPartner')}</p>
@@ -243,6 +289,75 @@
 	}
 	.partner p {
 		margin: 5px 0 0;
+	}
+	.weekly {
+		margin-top: 12px;
+		padding-top: 12px;
+		border-top: 1px solid rgb(255 255 255 / 0.25);
+	}
+	.weekly p {
+		margin: 0;
+	}
+	.weekly .when {
+		display: flex;
+		gap: 8px;
+	}
+	.weekly select,
+	.weekly input {
+		min-height: 44px;
+		flex: 1;
+		color: var(--ink);
+	}
+	.weekly .acts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-top: 8px;
+	}
+	.weekly .light,
+	.weekly .ghost,
+	.weekly .link {
+		font: inherit;
+		font-weight: 600;
+		border: 0;
+		cursor: pointer;
+		color: inherit;
+	}
+	.weekly .light {
+		min-height: 44px;
+		padding: 0 16px;
+		border-radius: var(--r-btn);
+		background: var(--paper);
+		color: var(--ink);
+	}
+	.weekly .ghost {
+		min-height: 44px;
+		padding: 0 12px;
+		background: none;
+	}
+	.weekly .link {
+		background: none;
+		padding: 0;
+		min-height: 44px;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+	.rules {
+		margin-top: 6px;
+	}
+	.rules summary {
+		min-height: 44px;
+		display: flex;
+		align-items: center;
+		cursor: pointer;
+		font-weight: 600;
+	}
+	.rules ol {
+		margin: 0;
+		padding-inline-start: 20px;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
 	}
 	.sit {
 		margin-top: 13px;

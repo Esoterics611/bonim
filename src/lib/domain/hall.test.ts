@@ -239,6 +239,16 @@ describe('office hours and tables', () => {
 		expect(refusal(() => run(s, eden, { type: 'sendToTables', cohortId: 'c1', liveId: 'l1', on: true }))).toBe('refused.notGuide');
 		expect(refusal(() => run(world({ 'cohorts/c1/live/l1': { ...live, state: 'ended' } }), guide, { type: 'sendToTables', cohortId: 'c1', liveId: 'l1', on: true }))).toBe('refused.liveNotStarted');
 	});
+
+	it('the pair clock: to pairs for some minutes, and the clock is gone when called back', () => {
+		const live = { id: 'l1', state: 'live', courseId: 'tz', lessonId: 'gates', guideId: 'u-guide', marks: [], hands: [], sharers: [] } as unknown as LiveSession;
+		const out = run(world({ 'cohorts/c1/live/l1': live }), guide, { type: 'sendToTables', cohortId: 'c1', liveId: 'l1', on: true, minutes: 6, to: 'pairs' });
+		const sent = out.docs['cohorts/c1/live/l1'] as LiveSession;
+		expect(sent.tablesTo).toBe('pairs');
+		expect(Date.parse(sent.tablesUntil!) - Date.parse(NOW)).toBe(6 * 60_000);
+		const back = run(world({ 'cohorts/c1/live/l1': sent }), guide, { type: 'sendToTables', cohortId: 'c1', liveId: 'l1', on: false }).docs['cohorts/c1/live/l1'] as LiveSession;
+		expect(back.tablesUntil).toBeUndefined();
+	});
 });
 
 describe('safer rooms', () => {

@@ -6,7 +6,7 @@ import type { Command } from '#lib/domain/commands.ts';
 import type { Question } from '#lib/domain/types.ts';
 import { toast } from '../toast.svelte.ts';
 import { send, waiting } from '../send.ts';
-import type { LessonNote, PageData } from './types.ts';
+import type { LessonNote, PageData, PairLineView } from './types.ts';
 
 export interface Pending {
 	key: string;
@@ -29,6 +29,8 @@ export class LessonState {
 	/** The guide writing a note: on which block, and which note when changing one. */
 	noting: { blockId: string; noteId?: string } | null = $state(null);
 	live: 'connecting' | 'on' | 'lost' = $state('connecting');
+	/** What pairs said after each portion (phase 16). */
+	lines: PairLineView[] = $state([]);
 
 	constructor(page: PageData, me: string, myName: string, offline: string) {
 		this.page = page;
@@ -36,6 +38,7 @@ export class LessonState {
 		this.myName = myName;
 		this.offline = offline;
 		this.questions = page.questions;
+		this.lines = page.pairLines;
 		this.pageNotes = page.notes.filter((n) => n.page);
 		this.pending = waiting()
 			.filter((w) => w.command.type === 'askQuestion' && w.command.lessonId === page.lesson.id && w.command.cohortId === page.cohort.id)
@@ -62,9 +65,10 @@ export class LessonState {
 	}
 
 	/** A new set from the server's live updates. */
-	update(questions: Question[], notes: LessonNote[]) {
+	update(questions: Question[], notes: LessonNote[], lines?: PairLineView[]) {
 		this.questions = questions;
 		this.pageNotes = notes;
+		if (lines) this.lines = lines;
 		// Sent questions now come back from the server; only those still waiting stay.
 		this.pending = this.pending.filter((p) => p.waiting);
 	}

@@ -14,6 +14,7 @@
 	import State from '#lib/ui/State.svelte';
 	import Notes from './Notes.svelte';
 	import Questions from './Questions.svelte';
+	import PairLine from './PairLine.svelte';
 	import Live from '../live/Live.svelte';
 	import Replay from './Replay.svelte';
 	import { clock, type ReplayPlayer } from './replay.svelte.ts';
@@ -222,7 +223,7 @@
 			events = new EventSource(`/learn/${page.course.id}/${page.lesson.id}/events?cohort=${encodeURIComponent(page.cohort.id)}`);
 			events.addEventListener('page', (e) => {
 				const d = JSON.parse((e as MessageEvent).data);
-				lesson.update(d.questions, d.notes);
+				lesson.update(d.questions, d.notes, d.lines);
 				lesson.live = 'on';
 			});
 			events.addEventListener('live', (e) => room.update(JSON.parse((e as MessageEvent).data)));
@@ -282,7 +283,7 @@
 	{/if}
 </header>
 
-<Live {room} questions={lesson.questions} crew={page.crew} />
+<Live {room} questions={lesson.questions} crew={page.crew} pair={page.pair} />
 
 {#if replayView && (page.open || page.guide)}
 	{#key replayKey}
@@ -357,6 +358,7 @@
 					{#if b.kind === 'ship'}<p class="kicker">{t('page.ship')}</p>{/if}
 					{#if b.kind === 'discuss'}<p class="kicker">{t('page.discuss')}</p>{/if}
 					<div class="md">{@html b.html}</div>
+					{#if b.kind === 'discuss' && (page.pair || page.guide)}<PairLine blockId={b.id} />{/if}
 
 					{#if asksAbout(b.kind)}
 						<!-- Phone: tabs that open the notes in place. -->

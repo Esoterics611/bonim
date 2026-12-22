@@ -186,6 +186,23 @@ export interface Pair {
   memberIds: string[]; // two, or three when the number is odd or someone paused
   from: string;
   to: string;
+  /** The pair's fixed weekly time, set by either partner: a day (0 is Sunday) and an hour, in the cohort's time zone. */
+  weekly?: { day: number; time: string };
+}
+
+/** cohorts/{id}/pairLines/{lessonId}_{blockId}_{pairId}: what a pair said after a portion. Read by the server only. */
+export interface PairLine {
+  id: string;
+  cohortId: string;
+  courseId: string;
+  lessonId: string;
+  /** The discussion question it answers. */
+  blockId: string;
+  pairId: string;
+  memberIds: string[];
+  text: string;
+  by: string;
+  at: string;
 }
 
 /** cohorts/{id}/rounds/r{n}: the pairs for two weeks. A draft the guide changes, then announced. */
@@ -377,6 +394,10 @@ export interface LiveSession {
   recording?: Recording;
   /** "Go to your tables": members are at their tables until the guide calls them back. */
   tables?: boolean;
+  /** Where to: each pair's table or each crew's (phase 16). Crews when not set. */
+  tablesTo?: 'pairs' | 'crews';
+  /** The pair clock: when it ends everyone is back in the session by themselves. */
+  tablesUntil?: string;
   /** The last recording's version, kept after it is deleted: versions never repeat. */
   recordingVersion?: number;
   /** "What you missed", in two lines, by a guide: for whoever was away or absent. */

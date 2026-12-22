@@ -139,7 +139,15 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		crewName: crew?.name ?? '',
 		away,
 		quiet,
-		partner: partners.length ? { name: await nameOf(partners[0]), pairId: pair!.id } : null,
+		partner: partners.length
+			? {
+					name: await nameOf(partners[0]),
+					pairId: pair!.id,
+					// The pair's fixed weekly time (phase 16), and whether it is today where the cohort is.
+					weekly: pair!.weekly ?? null,
+					today: !!pair!.weekly && new Date(`${localDate(now, cohort.timeZone)}T00:00:00Z`).getUTCDay() === pair!.weekly.day
+				}
+			: null,
 		myCards: crewCards.filter((x) => x.ownerId === uid && (x.stage === 'next' || x.stage === 'building')).map((x) => ({ key: x.key, title: x.title })),
 		notices,
 		// Notices on the screen are asked for only after a first live session.

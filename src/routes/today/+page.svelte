@@ -26,6 +26,8 @@
 	});
 	const time = (iso: string) => new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-digit', timeZone: here ? undefined : data.greeting?.timeZone }).format(new Date(iso));
 	const weekday = (date: string) => new Intl.DateTimeFormat(locale(), { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`));
+	/** A weekday's name: 0 is Sunday (3 January 2027 was a Sunday). */
+	const dayName = (d: number) => new Intl.DateTimeFormat(locale(), { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2027, 0, 3 + d)));
 	const day = (date: string) => new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`));
 
 	type View = NonNullable<typeof data.step>;
@@ -148,6 +150,12 @@
 	{:else}
 		<div class="cols">
 			<div>
+				{#if data.partner?.weekly}
+					<section class={['block', 'pair-time', { today: data.partner.today }]} aria-labelledby="pair-time-title">
+						<h2 id="pair-time-title">{data.partner.today ? t('today.pairToday', { time: data.partner.weekly.time, name: data.partner.name }) : t('today.pairWeekly', { name: data.partner.name, day: dayName(data.partner.weekly.day), time: data.partner.weekly.time })}</h2>
+						{#if data.partner.today}<Button tone="main" href="/hall#partner-title">{t('today.pairGo', { name: data.partner.name })}</Button>{/if}
+					</section>
+				{/if}
 				{#if data.notices.length}
 					<section class="block notices" aria-labelledby="notices-title">
 						<div class="row">
@@ -231,6 +239,16 @@
 </div>
 
 <style>
+	.pair-time h2 {
+		font-size: var(--t-md, 17px);
+	}
+	.pair-time.today {
+		background: var(--member-weak);
+	}
+	.pair-time.today h2 {
+		font-size: var(--t-lg, 20px);
+		margin-bottom: 12px;
+	}
 	.page {
 		max-inline-size: 64rem;
 		margin-inline: auto;

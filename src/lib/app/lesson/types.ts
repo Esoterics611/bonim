@@ -1,5 +1,8 @@
 // What the lesson page receives from the server. Shared by the server and the page.
-import type { Attendance, KeptQuestion, Lesson, LiveSession, Question, Recording } from '#lib/domain/types.ts';
+import type { Attendance, KeptQuestion, Lesson, LiveSession, PairLine, Question, Recording } from '#lib/domain/types.ts';
+
+/** What a pair said after a portion (phase 16). A member gets their own pairs' lines; a guide gets every pair's. */
+export type PairLineView = Pick<PairLine, 'blockId' | 'pairId' | 'memberIds' | 'text' | 'by' | 'at'>;
 
 export interface PageBlock {
 	id: string;
@@ -35,6 +38,11 @@ export interface PageData {
 	place: string | null;
 	/** The latest live session of this lesson with a recording: ready, or being made. */
 	replay: ReplayView | null;
+	/** My pair today, if any: its id and my partners' names. */
+	pair: { id: string; partners: string[] } | null;
+	pairLines: PairLineView[];
+	/** Names of the people in those lines. */
+	names: Record<string, string>;
 }
 
 /** What the page is told about a session's replay. Members never see the worker's errors or claims. */

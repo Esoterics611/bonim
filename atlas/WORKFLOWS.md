@@ -445,3 +445,23 @@ Spec: `prompts/15-sources.md`. The open library is Sefaria; the server asks it, 
 |---|---|---|
 | G1. See a piece's sources beside "מבוסס על מקורות" when scoring | Build → the card | works (stand-in library) |
 | G2. As the partner reading a written piece: three checks (the claim in one line, does the source say it, one question to explain), with the piece's sources above them | Build → the card in מראים | works |
+
+# Phase 16: the pair
+
+Spec: `prompts/16-the-pair.md`.
+
+## A member
+
+| Step | Where | State |
+|---|---|---|
+| M1. After a portion, write with my partner what we said: one line under the discussion question, "מה אמרנו בזוג"; my partner sees it and can change it | Learn → a lesson → the discussion question | works (seen live on the partner's page) |
+| M2. In a live session, when the guide sends us to pairs: the clock, one tap to our table, back to the session when it ends | Learn → the lesson, live | works: the banner, clock and button; sitting at the table needs the voice server |
+| M3. Set our weekly pair time; see it on Today on the day, with one tap to our table | Hall → the partner; Today | works |
+| M4. Read the pair's four rules | Hall → the partner | works |
+
+## A guide
+
+| Step | Where | State |
+|---|---|---|
+| G1. See every pair's line under each discussion question, with names | Learn → a lesson (as a guide) | works |
+| G2. Send pairs for N minutes; see the clock; they come back by themselves; call back early if needed | Learn → the lesson, live → "לזוגות" | built; the controls show inside the room, which needs the voice server: not seen on the laptop |

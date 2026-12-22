@@ -4,11 +4,12 @@
 
 import type { Firestore } from 'firebase-admin/firestore';
 import type { Actor } from '#lib/domain/commands.ts';
-import { isGuide, isLessonOpen, lessonKey, lessonOpensOn } from '#lib/domain/page.ts';
-import type { Cohort, Course, KeptQuestion, Lesson, Locale, Member, PageNote, Question, Reading, User } from '#lib/domain/types.ts';
+import { isGuide, isLessonOpen, lessonKey, lessonOpensOn, localDate } from '#lib/domain/page.ts';
+import { pairOn } from '#lib/domain/pairs.ts';
+import type { Cohort, Course, KeptQuestion, Lesson, Locale, Member, Pair, PairLine, PageNote, Question, Reading, User } from '#lib/domain/types.ts';
 import { renderBlock } from './render.ts';
 import { lessonReplay } from './recordings.ts';
-import type { LessonNote, PageData } from '#lib/app/lesson/types.ts';
+import type { LessonNote, PageData, PairLineView } from '#lib/app/lesson/types.ts';
 
 export type { LessonNote, PageData };
 
@@ -72,14 +73,16 @@ export async function lessonPage(
 		open
 	};
 	// Closed to a member: the title and the date, nothing of the text.
-	if (!open && !guide) return { ...base, blocks: [], notes: [], questions: [], kept: [], place: null, replay: null };
+	if (!open && !guide) return { ...base, blocks: [], notes: [], questions: [], kept: [], place: null, replay: null, pair: null, pairLines: [], names: {} };
 
-	const [questions, pageNotes, kept, reading, replay] = await Promise.all([
+	const uid = seat.me?.userId ?? null;
+	const [questions, pageNotes, kept, reading, replay, pairs] = await Promise.all([
 		db.collection(`cohorts/${cohort.id}/questions`).where('lessonId', '==', lesson.id).get(),
 		db.collection(`cohorts/${cohort.id}/pageNotes`).where('lessonId', '==', lesson.id).get(),
 		db.collection(`courses/${course.id}/kept`).where('lessonId', '==', lesson.id).get(),
 		seat.me ? db.doc(`cohorts/${cohort.id}/reading/${seat.me.userId}`).get() : null,
-		lessonReplay(db, cohort.id, course.id, lesson.id, seat.me?.userId ?? null)
+		lessonReplay(db, cohort.id, course.id, lesson.id, seat.me?.userId ?? null),
+		pairTalk(db, cohort, lesson.id, course.id, uid, guide, now)
 	]);
 
 	const notes: LessonNote[] = lesson.blocks
@@ -105,7 +108,29 @@ export async function lessonPage(
 			.filter((k) => k.cohortId !== cohort.id)
 			.sort((a, b) => a.at.localeCompare(b.at)),
 		place: ((reading?.data() as Reading | undefined)?.place ?? {})[lessonKey(course.id, lesson.id)] ?? null,
-		replay
+		replay,
+		...pairs
+	};
+}
+
+/** My pair today and what pairs said on this lesson: my own pairs' lines, or every pair's for a guide. */
+export const lineView = ({ blockId, pairId, memberIds, text, by, at }: PairLine): PairLineView => ({ blockId, pairId, memberIds, text, by, at });
+async function pairTalk(db: Firestore, cohort: Cohort, lessonId: string, courseId: string, uid: string | null, guide: boolean, now: string): Promise<Pick<PageData, 'pair' | 'pairLines' | 'names'>> {
+	const [mine, lines, members] = await Promise.all([
+		uid ? db.collection(`cohorts/${cohort.id}/pairs`).where('memberIds', 'array-contains', uid).get() : null,
+		guide ? db.collection(`cohorts/${cohort.id}/pairLines`).where('lessonId', '==', lessonId).get() : uid ? db.collection(`cohorts/${cohort.id}/pairLines`).where('memberIds', 'array-contains', uid).get() : null,
+		db.collection(`cohorts/${cohort.id}/members`).get()
+	]);
+	const names = Object.fromEntries(members.docs.map((d) => [d.id, (d.data() as Member).name]));
+	const today = pairOn((mine?.docs ?? []).map((d) => d.data() as Pair), uid ?? '', localDate(now, cohort.timeZone));
+	return {
+		pair: today && uid ? { id: today.id, partners: today.memberIds.filter((m) => m !== uid).map((m) => names[m] ?? '') } : null,
+		pairLines: (lines?.docs ?? [])
+			.map((d) => d.data() as PairLine)
+			.filter((l) => l.lessonId === lessonId && l.courseId === courseId)
+			.sort((a, b) => a.at.localeCompare(b.at))
+			.map(lineView),
+		names
 	};
 }
 
