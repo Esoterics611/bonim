@@ -62,7 +62,8 @@ export const POST: RequestHandler = async ({ request }) => {
 			grant = null;
 		}
 		await holdToRules(event.room!.name, uid, grant);
-		if (!grant) return text('ok');
+		// A listener looks in: no attendance and no points.
+		if (!grant?.sources.length) return text('ok');
 	} else if (!live) {
 		return text('ok');
 	}

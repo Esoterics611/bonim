@@ -103,7 +103,7 @@
 	}
 	h2 {
 		flex: 1;
-		font-size: var(--t-2xl);
+		font: 900 var(--t-2xl) var(--font-ui);
 		line-height: 1.15;
 	}
 	.close {

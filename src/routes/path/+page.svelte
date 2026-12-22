@@ -102,7 +102,7 @@
 	{#if online.current === false && !failed}<p class="news" role="status">{t('path.offline')}</p>{/if}
 {/snippet}
 {#snippet today()}
-	{#if data.seat && data.pairToday}<p class="news"><a href="/hall#partner-title">{t('today.pairToday', data.pairToday)}</a></p>{/if}
+	{#if data.seat && data.pairToday}<p class="news"><a href="/here#partner-title">{t('today.pairToday', data.pairToday)}</a></p>{/if}
 	{#if data.seat && data.askPush && !data.away}<AskPush key={data.askPush} requestId={data.requestId} />{/if}
 {/snippet}
 

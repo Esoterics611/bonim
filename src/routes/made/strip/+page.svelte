@@ -115,7 +115,7 @@
 		margin: 2mm 0 0;
 	}
 	.pic {
-		inline-size: 74mm;
+		inline-size: 96mm;
 		margin-block-end: 5mm;
 	}
 	footer {
@@ -148,6 +148,9 @@
 		stroke-width: 3.4;
 	}
 	@media print {
+		:global(.demo-bar) {
+			display: none !important;
+		}
 		.bar {
 			display: none;
 		}

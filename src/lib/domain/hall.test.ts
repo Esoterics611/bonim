@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyCommand, parseCommand, type Actor, type Command, type Docs } from './commands.ts';
-import { hallRoom, makePairs, pairRound, roundOn, roomSafe, swapIn, type PairPerson, type RoomAt } from './hall.ts';
+import { countHour, hallRoom, usuallyFrom, makePairs, pairRound, roundOn, roomSafe, swapIn, type PairPerson, type RoomAt } from './hall.ts';
 import { Refused, type Cohort, type Pair, type Table, type LiveSession, type Member, type Message, type Report, type Round, type User } from './types.ts';
 
 const people = (n: number, over: (i: number) => Partial<PairPerson> = () => ({})): PairPerson[] =>
@@ -14,6 +14,36 @@ const repeats = (rounds: string[][][]) => {
 	const all = meetings(rounds);
 	return all.length - new Set(all).size;
 };
+
+describe('phase 23: at a stop, hands, usual hours', () => {
+	const cohort = { id: 'c', courseIds: ['stat'], crews: [], ages: 'adult' } as unknown as Cohort;
+	const noam = { userId: 'noam', name: 'Noam', role: 'member', active: true } as Member;
+	const at: RoomAt = { cohort, me: noam, pair: null, office: null, inside: [] };
+	const run = (docs: Docs, uid: string, cmd: object) => applyCommand(docs, { uid, owner: false }, parseCommand(cmd), '2027-02-01T10:00:00.000Z', () => 'AbCdEfGhIjKl').docs;
+	const base: Docs = { 'cohorts/c': cohort, 'cohorts/c/members/noam': noam, 'cohorts/c/members/ronnie': { userId: 'ronnie', name: 'Ronnie', role: 'guide', active: true }, 'cohorts/c/hands/noam': null };
+	it('opens a table at a stop of a course the cohort takes, and at no other', () => {
+		expect(hallRoom('try-stat.l1.p-mean', at, { uid: 'noam', owner: false }, 'now')).toEqual({ mic: true });
+		expect(() => hallRoom('try-econ.l1.p-mean', at, { uid: 'noam', owner: false }, 'now')).toThrow('refused.notFound');
+		expect(() => hallRoom('try-stat.l1', at, { uid: 'noam', owner: false }, 'now')).toThrow('refused.badInput');
+	});
+	it('a hand knows the table to sit at; only a guide comes, and not after an hour', () => {
+		const up = run(base, 'noam', { type: 'callGuide', cohortId: 'c', where: '/path/stat/l1/p-mean', text: 'למה?' });
+		expect(up['cohorts/c/hands/noam']).toMatchObject({ room: 'try-stat.l1.p-mean', text: 'למה?', name: 'Noam' });
+		expect(run(base, 'noam', { type: 'callGuide', cohortId: 'c', where: '/made' })['cohorts/c/hands/noam']).toMatchObject({ room: 'open-abcdefghij' });
+		const docs = { ...base, ...up };
+		expect(() => run(docs, 'noam', { type: 'comeTo', cohortId: 'c', userId: 'noam' })).toThrow('refused.notGuide');
+		expect(run(docs, 'ronnie', { type: 'comeTo', cohortId: 'c', userId: 'noam' })['cohorts/c/hands/noam']).toMatchObject({ coming: { name: 'Ronnie' } });
+		const old = { ...docs, 'cohorts/c/hands/noam': { ...up['cohorts/c/hands/noam'], at: '2027-02-01T08:59:00.000Z' } };
+		expect(() => run(old, 'ronnie', { type: 'comeTo', cohortId: 'c', userId: 'noam' })).toThrow('refused.handDown');
+	});
+	it('counts an hour once, and speaks only after two weeks', () => {
+		let h = countHour(null, '2027-01-03T20:10:00')!;
+		expect(countHour(h, '2027-01-03T20:50:00')).toBeNull();
+		for (let d = 4; d <= 16; d++) for (const hour of [20, 21]) h = countHour(h, `2027-01-${String(d).padStart(2, '0')}T${hour}:05:00`)!;
+		expect(usuallyFrom(h, '2027-01-16')).toBeNull();
+		expect(usuallyFrom(h, '2027-01-17')).toBe(20);
+	});
+});
 
 describe('partners', () => {
 	it('pairs everyone once, with one three when the number is odd', () => {

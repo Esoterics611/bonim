@@ -239,7 +239,7 @@
 		{:else if crew}
 			<Button tone="now" onclick={toTable} disabled={seat.room === `crew-${crew.id}`}>{t('live.goToTable', { name: crew.name })}</Button>
 		{:else}
-			<Button tone="now" href="/hall">{t('live.goToHall')}</Button>
+			<Button tone="now" href="/here">{t('live.goToHall')}</Button>
 		{/if}
 	</div>
 {/if}

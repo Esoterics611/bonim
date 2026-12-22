@@ -21,6 +21,10 @@ async function courseOf(id: string, locale: App.Locals['locale']): Promise<Store
 	return course;
 }
 
+/** The outline as text, written from what is stored. */
+const outlineOf = (course: StoredCourse) =>
+	stringify({ id: course.id, title: course.title.he, ...(course.field ? { field: course.field } : {}), weeks: course.weeks, for: course.for ?? '', ends_with: course.endsWith ?? '', ...(course.teaches ? { teaches: course.teaches } : {}), lessons: course.lessons.map(({ n, week, title, ship }) => ({ n, week, title, ship })), ...(course.workshops ? { workshops: course.workshops } : {}) });
+
 export const load: PageServerLoad = async ({ locals, params, url }) => {
 	ownerOnly(locals, `/desk/courses/${params.id}`);
 	const course = await courseOf(params.id, locals.locale);
@@ -33,7 +37,7 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 		requestId: newId(),
 		course,
 		// A course published from the repo has no pasted outline: write one from what is stored.
-		outline: course.outline ?? stringify({ id: course.id, title: course.title.he, ...(course.field ? { field: course.field } : {}), weeks: course.weeks, for: course.for ?? '', ends_with: course.endsWith ?? '', ...(course.teaches ? { teaches: course.teaches } : {}), lessons: course.lessons.map(({ n, week, title, ship }) => ({ n, week, title, ship })), ...(course.workshops ? { workshops: course.workshops } : {}) }),
+		outline: course.outline ?? outlineOf(course),
 		working,
 		published: published ? { source: published.source, at: published.at } : null,
 		cohorts: cohorts.map((c) => ({ id: c.id, name: c.name, has: c.courseIds.includes(course.id) }))
@@ -61,6 +65,29 @@ export const actions: Actions = {
 		const ran = await act(locals, form, () => ({ type: 'saveCourse', course, outline }));
 		if (isFailed(ran)) return fail(ran.status, { outline, problems: [ran.data.error] });
 		return { outlineSaved: true };
+	},
+
+	// The field and the workshops, chosen from a form. It writes the same outline the text box holds.
+	shape: async ({ locals, request, params }) => {
+		ownerOnly(locals, `/desk/courses/${params.id}`);
+		const course = await courseOf(params.id, locals.locale);
+		const form = await request.formData();
+		const [ids, titles, makes, seats, opens] = ['id', 'title', 'makes', 'seats', 'opensAfter'].map((k) => form.getAll(`w-${k}`).map((v) => String(v).trim()));
+		const rows = titles.flatMap((title, i) => {
+			const lessons = course.lessons.filter((l) => form.get(`l-${l.n}`) === String(i)).map((l) => l.n);
+			if (!title && !lessons.length) return [];
+			const was = course.workshops?.find((w) => w.id === ids[i]);
+			const after = Number(opens[i]);
+			return [{ ...was, id: was?.id ?? `w${lessons[0] ?? i + 1}-${newId().slice(0, 4).toLowerCase()}`, title, makes: makes[i], lessons, ...(Number(seats[i]) ? { seats: Number(seats[i]) } : {}), opensAfter: after > 0 ? after : undefined }];
+		});
+		const workshops = rows.map(({ opensAfter, ...w }) => (opensAfter ? { ...w, opensAfter } : w));
+		const { workshops: _w, ...rest } = course;
+		const outline = outlineOf({ ...rest, field: String(form.get('field')) as StoredCourse['field'], ...(workshops.length ? { workshops } : {}) } as StoredCourse);
+		const { course: next, problems } = readOutline(outline);
+		if (!next) return fail(400, { shapeProblems: problems });
+		const ran = await act(locals, form, () => ({ type: 'saveCourse', course: next, outline }));
+		if (isFailed(ran)) return fail(ran.status, { shapeProblems: [ran.data.error] });
+		return { shaped: true };
 	},
 
 	lesson: async ({ locals, request, params }) => {

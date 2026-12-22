@@ -68,6 +68,7 @@ export type Source = 'camera' | 'microphone' | 'screen_share' | 'screen_share_au
 export interface Grant {
 	room: string;
 	identity: string;
+	/** None: a listener, who publishes nothing. */
 	sources: Source[];
 	admin: boolean;
 }
@@ -83,7 +84,10 @@ export function liveGrant(at: { cohort: Cohort; member: Member | null; live: Liv
 	if (!guide && !member?.active) throw new Refused('refused.notInCohort');
 	if (live.state === 'ended') throw new Refused('refused.liveEnded');
 	// A workshop's evening is for whoever sits in it; its crew's id is on their own list.
-	if (!guide && live.workshopId && !sitsIn(cohort, member, live.workshopId)) throw new Refused('refused.notSeated');
+	const outside = !guide && !!live.workshopId && !sitsIn(cohort, member, live.workshopId);
+	// Unless the guide opened it: then others of the cohort come in to listen, and nothing more.
+	if (outside && !(live.open && live.state === 'live')) throw new Refused('refused.notSeated');
+	if (outside) return { room: roomName(cohort.id, live.id), identity: actor.uid, sources: [], admin: false };
 	if (!guide && !live.workshopId && (!lesson || !isLessonOpen(cohort, live.courseId, lesson, now))) throw new Refused('refused.lessonClosed');
 	if (!guide && live.state === 'planned' && Date.parse(now) < Date.parse(live.startsAt) - LIVE_LIMITS.openBeforeMs) throw new Refused('refused.liveNotOpen');
 	const share = guide || live.sharers.includes(actor.uid);

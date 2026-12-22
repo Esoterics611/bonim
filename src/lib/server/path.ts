@@ -22,18 +22,23 @@ export interface PathRead {
 }
 
 /** Everything one member's path needs. The caller has checked who may see it. */
-export async function readPath(db: Firestore, cohort: Cohort, uid: string, now: string): Promise<PathRead> {
+export const readPath = async (db: Firestore, cohort: Cohort, uid: string, now: string): Promise<PathRead> => (await readPaths(db, cohort, now, uid))(uid);
+
+/** The cohort read once, for every path in it (the desk), or only what one member's path needs. */
+export async function readPaths(db: Firestore, cohort: Cohort, now: string, only?: string): Promise<(uid: string) => PathRead> {
 	const c = `cohorts/${cohort.id}`;
 	const all = async <T>(q: FirebaseFirestore.Query) => (await q.get()).docs.map((d) => d.data() as T);
 	const one = async <T>(path: string) => (await db.doc(path).get()).data() as T | undefined;
-	const [members, priv, reading, choice, sessions, pairs, pairLines, beats, courses] = await Promise.all([
+	/** Documents with a person's id for their own: that person's, or everyone's. */
+	const each = async <T>(name: string) => new Map(only ? [[only, await one<T>(`${c}/${name}/${only}`)] as const] : (await db.collection(`${c}/${name}`).get()).docs.map((d) => [d.id, d.data() as T] as const));
+	const [members, privs, readings, choices, sessions, allPairs, allPairLines, beats, courses] = await Promise.all([
 		all<Member>(db.collection(`${c}/members`)),
-		one<MemberPrivate>(`${c}/private/${uid}`),
-		one<Reading>(`${c}/reading/${uid}`),
-		one<PathChoice>(pathPath(cohort.id, uid)),
+		each<MemberPrivate>('private'),
+		each<Reading>('reading'),
+		each<PathChoice>('paths'),
 		all<LiveSession>(db.collection(`${c}/live`).where('state', 'in', ['planned', 'live'])),
-		all<Pair>(db.collection(`${c}/pairs`).where('memberIds', 'array-contains', uid)),
-		all<PairLine>(db.collection(`${c}/pairLines`).where('memberIds', 'array-contains', uid)),
+		all<Pair>(only ? db.collection(`${c}/pairs`).where('memberIds', 'array-contains', only) : db.collection(`${c}/pairs`)),
+		all<PairLine>(only ? db.collection(`${c}/pairLines`).where('memberIds', 'array-contains', only) : db.collection(`${c}/pairLines`)),
 		db.collection(`${c}/presence`).get(),
 		Promise.all(
 			cohort.courseIds.map(async (id) => {
@@ -51,16 +56,27 @@ export async function readPath(db: Firestore, cohort: Cohort, uid: string, now: 
 		)
 	]);
 	// My home crew's cards, my workshops' teams', and my own wherever they are.
-	const mine = members.find((m) => m.userId === uid);
-	const crewIds = [...(mine?.crewId ? [mine.crewId] : []), ...(mine?.seats ?? [])].slice(0, 30);
-	const found = await Promise.all([crewIds.length ? all<Card>(db.collection(`${c}/cards`).where('crewId', 'in', crewIds)) : [], all<Card>(db.collection(`${c}/cards`).where('ownerId', '==', uid))]);
-	const cards = [...new Map(found.flat().map((x) => [x.key, x])).values()];
-	const sitting = new Set(cohort.crews.filter((x) => x.workshopId && mine?.seats?.includes(x.id)).map((x) => x.workshopId!));
+	const sole = members.find((m) => m.userId === only);
+	const crewIds = [...(sole?.crewId ? [sole.crewId] : []), ...(sole?.seats ?? [])].slice(0, 30);
+	const found = only ? await Promise.all([crewIds.length ? all<Card>(db.collection(`${c}/cards`).where('crewId', 'in', crewIds)) : [], all<Card>(db.collection(`${c}/cards`).where('ownerId', '==', only))]) : [await all<Card>(db.collection(`${c}/cards`))];
+	const allCards = [...new Map(found.flat().map((x) => [x.key, x])).values()];
 	const taking = courses.filter((x) => !!x);
+	const weeks = Math.max(0, ...taking.map((x) => x.course.weeks));
+	const last = cohort.status === 'finished' || (weeks > 0 && courseWeek(cohort, now) >= weeks);
+	const works = new Map(last ? await Promise.all(members.filter((m) => !only || m.userId === only).map(async (m) => [m.userId, (await one<{ on?: boolean }>(workPath(cohort.id, m.userId)))?.on] as const)) : []);
+	const fresh = beats.docs.filter((d) => Date.parse(now) - ((d.get('at') as Timestamp | undefined)?.toMillis?.() ?? 0) <= GONE);
+
+	return (uid) => {
+	const mine = members.find((m) => m.userId === uid);
+	const crews = [...(mine?.crewId ? [mine.crewId] : []), ...(mine?.seats ?? [])];
+	const cards = allCards.filter((x) => x.ownerId === uid || crews.includes(x.crewId));
+	const pairs = allPairs.filter((p) => p.memberIds.includes(uid));
+	const pairLines = allPairLines.filter((p) => p.memberIds.includes(uid));
+	const [priv, reading, choice] = [privs.get(uid), readings.get(uid), choices.get(uid)];
+	const sitting = new Set(cohort.crews.filter((x) => x.workshopId && mine?.seats?.includes(x.id)).map((x) => x.workshopId!));
 
 	// Who is where now: on a lesson's page, and at which of its tries.
 	const here: Record<string, string[]> = {};
-	const fresh = beats.docs.filter((d) => Date.parse(now) - ((d.get('at') as Timestamp | undefined)?.toMillis?.() ?? 0) <= GONE);
 	for (const d of fresh) {
 		if (d.id === uid) continue;
 		const m = /^\/learn\/([a-z0-9-]+)\/([a-z0-9-]+)(?:#b-([a-z0-9-]+))?$/.exec(String(d.get('where') ?? ''));
@@ -72,9 +88,7 @@ export async function readPath(db: Firestore, cohort: Cohort, uid: string, now: 
 	}
 
 	const pair = pairOn(pairs, uid, localDate(now, cohort.timeZone)) ?? null;
-	const weeks = Math.max(0, ...taking.map((x) => x.course.weeks));
-	const last = cohort.status === 'finished' || (weeks > 0 && courseWeek(cohort, now) >= weeks);
-	const publish = last && cards.some((x) => x.ownerId === uid && x.stage === 'shipped') && !(await one<{ on?: boolean }>(workPath(cohort.id, uid)))?.on;
+	const publish = last && cards.some((x) => x.ownerId === uid && x.stage === 'shipped') && !works.get(uid);
 	return {
 		names: Object.fromEntries(members.map((m) => [m.userId, m.name])),
 		pair,
@@ -94,6 +108,7 @@ export async function readPath(db: Firestore, cohort: Cohort, uid: string, now: 
 			publish,
 			here
 		}
+	};
 	};
 }
 

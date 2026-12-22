@@ -370,6 +370,18 @@ Proposed in the design study (now HaDaf's, in `talmud/documents/design/`: a sepa
 | 6 | The weekly pair time has no notice yet | A scheduled notice needs a worker; Today shows it on the day |
 | 7 | The pair clock is the "go to your tables" button with minutes and the pair's Hall table, not breakout rooms in the session | SCOPE.md keeps breakout rooms out |
 
+## Phase 23 (2026-12-22)
+
+| # | Choice | Why |
+|---|---|---|
+| 1 | The hand is a tab on the edge of the page only while a guide is walking around; on Who is here it is always there | A hand nobody is there to see helps no one |
+| 2 | A hand carries its table: the stop's, or an open one | The guide sits where the person is |
+| 3 | The guide opens an evening to listeners, per evening; the team is told on their screen. A listener publishes nothing, gets no chat, no pieces, no points | "אם המנחה אישר", and nobody should be heard without knowing |
+| 4 | Usual hours are counted when someone opens Who is here, once an hour, with no names | No timer to run; the count needs only that someone was in |
+| 5 | With no voice server, "לשבת" still opens the same try | Being at the same thing is most of it |
+| 6 | The stop to fix is where two or more stand now, with what members wrote about its lesson | Nothing is measured about time |
+| 7 | Reports and applications also show as rows in "מחכים לך" | Behind a button they could be missed |
+
 ## Phase 22 (2026-12-22)
 
 | # | Choice | Why |

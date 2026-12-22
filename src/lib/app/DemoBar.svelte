@@ -12,7 +12,7 @@
 		p.role === 'owner' ? `${p.name}, ${t('role.guide')}` : p.role === 'joined' ? t('demo.joined', { name: p.name }) : `${p.name}, ${t('demo.crew', { name: p.crew ?? '' })}`;
 </script>
 
-<aside class="demo" aria-label={t('demo.label')}>
+<aside class="demo demo-bar" aria-label={t('demo.label')}>
 	<span class="badge">{t('demo.badge')}</span>
 	<form method="POST" action="/dev/sign-in" class="who">
 		<input type="hidden" name="back" value={page.url.pathname} />

@@ -116,7 +116,8 @@ class Seat {
 		this.phase = 'in';
 		this.muted = !r.canPlaybackAudio;
 		beat.sit(room);
-		if (this.mayTalk) {
+		// Side by side at a stop starts quiet: microphones are off until someone turns theirs on.
+		if (this.mayTalk && !room.startsWith('try-')) {
 			try {
 				await r.localParticipant.setMicrophoneEnabled(true);
 				this.mic = true;

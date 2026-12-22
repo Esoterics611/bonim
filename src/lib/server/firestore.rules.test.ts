@@ -379,6 +379,33 @@ describe('phase 6: a cohort under 18', () => {
 	});
 });
 
+describe('phase 23: who is here', () => {
+	const MAYA = 'u-maya';
+	beforeEach(async () => {
+		await env.withSecurityRulesDisabled(async (ctx) => {
+			const db = ctx.firestore();
+			for (const u of [NOAM, MAYA]) await setDoc(doc(db, `cohorts/c1/members/${u}`), { userId: u, role: 'member', active: true });
+			await setDoc(doc(db, `cohorts/c1/hands/${NOAM}`), { userId: NOAM, text: 'help' });
+			await setDoc(doc(db, 'cohorts/c1/hours/usual'), { n: {} });
+		});
+	});
+	it('a hand is seen by whoever raised it, and written by the server only', async () => {
+		await assertSucceeds(getDoc(doc(as(NOAM), `cohorts/c1/hands/${NOAM}`)));
+		await assertFails(getDoc(doc(as(MAYA), `cohorts/c1/hands/${NOAM}`)));
+		await assertFails(getDocs(collection(as(MAYA), 'cohorts/c1/hands')));
+		await assertFails(setDoc(doc(as(NOAM), `cohorts/c1/hands/${NOAM}`), { userId: NOAM }));
+		await assertFails(getDoc(doc(as(NOAM), 'cohorts/c1/hours/usual')));
+	});
+	it('takes a stop as a table and one line of words, and no other shape', async () => {
+		const mine = doc(as(NOAM), `cohorts/c1/presence/${NOAM}`);
+		const base = { at: serverTimestamp(), where: '/here' };
+		await assertSucceeds(setDoc(mine, { ...base, table: 'try-stat.l1.p-mean', say: 'x'.repeat(120) }));
+		await assertFails(setDoc(mine, { ...base, table: 'try-stat.l1' }));
+		await assertFails(setDoc(mine, { ...base, table: 'try-stat/l1/p-mean' }));
+		await assertFails(setDoc(mine, { ...base, say: 'x'.repeat(121) }));
+	});
+});
+
 describe('phase 21: a workshop', () => {
 	const MAYA = 'u-maya';
 	beforeEach(async () => {

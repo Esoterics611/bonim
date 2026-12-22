@@ -3,6 +3,8 @@
 	import type { Thumb } from '#lib/server/made.ts';
 	import type { Field } from '#lib/domain/types.ts';
 	let { thumb, field }: { thumb: Thumb; field: Field } = $props();
+	// The first page of a Hebrew work is the right one, and the lines are shared between the two.
+	const half = $derived('lines' in thumb ? Math.ceil(thumb.lines.length / 2) : 0);
 	const step = $derived('bars' in thumb ? 118 / thumb.bars.length : 0);
 </script>
 
@@ -14,7 +16,7 @@
 	{:else}
 		{#each [0, 1] as page (page)}
 			<rect x={13.7 + page * 67} y="14.3" width="55.5" height="63.4" class="page" />
-			{#each thumb.lines.slice(page * 4, page * 4 + 4) as w, i (i)}<path d="M{62 + page * 67} {25.8 + i * 13.6}h{-w * 41}" class="line" />{/each}
+			{#each (page ? thumb.lines.slice(0, half) : thumb.lines.slice(half)) as w, i (i)}<path d="M{62 + page * 67} {25.8 + i * 13.6}h{-w * 41}" class="line" />{/each}
 		{/each}
 	{/if}
 </svg>

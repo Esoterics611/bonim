@@ -1,7 +1,7 @@
 // The hall: partners, rooms and talk. Pure: no Svelte, Firebase or network code; time and ids come in.
 
 import { Refused } from './types.ts';
-import type { Cohort, Hidden, Hours, LiveSession, Member, Message, Pair, Question, Report, Round, Table, User } from './types.ts';
+import type { Cohort, Hand, Hidden, Hours, LiveSession, Member, Message, Pair, Question, Report, Round, Table, UsualHours, User } from './types.ts';
 import type { Actor, Docs, Result } from './commands.ts';
 import { ID } from './doors.ts';
 import { livePath, wallTime } from './live.ts';
@@ -153,8 +153,38 @@ export function roomSafe(cohort: Cohort, people: InRoom[], now: string): { ok: t
 }
 
 /** Tables and rooms of the hall: a crew's, the quiet one, open ones anyone starts, a guide's office hours, a pair's. */
-export const TABLE = /^(quiet|open-[a-z0-9]{4,12}|crew-[A-Za-z0-9-]{1,64}|pair-[A-Za-z0-9-]{1,64}|office-[A-Za-z0-9-]{1,128})$/;
+export const TABLE = /^(quiet|open-[a-z0-9]{4,12}|crew-[A-Za-z0-9-]{1,64}|pair-[A-Za-z0-9-]{1,64}|office-[A-Za-z0-9-]{1,128}|try-[a-z0-9-]{1,64}\.[a-z0-9-]{1,64}\.[a-z0-9-]{1,64})$/;
+
+/** The table at a stop: whoever does the same try can sit side by side. */
+export const tryTable = (tryKey: string) => `try-${tryKey.replaceAll('/', '.')}`;
+export const tryOfTable = (room: string) => (room.startsWith('try-') ? room.slice(4).replaceAll('.', '/') : null);
+/** The stop's table for the page of a try, or none. */
+export const tableAt = (where: string) => {
+	const m = /^\/path\/([a-z0-9-]{1,64}\/[a-z0-9-]{1,64}\/[a-z0-9-]{1,64})$/.exec(where);
+	return m ? tryTable(m[1]) : null;
+};
+/** A hand is up for an hour. */
+export const HAND_MS = 3_600_000;
+export const handUp = (h: Hand, now: number) => now - Date.parse(h.at) < HAND_MS;
 /** The LiveKit room of a table. Live sessions' rooms start with live_, never with hall_. */
+/** One more hour of the week with someone in. Null: this hour was counted already. */
+export function countHour(was: UsualHours | null, local: string): UsualHours | null {
+	const last = local.slice(0, 13);
+	if (was?.last === last) return null;
+	const at = `${new Date(`${local.slice(0, 10)}T00:00:00Z`).getUTCDay()}-${Number(local.slice(11, 13))}`;
+	return { since: was?.since ?? local.slice(0, 10), last, n: { ...was?.n, [at]: (was?.n[at] ?? 0) + 1 } };
+}
+/** From what hour people are usually in: said only after two weeks of counts, and only when there is such an hour. */
+export function usuallyFrom(h: UsualHours | null | undefined, today: string): number | null {
+	if (!h || Date.parse(today) - Date.parse(h.since) < 14 * 86_400_000) return null;
+	const by = Array.from({ length: 24 }, (_, hour) => [0, 1, 2, 3, 4, 5, 6].reduce((n, d) => n + (h.n[`${d}-${hour}`] ?? 0), 0));
+	const top = Math.max(...by);
+	if (top < 4) return null;
+	let at = by.indexOf(top);
+	while (at > 0 && by[at - 1] >= top / 2) at--;
+	return at;
+}
+
 export const hallRoomName = (cohortId: string, room: string) => `hall_${cohortId}_${room}`;
 
 export interface RoomAt {
@@ -186,6 +216,7 @@ export function hallRoom(room: string, at: RoomAt, actor: Actor, now: string): {
 		if (!at.pair || at.pair.id !== id) throw new Refused('refused.notFound');
 		if (!guide && !at.pair.memberIds.includes(actor.uid)) throw new Refused('refused.notYourRoom');
 	}
+	if (kind === 'try' && !at.cohort.courseIds.includes(room.slice(4).split('.')[0])) throw new Refused('refused.notFound');
 	if (kind === 'office' && (!at.office || at.office.guideId !== id || !(Date.parse(at.office.until) > Date.parse(now)))) throw new Refused('refused.tableClosed');
 	const safe = roomSafe(at.cohort, [...at.inside.filter((p) => p.uid !== actor.uid), { uid: actor.uid, role: at.me?.role ?? 'owner' }], now);
 	if (!safe.ok) throw new Refused(safe.why);
@@ -213,10 +244,17 @@ export type HallCommand =
 	| { type: 'hideMessage'; cohortId: string; channelId: string; messageId: string }
 	| { type: 'openOfficeHours'; cohortId: string; until: string }
 	| { type: 'closeOfficeHours'; cohortId: string }
+	/** From any page: the guide should come. */
+	| { type: 'callGuide'; cohortId: string; where: string; text?: string }
+	| { type: 'dropHand'; cohortId: string }
+	/** A guide is on the way to someone's table. */
+	| { type: 'comeTo'; cohortId: string; userId: string }
+	/** A workshop evening opened to the cohort's listeners, or closed again. */
+	| { type: 'openEvening'; cohortId: string; liveId: string; on: boolean }
 	| { type: 'sendToTables'; cohortId: string; liveId: string; on: boolean; minutes?: number; to?: 'pairs' | 'crews' };
 
-export const HALL_TYPES = new Set<string>(['planPairs', 'announcePairs', 'setHours', 'block', 'unblock', 'report', 'answerReport', 'hideMessage', 'openOfficeHours', 'closeOfficeHours', 'sendToTables']);
-export const HALL_LIMITS = { why: 1000, answer: 2000, officeHours: 12 * 3600 * 1000, rounds: 100, group: 4 };
+export const HALL_TYPES = new Set<string>(['planPairs', 'announcePairs', 'setHours', 'block', 'unblock', 'report', 'answerReport', 'hideMessage', 'openOfficeHours', 'closeOfficeHours', 'callGuide', 'dropHand', 'comeTo', 'openEvening', 'sendToTables']);
+export const HALL_LIMITS = { why: 1000, answer: 2000, officeHours: 12 * 3600 * 1000, rounds: 100, group: 4, line: 120 };
 
 /** Channels of a cohort: everyone, a crew, a pair, and each member with the guides. */
 export const CHANNEL = /^(cohort|crew-[A-Za-z0-9-]{1,64}|pair-[A-Za-z0-9-]{1,64}|guides-[A-Za-z0-9-]{1,128})$/;
@@ -226,6 +264,7 @@ const memberPath = (c: string, uid: string) => `cohorts/${c}/members/${uid}`;
 const roundPath = (c: string, n: number) => `cohorts/${c}/rounds/r${n}`;
 const messagePath = (c: string, channel: string, id: string) => `cohorts/${c}/channels/${channel}/messages/${id}`;
 const hiddenPath = (c: string, channel: string, id: string) => `cohorts/${c}/hidden/${channel}_${id}`;
+export const handPath = (c: string, uid: string) => `cohorts/${c}/hands/${uid}`;
 const officePath = (c: string, uid: string) => `cohorts/${c}/tables/office-${uid}`;
 
 function reportTarget(cmd: Extract<HallCommand, { type: 'report' }>): string | null {
@@ -261,6 +300,12 @@ export function hallNeeds(cmd: HallCommand, actor: Actor): string[] {
 		case 'openOfficeHours':
 		case 'closeOfficeHours':
 			return [...base, officePath(cmd.cohortId, actor.uid)];
+		case 'callGuide':
+		case 'dropHand':
+			return [...base, handPath(cmd.cohortId, actor.uid)];
+		case 'comeTo':
+			return [...base, handPath(cmd.cohortId, cmd.userId), `users/${actor.uid}`];
+		case 'openEvening':
 		case 'sendToTables':
 			return [...base, livePath(cmd.cohortId, cmd.liveId)];
 	}
@@ -372,6 +417,30 @@ export function applyHall(state: Docs, actor: Actor, cmd: HallCommand, now: stri
 		case 'closeOfficeHours':
 			guide();
 			return state[officePath(cmd.cohortId, actor.uid)] ? { docs: { [officePath(cmd.cohortId, actor.uid)]: null }, events: [] } : nothing;
+		case 'callGuide': {
+			const me = state[memberPath(cmd.cohortId, actor.uid)] as Member | null;
+			if (!me?.active || me.role !== 'member') throw new Refused('refused.notInCohort');
+			const text = cmd.text?.trim().slice(0, HALL_LIMITS.line);
+			const hand: Hand = { userId: actor.uid, name: me.name, at: now, where: cmd.where, room: tableAt(cmd.where) ?? `open-${newId().toLowerCase().slice(0, 10)}`, ...(text ? { text } : {}) };
+			return { docs: { [handPath(cmd.cohortId, actor.uid)]: hand }, events: [] };
+		}
+		case 'dropHand':
+			return state[handPath(cmd.cohortId, actor.uid)] ? { docs: { [handPath(cmd.cohortId, actor.uid)]: null }, events: [] } : nothing;
+		case 'comeTo': {
+			guide();
+			const path = handPath(cmd.cohortId, cmd.userId);
+			const hand = state[path] as Hand | null;
+			if (!hand || !handUp(hand, Date.parse(now))) throw new Refused('refused.handDown');
+			const name = (state[memberPath(cmd.cohortId, actor.uid)] as Member | null)?.name ?? (state[`users/${actor.uid}`] as User | null)?.name ?? '';
+			return { docs: { [path]: { ...hand, coming: { by: actor.uid, name } } }, events: [] };
+		}
+		case 'openEvening': {
+			guide();
+			const path = livePath(cmd.cohortId, cmd.liveId);
+			const live = read<LiveSession>(path);
+			if (!live.workshopId || live.state === 'ended') throw new Refused('refused.badInput');
+			return { docs: { [path]: { ...live, open: cmd.on } }, events: [] };
+		}
 		case 'sendToTables': {
 			guide();
 			const path = livePath(cmd.cohortId, cmd.liveId);
@@ -425,6 +494,14 @@ export function parseHall(c: Record<string, unknown>, bad: () => never): HallCom
 			return { type: 'openOfficeHours', cohortId, until: typeof c.until === 'string' && !Number.isNaN(Date.parse(c.until)) ? c.until : bad() };
 		case 'closeOfficeHours':
 			return { type: 'closeOfficeHours', cohortId };
+		case 'callGuide':
+			return { type: 'callGuide', cohortId, where: typeof c.where === 'string' && /^\/[^\s]{0,199}$/.test(c.where) ? c.where : bad(), ...(typeof c.text === 'string' ? { text: c.text.slice(0, HALL_LIMITS.line) } : {}) };
+		case 'dropHand':
+			return { type: 'dropHand', cohortId };
+		case 'comeTo':
+			return { type: 'comeTo', cohortId, userId: id(c.userId) };
+		case 'openEvening':
+			return { type: 'openEvening', cohortId, liveId: id(c.liveId), on: typeof c.on === 'boolean' ? c.on : bad() };
 		case 'sendToTables':
 			return {
 				type: 'sendToTables',

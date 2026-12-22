@@ -26,7 +26,7 @@ import { nextLevel, tallyPath, type Tally } from '#lib/domain/points.ts';
 import { workshopsOf } from '#lib/domain/path.ts';
 import { lessonIdsOf } from '#lib/domain/workshop.ts';
 import { goneQuiet } from '#lib/domain/today.ts';
-import type { Card } from '#lib/domain/types.ts';
+import { overview } from '#lib/server/desk.ts';
 import { Refused } from '#lib/domain/types.ts';
 import type { Work } from '#lib/domain/work.ts';
 
@@ -55,15 +55,17 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const base = {
 		requestId: newId(),
 		owner: locals.actor.owner,
+		uid: locals.actor.uid,
+		show: ['invite', 'courses', 'evenings', 'summary', 'print'].find((g) => g === url.searchParams.get('show')) ?? '',
 		githubApp: githubAppReady(),
 		// Laptop and demo: GitHub's sample events can be sent from the desk.
 		samples: locals.stage === 'laptop',
 		cohorts: cohorts.map(({ id, name }) => ({ id, name })),
 		courses: locals.actor.owner ? (await docs<Course>('courses')).map(({ id, title }) => ({ id, title })) : []
 	};
-	if (!cohort) return { ...base, cohort: null, waiting: [] as { key: string; title: string; crewId: string; owner: string; since: string; state: 'questions' | 'live' | 'hear' | 'recording' }[], members: [], others: [], invites: [], applications: [], lessons: [], workshops: { can: [], run: [] } as Awaited<ReturnType<typeof workshopsFor>>, printable: [] as { id: string; title: string; lessons: { id: string; n: number; title: string }[] }[], works: [] as { link: string; title: string; author: string; on: boolean; chapters: number }[], live: [], ended: [], rounds: [], nextRound: null, reports: [], canMakeRecordings: false, quiet: [] as { userId: string; name: string; last: string | null }[] };
+	if (!cohort) return { ...base, cohort: null, overview: null, members: [], others: [], invites: [], applications: [], lessons: [], workshops: { can: [], run: [] } as Awaited<ReturnType<typeof workshopsFor>>, printable: [] as { id: string; title: string; lessons: { id: string; n: number; title: string }[] }[], works: [] as { link: string; title: string; author: string; on: boolean; chapters: number }[], live: [], ended: [], rounds: [], nextRound: null, reports: [], canMakeRecordings: false };
 
-	const [members, privates, invites, applications, live, taken, rounds, reports, explaining, tallyDoc] = await Promise.all([
+	const [members, privates, invites, applications, live, taken, rounds, reports, tallyDoc] = await Promise.all([
 		docs<Member>(`cohorts/${cohort.id}/members`),
 		docs<MemberPrivate>(`cohorts/${cohort.id}/private`),
 		db.collection('invites').where('cohortId', '==', cohort.id).get(),
@@ -72,7 +74,6 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		Promise.all(cohort.courseIds.map(async (id) => (await db.doc(`courses/${id}`).get()).data() as Course | undefined)),
 		docs<Round>(`cohorts/${cohort.id}/rounds`),
 		docs<Report>(`cohorts/${cohort.id}/reports`),
-		db.collection(`cohorts/${cohort.id}/cards`).where('stage', '==', 'explain').get(),
 		db.doc(tallyPath(cohort.id)).get()
 	]);
 	const tally = (tallyDoc.data() as Tally | undefined)?.users ?? {};
@@ -105,23 +106,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	return {
 		...base,
 		cohort,
-		quiet,
-		// What waits for the guide, oldest first: questions to pick, answers to hear and score.
-		waiting: explaining.docs
-			.map((d) => d.data() as Card)
-			.sort((a, b) => a.movedAt.localeCompare(b.movedAt))
-			.map((c) => {
-				const ex = c.explanation;
-				const answers = Object.keys(ex?.answers ?? {}).length;
-				return {
-					key: c.key,
-					title: c.title,
-					crewId: c.crewId,
-					owner: members.find((m) => m.userId === c.ownerId)?.name ?? '',
-					since: c.movedAt,
-					state: !ex?.questions.length ? 'questions' : ex.mode === 'live' ? 'live' : answers >= ex.questions.length ? 'hear' : 'recording' as 'questions' | 'live' | 'hear' | 'recording'
-				};
-			}),
+		overview: await overview(db, cohort, quiet.map((q) => q.userId), now),
 		members: members
 			.filter((m) => m.active)
 			.map((m) => ({ ...m, paid: paid.has(m.userId), points: tally[m.userId]?.total ?? 0, raise: m.role === 'member' && nextLevel(m.level, tally[m.userId]).open ? nextLevel(m.level, tally[m.userId]).next : null }))

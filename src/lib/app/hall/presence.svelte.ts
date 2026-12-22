@@ -15,13 +15,21 @@ export interface Here {
 	para?: number;
 	/** The table or pair room they sit at. */
 	table?: string;
+	/** What they want, in one line. */
+	say?: string;
 	/** When the server last heard from them, in ms. */
 	at: number;
 }
 
 /** My own beat: one per tab, for the cohort of the page I am on. */
 class Beat {
-	#cohort = '';
+	#cohort = $state('');
+	/** The cohort I am present in now. */
+	get cohort() {
+		return this.#cohort;
+	}
+	/** What I want, in one line, while I am in. */
+	line = $state('');
 	#where = '';
 	#para = 0;
 	#table = '';
@@ -51,6 +59,11 @@ class Beat {
 		if (this.#cohort && where.split('#')[0] !== this.#where.split('#')[0]) this.at(this.#cohort, where);
 	}
 
+	say(line: string) {
+		this.line = line.trim().slice(0, 120);
+		if (this.#cohort) void this.#send();
+	}
+
 	/** I sat down at a table or a pair room, or got up (''). */
 	sit(table: string) {
 		if (table === this.#table) return;
@@ -77,7 +90,8 @@ class Beat {
 				at: f.serverTimestamp(),
 				where: this.#where.slice(0, 200),
 				...(this.#para ? { para: this.#para } : {}),
-				...(this.#table ? { table: this.#table } : {})
+				...(this.#table ? { table: this.#table } : {}),
+				...(this.line ? { say: this.line } : {})
 			});
 		} catch {
 			// No connection: the beat stops and others see me gone, which is true.
@@ -126,7 +140,7 @@ export class Presence {
 						const next: Record<string, Here> = {};
 						for (const d of snap.docs) {
 							const x = d.data({ serverTimestamps: 'estimate' });
-							next[d.id] = { uid: d.id, where: String(x.where ?? ''), para: x.para, table: x.table, at: x.at?.toMillis?.() ?? 0 };
+							next[d.id] = { uid: d.id, where: String(x.where ?? ''), para: x.para, table: x.table, say: x.say, at: x.at?.toMillis?.() ?? 0 };
 						}
 						this.#now = Date.now();
 						this.people = next;

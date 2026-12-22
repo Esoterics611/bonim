@@ -549,18 +549,40 @@ Walked on 2026-12-22 on the laptop stage with three browsers: a guide and a memb
 
 # Phase 22: the proof
 
-Built on 2026-12-22. Checked by loading each page and sending each command to the running demo, without a browser (the owner asked for no browser scripts). So: the server's side works; **no screen of this phase has been looked at or pressed, and no real microphone was used.**
+Built on 2026-12-22. The owner asked for one round of pictures: the screens were looked at beside the designs and corrected, at 390 px, and What I made at 1280 px. Explaining was recorded and sent in a browser with a made-up microphone. **Not tried: a real microphone, a real phone.**
 
 | # | Who | What | Where | State |
 |---|---|---|---|---|
-| X-M1 | Member | One question from a real person, speak for up to 90 seconds with a ring | the path → `/path/explain/[card]` | built, page loads; microphone not tried |
-| X-M2 | Member | Start again as often as I like, hear it, send it | the same | sending works; recording not tried |
+| X-M1 | Member | One question from a real person, speak for up to 90 seconds with a ring | the path → `/path/explain/[card]` | works with a made-up microphone |
+| X-M2 | Member | Start again as often as I like, hear it, send it | the same | recording, hearing and sending work; starting again was not pressed |
 | X-M3 | Member | Explain live at a table instead | the same | built, not pressed |
 | X-G1 | Guide | Hear it; pass with four marks and a line, ask more, or "not yet" | Desk → the card | as in phase 8, not walked again |
-| X-M4 | Member | My work hangs on the path | `/path`, `/made` | pages load with the demo works |
+| X-M4 | Member | My work hangs on the path | `/path`, `/made` | looked at with the demo works |
 | X-M5 | Member | Leave my voice: this cohort, or later ones too; take it down | Explain, a work's page | works on the server |
 | X-M6 | Member | Hear others only after my own sentence, and say "זה עזר לי" | the try | works on the server |
-| X-M7 | Member | Walk back; open a work with its reader, voice, marks, notes | `/made`, `/made/[card]` | pages load |
+| X-M7 | Member | Walk back; open a work with its reader, voice, marks, notes | `/made`, `/made/[card]` | looked at |
 | X-M8 | Member | Share, all from one place | `/made` → לשתף | built over the screens that exist; those keep their old look |
-| X-M9 | Member | Print the folding strip, and the book | `/made/strip`, `/me/work` | page loads; no PDF was made or looked at |
+| X-M9 | Member | Print the folding strip, and the book | `/made/strip`, `/me/work` | the strip was printed to PDF and looked at; the line joins across the folds |
 | X-M10 | Member | Level, points, notices, my data, my hours | the bottom of `/made` → `/made/more` | page loads |
+
+# Phase 23: the people
+
+Built on 2026-12-22. Checked by loading each page and sending the commands to the running demo as a guide, a seated member and someone not seated. **The screens have not been looked at in a browser, and two people have not sat at one stop and talked: there is no voice server on the laptop.**
+
+| # | Who | What | Where | State |
+|---|---|---|---|---|
+| H-M1 | Member | See the stops with people at them now, and the guide walking around | `/here` | page loads; people moving about was not watched |
+| H-M2 | Member | Sit at a stop: the same try side by side, microphones off until "לדבר" | `/here`, the try | built; needs a voice server to try |
+| H-M3 | Member | Say what I want in one line; it goes when I leave | `/here` | built, rules tested |
+| H-M4 | Member | Raise a hand from any page, and see that the guide is coming | a tab on the edge while a guide walks around; always on `/here` | the commands work; the tab was not pressed |
+| H-M5 | Member | Look into an evening as a listener, if the guide opened it | `/here` → להציץ | works on the server: closed before, open after, no hand and no piece |
+| H-M6 | Member | Nobody here: usual hours, a line for my partner, the next evening | `/here` | page loads; hours appear after two weeks of counts |
+| H-M7 | Member | Talk with my partner, my team, the cohort and a guide | `/here` → `/hall/[channel]` | as before |
+| H-G1 | Guide | Walk around until an hour I set, see hands in order, sit beside one | `/here`, Desk | the commands work |
+| H-G2 | Guide | All the paths, with hands, explanations, a quiet week, who is away | `/desk` | page loads |
+| H-G3 | Guide | Each waiting thing with its one button | `/desk` → מחכים לך | page loads |
+| H-G4 | Guide | The stop most people stand at, with their words | `/desk` → תחנה שכדאי לתקן | page loads; the owner opens it in the workbench, a guide opens the try |
+| H-O1 | Owner | Choose the field and group lessons into workshops from a form | Desk → קורסים וניסיונות → a course | page loads; saving was not pressed |
+| H-O2 | Owner | Pieces, tools, workshops and field from the existing course prompts | the same | since phases 20 and 21 |
+
+**Where each part of the old desk went.** הזמנה ואנשים: applications, invitations, people (paid, crew, level, remove), partners, crews. קורסים וניסיונות: the courses, a new cohort, the system page. ערבי סדנה: workshops, planned lessons, recordings. סיכום המחזור: the summary, scores to download, published works, reports. הדפסה: books and handouts. Cards that wait for the guide and people who went quiet are in "מחכים לך".

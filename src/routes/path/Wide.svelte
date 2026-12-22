@@ -56,7 +56,7 @@
 					<p class="kind">{t('path.meet')}</p>
 					<h2 dir="auto">{t('path.meetTitle', { them: data.partner.name, me: data.greeting.name })}</h2>
 					<p>{w ? t('path.meetAt', { title: data.partner.meet, day: dayName(w.day), time: w.time }) : t('path.meetNoTime', { title: data.partner.meet })}</p>
-					<a class="go" href="/hall#partner-title">{t(w ? 'path.meetOther' : 'path.meetSet')}</a>
+					<a class="go" href="/here#partner-title">{t(w ? 'path.meetOther' : 'path.meetSet')}</a>
 				</section>
 			{/if}
 			{#if news}

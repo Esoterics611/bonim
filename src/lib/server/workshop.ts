@@ -141,4 +141,8 @@ export async function maySit(store: Firestore, cohortId: string, uid: string, wo
 	if (guide) return true;
 	return !!((await store.doc(`cohorts/${cohortId}/workshops/${workshopId}`).get()).data() as Workshop | undefined)?.memberIds.includes(uid);
 }
+/** On now, and opened by the guide to the cohort's listeners. */
+export async function openNow(f: Found): Promise<boolean> {
+	return !!f.w && !!f.me?.active && (await db.collection(`cohorts/${f.cohort.id}/live`).where('workshopId', '==', f.w.id).get()).docs.some((d) => d.get('state') === 'live' && d.get('open') === true);
+}
 export { isGuide };

@@ -195,3 +195,14 @@ describe('the evening', () => {
 		expect(why(() => x.sit('tal'))).toBe('refused.workshopDone');
 	});
 });
+
+describe('looking into an evening (phase 23)', () => {
+	it('lets others of the cohort in only while it is on and opened, and only to listen', () => {
+		const x = world(1);
+		x.sit('noam');
+		const enter = (live: Partial<LiveSession>) => liveGrant({ cohort: x.docs['cohorts/c'] as Cohort, member: x.docs['cohorts/c/members/eden'] as never, live: { ...x.live(), ...live }, lesson }, { uid: 'eden', owner: false }, NOW);
+		expect(why(() => enter({ state: 'live' }))).toBe('refused.notSeated');
+		expect(why(() => enter({ state: 'planned', open: true }))).toBe('refused.notSeated');
+		expect(enter({ state: 'live', open: true })).toMatchObject({ sources: [], admin: false });
+	});
+});

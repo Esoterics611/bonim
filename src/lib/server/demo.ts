@@ -208,6 +208,10 @@ function demoMade(cohort: Cohort): Record<string, object> {
 	add(7, 'מי משלם על הלחם', 'מס של שקל על כל כיכר: כמה ממנו מגיע לקונים.', 'economics/who-pays-the-tax', '| מי | חלק מהמס |\n|---|---|\n| קונים | 0.7 |\n| מאפייה | 0.2 |\n| טחנה | 0.1 |\n\nהמס כתוב על המאפייה, אבל רובו משולם בקופה.', { ownerId: noam, reviewerId: uidOf('Eden'), ...score('המספרים ברורים. חסר מקור לאחד מהם.', 7) });
 	add(2, 'הגרף שלא סיפר הכול', 'אותם מספרים בשני צירים.', 'statistics/the-one-far-away', '| חודש | עלייה |\n|---|---|\n| ינואר | 0.3 |\n| פברואר | 0.5 |\n| מרץ | 0.9 |\n| אפריל | 0.7 |\n| מאי | 0.8 |\n\nכשמתחילים את הציר מאפס, הקפיצה נעלמת.', { ownerId: noam, reviewerId: uidOf('Eden'), ...score('הסבר שלם, בלי דף.', 2), notes: [{ id: 'm1', by: uidOf('Gal'), kind: 'works', text: 'שני הגרפים זה ליד זה עושים את כל העבודה.', at: ago(4) }] });
 	add(1, 'מתי החציון עדיף', 'שלושה מקרים, ומה בחרתי בכל אחד.', 'statistics/the-one-far-away', 'כשיש אדם אחד רחוק מכולם, החציון נשאר במקום.', { ownerId: uidOf('Gal'), reviewerId: noam, stage: 'explain', explanation: { mode: 'recorded', tries: 0, by: ronnie, at: ago(1), questions: [{ text: 'מתי נכון להאמין דווקא לממוצע, ולא לחציון?' }] } });
+	// Ronnie walks around for two hours, and Eden's hand is up at a try (phase 23).
+	const c = `cohorts/${DEMO_COHORT}`;
+	docs[`${c}/tables/office-${ronnie}`] = { id: `office-${ronnie}`, kind: 'office', guideId: ronnie, until: new Date(Date.now() + 2 * 3_600_000).toISOString() };
+	docs[`${c}/hands/${uidOf('Eden')}`] = { userId: uidOf('Eden'), name: HE.Eden, at: new Date().toISOString(), where: '/path/history/two-letters-one-night', room: 'open-demohand', text: 'איזה מכתב נכתב קודם?' };
 	return docs;
 }
 

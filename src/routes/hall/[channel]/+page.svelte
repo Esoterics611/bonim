@@ -151,7 +151,7 @@
 		return lesson;
 	}
 	const fileUrl = (f: NonNullable<Said['files']>[number]) => (f.kind === 'image' ? `/pictures/${c}/${f.path.split('/').pop()}` : `/files/${c}/${f.path.split('/').pop()}`);
-	const back = $derived(h.cohorts.length > 1 ? `/hall?c=${c}` : '/hall');
+	const back = $derived(h.cohorts.length > 1 ? `/here?c=${c}` : '/here');
 	const door = $derived(ch.startsWith('guides-') ? t('talk.guidesDoor') : ch === 'cohort' ? '' : t('talk.guideDoor'));
 </script>
 

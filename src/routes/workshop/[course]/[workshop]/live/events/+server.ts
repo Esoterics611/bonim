@@ -10,11 +10,12 @@ import { partsOf } from '#lib/domain/workshop.ts';
 import type { Evening } from '#lib/app/workshop/evening.ts';
 import { db } from '#lib/server/firebase.ts';
 import { renderMarkdown } from '#lib/server/render.ts';
-import { findWorkshop, pickable, seen, wordsShown } from '#lib/server/workshop.ts';
+import { findWorkshop, openNow, pickable, seen, wordsShown } from '#lib/server/workshop.ts';
 
 export const GET: RequestHandler = async ({ params, url, locals, request }) => {
 	const f = await findWorkshop(locals, params.course, params.workshop, url.searchParams.get('c'));
-	if (!f?.w || (!f.guide && !f.w.memberIds.includes(f.uid))) error(404, { message: 'Not found.' });
+	const seated = !!f?.w && (f.guide || f.w.memberIds.includes(f.uid));
+	if (!f?.w || (!seated && !(await openNow(f)))) error(404, { message: 'Not found.' });
 	const c = `cohorts/${f.cohort.id}`;
 	const id = f.w.id;
 	const titles = partsOf(f.lessons).map(({ id, title }) => ({ id, title }));
@@ -63,11 +64,13 @@ export const GET: RequestHandler = async ({ params, url, locals, request }) => {
 					table: card ? { key: card.key, title: card.title, owner: face(card.ownerId ?? ''), until: live!.onTable!.until, pick: live!.onTable!.pick ?? null, html: card.piece?.md && wordsShown(card) ? pickable(renderMarkdown(card.piece.md), live!.onTable!.pick) : '', pr: card.pr?.url ?? '', notes: (card.notes ?? []).map((n) => ({ id: n.id, kind: n.kind, text: n.text, name: names[n.by] ?? '', i: w.memberIds.indexOf(n.by) })) } : null,
 					works: f.guide ? cards.filter((x) => x.ownerId && seen(x)).map((x) => ({ key: x.key, title: x.title, name: names[x.ownerId!] ?? '' })) : []
 				};
-				const said = JSON.stringify({ live, chat, names, voices, evening });
+				const said = JSON.stringify({ live, chat: seated ? chat : [], names, voices, evening });
 				if (said !== last) push(`event: evening\ndata: ${(last = said)}\n\n`);
 			};
 			const follow = () => {
 				// The one on now, or the next; when all are over, none.
+				// A listener is here while the evening is on and open, and no longer.
+				if (!seated && !evenings.some((e) => e.state === 'live' && e.open)) return end();
 				const next = evenings.find((e) => e.state === 'live') ?? evenings.find((e) => e.state === 'planned') ?? null;
 				if (next?.id !== live?.id) {
 					stopChat();
@@ -81,7 +84,7 @@ export const GET: RequestHandler = async ({ params, url, locals, request }) => {
 				() => stopChat(),
 				db.doc(`${c}/workshops/${id}`).onSnapshot((d) => {
 					const now = d.data() as Workshop | undefined;
-					if (!now || (!f.guide && !now.memberIds.includes(f.uid))) return end();
+					if (!now || (seated && !f.guide && !now.memberIds.includes(f.uid))) return end();
 					w = now;
 					send();
 				}, end),

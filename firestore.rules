@@ -117,18 +117,26 @@ service cloud.firestore {
     match /cohorts/{c}/presence/{uid} {
       allow get, list: if inCohort(c) || guides(c);
       allow create, update: if signedIn() && request.auth.uid == uid && (inCohort(c) || guides(c))
-        && request.resource.data.keys().hasOnly(['at', 'where', 'para', 'table'])
+        && request.resource.data.keys().hasOnly(['at', 'where', 'para', 'table', 'say'])
+        // What I want, in one line; it goes when I go.
+        && (!('say' in request.resource.data) || (request.resource.data.say is string && request.resource.data.say.size() <= 120))
         && request.resource.data.at == request.time
         && request.resource.data.where is string && request.resource.data.where.size() <= 200
         && (!('para' in request.resource.data) || (request.resource.data.para is int && request.resource.data.para >= 1 && request.resource.data.para <= 10000))
         && (!('table' in request.resource.data) || (request.resource.data.table is string
-          && request.resource.data.table.matches('quiet|open-[a-z0-9]{4,12}|crew-[A-Za-z0-9-]{1,64}|pair-[A-Za-z0-9-]{1,64}|office-[A-Za-z0-9-]{1,128}')));
+          && request.resource.data.table.matches('quiet|open-[a-z0-9]{4,12}|crew-[A-Za-z0-9-]{1,64}|pair-[A-Za-z0-9-]{1,64}|office-[A-Za-z0-9-]{1,128}|try-[a-z0-9-]{1,64}[.][a-z0-9-]{1,64}[.][a-z0-9-]{1,64}')));
       allow delete: if signedIn() && request.auth.uid == uid;
     }
 
     // What a member chose for their own path (phase 19). The document is theirs and the
     // guides'; a partner sees only the line it makes. Written by the server only.
     match /cohorts/{c}/paths/{uid} {
+      allow get: if (signedIn() && request.auth.uid == uid && inCohort(c)) || guides(c);
+      allow list: if guides(c);
+    }
+
+    // A hand that is up: its own person, and guides (phase 23). Written by the server only.
+    match /cohorts/{c}/hands/{uid} {
       allow get: if (signedIn() && request.auth.uid == uid && inCohort(c)) || guides(c);
       allow list: if guides(c);
     }

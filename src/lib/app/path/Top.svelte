@@ -13,7 +13,7 @@
 	{#if title}<h1 dir="auto">{title}</h1>{/if}
 	<nav aria-label={t('nav.label')}>
 		{#each PLACES as p (p.href)}
-			{#if !title || p.href !== '/path'}<a href={p.href} aria-current={isOn(p.href, page.url.pathname) ? 'page' : undefined}>{p.href === '/hall' && inNow ? t('path.hereNow', { n: inNow }) : t(p.key)}</a>{/if}
+			{#if !title || p.href !== '/path'}<a href={p.href} aria-current={isOn(p.href, page.url.pathname) ? 'page' : undefined}>{p.href === '/here' && inNow ? t('path.hereNow', { n: inNow }) : t(p.key)}</a>{/if}
 		{/each}
 		{#if desk}<a href="/desk" aria-current={isOn('/desk', page.url.pathname) ? 'page' : undefined}>{t('path.desk')}</a>{/if}
 	</nav>

@@ -124,7 +124,7 @@
 
 	{#if !away && !bend}<b class={['tag', { far: turns }]} aria-hidden="true">{t('path.now')}</b>{/if}
 	{#if faces.length}
-		<a class="faces" href="/hall" aria-label={t('path.alsoHere', { names: faces.join(', ') })}>
+		<a class="faces" href="/here" aria-label={t('path.alsoHere', { names: faces.join(', ') })}>
 			<span class="heads" aria-hidden="true">
 				{#each faces.slice(0, 3) as name, i (i)}<span class="face" style:--f="var(--f-{(['stat', 'econ', 'hist'] as const)[i]})">{[...name][0]}</span>{/each}
 			</span>

@@ -61,7 +61,7 @@
 		</div>
 	{:else}
 		<div class="empty">
-			<svg viewBox="0 0 390 170" aria-hidden="true"><path d="M195 170V120" class="line" style:--f="var(--p-ground)" /><rect x="166" y="8" width="58" height="122" rx="29" class="dashed" /></svg>
+			<svg viewBox="0 0 390 170" aria-hidden="true"><path d="M195 170V120" class="line" style:--f="var(--p-card)" /><rect x="166" y="8" width="58" height="122" rx="29" class="dashed" /></svg>
 			<h2>{t('made.empty')}</h2>
 			{#if data.before.length}
 				<p>{t('made.before')}</p>
@@ -99,7 +99,8 @@
 		color: var(--p-ink);
 	}
 	:global(body):has(.made) {
-		background: var(--p-card);
+		--ground: var(--p-ground);
+		background: var(--p-ground);
 	}
 	header {
 		display: flex;
@@ -128,7 +129,7 @@
 		border: 0;
 		border-radius: 23px;
 		background: var(--p-ink);
-		color: var(--p-card);
+		color: var(--p-ground);
 		font: 700 15.5px var(--font-ui);
 		text-decoration: none;
 		cursor: pointer;

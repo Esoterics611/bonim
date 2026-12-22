@@ -491,6 +491,8 @@ export interface LiveSession {
   planAt?: number;
   planSince?: string;
   /** Whose draft everyone looks at, and until when. */
+  /** A workshop evening others of the cohort may look into, listening only (phase 23). */
+  open?: boolean;
   onTable?: { cardKey: string; until: string; /** The place in it everyone looks at: a numbered cell, line or paragraph. */ pick?: number };
   /** Who was picked to explain for the team; who already did; who passed, once. */
   speaker?: string;
@@ -616,6 +618,29 @@ export interface PullRequest {
   state: 'open' | 'merged' | 'closed';
   checks: 'none' | 'running' | 'passed' | 'failed';
   approvedBy?: string;
+}
+
+/** cohorts/{c}/hands/{uid}: someone asks the guide to come (phase 23). Gone after an hour. */
+export interface Hand {
+	userId: string;
+	name: string;
+	at: string;
+	/** The page they are on. */
+	where: string;
+	/** The table where the guide will sit down beside them. */
+	room: string;
+	text?: string;
+	/** The guide who is on the way. */
+	coming?: { by: string; name: string };
+}
+
+/** cohorts/{c}/hours/usual: how often each hour of the week had someone in. Counts, never who. */
+export interface UsualHours {
+	since: string;
+	/** The last hour counted, so an hour counts once. */
+	last: string;
+	/** `${day}-${hour}`, day 0 is Sunday. */
+	n: Record<string, number>;
 }
 
 /** cohorts/{c}/voices/{id}: an explanation left at a stop, by choice (phase 22). Read by the server only. */

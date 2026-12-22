@@ -1,11 +1,12 @@
 // The hall, from the server: who may enter a table or a pair room, and the watch on
 // rooms of a cohort under 18, which close two minutes after they stop being safe.
 
-import { hallRoom, hallRoomName, roomSafe, type InRoom } from '#lib/domain/hall.ts';
-import { isGuide } from '#lib/domain/page.ts';
+import { countHour, hallRoom, hallRoomName, handPath, handUp, roomSafe, usuallyFrom, type InRoom } from '#lib/domain/hall.ts';
+import { isGuide, isLessonOpen } from '#lib/domain/page.ts';
+import { fieldOf, triesOf, workshopsOf } from '#lib/domain/path.ts';
 import { wallTime } from '#lib/domain/live.ts';
 import type { Actor } from '#lib/domain/commands.ts';
-import { Refused, type Cohort, type Course, type Member, type Pair, type Table } from '#lib/domain/types.ts';
+import { Refused, type Cohort, type Course, type Field, type Hand, type Lesson, type LiveSession, type Member, type Pair, type Table, type UsualHours } from '#lib/domain/types.ts';
 import { db } from './firebase.ts';
 import { closeRoom, inRoom, tellRoom } from './livekit.ts';
 import { seatsOf } from './lessons.ts';
@@ -69,6 +70,20 @@ export async function watchRoom(name: string): Promise<void> {
 	);
 }
 
+/** Counts this hour of the week once, for the cohort, and says from when people are usually in. */
+async function usualHours(cohort: Cohort, now: Date): Promise<number | null> {
+	const ref = db.doc(`cohorts/${cohort.id}/hours/usual`);
+	const local = wallTime(now.getTime(), cohort.timeZone);
+	const was = ((await ref.get()).data() as UsualHours | undefined) ?? null;
+	if (countHour(was, local)) {
+		await db.runTransaction(async (tx) => {
+			const next = countHour(((await tx.get(ref)).data() as UsualHours | undefined) ?? null, local);
+			if (next) tx.set(ref, next);
+		}).catch(() => {}); // a count lost is nothing lost
+	}
+	return usuallyFrom(was, local.slice(0, 10));
+}
+
 /** What the hall page draws: the partner, the tables, the channels, for one cohort of this person. */
 export async function hallView(locals: App.Locals, cohortId: string | null) {
 	const seats = await seatsOf(db, locals.actor, locals.user);
@@ -102,6 +117,26 @@ export async function hallView(locals: App.Locals, cohortId: string | null) {
 		? ['cohort', ...cohort.crews.map((x) => `crew-${x.id}`), ...current.map((p) => `pair-${p.id}`), ...people.filter((p) => p.role === 'member').map((p) => `guides-${p.uid}`)]
 		: // Mine first, as in design/Hall.png: my pair, my crew, then the cohort and the guides.
 		  [...(mine ? [`pair-${mine.id}`] : []), ...(me?.crewId ? [`crew-${me.crewId}`] : []), ...(me?.seats ?? []).map((x) => `crew-${x}`), 'cohort', `guides-${uid}`];
+	// The stops, by name: which try a page or a table is, and its colour.
+	const taught = courses.map((d) => d.data() as Course | undefined).filter((x) => !!x);
+	const tries: Record<string, { title: string; field: Field; blocks: string[] }> = {};
+	await Promise.all(taught.map(async (course) => {
+		const all = (await db.collection(`courses/${course.id}/lessons`).get()).docs.map((d) => d.data() as Lesson);
+		for (const l of all.filter((l) => (l.locale === 'he' || !all.some((o) => o.id === l.id && o.locale === 'he')) && (guide || isLessonOpen(cohort, course.id, l, now.toISOString())))) for (const t of triesOf(l)) tries[t.key] = { title: t.title, field: fieldOf(course), blocks: t.blocks };
+	}));
+	const [sessions, usual, hand, hands] = await Promise.all([
+		db.collection(`cohorts/${c}/live`).where('state', 'in', ['planned', 'live']).get(),
+		usualHours(cohort, now),
+		db.doc(handPath(c, uid)).get(),
+		guide ? db.collection(`cohorts/${c}/hands`).get() : null
+	]);
+	const evenings = sessions.docs.map((d) => d.data() as LiveSession).sort((a, b) => a.startsAt.localeCompare(b.startsAt)).map((s) => {
+		const course = taught.find((x) => x.id === s.courseId);
+		const crew = s.workshopId ? cohort.crews.find((x) => x.workshopId === s.workshopId) : undefined;
+		const mine = guide || !s.workshopId || !!me?.seats?.includes(crew?.id ?? '');
+		const key = course && s.workshopId ? workshopsOf(course).find((w) => w.title === crew?.name)?.id : undefined;
+		return { id: s.id, title: crew?.name ?? course?.lessons.find((l) => l.id === s.lessonId)?.title ?? '', field: course ? fieldOf(course) : ('stat' as Field), startsAt: s.startsAt, live: s.state === 'live', mine, open: !!s.open, people: crew?.memberIds ?? [], href: s.workshopId ? (key ? `/workshop/${course!.id}/${key}/live?c=${c}` : '') : `/learn/${s.courseId}/${s.lessonId}?cohort=${c}` };
+	});
 	const lessons: Record<string, string> = {};
 	for (const d of courses) {
 		const course = d.data() as Course | undefined;
@@ -118,6 +153,13 @@ export async function hallView(locals: App.Locals, cohortId: string | null) {
 		offices: tables.docs.map((d) => d.data() as Table).filter((t) => Date.parse(t.until) > now.getTime()),
 		channels,
 		blocked: locals.user?.blocked ?? [],
+		tries,
+		// On now: mine, and those the guide opened. The next one: only mine.
+		evenings: evenings.filter((e) => e.live && (e.mine || e.open) && e.href),
+		nextEvening: evenings.find((e) => !e.live && e.mine && e.href) ?? null,
+		usual,
+		hand: hand.exists && handUp(hand.data() as Hand, now.getTime()) ? (hand.data() as Hand) : null,
+		hands: (hands?.docs ?? []).map((d) => d.data() as Hand).filter((x) => handUp(x, now.getTime())).sort((a, b) => a.at.localeCompare(b.at)),
 		lessons
 	};
 }

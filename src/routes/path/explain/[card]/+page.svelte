@@ -86,9 +86,9 @@
 			{#if table}
 				<p class="big">{t('ex.tableChosen')}</p>
 				<p>{t('ex.tableSays', { name: data.by })}</p>
-				<div class="foot"><a class="go" href="/hall">{t('ex.toTables')}</a><button class="soft" onclick={() => act({ type: 'explainMode', cohortId: data.cohortId, key: data.key, mode: 'recorded' })}>{t('ex.recordInstead')}</button></div>
+				<div class="foot"><a class="go" href="/here">{t('ex.toTables')}</a><button class="soft" onclick={() => act({ type: 'explainMode', cohortId: data.cohortId, key: data.key, mode: 'recorded' })}>{t('ex.recordInstead')}</button></div>
 			{:else}
-				<div class="ring" role="timer" aria-label={t('ex.of', { n: LIMIT })}>
+				<div class="dial" role="timer" aria-label={t('ex.of', { n: LIMIT })}>
 					<svg viewBox="0 0 252 252" aria-hidden="true"><circle cx="126" cy="126" r="108" /><circle class="done" cx="126" cy="126" r="108" stroke-dasharray="{(take.seconds / LIMIT) * RING} {RING}" transform="rotate(-90 126 126)" opacity={take.seconds ? 1 : 0} /></svg>
 					<div><b>{Math.floor(take.seconds)}</b><span>{t('ex.of', { n: LIMIT })}</span></div>
 				</div>
@@ -176,13 +176,13 @@
 		font-weight: 700;
 		line-height: 1.2;
 	}
-	.ring {
+	.dial {
 		position: relative;
 		inline-size: min(252px, 38dvh);
 		aspect-ratio: 1;
 		margin: 14px auto 4px;
 	}
-	.ring svg {
+	.dial svg {
 		inline-size: 100%;
 	}
 	circle {
@@ -194,14 +194,14 @@
 		stroke: #ffb300;
 		stroke-linecap: round;
 	}
-	.ring div {
+	.dial div {
 		position: absolute;
 		inset: 0;
 		display: grid;
 		place-content: center;
 		justify-items: center;
 	}
-	.ring b {
+	.dial b {
 		font-size: 66px;
 		font-weight: 900;
 		line-height: 1;

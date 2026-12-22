@@ -30,8 +30,9 @@ export async function roomToken(grant: Grant, name: string): Promise<string> {
 		room: grant.room,
 		roomJoin: true,
 		canSubscribe: true,
-		canPublish: true,
-		canPublishData: true,
+		// An empty list of sources would mean all of them: a listener is told so outright.
+		canPublish: grant.sources.length > 0,
+		canPublishData: grant.sources.length > 0,
 		canPublishSources: grant.sources.map((s) => SOURCES[s]),
 		roomAdmin: grant.admin
 	});
@@ -117,5 +118,5 @@ export async function holdToRules(room: string, identity: string, grant: Grant |
 		await quiet(rooms().removeParticipant(room, identity, { revokeTokenTs: BigInt(Math.floor(Date.now() / 1000)) }));
 		return;
 	}
-	await quiet(rooms().updateParticipant(room, identity, { permission: { canPublish: true, canSubscribe: true, canPublishData: true, canPublishSources: grant.sources.map((s) => SOURCES[s]) } }));
+	await quiet(rooms().updateParticipant(room, identity, { permission: { canPublish: grant.sources.length > 0, canSubscribe: true, canPublishData: grant.sources.length > 0, canPublishSources: grant.sources.map((s) => SOURCES[s]) } }));
 }

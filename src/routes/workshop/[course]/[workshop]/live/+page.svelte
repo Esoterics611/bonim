@@ -175,7 +175,7 @@
 					</li>
 				{/each}
 			</ul>
-			<a href="/workshop/{data.key}/part{data.q}">{t(data.guide ? 'ws.readParts' : 'ws.openPart')}</a>
+			{#if !data.listener}<a href="/workshop/{data.key}/part{data.q}">{t(data.guide ? 'ws.readParts' : 'ws.openPart')}</a>{/if}
 		</div>
 	{/if}
 {/snippet}
@@ -202,6 +202,7 @@
 			</div>
 			<div class="row">
 				{#if room.recorder?.supported && !room.recordedByOther && room.phase === 'in'}<button class="small" onclick={() => (room.recorder?.on ? room.stopRecording() : room.startRecording())}>{t(room.recorder.on ? 'live.stopRecording' : 'live.record')}</button>{/if}
+				<button class="small" aria-pressed={!!live.open} onclick={() => on1({ type: 'openEvening', on: !live.open })}>{t(live.open ? 'ev.closeDoor' : 'ev.openDoor')}</button>
 				<button class="small" onclick={endLive}>{t('live.end')}</button>
 			</div>
 		{/if}
@@ -212,13 +213,13 @@
 
 {#snippet controls()}
 	<div class="controls">
-		{#if live}<button class="hand" aria-pressed={room.handUp} onclick={() => act(room.command({ type: 'raiseHand', raised: !room.handUp }))}>{t(room.handUp ? 'live.handDown' : 'live.handUp')}</button>{/if}
+		{#if data.listener}<p>{t('ev.listener')}</p>{:else if live}<button class="hand" aria-pressed={room.handUp} onclick={() => act(room.command({ type: 'raiseHand', raised: !room.handUp }))}>{t(room.handUp ? 'live.handDown' : 'live.handUp')}</button>{/if}
 		<div class="row">
 			{#if room.phase === 'out' || room.phase === 'failed'}
-				{#if live}<button class="soft" onclick={() => (checking = true)}>{t('ev.join')}</button>{/if}
+				{#if live}<button class="soft" onclick={() => (data.listener ? void room.join({ useMic: false, useCam: false }) : (checking = true))}>{t('ev.join')}</button>{/if}
 			{:else}
-				<button class="soft" aria-pressed={room.mic} onclick={() => room.toggleMic()} disabled={room.phase !== 'in'}>{t('live.mic')}</button>
-				<button class="soft" aria-pressed={room.cam} onclick={() => room.toggleCam()} disabled={room.phase !== 'in'}>{t('live.camera')}</button>
+				{#if !data.listener}<button class="soft" aria-pressed={room.mic} onclick={() => room.toggleMic()} disabled={room.phase !== 'in'}>{t('live.mic')}</button>
+				<button class="soft" aria-pressed={room.cam} onclick={() => room.toggleCam()} disabled={room.phase !== 'in'}>{t('live.camera')}</button>{/if}
 				{#if room.mayShare}<button class="soft" aria-pressed={room.sharing} onclick={async () => (await room.toggleShare()) && toast(t('live.notWholeScreen'), 'refused')} disabled={room.phase !== 'in'}>{t(room.sharing ? 'live.stopShare' : 'live.share')}</button>{/if}
 				<button class="soft" aria-pressed={room.soundOnly} onclick={() => room.setSoundOnly(!room.soundOnly)}>{t(room.soundOnly ? 'ev.withPictures' : 'ev.onlySound')}</button>
 			{/if}
@@ -226,22 +227,23 @@
 		</div>
 		{#if room.muted}<button class="soft" onclick={() => room.hear()}>{t('live.tapToHear')}</button>{/if}
 		{#if room.problem && room.phase !== 'in'}<p role="status">{room.problem}</p>{/if}
+		{#if live?.open && !data.listener}<p>{t('ev.isOpen')}</p>{/if}
 		{#if live?.recording?.on}<p>{t('ev.recorded')}</p>{/if}
-		{#if !data.guide}<label class="voice"><input type="checkbox" checked={room.voice} onchange={(e) => void room.setVoice(e.currentTarget.checked)} />{t('live.voice')}</label>{/if}
+		{#if !data.guide && !data.listener}<label class="voice"><input type="checkbox" checked={room.voice} onchange={(e) => void room.setVoice(e.currentTarget.checked)} />{t('live.voice')}</label>{/if}
 	</div>
 {/snippet}
 
 {#snippet talk()}
-	<details class="deep talk">
+	{#if !data.listener}<details class="deep talk">
 		<summary>{t('ev.chat')}{room.chat.length ? ` (${room.chat.length})` : ''}</summary>
 		<ol aria-live="polite">{#each room.chat as m (m.id)}<li dir="auto"><b>{room.name(m.authorId)}</b> {m.body}</li>{/each}</ol>
 		<form onsubmit={chat}><input bind:value={words} aria-label={t('ev.chat')} maxlength="1000" dir="auto" /><button class="small" disabled={!words.trim()}>{t('live.send')}</button></form>
-	</details>
+	</details>{/if}
 {/snippet}
 
 {#snippet pinned()}
 	<h2>{t('ws.onWork')}</h2>
-	{#if table}<NotesOn notes={table.notes} to={table.owner.name} add={table.owner.uid === data.uid ? undefined : (kind, text) => say({ type: 'addNote', key: table!.key, kind, text })} />
+	{#if table}<NotesOn notes={table.notes} to={table.owner.name} add={table.owner.uid === data.uid || data.listener ? undefined : (kind, text) => say({ type: 'addNote', key: table!.key, kind, text })} />
 	{:else}<p>{t('ev.nothingYet')}</p>{/if}
 {/snippet}
 
@@ -264,7 +266,7 @@
 
 	<section class="table" aria-live="polite">
 		{#if lost}<p class="flag" role="status">{t('ev.lost')}</p>{/if}
-		{#if away && !data.guide}
+		{#if away && !data.guide && !data.listener}
 			<div class="flag pairs"><b>{live?.tablesUntil ? mmss(live.tablesUntil) : ''}</b><span>{t('live.pairsNow')}</span><button class="small dark" onclick={toPair}>{data.pair ? t('live.goToPair', { names: data.pair.partners.join(' ו־') }) : t('live.goToTable', { name: data.title })}</button></div>
 		{/if}
 		{#if live?.speaker}

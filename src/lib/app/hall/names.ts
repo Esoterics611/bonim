@@ -1,5 +1,6 @@
 // Names in the hall: channels, partners and tables, in the reader's language.
 import { locale, t } from '#lib/app/i18n.ts';
+import { tryOfTable } from '#lib/domain/hall.ts';
 import type { HallView } from '#lib/server/hall.ts';
 
 export const list = (names: string[]) => new Intl.ListFormat(locale(), { type: 'conjunction' }).format(names);
@@ -22,5 +23,7 @@ export function tableLabel(h: HallView, room: string): string {
 	if (room.startsWith('crew-')) return channelLabel(h, room);
 	if (room.startsWith('office-')) return t('hall.office', { name: nameOf(h, room.slice('office-'.length)) });
 	if (room.startsWith('pair-')) return channelLabel(h, room);
+	const at = tryOfTable(room);
+	if (at) return h.tries[at]?.title ?? t('hall.openTable');
 	return t('hall.openTable');
 }

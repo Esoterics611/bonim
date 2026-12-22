@@ -7,6 +7,7 @@
 	import { page } from '$app/state';
 	import Pill from './path/Pill.svelte';
 	import Top from './path/Top.svelte';
+	import HandTab from './hall/HandTab.svelte';
 	import ReportSheet from './hall/ReportSheet.svelte';
 	import RoomBar from './hall/RoomBar.svelte';
 	import { seat } from './hall/seat.svelte.ts';
@@ -18,7 +19,7 @@
 	const corner = $derived(/^\/(corner|r|w|print|privacy|terms)(\/|$)/.test(page.url.pathname) || page.url.pathname === '/' || page.url.pathname === '/made/strip');
 
 	// The path draws its own bars: the pill is part of its sheet, and the top bar carries its buttons. With no cohort there is no path, and the bars are the usual ones.
-	const path = $derived(/^\/(path|workshop)(\/|$)/.test(page.url.pathname) && page.data.seat !== null);
+	const path = $derived(/^\/(path|workshop)(\/|$)|^\/made\/[A-Z]/.test(page.url.pathname) && page.data.seat !== null);
 
 	// Where I am, for those who see me in the hall; a lesson adds its paragraph.
 	$effect(() => {
@@ -37,6 +38,7 @@
 <!-- The table I sit at stays while I move between pages. -->
 <div class={['room', { path }]}><RoomBar /></div>
 <ReportSheet />
+{#if !corner}<HandTab />{/if}
 
 {#if !corner && !path}<div class="pill"><Pill desk={page.data.me?.owner} /></div>{/if}
 

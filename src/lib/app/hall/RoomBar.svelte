@@ -18,6 +18,8 @@
 	});
 	const left = $derived(Math.max(0, Math.round((seat.closesAt - now) / 1000)));
 	const others = $derived(seat.people.filter((p) => p.id !== seat.me));
+	/** At a stop everyone's hands are on their own page: no one leads. */
+	const side = $derived(seat.room.startsWith('try-'));
 	const door = $derived(seat.room.startsWith('crew-') || seat.room.startsWith('pair-'));
 </script>
 
@@ -35,16 +37,17 @@
 			<p class="door">{t('room.guidesMayCome')}</p>
 		{/if}
 		{#if seat.muted}<Button tone="main" onclick={() => seat.hear()}>{t('room.hear')}</Button>{/if}
-		<p class="lead" role="status" data-lead={seat.lead || 'none'}>
+		{#if !side}<p class="lead" role="status" data-lead={seat.lead || 'none'}>
 			{#if seat.leading}{t('room.leading')}{:else if seat.lead}{t('room.following', { name: seat.name(seat.lead) })}{:else if others.length}{t('room.noLead')}{/if}
-		</p>
+		</p>{/if}
 		<div class="acts">
 			{#if seat.mayTalk}
-				<Button tone={seat.mic ? 'outline' : 'quiet'} aria-pressed={seat.mic} onclick={() => seat.toggleMic()}>{seat.mic ? t('room.micOff') : t('room.micOn')}</Button>
+				<Button tone={seat.mic ? 'outline' : 'quiet'} aria-pressed={seat.mic} onclick={() => seat.toggleMic()}>{seat.mic ? t('room.micOff') : t(side ? 'room.speak' : 'room.micOn')}</Button>
 			{:else if seat.phase === 'in'}
 				<span class="hint">{t('room.noMic')}</span>
 			{/if}
-			{#if seat.leading}
+			{#if side}<!-- nobody leads -->
+			{:else if seat.leading}
 				<Button onclick={() => seat.stopLeading()}>{t('room.stopLeading')}</Button>
 			{:else if seat.phase === 'in'}
 				<Button onclick={() => seat.takeLead()} data-take-lead>{t('room.lead')}</Button>
