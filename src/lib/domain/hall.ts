@@ -180,7 +180,7 @@ export function hallRoom(room: string, at: RoomAt, actor: Actor, now: string): {
 	const id = rest.join('-');
 	if (kind === 'crew') {
 		if (!at.cohort.crews.some((c) => c.id === id)) throw new Refused('refused.notFound');
-		if (!guide && at.me?.crewId !== id) throw new Refused('refused.notYourRoom');
+		if (!guide && at.me?.crewId !== id && !at.me?.seats?.includes(id)) throw new Refused('refused.notYourRoom');
 	}
 	if (kind === 'pair') {
 		if (!at.pair || at.pair.id !== id) throw new Refused('refused.notFound');

@@ -89,7 +89,7 @@
 	const at = (room: string) => presence.here.filter((p) => p.table === room);
 	const tables = $derived.by(() => {
 		if (!h) return [];
-		const crews = h.guide ? h.cohort.crews : h.cohort.crews.filter((c) => c.id === h.me.crewId);
+		const crews = h.guide ? h.cohort.crews : h.cohort.crews.filter((c) => c.id === h.me.crewId || h.me.seats.includes(c.id));
 		const open = [...new Set(presence.here.map((p) => p.table).filter((x): x is string => !!x?.startsWith('open-')))];
 		return [
 			...crews.map((c) => ({ room: `crew-${c.id}`, mine: c.id === h.me.crewId, hint: '' })),

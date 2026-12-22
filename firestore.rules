@@ -43,7 +43,9 @@ service cloud.firestore {
     function mayTalk(c, ch) {
       return channelName(ch) && (guides(c) || (inCohort(c) && (
         ch == 'cohort'
-        || (ch.matches('crew-.+') && get(memberPath(c)).data.get('crewId', '') == ch[5:ch.size()])
+        || (ch.matches('crew-.+') && (get(memberPath(c)).data.get('crewId', '') == ch[5:ch.size()]
+          // or the team of a workshop they sit in (phase 21)
+          || ch[5:ch.size()] in get(memberPath(c)).data.get('seats', [])))
         || (ch.matches('pair-.+') && exists(pairPath(c, ch)) && request.auth.uid in get(pairPath(c, ch)).data.memberIds)
         || ch == 'guides-' + request.auth.uid
       )));

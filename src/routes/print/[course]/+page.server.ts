@@ -35,7 +35,7 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 	const lessons = found
 		.filter((f) => f !== null)
 		.map(({ lesson }) => {
-			const shown = lesson.blocks.filter((b) => b.kind !== 'guide');
+			const shown = lesson.blocks.filter((b) => b.kind !== 'guide' && b.kind !== 'part'); // a workshop's pieces are never printed for all
 			const first = shown[0]?.id;
 			const at = (id: string | undefined) => (id && shown.some((b) => b.id === id) ? id : first);
 			const rows = shown.map((b) => ({

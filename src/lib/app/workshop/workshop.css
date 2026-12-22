@@ -1,0 +1,152 @@
+/* A workshop's pages: the whole field's colour, white for what you press. design/path/workshop.png */
+.ws {
+	--ring: var(--f);
+	min-block-size: 100dvh;
+	background: var(--f);
+	color: var(--on);
+	font-family: var(--font-ui);
+}
+.ws .in {
+	display: flex;
+	flex-direction: column;
+	gap: 13px;
+	max-inline-size: 560px;
+	min-block-size: 100dvh;
+	box-sizing: border-box;
+	margin-inline: auto;
+	padding: max(18px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+}
+.ws :is(h1, h2) {
+	margin: 0;
+	font-family: var(--font-ui);
+	font-weight: 900;
+	letter-spacing: 0;
+}
+.ws p {
+	margin: 0;
+}
+.ws .back {
+	display: flex;
+	align-items: center;
+	min-block-size: 44px;
+	font-size: 15px;
+	font-weight: 500;
+	text-decoration: none;
+}
+.ws .kind {
+	font-size: 16px;
+	font-weight: 500;
+}
+.ws .white {
+	padding: 18px 20px;
+	border-radius: 26px;
+	background: #ffffff;
+	color: #15131f;
+}
+.ws .deep {
+	padding: 15px 20px;
+	border-radius: 26px;
+	background: var(--soft);
+	font-size: 16.5px;
+	line-height: 1.42;
+}
+.ws .deep > b {
+	font-size: 18px;
+}
+.ws .go,
+.ws .second {
+	display: grid;
+	place-items: center;
+	inline-size: 100%;
+	box-sizing: border-box;
+	min-block-size: 54px;
+	padding: 8px 22px;
+	border: 0;
+	border-radius: 27px;
+	background: #ffffff;
+	color: #15131f;
+	font: 700 18px/1.2 var(--font-ui);
+	text-align: center;
+	text-decoration: none;
+	cursor: pointer;
+}
+.ws .second {
+	background: var(--soft);
+	color: var(--on);
+}
+.ws .go:disabled {
+	opacity: 0.55;
+	cursor: default;
+}
+.ws .small {
+	min-block-size: 44px;
+	padding: 4px 14px;
+	border: 0;
+	border-radius: 22px;
+	background: #ffffff;
+	color: #15131f;
+	font: 700 15px var(--font-ui);
+	cursor: pointer;
+}
+.ws .link {
+	min-block-size: 44px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: 500 15px var(--font-ui);
+	text-decoration: underline;
+	cursor: pointer;
+}
+.ws .foot {
+	display: grid;
+	gap: 10px;
+	margin-block-start: auto;
+	padding-block-start: 12px;
+	font-size: 15px;
+	text-align: center;
+}
+.ws :is(a, button, summary, [tabindex]):focus-visible {
+	outline: 3px solid #ffffff;
+	outline-offset: 3px;
+	border-radius: 14px;
+}
+.ws .white :is(a, button, [tabindex]):focus-visible {
+	outline-color: #15131f;
+}
+.ws textarea {
+	inline-size: 100%;
+	box-sizing: border-box;
+	border: 0;
+	border-radius: 18px;
+	background: #ffffff;
+	color: #15131f;
+	font: 400 17px/1.4 var(--font-ui);
+	resize: vertical;
+}
+/* A written piece, wherever the team reads it. */
+.ws .text {
+	font-size: 17px;
+	line-height: 1.5;
+}
+.ws .text > * + * {
+	margin-block-start: 10px;
+}
+.ws .text table {
+	inline-size: 100%;
+	border-collapse: collapse;
+}
+.ws .text :is(th, td) {
+	padding: 8px 10px;
+	border: 2px solid #e4e2ee;
+	text-align: start;
+}
+.ws .text :is(ul, ol) {
+	padding-inline-start: 22px;
+	list-style: disc;
+}
+.ws .text .picked {
+	background: #ffebb0;
+	box-shadow: 0 0 0 4px #ffebb0;
+	border-radius: 4px;
+}

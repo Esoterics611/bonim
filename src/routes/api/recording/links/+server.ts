@@ -7,6 +7,7 @@ import { livePath } from '#lib/domain/live.ts';
 import { isGuide, isLessonOpen } from '#lib/domain/page.ts';
 import type { Cohort, LiveSession, Member } from '#lib/domain/types.ts';
 import { db } from '#lib/server/firebase.ts';
+import { maySit } from '#lib/server/workshop.ts';
 import { anyLesson } from '#lib/server/lessons.ts';
 import { linksFor } from '#lib/server/recordings.ts';
 
@@ -24,7 +25,9 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 	const live = liveDoc.data() as LiveSession | undefined;
 	const guide = isGuide(member, locals.actor);
 	if (!cohort.exists || (!guide && !member?.active) || !live || live.state !== 'ended' || live.recording?.state !== 'ready') missing();
-	if (!guide) {
+	if (!guide && live!.workshopId) {
+		if (!(await maySit(db, cohortId, locals.actor.uid, live!.workshopId, false))) missing();
+	} else if (!guide) {
 		const lesson = await anyLesson(db, live!.courseId, live!.lessonId);
 		if (!lesson || !isLessonOpen(cohort.data() as Cohort, live!.courseId, lesson, new Date().toISOString())) missing();
 	}

@@ -101,7 +101,7 @@ export async function hallView(locals: App.Locals, cohortId: string | null) {
 	const channels = guide
 		? ['cohort', ...cohort.crews.map((x) => `crew-${x.id}`), ...current.map((p) => `pair-${p.id}`), ...people.filter((p) => p.role === 'member').map((p) => `guides-${p.uid}`)]
 		: // Mine first, as in design/Hall.png: my pair, my crew, then the cohort and the guides.
-		  [...(mine ? [`pair-${mine.id}`] : []), ...(me?.crewId ? [`crew-${me.crewId}`] : []), 'cohort', `guides-${uid}`];
+		  [...(mine ? [`pair-${mine.id}`] : []), ...(me?.crewId ? [`crew-${me.crewId}`] : []), ...(me?.seats ?? []).map((x) => `crew-${x}`), 'cohort', `guides-${uid}`];
 	const lessons: Record<string, string> = {};
 	for (const d of courses) {
 		const course = d.data() as Course | undefined;
@@ -110,7 +110,7 @@ export async function hallView(locals: App.Locals, cohortId: string | null) {
 	return {
 		cohorts,
 		cohort: { id: c, name: cohort.name, crews: cohort.crews.map(({ id, name }) => ({ id, name })), ages: cohort.ages, hallHours: cohort.ages === 'under18' ? (cohort.hallHours ?? { from: '16:00', to: '21:30' }) : null },
-		me: { uid, name: me?.name ?? locals.user?.name ?? '', role: me?.role ?? 'owner', crewId: me?.crewId ?? '' },
+		me: { uid, name: me?.name ?? locals.user?.name ?? '', role: me?.role ?? 'owner', crewId: me?.crewId ?? '', seats: me?.seats ?? [] },
 		guide,
 		people,
 		pair: mine,

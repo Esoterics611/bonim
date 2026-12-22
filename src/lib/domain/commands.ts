@@ -24,6 +24,7 @@ import { applyRecord, parseRecord, RECORD_TYPES, recordNeeds, type RecordCommand
 import { applyWork, parseWork, WORK_TYPES, workNeeds, type WorkCommand } from './work.ts';
 import { applyPair, PAIR_TYPES, pairNeeds, parsePair, type PairCommand } from './pairs.ts';
 import { applyPath, PATH_TYPES, parsePath, pathNeeds, type PathCommand } from './path.ts';
+import { applyWorkshop, parseWorkshop, WORKSHOP_TYPES, workshopNeeds, type WorkshopCommand } from './workshop.ts';
 import { applyFinish, FINISH_TYPES, finishNeeds, parseFinish, type FinishCommand } from './finish.ts';
 
 export type Command =
@@ -51,6 +52,7 @@ export type Command =
 	| WorkCommand
 	| PairCommand
 	| PathCommand
+	| WorkshopCommand
 	| FinishCommand;
 
 export type CommandType = Command['type'];
@@ -73,8 +75,11 @@ export interface Result {
 export const LIMITS = { name: 80, courses: 20 };
 const LOCALES: Locale[] = ['en', 'he'];
 
-/** The documents a command must read, decided before anything is read. */
-export function needs(cmd: Command, actor: Actor): string[] {
+/**
+ * The documents a command must read. Decided before anything is read; a workshop's command is asked
+ * once more with what was read (`read`), because its course says which lessons it has.
+ */
+export function needs(cmd: Command, actor: Actor, read?: Docs): string[] {
 	switch (cmd.type) {
 		case 'createCohort':
 			return [`users/${actor.uid}`, ...cmd.courseIds.map((id) => `courses/${id}`)];
@@ -87,6 +92,7 @@ export function needs(cmd: Command, actor: Actor): string[] {
 			if (isRecord(cmd)) return recordNeeds(cmd, actor);
 			if (isWork(cmd)) return workNeeds(cmd, actor);
 			if (isPair(cmd)) return pairNeeds(cmd, actor);
+			if (isWorkshop(cmd)) return workshopNeeds(cmd, actor, read);
 			if (isPath(cmd)) return pathNeeds(cmd, actor);
 			if (isFinish(cmd)) return finishNeeds(cmd, actor);
 			if (isBoard(cmd)) return boardNeeds(cmd, actor);
@@ -129,6 +135,7 @@ function applyOne(state: Docs, actor: Actor, cmd: Command, now: string, newId: (
 			if (isRecord(cmd)) return applyRecord(state, actor, cmd, now);
 			if (isWork(cmd)) return applyWork(state, actor, cmd, now, newId);
 			if (isPair(cmd)) return applyPair(state, actor, cmd, now);
+			if (isWorkshop(cmd)) return applyWorkshop(state, actor, cmd, now, newId);
 			if (isPath(cmd)) return applyPath(state, actor, cmd, now);
 			if (isFinish(cmd)) return applyFinish(state, actor, cmd, now);
 			if (isBoard(cmd)) return applyBoard(state, actor, cmd, now, newId);
@@ -214,6 +221,7 @@ const isCorner = (cmd: Command): cmd is CornerCommand => CORNER_TYPES.has(cmd.ty
 const isRecord = (cmd: Command): cmd is RecordCommand => RECORD_TYPES.has(cmd.type);
 const isWork = (cmd: Command): cmd is WorkCommand => WORK_TYPES.has(cmd.type);
 const isPair = (cmd: Command): cmd is PairCommand => PAIR_TYPES.has(cmd.type);
+const isWorkshop = (cmd: Command): cmd is WorkshopCommand => WORKSHOP_TYPES.has(cmd.type);
 const isPath = (cmd: Command): cmd is PathCommand => PATH_TYPES.has(cmd.type);
 const isFinish = (cmd: Command): cmd is FinishCommand => FINISH_TYPES.has(cmd.type);
 
@@ -276,6 +284,6 @@ export function parseCommand(x: unknown): Command {
 		case 'setVoice':
 			return typeof c.voiceMayBeRecorded === 'boolean' ? { type: 'setVoice', voiceMayBeRecorded: c.voiceMayBeRecorded } : bad();
 		default:
-			return parseDoors(c, bad) ?? parsePage(c, bad) ?? parseLive(c, bad) ?? parseRecording(c, bad) ?? parseHall(c, bad) ?? parseBoard(c, bad) ?? parseToday(c, bad) ?? parseCorner(c, bad) ?? parseRecord(c, bad) ?? parseWork(c, bad) ?? parsePair(c, bad) ?? parsePath(c, bad) ?? parseFinish(c, bad) ?? bad();
+			return parseDoors(c, bad) ?? parsePage(c, bad) ?? parseLive(c, bad) ?? parseRecording(c, bad) ?? parseHall(c, bad) ?? parseBoard(c, bad) ?? parseToday(c, bad) ?? parseCorner(c, bad) ?? parseRecord(c, bad) ?? parseWork(c, bad) ?? parsePair(c, bad) ?? parsePath(c, bad) ?? parseWorkshop(c, bad) ?? parseFinish(c, bad) ?? bad();
 	}
 }

@@ -308,7 +308,7 @@ function removeMember(state: Docs, actor: Actor, cmd: Of<'removeMember'>, now: s
 	if (!them.active) return { docs: {}, events: [] };
 	// Off every crew too: later places grant access by crew.
 	const cohort = read<Cohort>(state, at(cmd.cohortId));
-	const { crewId: _crew, ...rest } = them;
+	const { crewId: _crew, seats: _seats, ...rest } = them;
 	const docs: Result['docs'] = { [memberPath(cmd.cohortId, cmd.userId)]: { ...rest, active: false } };
 	if (cohort?.crews.some((c) => c.memberIds.includes(cmd.userId))) {
 		docs[at(cmd.cohortId)] = {
@@ -358,7 +358,7 @@ function createCrew(state: Docs, actor: Actor, cmd: Of<'createCrew'>, newId: () 
 	if (!cohort) throw new Refused('refused.noCohort');
 	const name = cmd.name.trim();
 	if (!name || name.length > LIMITS.crew) throw new Refused('refused.badName', { max: LIMITS.crew });
-	if (cohort.crews.length >= LIMITS.crews) throw new Refused('refused.tooManyCrews', { max: LIMITS.crews });
+	if (cohort.crews.filter((c) => !c.workshopId).length >= LIMITS.crews) throw new Refused('refused.tooManyCrews', { max: LIMITS.crews });
 	if (cohort.crews.some((c) => c.name.toLowerCase() === name.toLowerCase())) throw new Refused('refused.crewExists');
 	const crew: Crew = { id: newId(), name, memberIds: [] };
 	return { docs: { [at(cmd.cohortId)]: { ...cohort, crews: [...cohort.crews, crew] } }, events: [] };
@@ -370,9 +370,11 @@ function assignCrew(state: Docs, actor: Actor, cmd: Of<'assignCrew'>): Result {
 	const them = read<Member>(state, memberPath(cmd.cohortId, cmd.userId));
 	if (!cohort) throw new Refused('refused.noCohort');
 	if (!them?.active) throw new Refused('refused.noMember');
-	if (cmd.crewId !== null && !cohort.crews.some((c) => c.id === cmd.crewId)) throw new Refused('refused.noCrew');
+	if (cmd.crewId !== null && !cohort.crews.some((c) => c.id === cmd.crewId && !c.workshopId)) throw new Refused('refused.noCrew');
 
 	const crews = cohort.crews.map((c) => {
+		// A workshop's team is by seats, not moved from here.
+		if (c.workshopId) return c;
 		const others = c.memberIds.filter((id) => id !== cmd.userId);
 		return { ...c, memberIds: c.id === cmd.crewId ? [...others, cmd.userId] : others };
 	});

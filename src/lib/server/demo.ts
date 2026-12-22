@@ -6,7 +6,9 @@ import type { Auth } from 'firebase-admin/auth';
 import type { Firestore } from 'firebase-admin/firestore';
 import { applyCommand, type Actor } from '#lib/domain/commands.ts';
 import { lessonPath, readCourseDir } from './courses.ts';
-import type { Card, Cohort, KeptQuestion, Locale, Member, PageNote, Question, Sprint, User } from '#lib/domain/types.ts';
+import { wallTime, zonedToUtc } from '#lib/domain/live.ts';
+import { READY_PLAN } from '#lib/domain/workshop.ts';
+import type { Card, Cohort, KeptQuestion, Locale, Member, PageNote, Question, LiveSession, Sprint, User, Workshop } from '#lib/domain/types.ts';
 
 export const DEMO_COHORT = 'demo-cohort';
 /** Five small academic courses in five fields, each with one of the five tools; then the first two courses. */
@@ -67,6 +69,7 @@ export async function seedDemo(db: Firestore, auth: Auth): Promise<'seeded' | 'a
 	}
 
 	const batch = db.batch();
+	const seated = ['Eden', 'Sam', 'Tal', 'Lior'];
 	for (const p of DEMO_PEOPLE) batch.set(db.doc(`users/${p.uid}`), user(p));
 	const courses = COURSES.map((id) => readCourseDir(id));
 	for (const { course, lessons } of courses) {
@@ -91,13 +94,14 @@ export async function seedDemo(db: Firestore, auth: Auth): Promise<'seeded' | 'a
 	// the first of each of the others.
 	cohort.opened = courses.flatMap(({ course }) => course.lessons.filter((l) => l.id && (['statistics', 'economics', 'physics', 'programming', 'history'].includes(course.id) || l.n === 1)).map((l) => `${course.id}/${l.id}`));
 	const board = demoBoard(cohort);
+	const workshop = demoWorkshop(cohort, seated);
 	for (const [path, doc] of Object.entries(made.docs)) batch.set(db.doc(path), doc!);
 	for (const { cohortId, event } of made.events) batch.set(db.doc(`cohorts/${cohortId}/events/${event.id}`), event);
 
 	// Members join without invitations here, so the demo starts full.
 	for (const crew of CREWS) {
 		for (const name of crew.members) {
-			const member: Member = { userId: uidOf(name), name: HE[name], role: 'member', crewId: crew.id, level: 'apprentice', away: name === 'Dani', active: true };
+			const member: Member = { userId: uidOf(name), name: HE[name], role: 'member', crewId: crew.id, level: 'apprentice', away: name === 'Dani', active: true, ...(seated.includes(name) ? { seats: ['w-demo-ws-1'] } : {}) };
 			batch.set(db.doc(`cohorts/${DEMO_COHORT}/members/${member.userId}`), member);
 			batch.set(db.doc(`cohorts/${DEMO_COHORT}/private/${member.userId}`), { userId: member.userId, paid: false, pauses: [] });
 		}
@@ -105,6 +109,7 @@ export async function seedDemo(db: Firestore, auth: Auth): Promise<'seeded' | 'a
 	for (const [path, doc] of Object.entries(demoPage())) batch.set(db.doc(path), doc);
 	for (const [path, doc] of Object.entries(demoToday())) batch.set(db.doc(path), doc);
 	for (const [path, doc] of Object.entries(board)) batch.set(db.doc(path), doc);
+	for (const [path, doc] of Object.entries(workshop)) batch.set(db.doc(path), doc);
 	await batch.commit();
 	return 'seeded';
 }
@@ -151,6 +156,41 @@ function demoToday(): Record<string, object> {
 	};
 	docs[`${c}/live/demo-live-1/attendance/${uidOf('Eden')}`] = { userId: uidOf('Eden'), liveSeconds: 4800 };
 	return docs;
+}
+
+/**
+ * "נתונים שמשקרים", open: four of six seats taken, four of its five pieces held (the numbers wait
+ * for whoever sits next), two evenings planned, and one draft the team can see, with notes on it.
+ */
+function demoWorkshop(cohort: Cohort, seated: string[]): Record<string, object> {
+	const c = `cohorts/${DEMO_COHORT}`;
+	const now = Date.now();
+	const ago = (h: number) => new Date(now - h * 3_600_000).toISOString();
+	const [eden, sam, tal, lior] = seated.map(uidOf);
+	const id = 'demo-ws-1';
+	const key = `${cohort.cardPrefix}-${cohort.nextCardNumber}`;
+	cohort.nextCardNumber++;
+	cohort.crews = [...cohort.crews, { id: `w-${id}`, name: 'נתונים שמשקרים', memberIds: seated.map(uidOf), workshopId: id, building: { [sam]: key } }];
+	const evening = (n: number, days: number): LiveSession => {
+		const startsLocal = `${wallTime(now + days * 86_400_000, 'Asia/Jerusalem').slice(0, 10)}T20:00`;
+		return { id: `demo-evening-${n}`, courseId: 'statistics', lessonId: 'one-person-moves-the-average', guideId: uidOf('Ronnie'), startsLocal, timeZone: 'Asia/Jerusalem', startsAt: zonedToUtc(startsLocal, 'Asia/Jerusalem'), minutes: 60, state: 'planned', marks: [], hands: [], sharers: [], workshopId: id, plan: READY_PLAN, planAt: 0 };
+	};
+	return {
+		[`${c}/live/demo-evening-1`]: evening(1, 3),
+		[`${c}/live/demo-evening-2`]: evening(2, 6),
+		[`${c}/workshops/${id}`]: {
+			id, key: 'statistics/data-that-lies', guideId: uidOf('Ronnie'), crewId: `w-${id}`, seats: 6, memberIds: [eden, sam, tal, lior],
+			parts: { article: eden, graph: sam, comments: tal, method: lior }, works: { [sam]: key }, evenings: ['demo-evening-1', 'demo-evening-2'], state: 'running', createdAt: ago(48)
+		} satisfies Workshop,
+		[`${c}/cards/${key}`]: {
+			key, crewId: `w-${id}`, title: 'אותם מספרים, שני סיפורים', why: 'נתונים שמשקרים', stage: 'building', ownerId: sam, lessonId: 'statistics/one-person-moves-the-average', createdAt: ago(40), movedAt: ago(40),
+			piece: { md: '**אותם מספרים, שני סיפורים**\n\nבגרף של הכתבה העמודה של אפריל גבוהה פי חמישה מזו של פברואר. כשמתחילים את הציר מאפס, היא גבוהה ממנה בפחות מכפול.\n\n| חודש | בגרף של הכתבה | כשהציר מתחיל באפס |\n|---|---|---|\n| פברואר | עמודה נמוכה מאוד | 0.3 |\n| אפריל | עמודה ענקית | 0.5 |\n\nשני הגרפים מראים אותם מספרים. מה שהשתנה הוא רק המקום שבו מתחיל הציר.', at: ago(5), shown: true },
+			notes: [
+				{ id: 'n1', by: eden, kind: 'works', text: 'רואים את הטריק בשנייה אחת.', at: ago(4) },
+				{ id: 'n2', by: tal, kind: 'question', text: 'מה אם ההפרש הקטן דווקא חשוב?', at: ago(3) }
+			]
+		} satisfies Card
+	};
 }
 
 /** A few questions, answers and notes on the first lesson, so the page is not empty. */

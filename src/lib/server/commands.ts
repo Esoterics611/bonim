@@ -51,6 +51,10 @@ export async function runCommand(
 		const state: Docs = {};
 		snaps.forEach((snap, i) => (state[read[i]] = snap.exists ? snap.data() : null));
 
+		// A second look, when what was read names more to read (a workshop's lessons, a card in hand).
+		const more = needs(cmd, actor, state).filter((p) => !(p in state));
+		if (more.length) (await tx.getAll(...more.map((p) => db.doc(p)))).forEach((snap, i) => (state[more[i]] = snap.exists ? snap.data() : null));
+
 		const now = clock.now();
 		const result = applyCommand(state, actor, cmd, now, clock.newId);
 

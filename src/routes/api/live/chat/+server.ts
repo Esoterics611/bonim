@@ -11,6 +11,7 @@ import { Refused, type Cohort, type LiveSession, type Member, type Message } fro
 import { translate } from '#lib/i18n/index.ts';
 import { newId } from '#lib/server/commands.ts';
 import { db } from '#lib/server/firebase.ts';
+import { maySit } from '#lib/server/workshop.ts';
 import { anyLesson } from '#lib/server/lessons.ts';
 
 export const POST: RequestHandler = async ({ request, locals }) => {
@@ -28,7 +29,9 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	const live = l.data() as LiveSession | undefined;
 	const guide = isGuide(me, locals.actor);
 	if (!cohort || !live || (!me?.active && !guide)) return refuse(403, 'refused.notInCohort');
-	if (!guide) {
+	if (!guide && live.workshopId) {
+		if (!(await maySit(db, cohortId, locals.actor.uid, live.workshopId, false))) return refuse(403, 'refused.notSeated');
+	} else if (!guide) {
 		const lesson = await anyLesson(db, live.courseId, live.lessonId);
 		if (!lesson || !isLessonOpen(cohort, live.courseId, lesson, new Date().toISOString())) return refuse(403, 'refused.lessonClosed');
 	}

@@ -109,7 +109,7 @@ export function courseWeek(cohort: Pick<Cohort, 'startsOn' | 'timeZone'>, now: s
 
 // ── The next step ───────────────────────────────────────────────────
 
-export type SessionLike = Pick<LiveSession, 'id' | 'state' | 'startsAt' | 'minutes' | 'courseId' | 'lessonId'>;
+export type SessionLike = Pick<LiveSession, 'id' | 'state' | 'startsAt' | 'minutes' | 'courseId' | 'lessonId' | 'workshopId'>;
 export interface LessonLike {
 	key: string; // `${courseId}/${lessonId}`
 	title: string;
@@ -270,7 +270,8 @@ export function noticesFrom(actor: Actor, before: Docs, after: Record<string, ob
 		const was = before[path] as Record<string, unknown> | null | undefined;
 		if (parts[2] === 'live') {
 			const s = doc as LiveSession;
-			if (s.state === 'live' && (was as LiveSession | null)?.state !== 'live') add({ cohort: c }, { kind: 'live', cohortId: c, text: 'notice.live', vars: {}, href: `/learn/${s.courseId}/${s.lessonId}?cohort=${c}` });
+			// A workshop's evening is its team's: they see it on their path, and nobody else is told.
+			if (s.state === 'live' && !s.workshopId && (was as LiveSession | null)?.state !== 'live') add({ cohort: c }, { kind: 'live', cohortId: c, text: 'notice.live', vars: {}, href: `/learn/${s.courseId}/${s.lessonId}?cohort=${c}` });
 		} else if (parts[2] === 'cards') {
 			const card = doc as Card;
 			const old = was as Card | null | undefined;

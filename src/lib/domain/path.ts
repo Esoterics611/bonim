@@ -40,7 +40,7 @@ export function triesOf(lesson: Pick<Lesson, 'id' | 'courseId' | 'title' | 'minu
 	let before = 0;
 	for (const b of lesson.blocks) {
 		if (b.kind === 'portion') parts.push({ at: b.id, title: b.md, words: parts.length ? 0 : before, blocks: [...(parts.length ? [] : opening), b.id] });
-		else if (b.kind === 'guide' || b.kind === 'ship') continue; // a tool counts by its words, like the text
+		else if (b.kind === 'guide' || b.kind === 'ship' || b.kind === 'part') continue; // a tool counts by its words, like the text
 		else if (!parts.length) {
 			before += wordsOf(b.md);
 			opening.push(b.id);
@@ -323,7 +323,7 @@ function nowOf(x: PathInput, ahead: Work[], inLesson: (key?: string) => Work | u
 		if (first.kind === 'live' || first.kind === 'soon') {
 			const key = `${first.session.courseId}/${first.session.lessonId}`;
 			const w = inLesson(key);
-			return { ...base, key: `now/${first.kind}`, act: first.kind, field: w?.field ?? field, of: w?.key, title: w?.w.title ?? '', lessonKey: key, startsAt: first.session.startsAt, with: here(key) };
+			return { ...base, key: `now/${first.kind}`, act: first.kind, field: w?.field ?? field, of: w?.key, title: w?.w.title ?? '', lessonKey: key, startsAt: first.session.startsAt, ...(first.session.workshopId ? { evening: first.session.startsAt } : {}), with: here(key) };
 		}
 		if ('card' in first) return onCard(first.kind as Act, first.card);
 	}
@@ -471,4 +471,4 @@ export function parsePath(c: Record<string, unknown>, bad: () => never): PathCom
 }
 
 /** An evening's session, without what the path does not need. */
-export const sessionLike = ({ id, state, startsAt, minutes, courseId, lessonId }: LiveSession): SessionLike => ({ id, state, startsAt, minutes, courseId, lessonId });
+export const sessionLike = ({ id, state, startsAt, minutes, courseId, lessonId, workshopId }: LiveSession): SessionLike => ({ id, state, startsAt, minutes, courseId, lessonId, ...(workshopId ? { workshopId } : {}) });

@@ -68,7 +68,7 @@ export const GET: RequestHandler = async ({ params, url, locals, request }) => {
 					.collection(`cohorts/${cohortId}/live`)
 					.where('lessonId', '==', lessonId)
 					.onSnapshot(async (s) => {
-						const all = s.docs.map((d) => d.data() as LiveSession).filter((l) => l.courseId === course.id);
+						const all = s.docs.map((d) => d.data() as LiveSession).filter((l) => l.courseId === course.id && !l.workshopId); // a workshop's evening has a room of its own
 						const open = all.filter((l) => l.state !== 'ended');
 						replay = await pickReplay(
 							all.filter((l) => l.state === 'ended' && l.recording),

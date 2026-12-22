@@ -11,7 +11,7 @@ import { makePairs, swapIn, pairRound, roundOn } from '#lib/domain/hall.ts';
 import { wallTime } from '#lib/domain/live.ts';
 import { livePath } from '#lib/domain/live.ts';
 import { readClock, toSession } from '#lib/domain/recording.ts';
-import type { Application, Cohort, Course, Invite, LiveSession, Member, MemberPrivate, Reading, Report, Round, User } from '#lib/domain/types.ts';
+import type { Application, Cohort, Course, Invite, LiveSession, Member, MemberPrivate, Reading, Report, Round, User, Workshop } from '#lib/domain/types.ts';
 import { translate } from '#lib/i18n/index.ts';
 import { act, isFailed } from '#lib/server/actions.ts';
 import { hashOf, inviteLink, newCode } from '#lib/server/codes.ts';
@@ -23,6 +23,8 @@ import { auth, bucket, db } from '#lib/server/firebase.ts';
 import { githubAppReady, makeCrewRepo, repoName } from '#lib/server/github-app.ts';
 import { replaySamples } from '#lib/server/github-hooks.ts';
 import { nextLevel, tallyPath, type Tally } from '#lib/domain/points.ts';
+import { workshopsOf } from '#lib/domain/path.ts';
+import { lessonIdsOf } from '#lib/domain/workshop.ts';
 import { goneQuiet } from '#lib/domain/today.ts';
 import type { Card } from '#lib/domain/types.ts';
 import { Refused } from '#lib/domain/types.ts';
@@ -59,7 +61,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		cohorts: cohorts.map(({ id, name }) => ({ id, name })),
 		courses: locals.actor.owner ? (await docs<Course>('courses')).map(({ id, title }) => ({ id, title })) : []
 	};
-	if (!cohort) return { ...base, cohort: null, waiting: [] as { key: string; title: string; crewId: string; owner: string; since: string; state: 'questions' | 'live' | 'hear' | 'recording' }[], members: [], others: [], invites: [], applications: [], lessons: [], printable: [] as { id: string; title: string; lessons: { id: string; n: number; title: string }[] }[], works: [] as { link: string; title: string; author: string; on: boolean; chapters: number }[], live: [], ended: [], rounds: [], nextRound: null, reports: [], canMakeRecordings: false, quiet: [] as { userId: string; name: string; last: string | null }[] };
+	if (!cohort) return { ...base, cohort: null, waiting: [] as { key: string; title: string; crewId: string; owner: string; since: string; state: 'questions' | 'live' | 'hear' | 'recording' }[], members: [], others: [], invites: [], applications: [], lessons: [], workshops: { can: [], run: [] } as Awaited<ReturnType<typeof workshopsFor>>, printable: [] as { id: string; title: string; lessons: { id: string; n: number; title: string }[] }[], works: [] as { link: string; title: string; author: string; on: boolean; chapters: number }[], live: [], ended: [], rounds: [], nextRound: null, reports: [], canMakeRecordings: false, quiet: [] as { userId: string; name: string; last: string | null }[] };
 
 	const [members, privates, invites, applications, live, taken, rounds, reports, explaining, tallyDoc] = await Promise.all([
 		docs<Member>(`cohorts/${cohort.id}/members`),
@@ -148,6 +150,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		rounds: rounds.filter((r) => r.state === 'draft' || r === announced).slice(0, 2),
 		// The next round to plan: after the last announced, and never one already over.
 		nextRound: pairRound(cohort.startsOn, Math.max((announced?.n ?? 0) + 1, roundOn(cohort.startsOn, wallTime(Date.now(), cohort.timeZone).slice(0, 10)))),
+		// Workshops a guide can open, and those that run.
+		workshops: await workshopsFor(cohort.id, cohort),
 		live: live.filter((l) => l.state !== 'ended').sort((a, b) => a.startsAt.localeCompare(b.startsAt)),
 		// Sessions that ended, newest first, with what became of their recordings.
 		ended: live
@@ -263,6 +267,8 @@ export const actions: Actions = {
 			const [courseId, lessonId] = s(f, 'lesson').split('/');
 			return { type: 'planLive', cohortId: cohortId(f), courseId, lessonId, startsLocal: s(f, 'startsLocal'), minutes: Number(s(f, 'minutes')) };
 		}),
+	workshop: (e) =>
+		desk(e, (f) => ({ type: 'openWorkshop', cohortId: cohortId(f), key: s(f, 'key'), seats: Number(s(f, 'seats')), minutes: Number(s(f, 'minutes')), evenings: [s(f, 'first'), s(f, 'second')].filter(Boolean) })),
 	// Laptop and demo only: play GitHub's sample events, as `npm run webhook:replay` does.
 	replayGithub: async ({ locals }) => {
 		if (locals.stage !== 'laptop' || !locals.actor || !(await guided(locals)).length) return fail(403, { error: translate(locals.locale, 'refused.notGuide') });
@@ -354,4 +360,20 @@ async function newCrewRepo(locals: App.Locals, cohortId: string, crewId: string)
 	const users = crew.memberIds.length ? await db.getAll(...crew.memberIds.map((id) => db.doc(`users/${id}`))) : [];
 	const logins = users.map((u) => (u.data() as User | undefined)?.githubLogin).filter((l): l is string => !!l);
 	return makeCrewRepo(repoName(cohort.name, crew.name), logins);
+}
+
+/** For the workshop evenings part of the desk: what can be opened, and what is open. */
+async function workshopsFor(c: string, cohort: Cohort) {
+	const [courses, runs] = await Promise.all([
+		cohort.courseIds.length ? db.getAll(...cohort.courseIds.map((id) => db.doc(`courses/${id}`))) : [],
+		docs<Workshop>(`cohorts/${c}/workshops`)
+	]);
+	const all = courses.flatMap((d) => {
+		const course = d.data() as Course | undefined;
+		return course ? workshopsOf(course).map((w) => ({ key: `${course.id}/${w.id}`, title: w.title, course: course.title.he, seats: w.seats ?? 6, written: lessonIdsOf(course, w).length > 0 })) : [];
+	});
+	return {
+		can: all.filter((w) => w.written),
+		run: runs.filter((r) => r.state !== 'done').sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((r) => ({ id: r.id, key: r.key, title: all.find((w) => w.key === r.key)?.title ?? r.key, people: r.memberIds.length, seats: r.seats }))
+	};
 }

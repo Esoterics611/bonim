@@ -26,7 +26,7 @@ export async function boardView(locals: App.Locals, cohortId: string | null, cre
 	const uid = locals.actor.uid;
 	const cohorts = seats.map((s) => ({ id: s.cohort.id, name: s.cohort.name }));
 	// A member sees their own crew. A guide picks one, or sees the first.
-	const crew = guide ? (cohort.crews.find((c) => c.id === crewId) ?? cohort.crews[0] ?? null) : (cohort.crews.find((c) => c.id === me?.crewId) ?? null);
+	const crew = guide ? (cohort.crews.find((c) => c.id === crewId) ?? cohort.crews[0] ?? null) : (cohort.crews.find((c) => c.id === crewId && !!c.workshopId && !!me?.seats?.includes(c.id)) ?? cohort.crews.find((c) => c.id === me?.crewId) ?? null);
 	// Guides, and members at Reviewer level, run explanations and score others' cards.
 	const examiner = guide || (!!me?.active && LEVEL_ORDER.indexOf(me.level) >= LEVEL_ORDER.indexOf('reviewer'));
 	const base = { examiner, cohorts, cohort: { id: cohort.id, name: cohort.name, prefix: cohort.cardPrefix, timeZone: cohort.timeZone }, guide, uid, crews: guide ? cohort.crews.map((c) => ({ id: c.id, name: c.name })) : [] };

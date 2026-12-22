@@ -58,6 +58,10 @@ export function zonedToUtc(local: string, timeZone: string): string {
 	throw new Refused('refused.noSuchTime');
 }
 
+/** Whether a member sits in this running of a workshop. */
+export const sitsIn = (cohort: Pick<Cohort, 'crews'>, member: Pick<Member, 'seats' | 'active'> | null | undefined, workshopId: string) =>
+	!!member?.active && cohort.crews.some((c) => c.workshopId === workshopId && !!member.seats?.includes(c.id));
+
 // ── Room tokens ─────────────────────────────────────────────────────
 
 export type Source = 'camera' | 'microphone' | 'screen_share' | 'screen_share_audio';
@@ -78,7 +82,9 @@ export function liveGrant(at: { cohort: Cohort; member: Member | null; live: Liv
 	const guide = isGuide(member, actor);
 	if (!guide && !member?.active) throw new Refused('refused.notInCohort');
 	if (live.state === 'ended') throw new Refused('refused.liveEnded');
-	if (!guide && (!lesson || !isLessonOpen(cohort, live.courseId, lesson, now))) throw new Refused('refused.lessonClosed');
+	// A workshop's evening is for whoever sits in it; its crew's id is on their own list.
+	if (!guide && live.workshopId && !sitsIn(cohort, member, live.workshopId)) throw new Refused('refused.notSeated');
+	if (!guide && !live.workshopId && (!lesson || !isLessonOpen(cohort, live.courseId, lesson, now))) throw new Refused('refused.lessonClosed');
 	if (!guide && live.state === 'planned' && Date.parse(now) < Date.parse(live.startsAt) - LIVE_LIMITS.openBeforeMs) throw new Refused('refused.liveNotOpen');
 	const share = guide || live.sharers.includes(actor.uid);
 	return {
@@ -168,7 +174,7 @@ export function applyLive(state: Docs, actor: Actor, cmd: LiveCommand, now: stri
 			return write({ ...live, liveBlockId: cmd.blockId, marks: [...live.marks, { blockId: cmd.blockId, at }] });
 		}
 		case 'raiseHand': {
-			if (!me?.active && !isGuide(me, actor)) throw new Refused('refused.notInCohort');
+			if (!isGuide(me, actor) && (!me?.active || (live.workshopId && !sitsIn(cohort, me, live.workshopId)))) throw new Refused('refused.notInCohort');
 			if (live.state === 'ended') throw new Refused('refused.liveEnded');
 			const up = live.hands.some((h) => h.userId === actor.uid);
 			if (up === cmd.raised) return { docs: {}, events: [] };

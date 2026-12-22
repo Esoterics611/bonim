@@ -18,7 +18,7 @@
 	const corner = $derived(/^\/(corner|r|w|print|privacy|terms)(\/|$)/.test(page.url.pathname) || page.url.pathname === '/');
 
 	// The path draws its own bars: the pill is part of its sheet, and the top bar carries its buttons. With no cohort there is no path, and the bars are the usual ones.
-	const path = $derived(/^\/path(\/|$)/.test(page.url.pathname) && page.data.seat !== null);
+	const path = $derived(/^\/(path|workshop)(\/|$)/.test(page.url.pathname) && page.data.seat !== null);
 
 	// Where I am, for those who see me in the hall; a lesson adds its paragraph.
 	$effect(() => {

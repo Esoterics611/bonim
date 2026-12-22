@@ -26,7 +26,7 @@ export type ParseResult =
 export const MAIN_WORDS = { min: 400, max: 900 };
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ALLOWED_TAGS = new Set(['kbd', 'sub', 'sup', 'br', 'mark']);
-const FENCED = new Set(['guide', 'show', 'discuss', 'ship', 'explain', 'source', 'play']);
+const FENCED = new Set(['guide', 'show', 'discuss', 'ship', 'explain', 'source', 'play', 'part']);
 
 export function parseLesson(source: string, opts: ParseOptions): ParseResult {
 	const lines = source.replace(/\r\n?/g, '\n').split('\n');
@@ -138,8 +138,8 @@ export function parseLesson(source: string, opts: ParseOptions): ParseResult {
 			const rest = head?.[5]?.trim() ?? '';
 			let close = i + 1;
 			while (close < lines.length && lines[close].trim() !== ':::') close++;
-			if (!FENCED.has(kind)) fail(at, `Unknown block "${line}". Use guide, show, discuss, ship, explain, source or play.`);
-			else if (rest && kind !== 'source') fail(at, `Write nothing after ::: ${kind} and its braces.`);
+			if (!FENCED.has(kind)) fail(at, `Unknown block "${line}". Use guide, show, discuss, ship, explain, source, play or part.`);
+			else if (rest && kind !== 'source' && kind !== 'part') fail(at, `Write nothing after ::: ${kind} and its braces.`);
 			if (close >= lines.length) {
 				fail(at, `This ::: ${kind} block is never closed with :::.`);
 				break;
@@ -187,6 +187,13 @@ export function parseLesson(source: string, opts: ParseOptions): ParseResult {
 						if (inPortion.includes('play')) fail(at, 'A portion has one tool. Put the second in a portion of its own.');
 						blocks.push({ id: blockId!, kind: 'play', md: r.play.still, play: r.play, line: at });
 					}
+				}
+			} else if (kind === 'part') {
+				const blockId = attr === '#' ? value : undefined;
+				if (claim(blockId, at, 'This piece has no id. Write ::: part {#some-id} and its name')) {
+					if (!rest || rest.length > 40) fail(at, 'A piece has a short name after its id, up to 40 letters: ::: part {#numbers} המספרים עצמם');
+					else if (!md) fail(at, `The piece "${rest}" is empty.`);
+					else blocks.push({ id: blockId!, kind: 'part', ref: rest, md, line: at });
 				}
 			} else if (kind === 'explain') {
 				const items = md
@@ -246,6 +253,8 @@ export function parseLesson(source: string, opts: ParseOptions): ParseResult {
 		b.id = count === 1 ? `guide-${b.on}` : `guide-${b.on}-${count}`;
 	}
 
+	const pieces = blocks.filter((b) => b.kind === 'part');
+	if (pieces.length === 1) fail(pieces[0].line, 'A workshop has two pieces or more, or none: one alone has nobody to complete it.');
 	if (!ship) fail(0, 'The lesson has no ship block.');
 	if (!explain) fail(0, 'The lesson has no explain block.');
 

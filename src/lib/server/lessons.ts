@@ -116,7 +116,7 @@ export async function lessonPage(
 	return {
 		...base,
 		lesson: { ...base.lesson, home: lesson.home, explain: lesson.explain },
-		blocks: lesson.blocks.filter((b) => b.kind !== 'guide').map((b) => ({ id: b.id, kind: b.kind, html: renderBlock(b, course.id), ...tool(b) })),
+		blocks: lesson.blocks.filter((b) => b.kind !== 'guide' && b.kind !== 'part').map((b) => ({ id: b.id, kind: b.kind, html: renderBlock(b, course.id), ...tool(b) })),
 		notes,
 		questions: questions.docs
 			.map((d) => d.data() as Question)

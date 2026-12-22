@@ -186,7 +186,7 @@ export function applyBoard(state: Docs, actor: Actor, cmd: BoardCommand, now: st
 			const lesson = course?.lessons.find((l) => l.id === cmd.lessonId);
 			if (!course || !lesson || !cohort.courseIds.includes(course.id)) throw new Refused('refused.notFound');
 			const title = shipTitle(lesson.ship) || lesson.title;
-			const crews = cmd.crewId === 'all' ? cohort.crews : [crewOf(cmd.crewId)];
+			const crews = cmd.crewId === 'all' ? cohort.crews.filter((x) => !x.workshopId) : [crewOf(cmd.crewId)];
 			const made = new Set(cohort.lessonCards ?? []);
 			const dueAt = endOfDay(lessonDueOn(cohort, lesson.week), cohort.timeZone);
 			let c = cohort;

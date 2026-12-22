@@ -130,6 +130,25 @@ still: הממוצע 15.4 והחציון 12. שמונה מתוך עשרה מתח�
 
 A formula knows numbers, `x`, `d`, `pi`, `+ - * / ^`, brackets, and `sin cos tan sqrt exp log log2 abs min max rad` (`rad(d)` turns degrees into what `sin` needs). Values with a comma or a colon go in quotes. There is a real example of each: `statistics` 2 (numbers), `physics` 1 (curve), `programming` 1 (order), `economics` 1 (guess), `history` 1 (compare).
 
+### The pieces of a workshop (phase 21)
+
+A workshop is a case that no one can solve alone. Each seat holds one **piece**: a table, a letter, a graph in words, a method. Write them in the workshop's last lesson, two or more, or none at all; four to six is a good table.
+
+```
+::: part {#numbers} המספרים עצמם
+הכתבה אומרת: "המחירים קפצו". אף אחד אחר בשולחן לא ראה את הטבלה הזאת.
+
+| חודש | עלייה באחוזים |
+|---|---|
+| ינואר | 0.4 |
+:::
+```
+
+- After the id comes its short name, up to 40 letters. **Everyone sees the name; only the holder sees the words**, until the guide says it was told.
+- One piece must not be enough, and together they must be. Each should make at least one other piece look different.
+- The holder marks one thing in it: a cell of a table, a line of a list, or a paragraph. So write it in cells and short lines.
+- A piece is never shown with the lesson, never printed, and not counted in the words.
+
 ### Rules the checker enforces
 
 - Every paragraph, portion title, code block, picture, `show`, `discuss` and `ship` has an id: small letters, digits and hyphens, unique in the lesson. **Never change an id after publishing.** Questions, notes and recordings hang on it.

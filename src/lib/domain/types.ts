@@ -105,6 +105,8 @@ export interface Crew {
   id: string;
   name: string;
   memberIds: string[];
+  /** The team of a workshop (phase 21). A home crew has none. */
+  workshopId?: string;
   repo?: string; // "org/name"
   /** The sprint on now, or the last one when `closedAt` is set. The whole record is in cohorts/{id}/sprints. */
   sprint?: { n: number; goal: string; endsOn: string; target: number; startedAt: string; closedAt?: string };
@@ -137,6 +139,8 @@ export interface Member {
   level: Level;
   away: boolean; // all that others learn about Pause
   active: boolean; // false removes access everywhere
+  /** Crew ids of the workshops they sit in (phase 21): their talk and their table. */
+  seats?: string[];
 }
 
 /** cohorts/{id}/private/{uid}. That member and guides only. */
@@ -301,8 +305,9 @@ export interface Lesson {
 
 /** portion: a portion's title. discuss: a question for partners to talk over at the end of a portion. */
 /** source: words quoted from a text, with its reference (ספר יצירה ב, ד). */
+/** part: a piece of a workshop's story, for one seat (phase 21). Its title is in `ref`. Never drawn with the lesson. */
 /** play: the thing in your hands (phase 20). Its `md` is what it shows, in words. */
-export type BlockKind = 'text' | 'code' | 'image' | 'guide' | 'show' | 'ship' | 'portion' | 'discuss' | 'source' | 'play';
+export type BlockKind = 'text' | 'code' | 'image' | 'guide' | 'show' | 'ship' | 'portion' | 'discuss' | 'source' | 'play' | 'part';
 
 export interface Block {
   /** Stable for ever: notes, questions and recordings hang on it. */
@@ -404,6 +409,38 @@ export interface PathChoice {
   changedAt: string;
 }
 
+/** One step of an evening's running order. */
+export interface PlanStep {
+  title: string;
+  minutes: number;
+  kind: 'open' | 'pairs' | 'table' | 'explain' | 'close';
+}
+
+/** cohorts/{id}/workshops/{id}: one running of a workshop. Read by the server only: it knows who holds what. */
+export interface Workshop {
+  id: string;
+  /** `${courseId}/${workshopId}` */
+  key: string;
+  guideId: string;
+  /** Its own crew, in the cohort's `crews`. */
+  crewId: string;
+  seats: number;
+  memberIds: string[];
+  /** Piece id -> who holds it. */
+  parts?: Record<string, string>;
+  /** Piece id -> when it was told. From then on everyone seated may read it. */
+  told?: Record<string, string>;
+  /** Piece id -> what its holder marked in it, and says about it. */
+  marks?: Record<string, { pick?: number; text: string; at: string }>;
+  /** Who -> the card of what they make. */
+  works?: Record<string, string>;
+  /** Live session ids. */
+  evenings: string[];
+  state: 'open' | 'running' | 'done';
+  createdAt: string;
+  closedAt?: string;
+}
+
 /** cohorts/{id}/guesses/{courseId}_{lessonId}_{blockId}: who chose what, once each. Read by the server only, which tells counts. */
 export interface Guesses {
   /** uid -> the choice's number, from 1. */
@@ -447,6 +484,18 @@ export interface LiveSession {
   recordingVersion?: number;
   /** "What you missed", in two lines, by a guide: for whoever was away or absent. */
   missed?: { text: string; by: string; at: string };
+  /** An evening of a workshop (phase 21): only its team and guides enter, and hear it later. */
+  workshopId?: string;
+  /** Its running order, which step is on, and since when. */
+  plan?: PlanStep[];
+  planAt?: number;
+  planSince?: string;
+  /** Whose draft everyone looks at, and until when. */
+  onTable?: { cardKey: string; until: string; /** The place in it everyone looks at: a numbered cell, line or paragraph. */ pick?: number };
+  /** Who was picked to explain for the team; who already did; who passed, once. */
+  speaker?: string;
+  spoke?: string[];
+  passed?: string[];
 }
 
 /**
@@ -544,7 +593,9 @@ export interface Card {
   effectiveDueAt?: string;
   pr?: PullRequest;
   /** Written work, here instead of a pull request (phase 12): Markdown, handed in when done. */
-  piece?: { md: string; at: string; handedIn?: string };
+  piece?: { md: string; at: string; handedIn?: string; /** In a workshop: the team may see the draft. */ shown?: boolean };
+  /** Pinned on the draft by the team (phase 21). */
+  notes?: { id: string; by: string; kind: 'works' | 'question' | 'idea'; text: string; at: string }[];
   /** The piece as HTML, drawn by the server for the board. Computed, never stored. */
   pieceHtml?: string;
   aiUse?: 'none' | 'helped' | 'wrote_most';

@@ -50,8 +50,12 @@ export async function readPath(db: Firestore, cohort: Cohort, uid: string, now: 
 			})
 		)
 	]);
-	const crewId = members.find((m) => m.userId === uid)?.crewId;
-	const cards = crewId ? await all<Card>(db.collection(`${c}/cards`).where('crewId', '==', crewId)) : [];
+	// My home crew's cards, my workshops' teams', and my own wherever they are.
+	const mine = members.find((m) => m.userId === uid);
+	const crewIds = [...(mine?.crewId ? [mine.crewId] : []), ...(mine?.seats ?? [])].slice(0, 30);
+	const found = await Promise.all([crewIds.length ? all<Card>(db.collection(`${c}/cards`).where('crewId', 'in', crewIds)) : [], all<Card>(db.collection(`${c}/cards`).where('ownerId', '==', uid))]);
+	const cards = [...new Map(found.flat().map((x) => [x.key, x])).values()];
+	const sitting = new Set(cohort.crews.filter((x) => x.workshopId && mine?.seats?.includes(x.id)).map((x) => x.workshopId!));
 	const taking = courses.filter((x) => !!x);
 
 	// Who is where now: on a lesson's page, and at which of its tries.
@@ -83,7 +87,7 @@ export async function readPath(db: Firestore, cohort: Cohort, uid: string, now: 
 			reading,
 			pairLines,
 			cards,
-			sessions: sessions.filter((s) => s.state === 'live' || Date.parse(s.startsAt) + s.minutes * 60_000 > Date.parse(now)).map(sessionLike),
+			sessions: sessions.filter((s) => !s.workshopId || sitting.has(s.workshopId)).filter((s) => s.state === 'live' || Date.parse(s.startsAt) + s.minutes * 60_000 > Date.parse(now)).map(sessionLike),
 			// Someone removed from the cohort is no longer beside me.
 			partners: pair?.memberIds.filter((u) => u !== uid && members.some((m) => m.userId === u && m.active)) ?? [],
 			choice,
@@ -96,10 +100,16 @@ export async function readPath(db: Firestore, cohort: Cohort, uid: string, now: 
 /** The stops, each with today's screen it opens. */
 export function stopsFor(read: PathRead, cohort: Cohort, many: boolean): (Stop & { href: string })[] {
 	const q = many ? `?cohort=${cohort.id}` : '';
+	const teams = new Set(cohort.crews.filter((x) => x.workshopId).map((x) => x.id));
+	const w = many ? `?c=${cohort.id}` : '';
 	const crewOf = new Map(read.input.cards.map((c) => [c.key, c.crewId]));
 	const href = (s: Stop) => {
 		if (s.act === 'publish') return `/me/work?c=${cohort.id}`;
-		if (s.act === 'live' || s.act === 'soon') return `/learn/${s.lessonKey}${q}`;
+		if (s.act === 'live' || s.act === 'soon') return s.evening && s.of ? `/workshop/${s.of}/live${w}` : `/learn/${s.lessonKey}${q}`;
+		// A workshop opens its door; a thing made in one is read there.
+		if (s.kind === 'workshop' || s.kind === 'lab') return s.key.startsWith('card/') ? `/build?c=${cohort.id}&crew=${crewOf.get(s.cardKey!)}&card=${s.cardKey}` : `/workshop/${s.key}${w}`;
+		if (s.cardKey && s.of && teams.has(crewOf.get(s.cardKey) ?? '') && s.act !== 'explain') return `/workshop/${s.of}/work/${s.cardKey}${w}`;
+		if (s.act === 'make' && s.of) return `/workshop/${s.of}${w}`;
 		if (s.cardKey) return `/build?c=${cohort.id}&crew=${crewOf.get(s.cardKey)}&card=${s.cardKey}`;
 		if (s.kind === 'try' && s.lessonKey) return `/path/${s.lessonKey}/${s.block}${q}`;
 		if (s.lessonKey) return `/learn/${s.lessonKey}${q}#b-${s.block ?? 'ship'}`;

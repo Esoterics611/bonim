@@ -113,6 +113,14 @@ A question for the two partners to talk over before the next portion: a real dis
 
 ...
 
+::: part {#piece-one} the piece's short name
+Only in the last lesson of a workshop, and only if you were asked for pieces. A document from the case (a table, a letter, a list of facts) that only one person at the table will see.
+:::
+
+::: part {#piece-two} another name
+A second document, which changes how the first one looks.
+:::
+
 ::: ship {#ship}
 The one thing each member makes and shows, and how a partner checks it. The same as the ship above, in more detail.
 :::
@@ -136,6 +144,7 @@ Rules for the file:
 - 400 to 900 words in the paragraphs. Titles, notes, questions and code do not count.
 - Guide notes ("::: guide {on=id}") hang on a paragraph or code block above them. Two or three in the lesson is enough.
 - When the lesson reads a text (a verse, a mishnah, a chapter of Tanya or Sefer Yetzirah), quote it in a "::: source {#id} reference" block, with the reference in Hebrew as a library would name it (תניא, ליקוטי אמרים א; ספר יצירה ב, ד). Copy the words exactly from the source pages; if they are not in the pages, leave the block empty and the open library will fill it. Then explain it in your own paragraphs. Source words do not count toward the 400 to 900.
+- Pieces ("::: part {#id} name"): none, or two to six. No single piece is enough to answer the case, and all of them together are. Write them as tables, lists and short paragraphs, because the holder marks one cell or line. Never repeat a piece's facts in the paragraphs of the lesson.
 - Optional: "::: show {#id}" for what the guide does on the shared screen, step by step.
 - Code goes in fenced blocks with a language and an id: \`\`\`python {#first-program}. Code must run. If you show its output, put it in a \`\`\`text {#...-output} block, exactly as it prints.
 - Exactly one "::: ship {#ship}" and one "::: explain" with 2 or 3 questions, at the end.

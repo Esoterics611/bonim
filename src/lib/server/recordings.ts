@@ -65,7 +65,7 @@ export function replayView(live: LiveSession, me: Attendance | null): ReplayView
 export async function lessonReplay(db: Firestore, cohortId: string, courseId: string, lessonId: string, uid: string | null): Promise<ReplayView | null> {
 	const ended = (await db.collection(`cohorts/${cohortId}/live`).where('lessonId', '==', lessonId).get()).docs
 		.map((d) => d.data() as LiveSession)
-		.filter((l) => l.courseId === courseId && l.state === 'ended' && l.recording);
+		.filter((l) => l.courseId === courseId && l.state === 'ended' && l.recording && !l.workshopId); // a workshop's evening is heard by its team, there
 	return pickReplay(ended, uid ? async (id) => ((await db.doc(`cohorts/${cohortId}/live/${id}/attendance/${uid}`).get()).data() as Attendance | undefined) ?? null : null);
 }
 

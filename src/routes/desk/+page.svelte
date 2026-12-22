@@ -91,7 +91,7 @@
 
 	{#if data.cohort}
 		<nav class="sections" aria-label={t('desk.sections')}>
-			{#each [['waiting', t('desk.waiting')], ['quiet', t('desk.quiet')], ['people', t('desk.peopleShort')], ['invite', t('desk.invite')], ['live', t('live.planned')], ['recordings', t('desk.recordings')], ['crews', t('desk.crews')], ['partners', t('desk.partners')], ['print', t('desk.print')], ['works', t('desk.works')], ['reports', t('desk.reports')], ['applications', t('desk.applications')]] as [id, label] (id)}
+			{#each [['waiting', t('desk.waiting')], ['quiet', t('desk.quiet')], ['people', t('desk.peopleShort')], ['invite', t('desk.invite')], ['workshops', t('desk.workshops')], ['live', t('live.planned')], ['recordings', t('desk.recordings')], ['crews', t('desk.crews')], ['partners', t('desk.partners')], ['print', t('desk.print')], ['works', t('desk.works')], ['reports', t('desk.reports')], ['applications', t('desk.applications')]] as [id, label] (id)}
 				<a href="#s-{id}">{label}</a>
 			{/each}
 		</nav>
@@ -220,7 +220,7 @@
 									<input type="hidden" name="userId" value={m.userId} />
 									<select name="crewId" aria-label={t('desk.crewOf', { name: m.name })}>
 										<option value="">{t('desk.noCrew')}</option>
-										{#each data.cohort.crews as c (c.id)}<option value={c.id} selected={c.id === m.crewId}>{c.name}</option>{/each}
+										{#each data.cohort.crews.filter((c) => !c.workshopId) as c (c.id)}<option value={c.id} selected={c.id === m.crewId}>{c.name}</option>{/each}
 									</select>
 									<Button type="submit" tone="quiet">{t('desk.move')}</Button>
 								</form>
@@ -295,6 +295,31 @@
 					{/each}
 				</ul>
 			{/if}
+		</section>
+		<section class="block" id="s-workshops" aria-labelledby="workshops-title">
+			<h2 id="workshops-title">{t('desk.workshops')}</h2>
+			{#if data.workshops.run.length}
+				<ul class="list">
+					{#each data.workshops.run as w (w.id)}
+						<li class="row"><span><strong>{w.title}</strong><br />{t('desk.workshopSeats', { n: w.people, of: w.seats })}</span><Button href="/workshop/{w.key}?c={cid}">{t('desk.workshopGo')}</Button></li>
+					{/each}
+				</ul>
+			{/if}
+			<details class="make" open={!data.workshops.run.length}>
+				<summary>{t('desk.workshopOpen')}</summary>
+				<form class="stack" method="POST" action={act('workshop')} {@attach send}>
+					<input type="hidden" name="requestId" value={data.requestId} />
+					<input type="hidden" name="cohortId" value={cid} />
+					<label class="field"><span>{t('desk.workshopWhich')}</span>
+						<select name="key" required>{#each data.workshops.can as w (w.key)}<option value={w.key}>{w.title} · {w.course}</option>{/each}</select>
+					</label>
+					<Input id="ws-seats" name="seats" type="number" label={t('desk.workshopSeatsN')} value="6" min="2" max="12" required />
+					<Input id="ws-first" name="first" type="datetime-local" label={t('desk.workshopFirst')} required />
+					<Input id="ws-second" name="second" type="datetime-local" label={t('desk.workshopSecond')} required />
+					<Input id="ws-minutes" name="minutes" type="number" label={t('live.planMinutes')} value="60" min="15" max="240" required />
+					<Button type="submit" tone="main">{t('desk.workshopOpen')}</Button>
+				</form>
+			</details>
 		</section>
 		<section class="block" id="s-live" aria-labelledby="live-title">
 			<h2 id="live-title">{t('live.planned')}</h2>
@@ -431,7 +456,7 @@
 			<h2 id="crews-title">{t('desk.crews')}</h2>
 			{#if data.cohort.crews.length}
 				<ul class="list">
-					{#each data.cohort.crews as c (c.id)}
+					{#each data.cohort.crews.filter((c) => !c.workshopId) as c (c.id)}
 						<li class="crew">
 							<div><strong>{c.name}</strong> · {t('desk.crewSize', { n: c.memberIds.length })} · <a href="/build?c={cid}&crew={c.id}">{t('desk.toBoard')}</a></div>
 							{#if c.repo}
