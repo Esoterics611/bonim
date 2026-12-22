@@ -29,9 +29,10 @@ export async function roomEntry(actor: Actor, cohortId: string, room: string, no
 	const ok = /^[A-Za-z0-9-]{1,128}$/;
 	const pair = room.startsWith('pair-') && ok.test(room.slice(5)) ? await get<Pair>(`cohorts/${cohortId}/pairs/${room.slice(5)}`) : null;
 	const office = room.startsWith('office-') && ok.test(room) ? await get<Table>(`cohorts/${cohortId}/tables/${room}`) : null;
+	const evening = room.startsWith('ev-') && ok.test(room.slice(3).split('.')[0]) ? await get<LiveSession>(`cohorts/${cohortId}/live/${room.slice(3).split('.')[0]}`) : null;
 	const name = hallRoomName(cohortId, room);
 	const inside = await roles(cohortId, await inRoom(name));
-	const { mic } = hallRoom(room, { cohort, me, pair, office, inside }, actor, now);
+	const { mic } = hallRoom(room, { cohort, me, pair, office, evening, inside }, actor, now);
 	return { name, mic, myName: me?.name ?? '' };
 }
 

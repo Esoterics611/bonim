@@ -8,6 +8,8 @@
 	import '#lib/app/workshop/workshop.css';
 	import { onMount } from 'svelte';
 	import type { PageProps } from './$types';
+	import { eveningTable } from '#lib/domain/hall.ts';
+	import { LIVE_LIMITS } from '#lib/domain/live.ts';
 	import PlaceTitle from '#lib/app/PlaceTitle.svelte';
 	import { locale, t } from '#lib/app/i18n.ts';
 	import { send as sendCommand } from '#lib/app/send.ts';
@@ -83,12 +85,17 @@
 	const until = $derived(live?.tablesUntil ? Date.parse(live.tablesUntil) : 0);
 	const away = $derived(on && !!live?.tables && (!until || now < until));
 	let was = false;
+	/** I went to my pair's table, so I come back from it by myself. */
+	let atPair = false;
+	const mine = $derived(live ? eveningTable(live, data.uid) : null);
+	const partners = $derived(mine?.partners.map((u) => someone(u).name).join(' ו־') ?? '');
 	let calling = false;
 	$effect(() => {
 		const out = away;
-		if (was && !out && !data.guide && (seat.room.startsWith('pair-') || seat.room.startsWith('crew-'))) {
-			void seat.getUp();
+		if (was && !out && !data.guide && atPair) {
+			atPair = false;
 			toast(t('live.calledBack'));
+			void seat.getUp().then(() => room.rejoin());
 		}
 		if (data.guide && live?.tables && until && !out && !calling) {
 			calling = true;
@@ -96,13 +103,24 @@
 		}
 		was = out;
 	});
+	/** Other pairs each time. */
+	const shuffled = (who: string[]) => who.map((u) => [Math.random(), u] as const).sort((a, b) => a[0] - b[0]).map(([, u]) => u);
 	async function toPair() {
 		await room.leave();
-		const [id, label] = data.pair ? [`pair-${data.pair.id}`, data.pair.partners.join(' ו־')] : [`crew-${data.crewId}`, data.title];
+		// Tonight's pair; whoever came late, or is the only one here, sits at the team's table.
+		const [id, label] = mine ? [mine.room, partners] : [`crew-${data.crewId}`, data.title];
 		const said = await seat.sit(data.cohortId, id, label, data.uid);
-		if (said !== null) toast(said || t('room.cantSit'), 'refused');
+		if (said === null) atPair = true;
+		else {
+			toast(said || t('room.cantSit'), 'refused');
+			void room.rejoin();
+		}
 	}
 
+	/** Members come in a quarter of an hour before, or once the guide has started. Said, not refused at the button. */
+	const doorOpens = $derived(live ? Date.parse(live.startsAt) - LIVE_LIMITS.openBeforeMs : 0);
+	const tooEarly = $derived(!data.guide && live?.state === 'planned' && now < doorOpens);
+	const doorTime = $derived(new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-digit' }).format(new Date(doorOpens)));
 	let checking = $state(false);
 	let putting = $state('');
 	let minutes = $state(8);
@@ -207,7 +225,7 @@
 				{#if live.tables}<button class="small" onclick={() => act(room.command({ type: 'sendToTables', on: false }))}>{t('live.callBack')}{live.tablesUntil ? ` ${mmss(live.tablesUntil)}` : ''}</button>
 				{:else}
 					{const pairMinutes = $derived(live.plan?.[live.planAt ?? 0]?.kind === 'pairs' ? live.plan[live.planAt ?? 0].minutes : 8)}
-					<button class="small" onclick={() => act(room.command({ type: 'sendToTables', on: true, minutes: pairMinutes, to: 'pairs' }))}>{t('ev.toPairs', { n: pairMinutes })}</button>
+					<button class="small" onclick={() => act(room.command({ type: 'sendToTables', on: true, minutes: pairMinutes, to: 'pairs', among: shuffled(inside) }))}>{t('ev.toPairs', { n: pairMinutes })}</button>
 				{/if}
 				<button class="small" onclick={() => on1({ type: 'pickSpeaker', workshopId: data.workshopId, among: inside })}>{t('ev.who')}</button>
 			</div>
@@ -236,7 +254,8 @@
 		{#if data.listener}<p>{t('ev.listener')}</p>{:else if live}<button class="hand" aria-pressed={room.handUp} onclick={() => act(room.command({ type: 'raiseHand', raised: !room.handUp }))}>{t(room.handUp ? 'live.handDown' : 'live.handUp')}</button>{/if}
 		<div class="row">
 			{#if room.phase === 'out' || room.phase === 'failed'}
-				{#if live}<button class="soft" onclick={() => (data.listener ? void room.join({ useMic: false, useCam: false }) : (checking = true))}>{t('ev.join')}</button>{/if}
+				{#if live && tooEarly}<p class="door">{t('ev.doorAt', { time: doorTime })}</p>
+				{:else if live}<button class="soft" onclick={() => (data.listener ? void room.join({ useMic: false, useCam: false }) : (checking = true))}>{t('ev.join')}</button>{/if}
 			{:else}
 				{#if !data.listener}<button class="soft" aria-pressed={room.mic} onclick={() => room.toggleMic()} disabled={room.phase !== 'in'}>{t('live.mic')}</button>
 				<button class="soft" aria-pressed={room.cam} onclick={() => room.toggleCam()} disabled={room.phase !== 'in'}>{t('live.camera')}</button>{/if}
@@ -287,7 +306,7 @@
 	<section class="table" aria-live="polite">
 		{#if lost}<p class="flag" role="status">{t('ev.lost')}</p>{/if}
 		{#if away && !data.guide && !data.listener}
-			<div class="flag pairs"><b>{live?.tablesUntil ? mmss(live.tablesUntil) : ''}</b><span>{t('live.pairsNow')}</span><button class="small dark" onclick={toPair}>{data.pair ? t('live.goToPair', { names: data.pair.partners.join(' ו־') }) : t('live.goToTable', { name: data.title })}</button></div>
+			<div class="flag pairs"><b>{live?.tablesUntil ? mmss(live.tablesUntil) : ''}</b><span>{t('live.pairsNow')}</span>{#if seat.room !== (mine?.room ?? `crew-${data.crewId}`)}<button class="small dark" onclick={toPair}>{mine ? t('live.goToPair', { names: partners }) : t('live.goToTable', { name: data.title })}</button>{/if}</div>
 		{/if}
 		{#if live?.speaker}
 			<div class="flag speaker"><Face name={someone(live.speaker).name || '?'} i={someone(live.speaker).i} size={44} /><b>{live.speaker === data.uid ? t('ev.youExplain') : t('ev.explains', { name: room.name(live.speaker) })}</b>

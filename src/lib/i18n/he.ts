@@ -2090,6 +2090,7 @@ export const he = {
 	'room.theirMicOff': 'המיקרופון כבוי אצל {names}.',
 	'room.myMicOff': 'המיקרופון שלך כבוי. לא שומעים אותך.',
 	'room.allOn': 'כל המיקרופונים דלוקים.',
+	'ev.doorAt': 'הדלת נפתחת בשעה {time}, או כשהמנחה מתחיל.',
 	'here.title': 'מי כאן עכשיו',
 	'here.sub': 'אפשר לגלגל את השולחן לידם, גם בשקט.',
 	'here.round': '{name} בסיבוב',

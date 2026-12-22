@@ -74,6 +74,9 @@ export async function closeRoom(room: string): Promise<void> {
 	await rooms().deleteRoom(room).catch(() => undefined);
 }
 
+/** The pairs' rooms of an evening that are open now. */
+const pairRooms = async (cohortId: string, liveId: string) => ((await rooms().listRooms().catch(() => [])) ?? []).map((r) => r.name).filter((n) => n.startsWith(`hall_${cohortId}_ev-${liveId}.`));
+
 /** What changes in LiveKit after a command: sharing allowed or taken back, the end, a removal. */
 export async function afterCommand(cmd: Command, by: string): Promise<void> {
 	if (!livekitReady) return;
@@ -84,8 +87,13 @@ export async function afterCommand(cmd: Command, by: string): Promise<void> {
 			await quiet(rooms().updateParticipant(roomName(cmd.cohortId, cmd.liveId), cmd.userId, { permission: { canPublish: true, canSubscribe: true, canPublishData: true, canPublishSources: (sources as Source[]).map((s) => SOURCES[s]) } }));
 			return;
 		}
+		case 'sendToTables':
+			// Called back, or out again in other pairs: nobody stays behind in the last round's rooms.
+			for (const r of await pairRooms(cmd.cohortId, cmd.liveId)) await closeRoom(r);
+			return;
 		case 'endLive':
 		case 'cancelLive':
+			for (const r of await pairRooms(cmd.cohortId, cmd.liveId)) await closeRoom(r);
 			await quiet(rooms().deleteRoom(roomName(cmd.cohortId, cmd.liveId)));
 			return;
 		case 'openEvening': {
@@ -108,7 +116,7 @@ export async function afterCommand(cmd: Command, by: string): Promise<void> {
 			const uid = cmd.type === 'seatMember' ? cmd.userId : by;
 			const revokeTokenTs = BigInt(Math.floor(Date.now() / 1000));
 			const open = await db.collection(`cohorts/${cmd.cohortId}/live`).where('workshopId', '==', cmd.workshopId).get();
-			for (const d of open.docs) await quiet(rooms().removeParticipant(roomName(cmd.cohortId, d.id), uid, { revokeTokenTs }));
+			for (const d of open.docs) for (const r of [roomName(cmd.cohortId, d.id), ...(await pairRooms(cmd.cohortId, d.id))]) await quiet(rooms().removeParticipant(r, uid, { revokeTokenTs }));
 			await quiet(rooms().removeParticipant(`hall_${cmd.cohortId}_crew-w-${cmd.workshopId}`, uid, { revokeTokenTs }));
 			return;
 		}

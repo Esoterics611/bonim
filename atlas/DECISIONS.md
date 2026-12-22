@@ -386,6 +386,8 @@ Proposed in the design study (now HaDaf's, in `talmud/documents/design/`: a sepa
 | 8 | Lessons are kept in the server's memory (`kept-lessons.ts`): dropped at once when a command writes the course, checked after a minute for anything written elsewhere | Measured on the demo, the path took 3 to 4 seconds: it read every lesson of every course, twice |
 | 9 | Every form uses `enhance` from `src/lib/app/enhance.ts`, never `$app/forms` | So its button shows it is working and sends once |
 
+| 10 | In a workshop evening the pairs are made of who came, new each time, and everyone comes back by themselves | Rehearsed 2026-12-22: the fortnight's partner is often not in the workshop, so people sat alone |
+
 **For the owner:** should a small work pay points to either partner? Today it pays none.
 
 ## The demo is where we work (owner, 2026-12-22)

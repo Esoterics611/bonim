@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyCommand, parseCommand, type Actor, type Command, type Docs } from './commands.ts';
-import { countHour, hallRoom, usuallyFrom, makePairs, pairRound, roundOn, roomSafe, swapIn, type PairPerson, type RoomAt } from './hall.ts';
+import { countHour, eveningPairs, eveningTable, hallRoom, usuallyFrom, makePairs, pairRound, roundOn, roomSafe, swapIn, type PairPerson, type RoomAt } from './hall.ts';
 import { Refused, type Cohort, type Pair, type Table, type LiveSession, type Member, type Message, type Report, type Round, type User } from './types.ts';
 
 const people = (n: number, over: (i: number) => Partial<PairPerson> = () => ({})): PairPerson[] =>
@@ -268,6 +268,34 @@ describe('office hours and tables', () => {
 		expect((back.docs['cohorts/c1/live/l1'] as LiveSession).tables).toBe(false);
 		expect(refusal(() => run(s, eden, { type: 'sendToTables', cohortId: 'c1', liveId: 'l1', on: true }))).toBe('refused.notGuide');
 		expect(refusal(() => run(world({ 'cohorts/c1/live/l1': { ...live, state: 'ended' } }), guide, { type: 'sendToTables', cohortId: 'c1', liveId: 'l1', on: true }))).toBe('refused.liveNotStarted');
+	});
+
+	it('a workshop evening makes its pairs of who came, and only they may sit there', () => {
+		expect(eveningPairs(['a', 'b', 'c', 'd', 'e'])).toEqual({ 0: ['a', 'b'], 1: ['c', 'd', 'e'] });
+		expect(eveningPairs(['a'])).toEqual({});
+		const live = { id: 'l1', state: 'live', workshopId: 'w1', courseId: 'tz', lessonId: 'gates', guideId: 'u-guide', marks: [], hands: [], sharers: [] } as unknown as LiveSession;
+		const s = world({ 'cohorts/c1/live/l1': live });
+		const c = s['cohorts/c1'] as Cohort;
+		s['cohorts/c1'] = { ...c, crews: [...c.crews, { id: 'w-w1', name: 'W', workshopId: 'w1', memberIds: ['u-eden', 'u-sam'] }] };
+		// The guide is in the room too, and someone who only listens: neither is given a pair.
+		const sent = run(s, guide, { type: 'sendToTables', cohortId: 'c1', liveId: 'l1', on: true, to: 'pairs', among: ['u-guide', 'u-eden', 'u-other', 'u-sam'] }).docs['cohorts/c1/live/l1'] as LiveSession;
+		expect(sent.groups).toEqual({ 0: ['u-eden', 'u-sam'] });
+		expect(eveningTable(sent, 'u-eden')).toEqual({ room: 'ev-l1.1-0', partners: ['u-sam'] });
+		const enter = (uid: string, evening: LiveSession, room = 'ev-l1.1-0', now = NOW, at = s['cohorts/c1'] as Cohort) => {
+			try {
+				hallRoom(room, { cohort: at, me: { userId: uid, role: 'member', active: true } as Member, pair: null, office: null, evening, inside: [] }, { uid, owner: false }, now);
+				return 'in';
+			} catch (e) {
+				return (e as Refused).key;
+			}
+		};
+		expect(enter('u-eden', sent)).toBe('in');
+		expect(enter('u-other', sent)).toBe('refused.notYourRoom');
+		expect(enter('u-eden', { ...sent, tables: false })).toBe('refused.tableClosed');
+		// The clock ended, the last round's room, or a seat given up since.
+		expect(enter('u-eden', { ...sent, tablesUntil: NOW })).toBe('refused.tableClosed');
+		expect(enter('u-eden', { ...sent, pairRound: 2 })).toBe('refused.tableClosed');
+		expect(enter('u-eden', sent, 'ev-l1.1-0', NOW, { ...(s['cohorts/c1'] as Cohort), crews: [] })).toBe('refused.notYourRoom');
 	});
 
 	it('the pair clock: to pairs for some minutes, and the clock is gone when called back', () => {

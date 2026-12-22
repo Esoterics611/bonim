@@ -153,7 +153,20 @@ export function roomSafe(cohort: Cohort, people: InRoom[], now: string): { ok: t
 }
 
 /** Tables and rooms of the hall: a crew's, the quiet one, open ones anyone starts, a guide's office hours, a pair's. */
-export const TABLE = /^(quiet|open-[a-z0-9]{4,12}|crew-[A-Za-z0-9-]{1,64}|pair-[A-Za-z0-9-]{1,64}|office-[A-Za-z0-9-]{1,128}|try-[a-z0-9-]{1,64}\.[a-z0-9-]{1,64}\.[a-z0-9-]{1,64})$/;
+export const TABLE = /^(quiet|open-[a-z0-9]{4,12}|crew-[A-Za-z0-9-]{1,64}|pair-[A-Za-z0-9-]{1,64}|office-[A-Za-z0-9-]{1,128}|ev-[A-Za-z0-9-]{1,128}\.[0-9]{1,4}-[0-9]{1,2}|try-[a-z0-9-]{1,64}\.[a-z0-9-]{1,64}\.[a-z0-9-]{1,64})$/;
+
+/** Twos, in the order given; one left over makes a three. One person alone has no pair. */
+export function eveningPairs(who: string[]): Record<string, string[]> {
+	const groups: string[][] = [];
+	for (let i = 0; i + 1 < who.length; i += 2) groups.push(who.slice(i, i + 2));
+	if (who.length % 2 && groups.length) groups.at(-1)!.push(who.at(-1)!);
+	return Object.fromEntries(groups.map((g, i) => [String(i), g]));
+}
+/** Where one person sits then, and with whom. */
+export const eveningTable = (live: Pick<LiveSession, 'id' | 'groups' | 'pairRound'>, uid: string) => {
+	const at = Object.entries(live.groups ?? {}).find(([, g]) => g.includes(uid));
+	return at ? { room: `ev-${live.id}.${live.pairRound ?? 0}-${at[0]}`, partners: at[1].filter((u) => u !== uid) } : null;
+};
 
 /** The table at a stop: whoever does the same try can sit side by side. */
 export const tryTable = (tryKey: string) => `try-${tryKey.replaceAll('/', '.')}`;
@@ -194,6 +207,8 @@ export interface RoomAt {
 	pair: Pair | null;
 	/** For office hours: that table, if it is open. */
 	office: Table | null;
+	/** For a pair's table in a workshop evening: that evening. */
+	evening?: LiveSession | null;
 	/** Who is in the room now. */
 	inside: InRoom[];
 }
@@ -215,6 +230,16 @@ export function hallRoom(room: string, at: RoomAt, actor: Actor, now: string): {
 	if (kind === 'pair') {
 		if (!at.pair || at.pair.id !== id) throw new Refused('refused.notFound');
 		if (!guide && !at.pair.memberIds.includes(actor.uid)) throw new Refused('refused.notYourRoom');
+	}
+	if (kind === 'ev') {
+		// Open while the pairs are out: this round's rooms only, until the clock ends.
+		const e = at.evening;
+		const [liveId, place] = id.split('.');
+		const [round, n] = place.split('-');
+		const who = e?.id === liveId && e.state === 'live' && e.tables && Number(round) === e.pairRound && !(e.tablesUntil && Date.parse(e.tablesUntil) <= Date.parse(now)) ? e.groups?.[n] : undefined;
+		if (!who) throw new Refused('refused.tableClosed');
+		// Still seated in the workshop, not only named when the pairs were made.
+		if (!guide && !(who.includes(actor.uid) && at.cohort.crews.some((c) => c.workshopId === e!.workshopId && c.memberIds.includes(actor.uid)))) throw new Refused('refused.notYourRoom');
 	}
 	if (kind === 'try' && !at.cohort.courseIds.includes(room.slice(4).split('.')[0])) throw new Refused('refused.notFound');
 	if (kind === 'office' && (!at.office || at.office.guideId !== id || !(Date.parse(at.office.until) > Date.parse(now)))) throw new Refused('refused.tableClosed');
@@ -251,7 +276,7 @@ export type HallCommand =
 	| { type: 'comeTo'; cohortId: string; userId: string }
 	/** A workshop evening opened to the cohort's listeners, or closed again. */
 	| { type: 'openEvening'; cohortId: string; liveId: string; on: boolean }
-	| { type: 'sendToTables'; cohortId: string; liveId: string; on: boolean; minutes?: number; to?: 'pairs' | 'crews' };
+	| { type: 'sendToTables'; cohortId: string; liveId: string; on: boolean; minutes?: number; to?: 'pairs' | 'crews'; among?: string[] };
 
 export const HALL_TYPES = new Set<string>(['planPairs', 'announcePairs', 'setHours', 'block', 'unblock', 'report', 'answerReport', 'hideMessage', 'openOfficeHours', 'closeOfficeHours', 'callGuide', 'dropHand', 'comeTo', 'openEvening', 'sendToTables']);
 export const HALL_LIMITS = { why: 1000, answer: 2000, officeHours: 12 * 3600 * 1000, rounds: 100, group: 4, line: 120 };
@@ -447,11 +472,14 @@ export function applyHall(state: Docs, actor: Actor, cmd: HallCommand, now: stri
 			const path = livePath(cmd.cohortId, cmd.liveId);
 			const live = read<LiveSession>(path);
 			if (live.state !== 'live') throw new Refused('refused.liveNotStarted');
-			const { tablesTo: _to, tablesUntil: _until, ...rest } = live;
+			const { tablesTo: _to, tablesUntil: _until, groups: _groups, ...rest } = live;
 			if (!cmd.on) return live.tables ? { docs: { [path]: { ...rest, tables: false } }, events: [] } : nothing;
 			// To pairs or crews, with a clock when the guide gave minutes: everyone comes back when it ends.
 			const until = cmd.minutes ? new Date(Date.parse(now) + cmd.minutes * 60_000).toISOString() : undefined;
-			return { docs: { [path]: { ...rest, tables: true, tablesTo: cmd.to ?? 'crews', ...(until ? { tablesUntil: until } : {}) } }, events: [] };
+			// A workshop's pairs are made of who came tonight, not of the fortnight's partners: they may not be in it.
+			const team = live.workshopId ? (cohort.crews.find((x) => x.workshopId === live.workshopId)?.memberIds ?? []) : [];
+			const groups = cmd.to === 'pairs' && live.workshopId ? eveningPairs([...new Set(cmd.among ?? [])].filter((u) => team.includes(u))) : null;
+			return { docs: { [path]: { ...rest, tables: true, tablesTo: cmd.to ?? 'crews', ...(groups ? { groups, pairRound: (live.pairRound ?? 0) + 1 } : {}), ...(until ? { tablesUntil: until } : {}) } }, events: [] };
 		}
 	}
 }
@@ -510,6 +538,7 @@ export function parseHall(c: Record<string, unknown>, bad: () => never): HallCom
 				liveId: id(c.liveId),
 				on: typeof c.on === 'boolean' ? c.on : bad(),
 				...(c.minutes === undefined ? {} : { minutes: Number.isInteger(c.minutes) && (c.minutes as number) >= 1 && (c.minutes as number) <= 30 ? (c.minutes as number) : bad() }),
+				...(c.among === undefined ? {} : { among: Array.isArray(c.among) && c.among.length <= 40 ? c.among.map(id) : bad() }),
 				...(c.to === undefined ? {} : { to: c.to === 'pairs' || c.to === 'crews' ? c.to : bad() })
 			};
 	}

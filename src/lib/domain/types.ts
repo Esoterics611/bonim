@@ -480,6 +480,10 @@ export interface LiveSession {
   tables?: boolean;
   /** Where to: each pair's table or each crew's (phase 16). Crews when not set. */
   tablesTo?: 'pairs' | 'crews';
+  /** Tonight's pairs in a workshop evening, by number. */
+  groups?: Record<string, string[]>;
+  /** Which time tonight the pairs went out: each time has rooms of its own. */
+  pairRound?: number;
   /** The pair clock: when it ends everyone is back in the session by themselves. */
   tablesUntil?: string;
   /** The last recording's version, kept after it is deleted: versions never repeat. */

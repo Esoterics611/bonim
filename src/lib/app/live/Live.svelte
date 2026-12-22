@@ -97,8 +97,8 @@
 	$effect(() => {
 		const on = atTables;
 		if (wasTables && !on && !room.guide && (seat.room.startsWith('crew-') || seat.room.startsWith('pair-'))) {
-			void seat.getUp();
 			toast(t('live.calledBack'));
+			void seat.getUp().then(() => room.rejoin());
 		}
 		// The clock ended: the guide's page calls everyone back, once.
 		if (room.guide && live?.tables && until && !on && !calling) {

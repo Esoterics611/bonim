@@ -124,7 +124,7 @@ service cloud.firestore {
         && request.resource.data.where is string && request.resource.data.where.size() <= 200
         && (!('para' in request.resource.data) || (request.resource.data.para is int && request.resource.data.para >= 1 && request.resource.data.para <= 10000))
         && (!('table' in request.resource.data) || (request.resource.data.table is string
-          && request.resource.data.table.matches('quiet|open-[a-z0-9]{4,12}|crew-[A-Za-z0-9-]{1,64}|pair-[A-Za-z0-9-]{1,64}|office-[A-Za-z0-9-]{1,128}|try-[a-z0-9-]{1,64}[.][a-z0-9-]{1,64}[.][a-z0-9-]{1,64}')));
+          && request.resource.data.table.matches('quiet|open-[a-z0-9]{4,12}|crew-[A-Za-z0-9-]{1,64}|pair-[A-Za-z0-9-]{1,64}|office-[A-Za-z0-9-]{1,128}|ev-[A-Za-z0-9-]{1,128}[.][0-9]{1,4}-[0-9]{1,2}|try-[a-z0-9-]{1,64}[.][a-z0-9-]{1,64}[.][a-z0-9-]{1,64}')));
       allow delete: if signedIn() && request.auth.uid == uid;
     }
 

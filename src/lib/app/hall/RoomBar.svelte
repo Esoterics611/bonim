@@ -34,7 +34,7 @@
 		: !seat.mic ? t('room.myMicOff')
 		: t('room.allOn')
 	);
-	const door = $derived(seat.room.startsWith('crew-') || seat.room.startsWith('pair-'));
+	const door = $derived(seat.room.startsWith('crew-') || seat.room.startsWith('pair-') || seat.room.startsWith('ev-'));
 </script>
 
 {#if seat.phase !== 'out'}

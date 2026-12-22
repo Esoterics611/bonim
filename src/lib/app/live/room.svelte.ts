@@ -157,6 +157,7 @@ export class LiveRoom {
 
 	async join(devices: { mic?: string; cam?: string; useMic: boolean; useCam: boolean }) {
 		if (!this.live) return;
+		this.#last = devices;
 		this.#leaving = false;
 		this.phase = this.phase === 'again' ? 'again' : 'joining';
 		this.problem = '';
@@ -270,6 +271,12 @@ export class LiveRoom {
 	async hear() {
 		await this.#room?.startAudio();
 		this.muted = !(this.#room?.canPlaybackAudio ?? true);
+	}
+
+	#last: Parameters<LiveRoom['join']>[0] | null = null;
+	/** Back from the pairs: in again as I was, without choosing a microphone twice. */
+	async rejoin() {
+		if (this.#last && this.phase === 'out') await this.join(this.#last);
 	}
 
 	async leave() {

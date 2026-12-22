@@ -9,6 +9,7 @@ vi.mock('livekit-server-sdk', async (original) => ({
 	...(await original<typeof import('livekit-server-sdk')>()),
 	RoomServiceClient: class {
 		deleteRoom = deleteRoom;
+		listRooms = async () => [{ name: 'hall_c1_ev-l1.1-0' }, { name: 'hall_c1_ev-l2.1-0' }, { name: 'hall_c1_pair-r1-0' }];
 		removeParticipant = vi.fn(async () => undefined);
 		updateParticipant = vi.fn(async () => undefined);
 	}
@@ -40,5 +41,12 @@ describe('after a command', () => {
 		const { afterCommand } = await load('key', 'secret');
 		await afterCommand({ type: 'cancelLive', cohortId: 'c1', liveId: 'l1' }, 'ronnie');
 		expect(deleteRoom).toHaveBeenCalledWith('live_c1_l1');
+	});
+
+	it('empties an evening’s pair rooms when everyone is called back, and no other room', async () => {
+		deleteRoom.mockClear();
+		const { afterCommand } = await load('key', 'secret');
+		await afterCommand({ type: 'sendToTables', cohortId: 'c1', liveId: 'l1', on: false }, 'ronnie');
+		expect(deleteRoom.mock.calls).toEqual([['hall_c1_ev-l1.1-0']]);
 	});
 });

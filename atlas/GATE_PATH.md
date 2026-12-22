@@ -6,7 +6,7 @@ The gate after phase 21. One workshop, "נתונים שמשקרים", with 3 to 
 
 1. **Read the lesson and its five pieces yourself.** They were written with AI and nobody has checked them: `courses/statistics/lessons/02-one-person-moves-the-average.he.md`. Change what sounds wrong.
 2. **The app must be somewhere they can reach.** This branch is not on `main` and not on the live site. Decide with Claude where it runs for the evening. On your laptop alone there is no sound, so plan a normal phone or video call beside it.
-3. **Try the sound** in a workshop evening with one friend for five minutes. It has not been tried.
+3. **Try the sound** with one friend for five minutes: `/here` → לבדוק קול. On 2026-12-22 the whole evening below was rehearsed by Claude with three browsers and a voice server: coming in, pictures, pairs and back, the page, a draft, who explains, the end, and the recording by paragraph all worked. Real phones and people have not tried it.
 4. Invite them, each with their own account. Ask them to do the first three tries of the statistics path (about 25 minutes) before the evening, on their phones.
 5. Desk → ערבי סדנה → לפתוח סדנה: one seat for each friend, and two dates.
 6. When they sit: the workshop → למנחה → **לחלק את החלקים**. With three or four friends, someone holds two pieces. That is fine.

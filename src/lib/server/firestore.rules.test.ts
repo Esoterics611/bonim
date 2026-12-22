@@ -400,6 +400,8 @@ describe('phase 23: who is here', () => {
 		const mine = doc(as(NOAM), `cohorts/c1/presence/${NOAM}`);
 		const base = { at: serverTimestamp(), where: '/here' };
 		await assertSucceeds(setDoc(mine, { ...base, table: 'try-stat.l1.p-mean', say: 'x'.repeat(120) }));
+		await assertSucceeds(setDoc(mine, { ...base, table: 'ev-evening-1.2-0' }));
+		await assertFails(setDoc(mine, { ...base, table: 'ev-evening-1' }));
 		await assertFails(setDoc(mine, { ...base, table: 'try-stat.l1' }));
 		await assertFails(setDoc(mine, { ...base, table: 'try-stat/l1/p-mean' }));
 		await assertFails(setDoc(mine, { ...base, say: 'x'.repeat(121) }));
