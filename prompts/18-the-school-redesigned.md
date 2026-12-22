@@ -1,52 +1,53 @@
-# Phase 18: the school, redesigned
+# Phase 18: a next-generation school
 
-**One objective (owner, 2026-12-22): turn the school we already have into the best next-generation school of the AI age.** It covers academic subjects of every kind.
+**What the owner wants (2026-12-22):** a next-generation learning experience. An entirely new user experience, built on the functionality this app already has. Not new paint on today's screens, and not a different product. It covers academic subjects of every kind.
 
-**Work in four steps. Stop after each one and wait for the owner's yes.** Do not start a later step early, not even a small part of it. No app code before step 4.
+To get there, first learn from the best alternatives to university and to high school in the AI age: which systems are the best, and how they work.
 
-## Step 1: the report. What are the others doing?
+## 1. The report: the best systems, and a design brief of how they work
 
-A private page the owner can read in ten minutes, with pictures.
+**Part one, who is best.** The strongest alternatives to **university** and the strongest alternatives to **high school** today, and the learning systems and products behind them. Choose them on merit and say why each is in. Look widely, then go deep on the best 10 to 12.
 
-- **At least 20 places, from all six kinds:** universities that teach differently; AI-age schools and academies; AI tutors; live and group programs; the best-designed learning products; national programs.
-- **For each:** what it is; what a student's day or week looks like; its main screen, with a picture; what AI does and what people do; results, and whether they are proven or its own claim; the one thing worth taking.
-- **Open the pages.** Searching is only for finding them. If the network blocks sites, ask the owner once for one list. Mark anything not opened.
-- **End with:** what the best have in common, what nobody does yet, and how our school compares, area by area (the list in step 2). Say where we are worse.
-- Start from `atlas/research/schools-first-pass-2026-12-22.md` and `atlas/COMPETITIVE.md`. They are notes, not the report.
+**Part two, a design brief for each of those.** Enough that a designer could rebuild the experience:
+- **The journey:** first day, an ordinary day, an ordinary week, the finish.
+- **The core loop:** what a student does again and again, and why they come back.
+- **The screens:** the main ones, with pictures, and what each makes you do.
+- **AI and people:** what each does, and where they hand over.
+- **Together:** how students meet, work and help each other.
+- **Progress and proof:** how you see yourself growing, and what you can show at the end.
+- **The feel:** what makes it exciting, calm, serious or fun.
+- **Does it work:** proven, or only its own claim. What students complain about.
 
-**Stop.** The owner reads it.
+**Part three, our design brief.** What the best share, what nobody has done yet, and what a next-generation school must therefore feel like and do. One page.
 
-## Step 2: ideas for every part of the school
+A private page with pictures. Open the real sources; mark what was only seen in a search. If the network blocks sites, ask the owner once for one list. Notes to start from, not the report: `atlas/research/schools-first-pass-2026-12-22.md`, `atlas/COMPETITIVE.md`.
 
-Run the app and look at it as an owner, a teacher and a student. Then, for every area below: what we have today (one picture, one line), what the best do, and **three ideas that are really different from each other**, with what each costs. Mark a favourite and say why.
+**Show it to the owner.**
 
-| | Areas |
+## 2. Design ideas, based on the report
+
+**Three complete and really different experiences for our school.** Be bold. Each one is a whole, not a list of features:
+- the idea in one sentence, and which findings in the report it comes from;
+- a student's day in it, from opening the app to closing it;
+- its main screens drawn, phone and computer, with its own look;
+- how **every** function below lives in it: kept, merged, changed or dropped, and why;
+- what it asks of the teacher, and what it costs to build.
+
+| What the app can already do | |
 |---|---|
-| **Getting in** | Front page; applying, inviting and joining; the first day |
-| **Learning** | Today; courses and the lesson alone; the live lesson; recordings; questions and notes |
-| **People** | Pairs and crews; the hall, tables and chat; supporters |
-| **Doing** | The board and projects; peer review; explaining without help and scoring |
-| **Growing** | Points, levels and the record; the student's own published work; the library; pausing and coming back; notices |
-| **Running the school** | The teacher's desk; making courses with AI; summary, printing and system |
-| **AI** | What AI does in each area above, and what it must not do. An AI tutor is on the "not now" list in `SCOPE.md`: make the case for and against, the owner decides |
+| **Getting in** | Front page, applying, inviting, joining |
+| **Learning** | Today, courses, the lesson, notes and questions, live lessons, recordings |
+| **People** | Pairs, crews, the hall with tables and chat, supporters |
+| **Doing** | Project board, peer review, explaining without help, scoring |
+| **Growing** | Points and levels, the record, the student's own published work, the library, pausing, notices |
+| **Running it** | The teacher's desk, making courses with AI, summaries, printing |
 
-**Stop.** The owner picks, area by area.
+The owner picks one, or mixes parts of them. An AI tutor is on the "not now" list in `SCOPE.md`; if an experience needs one, say so, and the owner decides.
 
-## Step 3: designs
+## 3. Build the chosen one
 
-- First the look of the whole school: **three different looks of the same screen**. The owner picks one.
-- Then two or three drawn options for each picked idea, on a phone and a computer, a few areas at a time.
+Place by place in the running app, showing each to the owner. Workflows in `atlas/WORKFLOWS.md` keep working. Deploy only when the owner says.
 
-**Stop** after each group.
+## Already here
 
-## Step 4: build
-
-One area at a time in the running app, in the order the owner sets. Every workflow in `atlas/WORKFLOWS.md` keeps working. Show it, then go on.
-
-## What is already here
-
-- **The app:** phases 0 to 17 are built. `atlas/PROGRESS.md`, `atlas/WORKFLOWS.md`.
-- **One experiment, not approved:** a lesson where you guess, move the thing with your hands, then read (`src/lib/app/lesson/play/`, `courses/statistics/`). One idea for step 2, no more. Do not extend it. It must not reach `main` unless the owner picks it.
-- **An earlier design study,** rejected as the direction, kept as research: `atlas/research/design-study-2026-12-22/`.
-
-Deploy only when the owner says.
+The app, phases 0 to 17 (`atlas/PROGRESS.md`). One experiment, not approved and not for `main`: `src/lib/app/lesson/play/` and `courses/statistics/`. An earlier design study, rejected as the direction, kept as research: `atlas/research/design-study-2026-12-22/`.
