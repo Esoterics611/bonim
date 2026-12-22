@@ -449,5 +449,5 @@ Few numbers, all counted from what is already stored:
 | Research, concept, system, screens, critique | Done, 2026-12-22 |
 | The research as a report: [`research/index.html`](research/index.html). Three pictures of other companies' products are only in the owner's private copy, because this repository is public | Done, 2026-12-22 |
 | Build hand-off for a lower model: [`NEXT_GENERATION_BUILD.md`](NEXT_GENERATION_BUILD.md) | Done, 2026-12-22 |
-| The owner looks at the screens and says yes, no or change | **Next** |
-| Photograph today's app, build place by place, staging's database, the guide | After that, on lower models |
+| The owner looks at the screens and says yes, no or change | **Approved, 2026-12-22** |
+| Photograph today's app, build place by place, staging's database, the guide | **Next**, on lower models |

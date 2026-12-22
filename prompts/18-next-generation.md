@@ -10,9 +10,9 @@ The owner changed the order: **research and design first, on the strongest model
 |---|---|
 | B, research and design | **Done.** `atlas/NEXT_GENERATION.md`, the screens in `design/next/` (open `index.html`), the research in `atlas/research/` |
 | C, the hard check | **Done.** Section 8 of `NEXT_GENERATION.md`; the design was changed by it |
-| The owner looks at the screens and says yes, no or change | **Next.** Do not build before that |
-| A, pictures of today's app | After the yes. It is slice 0 of the build |
-| D, the build | After that. **Follow `atlas/NEXT_GENERATION_BUILD.md`**, slice by slice; it replaces the order in part D below |
+| The owner looks at the screens and says yes, no or change | **Yes, 2026-12-22.** The screens are approved as drawn |
+| A, pictures of today's app | **Next.** It is slice 0 of the build |
+| D, the build | **Next, from slice 1.** **Follow `atlas/NEXT_GENERATION_BUILD.md`**, slice by slice; it replaces the order in part D below |
 | E, the user guide | Last, when the app looks like the screens |
 
 **A session that builds starts like this:** read `CLAUDE.md`, the top of `atlas/PROGRESS.md`, `atlas/NEXT_GENERATION_BUILD.md`, and the mockups of its slice. Nothing else until a slice asks for it. One or two slices fit in a session.
