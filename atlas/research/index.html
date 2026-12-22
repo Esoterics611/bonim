@@ -100,6 +100,7 @@ b { font-weight: 700; }
 .shot figcaption { margin-block-start: 10px; }
 .shot img { width: 100%; border: 1px solid var(--rule); background: #fff; }
 .phone { max-width: 300px; }
+@media (max-width: 600px) { .sized { display: block; max-width: 300px; } .sized img { border-radius: 22px; } } /* on a phone, the phone's own screens */
 .phone img { border-radius: 22px; }
 .wide { grid-column: 1 / -1; }
 .two { grid-column: 1 / -1; display: grid; gap: 28px; }
@@ -166,6 +167,7 @@ b { font-weight: 700; }
 .cmp td { vertical-align: top; color: var(--soft); }
 .cmp td.new { color: var(--ink); }
 @media (max-width: 760px) {
+	.cmp tbody tr:last-child { border: 0; padding-block-end: 0; }
 	.cmp thead { display: none; }
 	.cmp tr { display: block; padding-block: 16px; }
 	.cmp tbody th, .cmp td { display: block; width: auto; padding: 0; }
@@ -182,6 +184,7 @@ b { font-weight: 700; }
 .src li { break-inside: avoid; padding-block: 7px; }
 .src a { color: var(--ink); }
 .sec h3 { color: var(--ink); font-size: 17px; }
+h1, h2, .steps b, .cmp tbody th, .pencil { font-kerning: none; }
 .pencil { border: 1.5px dashed var(--pencil-line); border-radius: 8px; padding: 18px 22px; color: var(--pencil); font: 400 17px/1.55 var(--page); max-width: 68ch; margin-block-end: clamp(44px, 6vw, 84px); }
 </style>
 </head>
@@ -348,7 +351,7 @@ b { font-weight: 700; }
 			<h3 class="us">In Bonim</h3>
 			<p>The pair's room opens with sound only, so the question and both lines have the whole screen. The camera is one tap away. On a weak connection this is also the version that keeps working.</p>
 		</div>
-		<div class="pics"><figure class="shot"><img src="img/pair.webp" width="1500" height="1130" loading="lazy" alt="Computer screen: a tape measure with 3:42 left, two people joined by a line, one of them speaking, the question, and the two opened lines side by side in blue."><figcaption>The pair's room. The ring shows who is speaking.</figcaption></figure></div>
+		<div class="pics"><figure class="shot"><picture class="sized"><source media="(max-width: 600px)" srcset="img/pair-phone.webp" width="760" height="1645"><img src="img/pair.webp" width="1500" height="1130" loading="lazy" alt="Computer screen: a tape measure with 3:42 left, two people joined by a line, one of them speaking, the question, and the two opened lines side by side in blue."></picture><figcaption>The pair's room. The ring shows who is speaking.</figcaption></figure></div>
 	</article>
 
 	<article class="f" id="f5"><span class="n" aria-hidden="true">5</span>
@@ -400,7 +403,7 @@ b { font-weight: 700; }
 			<p>The menu takes the colour of the wall. Yellow means one thing: now. The first screen shows the thing itself: tonight's page, who is already in the room, one button.</p>
 		</div>
 		<div class="pics"><figure class="shot theirs"><img src="theirs/linear.webp" width="1500" height="784" loading="lazy" alt="Linear's side menu before and after the redesign: smaller icons, muted text for items that are not active, more space between lines." onerror="this.parentNode.classList.add('gone')"><figcaption>Linear's side menu, before and after. The same words, said more quietly. Picture: <a href="https://linear.app/now/behind-the-latest-design-refresh">Linear</a></figcaption></figure></div>
-		<figure class="shot wide"><img src="img/today.webp" width="1500" height="961" loading="lazy" alt="Bonim's first screen on a computer: a week drawn as a yellow tape with a window over Tuesday, a white sheet with the opening of tonight's lesson and one black button, and a quiet column with what waits."><figcaption>Bonim's first screen in the new design. The week is a tape, and the only white sheet is tonight's page.</figcaption></figure>
+		<figure class="shot wide"><picture class="sized"><source media="(max-width: 600px)" srcset="img/today-phone.webp" width="760" height="1645"><img src="img/today.webp" width="1500" height="961" loading="lazy" alt="Bonim's first screen on a computer: a week drawn as a yellow tape with a window over Tuesday, a white sheet with the opening of tonight's lesson and one black button, and a quiet column with what waits."></picture><figcaption>Bonim's first screen in the new design. The week is a tape, and the only white sheet is tonight's page.</figcaption></figure>
 	</article>
 
 	<article class="f" id="f8"><span class="n" aria-hidden="true">8</span>
@@ -423,8 +426,8 @@ b { font-weight: 700; }
 			<figure class="shot"><img src="img/wall.webp" width="1500" height="452" loading="lazy" alt="Three finished chapters hang on nails on a wall, each with a title, a one-line claim and the writer's name."><figcaption>The wall in Bonim: this week's finished chapters. Read two, ask one question on each.</figcaption></figure>
 		</div>
 		<div class="two">
-			<figure class="shot"><img src="img/siyum.webp" width="1500" height="1008" loading="lazy" alt="The closing evening on a computer: a green book cover fills the top of the screen with the writer's small picture, the page being shown is highlighted, a tape measure shows 1:16 left, and three books already stand on the shelf."><figcaption>The closing evening. Your cover, your page, three minutes, and the shelf filling up underneath.</figcaption></figure>
-			<figure class="shot"><img src="img/shelf.webp" width="1500" height="740" loading="lazy" alt="Twelve books in cloth of different colours stand on a shelf, with titles and names on their spines."><figcaption>The shelf afterwards. All spines are equally wide, so it is never a ranking.</figcaption></figure>
+			<figure class="shot"><picture class="sized"><source media="(max-width: 600px)" srcset="img/siyum-phone.webp" width="760" height="1645"><img src="img/siyum.webp" width="1500" height="1008" loading="lazy" alt="The closing evening on a computer: a green book cover fills the top of the screen with the writer's small picture, the page being shown is highlighted, a tape measure shows 1:16 left, and three books already stand on the shelf."></picture><figcaption>The closing evening. Your cover, your page, three minutes, and the shelf filling up underneath.</figcaption></figure>
+			<figure class="shot"><picture class="sized"><source media="(max-width: 600px)" srcset="img/shelf-phone.webp" width="760" height="1645"><img src="img/shelf.webp" width="1500" height="740" loading="lazy" alt="Twelve books in cloth of different colours stand on a shelf, with titles and names on their spines."></picture><figcaption>The shelf afterwards. All spines are equally wide, so it is never a ranking.</figcaption></figure>
 		</div>
 	</article>
 
