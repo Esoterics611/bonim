@@ -305,8 +305,14 @@
 	.go :global(.btn) {
 		min-height: 52px;
 	}
+	/* On yellow the main button is black, day and night. */
+	.go :global(.btn.main) {
+		background: #16150f;
+		color: #ffffff;
+	}
 	.go :global(.btn.edge) {
 		background: rgb(255 255 255 / 0.7);
+		color: #16150f;
 		border-color: transparent;
 		box-shadow: none;
 	}

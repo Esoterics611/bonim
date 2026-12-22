@@ -36,6 +36,8 @@
 
 <style>
 	.hero {
+		margin: 10px 10px 0;
+		border-radius: var(--r-hero);
 		padding: 26px 20px 24px;
 		background: var(--member);
 		color: var(--on-member);

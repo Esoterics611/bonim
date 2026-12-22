@@ -221,7 +221,7 @@
 		unicode-bidi: plaintext;
 		font: 14px/1.5 var(--mono, ui-monospace, monospace);
 		padding: 10px;
-		border: 1px solid var(--ink);
+		border: 1px solid var(--rule-strong);
 		border-radius: 8px;
 		background: var(--paper);
 		color: var(--ink);

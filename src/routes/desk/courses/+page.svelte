@@ -98,15 +98,20 @@
 	}
 	.list {
 		list-style: none;
-		padding: 0;
+		padding: 4px 16px;
 		margin: 12px 0 0;
+		background: var(--paper);
+		border-radius: var(--r-card);
+		box-shadow: var(--sh-1);
 	}
 	.list li {
 		display: flex;
 		flex-direction: column;
 		gap: 2px;
 		padding-block: 12px;
-		border-bottom: 1px solid var(--rule);
+	}
+	.list > li + li {
+		border-top: 1px solid var(--rule);
 	}
 	.list a {
 		min-height: var(--tap);
@@ -129,11 +134,7 @@
 		/* Each line takes its own direction: front matter left to right, Hebrew paragraphs right to left. */
 		unicode-bidi: plaintext;
 		font: 14px/1.5 var(--mono, ui-monospace, monospace);
-		padding: 10px;
-		border: 1px solid var(--ink);
-		border-radius: 8px;
-		background: var(--paper);
-		color: var(--ink);
+		padding: 12px;
 		width: 100%;
 		box-sizing: border-box;
 	}

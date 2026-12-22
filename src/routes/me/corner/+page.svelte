@@ -140,6 +140,8 @@
 		font-size: 36px;
 	}
 	.band {
+		margin: 4px 10px 0;
+		border-radius: var(--r-hero);
 		padding: 22px 20px;
 		background: var(--member);
 		color: var(--on-member);

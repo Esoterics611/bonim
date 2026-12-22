@@ -221,6 +221,7 @@
 	}
 	.finale :global(.btn) {
 		background: rgb(255 255 255 / 0.75);
+		color: #16150f;
 		border-color: transparent;
 		box-shadow: none;
 	}
