@@ -1,7 +1,7 @@
 <!-- An open night: a guest walks along the works, hears each maker, leaves a line. design/path/open.png -->
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/app/enhance.ts';
 	import { invalidateAll } from '$app/navigation';
 	import { fromAction } from 'svelte/attachments';
 	import type { PageProps } from './$types';

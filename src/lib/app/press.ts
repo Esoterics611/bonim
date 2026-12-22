@@ -10,7 +10,10 @@ const LONGEST = 20_000;
 const counts = new Map<Element, number>();
 let last: { el: Element; at: number } | null = null;
 
-function add(el: Element): () => void {
+export const isWorking = (el: Element) => counts.has(el);
+
+/** Mark this one as working. Returns how to end it. */
+export function workingOn(el: Element): () => void {
 	counts.set(el, (counts.get(el) ?? 0) + 1);
 	// A button turns a circle in place of its words. A whole card keeps its words, and turns it in a corner.
 	el.setAttribute('data-working', el.getBoundingClientRect().height > 84 ? 'corner' : 'fill');
@@ -33,7 +36,7 @@ function add(el: Element): () => void {
 /** Show the button just pressed as working until this is over. */
 export function working<T>(work: Promise<T>): Promise<T> {
 	if (typeof document === 'undefined' || !last || performance.now() - last.at > SOON) return work;
-	const done = add(last.el);
+	const done = workingOn(last.el);
 	work.then(done, done);
 	return work;
 }
@@ -55,10 +58,10 @@ export function presses(): () => void {
 		const form = e.target as HTMLFormElement;
 		if (e.defaultPrevented || form.target === '_blank' || form.method === 'dialog') return;
 		if (counts.has(form)) return e.preventDefault();
-		add(form);
+		workingOn(form);
 		// The next page is on its way: the layout shows it, as when a link is pressed.
 		window.dispatchEvent(new Event('bonim:leaving'));
-		if (e.submitter) add(e.submitter);
+		if (e.submitter) workingOn(e.submitter);
 	};
 	// Back to a page the browser kept: nothing is working there any more.
 	const back = (e: PageTransitionEvent) => {

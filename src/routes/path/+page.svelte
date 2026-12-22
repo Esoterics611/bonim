@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte';
 	import { afterNavigate, invalidateAll } from '$app/navigation';
 	import { flush, waiting } from '#lib/app/send.ts';
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/app/enhance.ts';
 	import { page } from '$app/state';
 	import { fromAction } from 'svelte/attachments';
 	import type { PageProps } from './$types';

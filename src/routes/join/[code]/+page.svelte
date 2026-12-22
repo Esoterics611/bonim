@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/app/enhance.ts';
 	import { fromAction } from 'svelte/attachments';
 	import type { PageProps } from './$types';
 	import { locale as pageLocale, t } from '#lib/app/i18n.ts';

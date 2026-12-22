@@ -1,6 +1,6 @@
 <!-- While away: what can be done in quiet, as Today had it. Nothing here asks for anything. -->
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/app/enhance.ts';
 	import { fromAction } from 'svelte/attachments';
 	import type { PageProps } from './$types';
 	import { t } from '#lib/app/i18n.ts';

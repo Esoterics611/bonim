@@ -3,7 +3,7 @@
 	see" draws this same component from the same data: one page, never a copy.
 -->
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/app/enhance.ts';
 	import { fromAction } from 'svelte/attachments';
 	import { locale, t } from '#lib/app/i18n.ts';
 	import Button from '#lib/ui/Button.svelte';

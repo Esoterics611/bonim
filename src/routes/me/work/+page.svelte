@@ -1,7 +1,7 @@
 <!-- My חיבור: the course's last phase. My shipped cards, in my order, with a title and an opening,
      published as a page, printed as a book, kept as a file. -->
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/app/enhance.ts';
 	import { fromAction } from 'svelte/attachments';
 	import type { PageProps } from './$types';
 	import PlaceTitle from '#lib/app/PlaceTitle.svelte';

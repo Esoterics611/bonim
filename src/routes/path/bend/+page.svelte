@@ -1,6 +1,6 @@
 <!-- Bend: change direction. design/path/bend.png -->
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/app/enhance.ts';
 	import { fromAction } from 'svelte/attachments';
 	import { tick } from 'svelte';
 	import type { PageProps } from './$types';
