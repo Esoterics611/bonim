@@ -379,6 +379,29 @@ describe('phase 6: a cohort under 18', () => {
 	});
 });
 
+describe('phase 21: a workshop', () => {
+	const MAYA = 'u-maya';
+	beforeEach(async () => {
+		await env.withSecurityRulesDisabled(async (ctx) => {
+			const db = ctx.firestore();
+			await setDoc(doc(db, `cohorts/c1/members/${NOAM}`), { userId: NOAM, role: 'member', active: true, crewId: 'aleph', seats: ['w-one'] });
+			await setDoc(doc(db, `cohorts/c1/members/${MAYA}`), { userId: MAYA, role: 'member', active: true, crewId: 'bet' });
+			await setDoc(doc(db, 'cohorts/c1/workshops/one'), { id: 'one', parts: { numbers: NOAM } });
+			await setDoc(doc(db, 'cohorts/c1/channels/crew-w-one/messages/m0'), { id: 'm0', authorId: NOAM, body: 'hi', at: Timestamp.now() });
+			await setDoc(doc(db, 'cohorts/c1/channels/crew-aleph/messages/m0'), { id: 'm0', authorId: NOAM, body: 'hi', at: Timestamp.now() });
+		});
+	});
+	it('is never read from the browser, not even by who sits in it: it knows who holds what', async () => {
+		for (const who of [NOAM, MAYA]) await assertFails(getDoc(doc(as(who), 'cohorts/c1/workshops/one')));
+		await assertFails(setDoc(doc(as(NOAM), 'cohorts/c1/workshops/one'), { parts: {} }));
+	});
+	it("opens its team's talk to the seated, beside their home crew's, and to no one else", async () => {
+		await assertSucceeds(getDocs(collection(as(NOAM), 'cohorts/c1/channels/crew-w-one/messages')));
+		await assertSucceeds(getDocs(collection(as(NOAM), 'cohorts/c1/channels/crew-aleph/messages')));
+		await assertFails(getDocs(collection(as(MAYA), 'cohorts/c1/channels/crew-w-one/messages')));
+	});
+});
+
 describe('phase 20: sentences and guesses', () => {
 	it('are never read or written from the browser, not even by their own person', async () => {
 		for (const path of [`cohorts/c1/reading/${NOAM}`, 'cohorts/c1/guesses/economics_l1_who']) {

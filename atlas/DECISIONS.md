@@ -370,6 +370,19 @@ Proposed in the design study (now HaDaf's, in `talmud/documents/design/`: a sepa
 | 6 | The weekly pair time has no notice yet | A scheduled notice needs a worker; Today shows it on the day |
 | 7 | The pair clock is the "go to your tables" button with minutes and the pair's Hall table, not breakout rooms in the session | SCOPE.md keeps breakout rooms out |
 
+## Phase 21 (2026-12-22)
+
+| # | Choice | Why |
+|---|---|---|
+| 1 | The pieces are written in the workshop's lesson (`::: part`), and lifted out of every lesson view, print and stream | One file per lesson; a piece must not be found by reading around it |
+| 2 | A workshop's team is a crew of its own (`w-…`), and a member's workshops are on `Member.seats` | Cards, talk and tables already hang on a crew; the home crew stays |
+| 3 | A workshop's evening is its team's: others are not told it began, do not see it on the lesson, and cannot enter or hear it | "כל מי שבסדנה יכול לשמוע" has to be true |
+| 4 | Leaving: an untouched card disappears, one with work in it stays the writer's; the team gets the line as a notice | Nothing made is lost |
+| 5 | A draft is the writer's until they press "להראות את הטיוטה לצוות" or hand it in; only then can it be noted on or put on the table | As on the board, where a draft is its writer's |
+| 6 | "Everyone sees the same place" is a line the guide or the writer points at | Works on a phone and a computer of different sizes |
+| 7 | Approving and explaining open today's card on the board | `prompts/21`: "as they are"; the new Explain screen is phase 22 |
+| 8 | "Who is in the room" counts whoever has the evening's page open, with or without sound | An evening can be followed on a weak connection |
+
 ## Phase 20 (2026-12-22)
 
 | # | Choice | Why |

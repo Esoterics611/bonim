@@ -524,3 +524,25 @@ Walked on 2026-12-22 on the laptop stage, in Chromium at 390 and 1280 px; no con
 | T-M8 | Member | Read the whole lesson in one go, and print it | the try → לקרוא ברצף | reading works; printing is the browser's own and was not tried |
 | T-G1 | Guide | See every sentence said at a stop, with names | the try, as a guide | works |
 | T-O1 | Owner | Put a tool in a lesson, try it in the preview, publish | Desk → קורסים → כתיבה | works |
+
+# Phase 21: the workshop
+
+Walked on 2026-12-22 on the laptop stage with three browsers: a guide and a member at 1280 px, a member at 390 px. There is no voice server on the laptop, so sound, pictures and recording inside a workshop evening were **not** tried. Not yet on a real phone.
+
+| # | Who | What | Where | State |
+|---|---|---|---|---|
+| W-G1 | Guide | Open a workshop: which, how many seats, two evenings at once | Desk → ערבי סדנה → לפתוח סדנה | works |
+| W-M1 | Member | Open its door: what I will have, who sits, what is missing first | `/path` → the workshop → `/workshop/[course]/[workshop]` | works |
+| W-M2 | Member | Sit, and get up without a penalty | the door | works |
+| W-G2 | Guide | Seat someone early, free a seat, deal the pieces and change by hand | the door → למנחה | works |
+| W-M3 | Member | Open my piece, mark one thing, write what it says | the door → לחלק שלי | works |
+| W-M4 | Member | The others' pieces are closed, and open once told | my piece | works |
+| W-M5 | Member | Take my one thing, write it, show the draft, hand it in, see its state | the door → להתחיל את העבודה שלי | works; linking a pull request uses the board's command and was not walked here |
+| W-M6 | Member | Pin a note: works, question, idea; read those on mine | the draft, or the evening | works |
+| W-G3 | Guide | The running order: a ready one, changed by hand, moved on | the evening | moving works; changing the steps was not walked |
+| W-G4 | Guide | A draft on the table with a clock; everyone sees the same line | the evening | works |
+| W-G5 | Guide | "מי מסביר?": one is picked, and may pass once | the evening | works |
+| W-M7 | Member | From a phone: the table, the order, the notes, a hand | the evening | works, without sound |
+| W-G6 | Guide | Someone is missing: give their piece on, or mark it told | the door, the evening | works |
+| W-M8 | Member | Leave in the middle with one line to the team; the path goes on | the door → לצאת מהסדנה | works |
+| W-G7 | Guide | Close the workshop; it says how many works were not explained | the door → למנחה | works |

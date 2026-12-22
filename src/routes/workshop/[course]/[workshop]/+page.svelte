@@ -32,7 +32,8 @@
 	const others = $derived(d.parts.filter((p) => p.holder && p.holder !== d.uid));
 	const whoHolds = $derived(
 		[
-			...others.map((p) => t('ws.partAt', { name: p.name, part: p.title })),
+			// Each person once, with all they hold.
+			...[...new Set(others.map((p) => p.holder))].map((u) => t('ws.partAt', { name: others.find((p) => p.holder === u)!.name, part: others.filter((p) => p.holder === u).map((p) => p.title).join(' ו') })),
 			...(mineParts.length ? [t('ws.partMine', { part: mineParts.map((p) => p.title).join(' ו') })] : others.length ? [] : [t('ws.partNames', { parts: d.parts.map((p) => p.title).join(', ') })]),
 			t('ws.partTogether')
 		].join(' ')
