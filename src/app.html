@@ -7,6 +7,20 @@
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
+		<script>
+			// A press before the page's own code is here still shows that it was heard (src/lib/app/press.ts takes over).
+			addEventListener('click', function (e) {
+				var el = !window.bonimReady && e.target.closest && e.target.closest('a[href], button');
+				if (!el || e.ctrlKey || e.metaKey || el.target === '_blank') return;
+				if (el.tagName === 'A' ? el.getAttribute('href')[0] === '#' : el.type !== 'submit' || !el.form || !el.form.checkValidity()) return;
+				el.setAttribute('data-working', el.offsetHeight > 84 ? 'corner' : 'fill');
+				function off() {
+					el.removeAttribute('data-working');
+				}
+				setTimeout(off, 20000);
+				addEventListener('pageshow', off);
+			});
+		</script>
 		<div style="display: contents">%sveltekit.body%</div>
 	</body>
 </html>

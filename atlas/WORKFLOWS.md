@@ -615,5 +615,6 @@ Walked on the laptop stage with four browsers. No sound between people, and no r
 | K-M2 | Member | Write a small work after a lesson's tries, hand it to my partner, or skip it | the path → `/path/small/…` | works |
 | K-M3 | Member | Read my partner's, ask one question, hear them, say it is clear or ask for one more round | the path, a notice → `/path/read/…` | works; "one more round" is tested, not walked |
 | K-M4 | Member | See the crew's goal and open the board | `/path`, `/here` | works |
+| K-M6 | Member, guide | See on the board what waits for me first, and open it in one press | `/build` | looked at as a member, a member with three things waiting, and a guide |
 | K-M5 | Member | End joining by choosing a first try | `/path/first` | works |
 

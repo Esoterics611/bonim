@@ -475,38 +475,56 @@ a[href]:active {
 :where(button:not(:disabled), [role='button'], a[href]):active {
 	transform: scale(0.97);
 }
-/* Working: the words stay, a line runs under them. */
+/* Working: a circle turns in the button's own text colour, where its words were. */
 [data-working]:not(form) {
 	cursor: progress;
-	opacity: 0.78;
 }
-:where(button[data-working]) {
+:where(button, a)[data-working]:not(:disabled) {
+	opacity: 1;
+}
+:where(button[data-working], a[data-working]) {
 	position: relative;
 }
-button[data-working]::after {
+:is(button, a)[data-working='fill'] {
+	-webkit-text-fill-color: transparent;
+	text-decoration-color: transparent;
+}
+:is(button, a)[data-working='fill'] > :is(svg, i, img) {
+	visibility: hidden;
+}
+:is(button, a)[data-working]::after {
 	content: '';
 	position: absolute;
-	inset: auto 22% 6px;
-	inline-size: auto;
-	block-size: 3px;
-	margin: 0;
-	border: 0;
-	border-radius: 2px;
-	background: linear-gradient(90deg, transparent, currentcolor, transparent) 0 0 / 50% 100% no-repeat color-mix(in srgb, currentcolor 25%, transparent);
+	inset: 0;
+	inline-size: 24px;
+	block-size: 24px;
+	margin: auto;
+	box-sizing: border-box;
+	border: 4px solid color-mix(in srgb, currentcolor 28%, transparent);
+	border-block-start-color: currentcolor;
+	border-radius: 50%;
+	background: none;
 	transform: none;
-	animation: working 900ms linear infinite;
+	animation: working 700ms linear infinite;
+}
+:is(button, a)[data-working='corner']::after {
+	inset: 14px auto auto 14px;
+	margin: 0;
 }
 @keyframes working {
-	from {
-		background-position: 200% 0;
-	}
 	to {
-		background-position: -100% 0;
+		transform: rotate(1turn);
 	}
 }
+/* Less motion: it breathes instead of turning. */
 @media (prefers-reduced-motion: reduce) {
-	button[data-working]::after {
-		animation: none;
-		background: currentcolor;
+	:is(button, a)[data-working]::after {
+		border-color: currentcolor;
+		animation: breathe 1.4s ease-in-out infinite alternate;
+	}
+}
+@keyframes breathe {
+	from {
+		opacity: 0.25;
 	}
 }

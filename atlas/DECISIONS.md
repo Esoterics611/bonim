@@ -379,7 +379,8 @@ Proposed in the design study (now HaDaf's, in `talmud/documents/design/`: a sepa
 | 3 | Its text is the lesson's `ship`; only the last lesson of a workshop gives the workshop's work | Nothing new for whoever writes courses |
 | 4 | The page in an evening shows the lesson's words only: no guide's notes and no pieces | A piece is told, not shown |
 
-| 5 | Every press answers at once, in one place (`src/lib/app/press.ts` and the end of `layout.css`): it sinks and darkens, a line runs under it while the server works, and a second press does nothing until it is over. Moving between pages runs a line along the top | The owner pressed several times because nothing answered |
+| 5 | Every press answers at once, in one place (`src/lib/app/press.ts` and the end of `layout.css`): it sinks and darkens, a circle turns in place of its words while the server works, and a second press does nothing until it is over. A page that takes more than a moment shows a stop travelling along a piece of path (`Loading.svelte`) | The owner pressed several times because nothing answered, then asked for a sign that moves |
+| 7 | The board opens with what waits for me: sent back, explain, hear, read, then what I am building. The stages are stops on a line, a finished work wears its field. A small work shows to the crew that it is there, not its words | The board is reached from the path's goal now, so it answers the same question: what now |
 | 6 | The full lesson page wears its field's colour and shows its tries as circles; each portion leads into its try | It is the same stop as on the path, read whole |
 
 **For the owner:** should a small work pay points to either partner? Today it pays none.

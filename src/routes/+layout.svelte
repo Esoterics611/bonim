@@ -2,10 +2,10 @@
 	import './layout.css';
 	import type { LayoutProps } from './$types';
 	import { beforeNavigate, onNavigate } from '$app/navigation';
-	import { navigating } from '$app/state';
 	import { brand } from '#lib/config/brand.ts';
 	import { dirOf } from '#lib/i18n/index.ts';
 	import DemoBar from '#lib/app/DemoBar.svelte';
+	import Loading from '#lib/app/Loading.svelte';
 	import Shell from '#lib/app/Shell.svelte';
 	import { t } from '#lib/app/i18n.ts';
 	import { dismiss, toasts } from '#lib/app/toast.svelte.ts';
@@ -44,7 +44,7 @@
 	<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
 </svelte:head>
 
-{#if navigating.to}<div class="going" aria-hidden="true"></div>{/if}
+<Loading />
 <a class="skip" href="#page">{t('app.skip')}</a>
 {#if data.demo}
 	<DemoBar people={data.demo} current={data.me?.uid ?? null} />
@@ -55,27 +55,6 @@
 <Toasts items={toasts} closeLabel={t('app.close')} onclose={dismiss} />
 
 <style>
-	/* On the way to another page: a line along the top. A quick page never shows it. */
-	.going {
-		position: fixed;
-		inset: 0 0 auto;
-		z-index: 60;
-		block-size: 4px;
-		background: var(--guide);
-		transform-origin: right;
-		animation: going 6s 120ms cubic-bezier(0.1, 0.8, 0.2, 1) both;
-	}
-	:global([dir='ltr']) .going {
-		transform-origin: left;
-	}
-	@keyframes going {
-		from {
-			transform: scaleX(0);
-		}
-		to {
-			transform: scaleX(0.92);
-		}
-	}
 	.skip {
 		position: absolute;
 		inset-inline-start: 8px;

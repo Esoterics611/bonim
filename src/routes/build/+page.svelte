@@ -108,6 +108,7 @@
 	const rtl = () => document.documentElement.dir === 'rtl';
 	async function moveTo(card: Card, to: Stage) {
 		if (to === card.stage) return;
+		if (card.small) return void toast(t('refused.smallOnPath'), 'refused');
 		await run({ type: 'moveCard', cohortId: b!.cohort.id, key: card.key, to }, t('build.moved', { key: card.key, stage: t(`build.stage.${to}`) }));
 	}
 	function onKey(e: KeyboardEvent, card: Card) {
@@ -140,6 +141,34 @@
 		}
 	}
 	const late = (c: Card) => !!c.dueAt && c.stage !== 'shipped' && Date.parse(c.dueAt) < Date.now();
+
+	// ── The path's look: a field for each card, and what waits for me first ──
+	const fieldOfCard = (c: Card) => b?.lessons.find((l) => l.id === c.lessonId)?.field ?? (c.pr ? 'code' : 'write');
+	const paint = (c: Card) => {
+		const f = fieldOfCard(c);
+		return `--f:var(--f-${f});--on:var(--f-${f}-on);--soft:var(--f-${f}-soft)`;
+	};
+	const answers = (c: Card) => Object.keys(c.explanation?.answers ?? {}).length;
+	/** Where a small work is written, or read: it has its own two pages on the path. */
+	const smallHref = (c: Card) => (c.ownerId === b?.uid ? `/path/small/${c.lessonId}${q()}` : c.reviewerId === b?.uid ? `/path/read/${c.key}${q()}` : undefined);
+	type Mine = { c: Card; what: Key; go: Key; href?: string };
+	function forMe(c: Card): Mine | null {
+		const me = b!.uid;
+		const asked = c.explanation?.questions.length ?? 0;
+		if (c.reviewerId === me && c.stage === 'show' && !c.review) return { c, what: 'board.read', go: 'path.go.read', href: c.small ? smallHref(c) : undefined };
+		if (c.small && c.reviewerId === me && c.stage === 'explain' && (answers(c) || c.explanation?.mode === 'live')) return { c, what: 'board.hear', go: 'path.go.hear', href: smallHref(c) };
+		if (c.ownerId === me && c.stage === 'explain' && c.explanation?.mode !== 'live' && asked > answers(c)) return { c, what: 'board.explain', go: 'path.go.explain', href: `/path/explain/${c.key}${q()}` };
+		if (c.ownerId === me && c.stage === 'building') return { c, what: c.notYet ? 'board.sentBack' : 'board.build', go: 'path.go.make', href: c.small ? smallHref(c) : undefined };
+		if (b!.guide && !c.small && c.ownerId !== me && c.stage === 'explain' && (!asked || answers(c) >= asked)) return { c, what: asked ? 'board.score' : 'board.ask', go: 'path.go.sentBack' };
+		return null;
+	}
+	const ORDER: Key[] = ['board.sentBack', 'board.explain', 'board.hear', 'board.read', 'board.score', 'board.ask', 'board.build'];
+	const waits = $derived.by(() => {
+		const all = (b?.cards ?? []).flatMap((c) => forMe(c) ?? []).sort((x, y) => ORDER.indexOf(x.what) - ORDER.indexOf(y.what));
+		if (all.length || !b?.mine) return all;
+		const free = b.cards.find((c) => c.stage === 'next' && !c.ownerId);
+		return free ? [{ c: free, what: 'board.take' as Key, go: 'path.go.sentBack' as Key }] : [];
+	});
 
 	// ── One card, in a sheet ──
 	let openKey: string | null = $state(null);
@@ -297,6 +326,7 @@
 </script>
 
 {#snippet toDesk()}<Button tone="main" href="/desk">{t('desk.title')}</Button>{/snippet}
+{#snippet goTo(m: Mine)}{#if m.href}<a class="go" href={m.href}>{t(m.go)}</a>{:else}<button class="go" onclick={() => open(m.c)}>{t(m.go)}</button>{/if}{/snippet}
 {#snippet makeCrews()}<Button tone="main" href="/desk#s-crews">{t('build.makeCrews')}</Button>{/snippet}
 
 <PlaceTitle title={t('nav.build')} />
@@ -327,9 +357,14 @@
 			</div>
 			<div class="side">
 				{#if sprintOn}
-					<div class="goal" aria-label={t('build.goalOf', { n: b.shipped, of: b.sprint!.target })}>
-						<div class="goal-words"><strong>{t('build.crewGoal')}</strong><span>{t('build.shippedOf', { n: b.shipped, of: b.sprint!.target })}</span></div>
-						<div class="bar"><span style:inline-size="{Math.min(100, (100 * b.shipped) / b.sprint!.target)}%"></span></div>
+					<!-- The goal as a stretch of path: a circle for each work, filled when it is out. -->
+					<div class="goal" role="img" aria-label={t('build.goalOf', { n: b.shipped, of: b.sprint!.target })}>
+						{#if b.sprint!.target <= 12}
+							<div class="line">{#each { length: b.sprint!.target }, i (i)}<i class={{ on: i < b.shipped }}></i>{/each}</div>
+						{:else}
+							<div class="bar"><span style:inline-size="{Math.min(100, (100 * b.shipped) / b.sprint!.target)}%"></span></div>
+						{/if}
+						<span>{t('build.shippedOf', { n: b.shipped, of: b.sprint!.target })}</span>
 					</div>
 				{/if}
 				<div class="acts">
@@ -339,6 +374,24 @@
 				</div>
 			</div>
 		</header>
+		{#if waits.length}
+			{const first = $derived(waits[0])}
+			<section class="mine-first" aria-labelledby="mine-h" style={paint(first.c)}>
+				<div class="now">
+					<h2 id="mine-h">{t(first.what, { name: nameOf(first.c.ownerId) })}</h2>
+					<p class="work" dir="auto">{first.c.title}</p>
+					{#if first.what === 'board.sentBack'}<p dir="auto">{first.c.notYet!.why}</p>{/if}
+					{@render goTo(first)}
+				</div>
+				{#if waits.length > 1}
+					<ul>
+						{#each waits.slice(1, 4) as m (m.c.key)}
+							<li style={paint(m.c)}><i aria-hidden="true"></i><span><b dir="auto">{m.c.title}</b>{t(m.what, { name: nameOf(m.c.ownerId) })}</span>{@render goTo(m)}</li>
+						{/each}
+					</ul>
+				{/if}
+			</section>
+		{/if}
 		{#if sprintOver}<p class="said" role="status">{t('build.sprintOver')}</p>{/if}
 
 		<div class="tabs" role="tablist" aria-label={t('build.stages')}>
@@ -370,12 +423,13 @@
 						if (c) moveTo(c, s);
 					}}
 				>
-					<h2 id="h-{s}">{t(`build.stage.${s}`)} <span class="n num">{byStage[s].length}</span></h2>
+					<h2 id="h-{s}"><span class="n num">{byStage[s].length}</span> {t(`build.stage.${s}`)}</h2>
 					<p class="sub">{t(`build.stageSub.${s}`)}</p>
 					{#each byStage[s] as c (c.key)}
 						<button
 							class={['card', c.stage, { mine: c.ownerId === b.uid }]}
-							draggable="true"
+							style={paint(c)}
+							draggable={!c.small}
 							ondragstart={() => (dragging = c)}
 							ondragend={() => {
 								dragging = null;
@@ -385,7 +439,7 @@
 							onkeydown={(e) => onKey(e, c)}
 							aria-describedby="move-hint"
 						>
-							<span class="key"><span dir="ltr" class="num">{c.key}</span>{#if late(c)} · <span class="late">{t('build.late')}</span>{/if}</span>
+							<span class="key"><i aria-hidden="true"></i>{#if c.small}{t('small.title')}{:else}<span dir="ltr" class="num">{c.key}</span>{/if}{#if late(c)} · <span class="late">{t('build.late')}</span>{/if}</span>
 							<span class="title" dir="auto">{c.title}</span>
 							<span class="foot">
 								{#if c.ownerId && c.stage !== 'next'}<Avatar name={nameOf(c.ownerId) || '?'} size={30} tone="plain" />{#if b?.people.find((p) => p.uid === c.ownerId)?.away}<span class="away">{t('chip.away')}</span>{/if}{/if}
@@ -443,6 +497,9 @@
 							</section>
 						{/if}
 
+						{#if c.small}
+							{#if smallHref(c)}<p class="to-small"><Button tone="main" wide href={smallHref(c)}>{t('path.go.sentBack')}</Button></p>{:else}<p class="hint">{t('board.smallSays')}</p>{/if}
+						{:else}
 						<Explain {c} cohortId={b.cohort.id} uid={b.uid} examiner={b.examiner} canRead={canRead(c)} {busy} {run} {nameOf} />
 
 						<div class="acts col">
@@ -501,6 +558,7 @@
 								<Button wide tone="quiet" onclick={() => (editing = true)}>{t('build.edit')}</Button>
 							{/if}
 						</div>
+						{/if}
 					{:else}
 						<form class="form" onsubmit={(e) => (e.preventDefault(), saveEdit())}>
 							<Input id="e-title" label={t('build.what')} bind:value={edit.title} required maxlength={120} dir="auto" />
@@ -597,6 +655,9 @@
 {/if}
 
 <style>
+	:global(body):has(.tabs) {
+		background: var(--p-ground);
+	}
 	.switch {
 		display: flex;
 		flex-wrap: wrap;
@@ -629,16 +690,13 @@
 	}
 	.eyebrow {
 		margin: 0 0 4px;
-		font-size: 14px;
-		font-weight: 500;
-		color: var(--muted);
+		font-size: 15.5px;
+		font-weight: 400;
 	}
 	h1 {
-		font-family: var(--font-ui);
-		font-size: clamp(28px, 4.4vw, 42px);
-		line-height: 1.08;
 		margin: 0;
-		max-inline-size: 22ch;
+		max-inline-size: 20ch;
+		font: 900 clamp(29px, 4vw, 42px)/1.08 var(--font-ui);
 	}
 	.side {
 		display: flex;
@@ -647,30 +705,157 @@
 		align-items: center;
 	}
 	.goal {
-		flex: 1 1 220px;
-		min-inline-size: 220px;
-		padding: 12px 14px;
-		background: var(--member-weak);
-		border-radius: 14px;
-	}
-	.goal-words {
+		flex: 1 1 260px;
 		display: flex;
+		align-items: center;
+		gap: 14px;
+		font-size: 15.5px;
+	}
+	.goal > span {
+		flex: none;
+	}
+	.line {
+		flex: 1;
+		display: flex;
+		align-items: center;
 		justify-content: space-between;
-		gap: 12px;
-		margin-bottom: 8px;
-		font-size: 15px;
+		max-inline-size: 420px;
+		min-inline-size: 150px;
+		block-size: 12px;
+		margin-inline: 6px;
+		border-radius: 6px;
+		background: var(--f-econ-pale);
+	}
+	.line i {
+		inline-size: 24px;
+		block-size: 24px;
+		box-sizing: border-box;
+		margin-inline: -4px;
+		border: 5px solid var(--f-econ);
+		border-radius: 50%;
+		background: #ffffff;
+	}
+	.line .on {
+		background: var(--f-econ);
 	}
 	.bar {
-		block-size: 8px;
-		border-radius: 999px;
-		background: var(--paper);
+		flex: 1;
+		min-inline-size: 150px;
+		block-size: 12px;
 		overflow: hidden;
+		border-radius: 6px;
+		background: var(--f-econ-pale);
 	}
 	.bar span {
 		display: block;
 		block-size: 100%;
-		background: var(--member);
-		border-radius: 999px;
+		background: var(--f-econ);
+	}
+	/* What waits for me: the sheet of the home screen, in the work's own field. */
+	.mine-first {
+		display: grid;
+		gap: 12px;
+		margin: 10px var(--gutter) 14px;
+	}
+	.mine-first .now {
+		display: grid;
+		gap: 4px;
+		padding: 18px 20px 20px;
+		border-radius: 28px;
+		background: var(--f);
+		color: var(--on);
+	}
+	.mine-first h2 {
+		margin: 0;
+		font: 500 15.5px/1.3 var(--font-ui);
+	}
+	.mine-first p {
+		margin: 0;
+	}
+	.mine-first .work {
+		font: 900 26px/1.12 var(--font-ui);
+	}
+	.go {
+		display: inline-grid;
+		place-items: center;
+		min-block-size: 44px;
+		padding-inline: 20px;
+		border: 0;
+		border-radius: 22px;
+		background: var(--p-ink);
+		color: var(--p-on-ink);
+		font: 700 15.5px var(--font-ui);
+		text-decoration: none;
+		cursor: pointer;
+	}
+	.now .go {
+		min-block-size: 54px;
+		margin-block-start: 10px;
+		border-radius: 27px;
+		background: #ffffff;
+		color: #15131f;
+		font-size: 17px;
+	}
+	.mine-first ul {
+		display: grid;
+		align-content: start;
+		gap: 8px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.mine-first li {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 10px 14px 10px 10px;
+		padding-inline: 16px 10px;
+		border-radius: 28px;
+		background: var(--p-card);
+		color: var(--p-ink);
+		font-size: 14.5px;
+	}
+	.mine-first li span {
+		flex: 1;
+		min-inline-size: 0;
+	}
+	.mine-first li b {
+		display: block;
+		font-size: 16.5px;
+		line-height: 1.25;
+	}
+	.mine-first li i,
+	.key i {
+		flex: none;
+		inline-size: 22px;
+		block-size: 22px;
+		box-sizing: border-box;
+		border: 5px solid var(--f);
+		border-radius: 50%;
+		background: #ffffff;
+	}
+	@media (min-width: 1000px) {
+		.mine-first:has(ul) {
+			grid-template-columns: 1fr 1fr;
+		}
+		.mine-first:not(:has(ul)) .now {
+			grid-template-columns: 1fr auto;
+			align-items: center;
+		}
+		.mine-first:not(:has(ul)) .now > :not(.go) {
+			grid-column: 1;
+		}
+		.mine-first:not(:has(ul)) .go {
+			grid-area: 1 / 2 / 4;
+		}
+		.now .go {
+			justify-self: start;
+			min-inline-size: 200px;
+			margin-block-start: 6px;
+		}
+	}
+	.to-small {
+		margin-block: 16px 0;
 	}
 	.acts {
 		display: flex;
@@ -689,52 +874,59 @@
 		border-radius: 14px;
 	}
 	/* Stages: one at a time on a phone, all five on a computer. */
-	/* The five stages as one strip: how many in each, the one you see in black. */
+	/* The five stages as stops on a line: how many stand at each, the one you see filled. */
 	.tabs {
+		position: relative;
 		display: flex;
-		gap: 4px;
-		margin: 12px var(--gutter) 4px;
-		padding: 4px;
+		margin: 6px var(--gutter) 6px;
+	}
+	.tabs::before {
+		content: '';
+		position: absolute;
+		inset: 17px 10% auto;
+		block-size: 10px;
 		background: var(--sunk);
-		border-radius: 16px;
 	}
 	.tabs button {
+		position: relative;
 		flex: 1 1 0;
-		min-width: 0;
-		min-height: 52px;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		gap: 0;
-		padding: 4px 2px;
+		min-inline-size: 0;
+		display: grid;
+		justify-items: center;
+		gap: 4px;
+		padding: 0 0 6px;
 		border: 0;
-		border-radius: 12px;
-		background: transparent;
-		color: var(--ink-soft);
+		border-radius: 16px;
+		background: none;
+		color: var(--ink);
 		font: inherit;
 		cursor: pointer;
-		transition:
-			background var(--fast) var(--ease),
-			color var(--fast) var(--ease);
 	}
-	.tabs button[aria-selected='true'] {
+	.count,
+	.column h2 .n {
+		display: grid;
+		place-items: center;
+		inline-size: 44px;
+		block-size: 44px;
+		box-sizing: border-box;
+		border: 5px solid var(--ink);
+		border-radius: 50%;
 		background: var(--paper);
 		color: var(--ink);
-		box-shadow: var(--sh-1);
-	}
-	.count {
-		font-size: 18px;
+		font-size: 17px;
 		font-weight: 700;
-		line-height: 1.2;
+	}
+	.tabs button[aria-selected='true'] .count {
+		background: var(--ink);
+		color: var(--paper);
 	}
 	.lab {
-		font-size: 12.5px;
+		font-size: 13.5px;
 		line-height: 1.2;
 		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		max-inline-size: 100%;
+	}
+	.tabs button[aria-selected='true'] .lab {
+		font-weight: 700;
 	}
 	.columns {
 		display: grid;
@@ -761,30 +953,15 @@
 		background: var(--guide-weak);
 	}
 	.column h2 {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		margin: 6px 2px 0;
-		font-family: var(--font-ui);
-		font-size: 16px;
-		font-weight: 700;
+		margin: 0 2px;
+		font: 700 18px/1.2 var(--font-ui);
 	}
+	/* On a phone the line above already says how many. */
 	.column h2 .n {
-		display: inline-grid;
-		place-items: center;
-		min-inline-size: 24px;
-		block-size: 22px;
-		padding-inline: 6px;
-		box-sizing: border-box;
-		border-radius: var(--r-pill);
-		background: var(--paper);
-		box-shadow: var(--sh-1);
-		font-size: 12.5px;
-		font-weight: 600;
+		display: none;
 	}
 	.sub {
 		margin: -6px 2px 4px;
-		color: var(--muted);
 		font-size: 14px;
 		line-height: 1.4;
 	}
@@ -808,13 +985,28 @@
 			overflow: visible;
 			padding-block-start: 16px;
 		}
-		/* Lanes on a computer */
+		/* On a computer the line runs over the columns, a stop at the head of each. */
 		.column {
-			padding: 10px 10px 12px;
+			position: relative;
+		}
+		.column::before {
+			content: '';
+			position: absolute;
+			inset: 17px 0 auto -12px;
+			block-size: 10px;
 			background: var(--sunk);
 		}
+		.column:last-child::before {
+			inset-inline-end: calc(100% - 22px);
+			inset-inline-start: 0;
+		}
+		.column h2 {
+			position: relative;
+			display: grid;
+			gap: 8px;
+		}
 		.column h2 .n {
-			box-shadow: none;
+			display: grid;
 		}
 	}
 	.card {
@@ -824,13 +1016,12 @@
 		text-align: start;
 		padding: 14px 16px;
 		border: 0;
-		border-radius: 14px;
-		background: var(--paper);
-		color: var(--ink);
+		border-radius: 24px;
+		background: var(--p-card);
+		color: var(--p-ink);
 		font: inherit;
 		cursor: pointer;
 		min-block-size: var(--tap);
-		box-shadow: var(--sh-1);
 		transition:
 			box-shadow var(--fast) var(--ease),
 			transform var(--fast) var(--ease);
@@ -848,54 +1039,50 @@
 		outline: 2px solid var(--member);
 		outline-offset: 2px;
 	}
-	.card.explain {
-		background: var(--guide);
-		color: var(--on-guide);
-	}
 	.card.shipped {
-		background: var(--ink);
-		color: var(--paper);
+		background: var(--f);
+		color: var(--on);
 	}
-	.card.mine:not(.explain):not(.shipped) {
-		box-shadow: inset 3px 0 0 var(--member), var(--sh-1);
-	}
-	:global([dir='rtl']) .card.mine:not(.explain):not(.shipped) {
-		box-shadow: inset -3px 0 0 var(--member), var(--sh-1);
+	/* Mine: a frame in the field's colour. */
+	.card.mine:not(.shipped) {
+		box-shadow: inset 0 0 0 3px var(--f);
 	}
 	.key {
-		font-size: 13px;
-		font-weight: 600;
-		letter-spacing: 0.02em;
-		opacity: 0.7;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 14px;
+		font-weight: 500;
+	}
+	.card.shipped .key i {
+		border-color: #ffffff;
+		background: #15131f;
 	}
 	.late {
 		font-weight: 700;
 		color: var(--live);
 		opacity: 1;
 	}
-	.card.explain .late,
 	.card.shipped .late {
 		color: inherit;
 	}
 	.title {
-		font-weight: 600;
+		font-weight: 700;
 		font-size: 17px;
-		line-height: 1.35;
+		line-height: 1.3;
 	}
 	.foot {
 		display: flex;
 		align-items: center;
 		gap: 6px;
-		font-size: 14px;
-		opacity: 0.85;
+		font-size: 14.5px;
 	}
 	.events {
 		margin: 8px var(--gutter) 0;
-		padding: 14px 18px;
-		background: var(--paper);
-		box-shadow: var(--sh-1);
-		border-radius: var(--r-card);
-		font-size: 15px;
+		padding: 16px 20px;
+		background: var(--p-card);
+		border-radius: 26px;
+		font-size: 15.5px;
 	}
 	.events ul {
 		list-style: none;

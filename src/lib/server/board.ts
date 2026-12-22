@@ -2,9 +2,10 @@
 // cohort of this person. Members see their own crew; guides choose any crew.
 
 import { isGuide, lessonKey } from '#lib/domain/page.ts';
+import { fieldOf } from '#lib/domain/path.ts';
 import { LEVEL_ORDER } from '#lib/domain/points.ts';
 import { wallTime } from '#lib/domain/live.ts';
-import type { Card, Cohort, Course, Crew, Event, Member, MemberPrivate, Pair, PausePeriod, PointLine, Sprint } from '#lib/domain/types.ts';
+import type { Card, Cohort, Course, Crew, Event, Field, Member, MemberPrivate, Pair, PausePeriod, PointLine, Sprint } from '#lib/domain/types.ts';
 import { effectiveDue } from '#lib/domain/today.ts';
 import { db } from './firebase.ts';
 import { seatsOf } from './lessons.ts';
@@ -30,7 +31,7 @@ export async function boardView(locals: App.Locals, cohortId: string | null, cre
 	// Guides, and members at Reviewer level, run explanations and score others' cards.
 	const examiner = guide || (!!me?.active && LEVEL_ORDER.indexOf(me.level) >= LEVEL_ORDER.indexOf('reviewer'));
 	const base = { examiner, cohorts, cohort: { id: cohort.id, name: cohort.name, prefix: cohort.cardPrefix, timeZone: cohort.timeZone }, guide, uid, crews: guide ? cohort.crews.map((c) => ({ id: c.id, name: c.name })) : [] };
-	const empty = { crew: null, mine: false, sprint: null as Crew['sprint'] | null, sprintLines: {} as Sprint['lines'], shipped: 0, today: '', cards: [] as Card[], people: [] as { uid: string; name: string; role: Member['role']; crewId: string; away: boolean }[], partner: null as string | null, lessons: [] as { id: string; courseId: string; lessonId: string; title: string; ship: string }[], events: [] as Event[], myPoints: [] as PointLine[] };
+	const empty = { crew: null, mine: false, sprint: null as Crew['sprint'] | null, sprintLines: {} as Sprint['lines'], shipped: 0, today: '', cards: [] as Card[], people: [] as { uid: string; name: string; role: Member['role']; crewId: string; away: boolean }[], partner: null as string | null, lessons: [] as { id: string; courseId: string; lessonId: string; title: string; ship: string; field: Field }[], events: [] as Event[], myPoints: [] as PointLine[] };
 	if (!crew) return { ...base, ...empty };
 
 	const c = cohort.id;
@@ -53,7 +54,7 @@ export async function boardView(locals: App.Locals, cohortId: string | null, cre
 	const keys = new Set(cards.docs.map((d) => d.id));
 	const lessons = courses.flatMap((d) => {
 		const course = d.data() as Course | undefined;
-		return (course?.lessons ?? []).filter((l) => l.id).map((l) => ({ id: lessonKey(course!.id, l.id!), courseId: course!.id, lessonId: l.id!, title: `${l.week}.${l.n} ${l.title}`, ship: l.ship }));
+		return (course?.lessons ?? []).filter((l) => l.id).map((l) => ({ id: lessonKey(course!.id, l.id!), courseId: course!.id, lessonId: l.id!, title: `${l.week}.${l.n} ${l.title}`, ship: l.ship, field: fieldOf(course!) }));
 	});
 	const sprintDoc = (sprint?.data() as Sprint | undefined) ?? null;
 	const sprintStart = crew.sprint?.startedAt ?? '';
@@ -64,6 +65,8 @@ export async function boardView(locals: App.Locals, cohortId: string | null, cre
 	const now = new Date().toISOString();
 	const list = cards.docs
 		.map((d) => d.data() as Card)
+		// A small work's words are between its two partners (and the guide); the crew sees that it is there.
+		.map((card) => (card.small && !guide && card.ownerId !== uid && card.reviewerId !== uid ? { ...card, piece: undefined, explanation: undefined, review: undefined, notYet: undefined } : card))
 		.map((card) => (card.dueAt && card.ownerId && pausesOf.get(card.ownerId)?.length ? { ...card, dueAt: effectiveDue(card.dueAt, pausesOf.get(card.ownerId)!, now, cohort.timeZone) } : card))
 		// Written work reaches the reader drawn by the same safe renderer as lessons; a draft only its writer sees.
 		.map((card) => (card.piece && (card.piece.handedIn || card.ownerId === uid) ? { ...card, pieceHtml: renderMarkdown(card.piece.md) } : card.piece ? { ...card, piece: undefined } : card))

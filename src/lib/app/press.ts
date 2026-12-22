@@ -12,7 +12,8 @@ let last: { el: Element; at: number } | null = null;
 
 function add(el: Element): () => void {
 	counts.set(el, (counts.get(el) ?? 0) + 1);
-	el.setAttribute('data-working', '');
+	// A button turns a circle in place of its words. A whole card keeps its words, and turns it in a corner.
+	el.setAttribute('data-working', el.getBoundingClientRect().height > 84 ? 'corner' : 'fill');
 	el.setAttribute('aria-busy', 'true');
 	let over = false;
 	const done = () => {
@@ -55,6 +56,8 @@ export function presses(): () => void {
 		if (e.defaultPrevented || form.target === '_blank' || form.method === 'dialog') return;
 		if (counts.has(form)) return e.preventDefault();
 		add(form);
+		// The next page is on its way: the layout shows it, as when a link is pressed.
+		window.dispatchEvent(new Event('bonim:leaving'));
 		if (e.submitter) add(e.submitter);
 	};
 	// Back to a page the browser kept: nothing is working there any more.
@@ -65,6 +68,7 @@ export function presses(): () => void {
 	};
 	// Safari shows :active only when the page listens for touches.
 	const touch = () => {};
+	Object.assign(window, { bonimReady: true });
 	window.addEventListener('click', click, true);
 	window.addEventListener('submit', submit);
 	window.addEventListener('pageshow', back);
