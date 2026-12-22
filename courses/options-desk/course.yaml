@@ -10,6 +10,26 @@ teaches: 'Read a chapter, find with your partner the day on which its strategy f
 rules:
   - Public data and paper trading only. No real money is needed, and nothing here is advice to buy or sell anything.
   - Results in the text carry their own dates and sample sizes. Quote them with both, or measure again.
+face:
+  order: 4
+  question: 'מי מוכר לשוק ביטוח, ומה קורה ביום רע?'
+  about: 'אופציה היא פוליסת ביטוח על מחיר. מי שמוכרים אותה מקבלים תשלום כמעט כל חודש, עד החודש שבו משלמים. בקורס מודדים את ההפרש, בונים סביבו שולחן, ומחליטים מראש כמה מותר להפסיד.'
+  hold: 'תוכנית לשולחן אופציות קטן'
+  hold_line: 'מה הוא מוכר, מה הוא מבטח, והגבול שלו. ליד כל מספר יש מקור.'
+  needs: 'הסתברות ברמה של שנה ראשונה, ולקרוא קוד. הכול על הנייר, בלי כסף.'
+  open: introduction/why-the-premium-exists-the-economics-not-the-folklore
+  tone: pale
+  parts:
+    the-edge: 'מה בעצם נמכר כאן'
+    income: 'שלוש דרכים לקבל תשלום על אותו סיכון'
+    shape: 'כשהפחד עצמו מקבל מחיר'
+    insurance: 'מה מגן על השולחן'
+    the-desk: 'הכול יחד, עם גבול אחד'
+  drawing:
+    - line 22 M24 138H168L306 34
+    - soft dots 7 M168 138V168
+    - soft dots 7 M196 138H318
+    - amber dot 168 138 17
 lessons:
   - { n: 1, week: 1, title: 'What long-horizon options investing actually is', ship: 'One option as an insurance policy: who buys, who sells, and why at this price' }
   - { n: 2, week: 2, title: 'The pricing engine — BS, Greeks, inverse options', ship: 'One option priced by hand, with its five Greeks in words' }

@@ -2,7 +2,7 @@
 
 Owner, 2026-12-22: "We got to plan the whole onboarding and showing the courses. In terms of a student coming in: someone got a link, and let's see all the beautiful groups I can join and the beautiful things that I can learn."
 
-**Proposed, not approved and not built.** The pictures are in `design/onboarding/`; `node design/onboarding/draw.mjs` draws them again.
+**Step 1 is built (2026-12-22, the posters, at the owner's yes). Steps 2 and 3 wait.** The pictures are in `design/onboarding/`; `node design/onboarding/draw.mjs` draws them again.
 
 ## 1. The goal
 
@@ -163,6 +163,14 @@ Each step is worth having alone.
 1. **See.** The faces of the six books, the shelf, the course page, the free section, and "קורסים" inside with every lesson. Nothing about joining changes.
 2. **Join.** Groups with a door, seats and an evening; opening one at the desk; screens 3, 4 and 5; Google.
 3. **Gather.** Waiting for a group, the line to the group, the calendar, messages, the picture in a chat.
+
+### Step 1, as built
+
+- `/` is the shelf, `/c/<course>` a course, `/c/<course>/read` its open section, `/courses` the courses from inside. `/learn` leads to `/courses`. The face is in the outline (`courses/STRUCTURE.md`) and in a form at the desk.
+- **Choosing works before groups do.** In a group with several courses a member presses "לבחור בקורס הזה", and the path becomes that course's. Someone who chose nothing is asked first.
+- **Done:** 1 (the shelf and a course), 2, 4, 5, 6, 7, 9, 28 in part (the first sections of four books were renamed), 29, 30, 35. A course is on the shelf only when all its lessons are written, so "בונים עם AI" is not.
+- **Changed from the pictures:** no groups, dates or seats on the posters, since there are none yet. The button outside is "לבקש להצטרף", which carries the course to the form and to the desk. The heading is "בחרו מה ללמוד" until there is also a "ועם מי".
+- **Not done from step 1's list:** a picture of the course when a link is sent in a chat (8). The question and the text do show.
 
 ## 12. How we will know
 

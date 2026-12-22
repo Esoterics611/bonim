@@ -9,7 +9,7 @@
 	let { desk = false }: { desk?: boolean } = $props();
 </script>
 
-<nav aria-label={t('nav.label')}>
+<nav aria-label={t('nav.label')} class={{ five: desk }}>
 	{#each PLACES as p (p.href)}<a href={p.href} aria-current={isOn(p.href, page.url.pathname) ? 'page' : undefined}>{t(p.key)}</a>{/each}
 	{#if desk}<a href="/desk" aria-current={isOn('/desk', page.url.pathname) ? 'page' : undefined}>{t('path.desk')}</a>{/if}
 </nav>
@@ -33,6 +33,14 @@
 		font-weight: 700;
 		text-decoration: none;
 		white-space: nowrap;
+	}
+	/* Four places, and the desk for a guide. */
+	a {
+		padding-inline: 4px;
+		font-size: 15px;
+	}
+	.five a {
+		font-size: 14px;
 	}
 	a[aria-current='page'] {
 		background: #ffffff;

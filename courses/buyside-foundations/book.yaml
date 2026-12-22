@@ -7,7 +7,7 @@ math: true
 lessons:
   1:
     id: introduction
-    pages: ['index.md', '00-charter-and-sources.md', '01-introduction.md#*']
+    pages: [[index.md, About This Course], '00-charter-and-sources.md', '01-introduction.md#*']
     ship: 'Write the mandate of your desk on one page: whose capital it is, for how long, what risk it takes on purpose, and three things it will never do.'
     explain:
       - 'What is the desk paid for, if not for forecasts?'

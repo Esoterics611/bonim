@@ -11,7 +11,8 @@
 	import '../lesson/prose.css';
 	import Talk from './Talk.svelte';
 
-	let { found, q, end }: { found: TryPage; q: string; end: Snippet } = $props();
+	/** `taste`: the one section anyone may read. Its words, with no conversation and no way into the others. */
+	let { found, q, end, taste = null }: { found: TryPage; q: string; end: Snippet; taste?: { href: string } | null } = $props();
 	const page = $derived(found.page);
 	const blocks = $derived(page.blocks.filter((b) => b.kind !== 'portion'));
 	const at = $derived(page.tries.findIndex((x) => x.at === found.try.at));
@@ -37,7 +38,7 @@
 	<ol>
 		{#each page.tries as s, i (s.at)}
 			<li class={{ done: s.done, on: i === at }}>
-				<a href="/path/{page.course.id}/{page.lesson.id}/{s.at}{q}" aria-current={i === at ? 'page' : undefined}><i aria-hidden="true"></i><span>{s.title}</span></a>
+				<svelte:element this={taste ? 'span' : 'a'} class="s" href={taste ? undefined : `/path/${page.course.id}/${page.lesson.id}/${s.at}${q}`} aria-current={i === at ? 'page' : undefined}><i aria-hidden="true"></i><span>{s.title}</span></svelte:element>
 			</li>
 		{/each}
 	</ol>
@@ -47,7 +48,7 @@
 	<div class="across">
 		<div class="title">
 			<div class="top" dir="rtl">
-				<a href="/path">{t('try.back')}</a>
+				<a href={taste?.href ?? '/path'}>{t(taste ? 'see.back' : 'try.back')}</a>
 				{#if found.here.length}
 					<span class="here"><i aria-hidden="true">{[...found.here[0]][0]}</i>{found.here.length === 1 ? t('try.hereOne', { name: found.here[0] }) : t('try.hereMore', { name: found.here[0], n: found.here.length - 1 })}</span>
 				{/if}
@@ -72,15 +73,15 @@
 			</details>
 			{#each blocks as b, i (b.id)}
 				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-				<div class={['block', `kind-${b.kind}`, { open: open === b.id }]} id="b-{b.id}" onclick={(e) => touch(e, b.id)}>
+				<div class={['block', `kind-${b.kind}`, { open: open === b.id }]} id="b-{b.id}" onclick={(e) => taste || touch(e, b.id)}>
 					{#if b.kind === 'discuss'}
 						<div class="ask">
 							<p class="kicker" dir="rtl">{t(solved(i) ? 'read.solve' : 'page.discuss')}</p>
 							<div class="prose" {lang}>{@html b.html}</div>
-							{#if page.pair || page.guide}<div dir="rtl"><PairLine blockId={b.id} answer={solved(i)} /></div>{/if}
+							{#if !taste && (page.pair || page.guide)}<div dir="rtl"><PairLine blockId={b.id} answer={solved(i)} /></div>{/if}
 						</div>
 					{:else}<div class="prose" {lang}>{@html b.html}</div>{/if}
-					{#if b.kind !== 'heading'}<Talk blockId={b.id} near={near === b.id} bind:open />{/if}
+					{#if b.kind !== 'heading' && !taste}<Talk blockId={b.id} near={near === b.id} bind:open />{/if}
 				</div>
 			{/each}
 			{#if makeNow && found.work}
@@ -91,7 +92,7 @@
 				</section>
 			{/if}
 			<div class={['end', { second: makeNow }]} dir="rtl">{@render end()}</div>
-			<a class="whole" dir="rtl" href="/learn/{page.course.id}/{page.lesson.id}{q}#b-{found.try.at}">{t('try.whole')}</a>
+			{#if !taste}<a class="whole" dir="rtl" href="/learn/{page.course.id}/{page.lesson.id}{q}#b-{found.try.at}">{t('try.whole')}</a>{/if}
 		</div>
 	</div>
 </div>
@@ -197,7 +198,7 @@
 		padding: 0;
 		list-style: none;
 	}
-	li a {
+	li .s {
 		display: flex;
 		align-items: baseline;
 		gap: 10px;
@@ -206,7 +207,7 @@
 		font: 500 15px/1.35 var(--font-ui);
 		text-decoration: none;
 	}
-	li a:hover {
+	li a.s:hover {
 		color: var(--ink);
 	}
 	li i {
@@ -226,7 +227,7 @@
 		border-color: var(--guide);
 		background: var(--guide);
 	}
-	.on a {
+	.on .s {
 		color: var(--ink);
 		font-weight: 700;
 	}
@@ -266,7 +267,7 @@
 	.where div {
 		padding: 0 18px 12px;
 	}
-	.where li a {
+	.where li .s {
 		min-block-size: 30px;
 	}
 

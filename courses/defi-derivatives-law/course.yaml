@@ -13,6 +13,29 @@ teaches: Read a chapter, take a real case apart with your partner, answer the bo
 rules:
   - A course about the law, not legal advice. Nobody's protocol is judged here.
   - The law moves. Check every rule, case and penalty against the official source and its date before relying on it.
+face:
+  order: 3
+  question: 'מתי קוד הוא חוזה, ומי אחראי?'
+  about: 'תוכנה יכולה להחזיק הימור של מיליונים בלי שאיש חתם על דבר. בקורס לומדים להסתכל עליה כמו שמסתכלים הרגולטור האמריקאי ובתי המשפט: מה זה בעצם, איזה חוק חל, ומי ישלם.'
+  hold: 'דף אחד למי שעומדים להשיק'
+  hold_line: 'מה מותר, מה מסוכן ומי אחראי, עם כל העבודה שמאחוריו.'
+  needs: 'עוזר לדעת איך עובדים פרוטוקולים של DeFi. לא צריך רקע במשפטים.'
+  open: landscape/1-1-why-derivatives-lawyers-exist
+  parts:
+    architecture: 'מי מפקח על מה'
+    swaps: 'מה נחשב חוזה כזה, ומי חייב להירשם'
+    defi: 'הפרוטוקולים, בעיניים של רגולטור'
+    contracts: 'חוזה על נייר מול חוזה בקוד'
+    enforcement: 'היום שבו מגיע המכתב'
+    practice: 'לעבוד עם AI, ולתפוס אותו טועה'
+  drawing:
+    - line 16 M171 34V164
+    - line 16 M120 164H222
+    - line 16 M62 66L280 40
+    - soft line 7 M62 66V96
+    - soft line 7 M280 40V70
+    - amber dot 62 122 27
+    - line 56 M280 100V114
 lessons:
   - { n: 1, week: 1, title: The Derivatives Regulatory Landscape, ship: 'Advice to a protocol with spot trading, perpetuals and a prediction market: who regulates what' }
   - { n: 2, week: 2, title: Core Derivative Instruments, ship: 'One protocol you did not know, classified with the seven-question framework' }

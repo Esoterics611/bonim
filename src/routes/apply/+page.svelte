@@ -6,6 +6,8 @@
 	import PlaceTitle from '#lib/app/PlaceTitle.svelte';
 	import { brand } from '#lib/config/brand.ts';
 	import Button from '#lib/ui/Button.svelte';
+	import Drawing from '#lib/app/courses/Drawing.svelte';
+	import { toneOf } from '#lib/app/courses/tone.ts';
 	import Input from '#lib/ui/Input.svelte';
 	import PlaceHeader from '#lib/ui/PlaceHeader.svelte';
 
@@ -17,6 +19,9 @@
 <PlaceHeader eyebrow={brand.name[locale()]} title={t('apply.title')} />
 
 <section class="panel apply">
+	{#if data.course}
+		<div class={['chosen', toneOf(data.course).class]} style={toneOf(data.course).style}><Drawing drawing={data.course.drawing} /><div><span>{t('see.chosen')}</span><b>{data.course.question}</b><bdi>{data.course.title}</bdi></div></div>
+	{/if}
 	<p>{t('apply.what')}</p>
 	<p class="hint">{t('apply.how')} <a href="/privacy">{t('front.privacy')}</a> · <a href="/terms">{t('front.terms')}</a></p>
 
@@ -36,6 +41,7 @@
 		>
 			<input type="hidden" name="requestId" value={data.requestId} />
 			<input type="hidden" name="locale" value={locale()} />
+			{#if data.course}<input type="hidden" name="course" value={data.course.id} />{/if}
 			<Input id="name" name="name" label={t('apply.name')} autocomplete="name" required maxlength={80} />
 			<Input id="contact" name="contact" label={t('apply.contact')} hint={t('apply.contactHint')} required maxlength={200} />
 			<Input id="link" name="link" type="url" label={t('apply.link')} hint={t('apply.linkHint')} maxlength={300} />
@@ -51,6 +57,31 @@
 </section>
 
 <style>
+	.chosen {
+		display: grid;
+		grid-template-columns: 112px 1fr;
+		align-items: center;
+		gap: 14px;
+		margin-block-end: 16px;
+		padding: 14px 18px;
+		border-radius: 24px;
+		background: var(--bg);
+		color: var(--fg);
+		line-height: 1.25;
+	}
+	.chosen div {
+		display: grid;
+		gap: 2px;
+	}
+	.chosen b {
+		font-size: 18px;
+	}
+	.chosen bdi {
+		justify-self: start;
+	}
+	.chosen :is(span, bdi) {
+		font-size: 15px;
+	}
 	.words {
 		display: flex;
 		flex-direction: column;

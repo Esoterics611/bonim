@@ -117,7 +117,7 @@
 				{#each tries as s (s.key)}<li><a href="/path/{s.lessonKey}/{s.block}{data.q}">{s.title}</a></li>{:else}<li>{t('path.noTries')}</li>{/each}
 			</ul>
 		{/if}
-		<a class="all" href="/learn">{t('path.allCourses')}</a>
+		<a class="all" href="/courses">{t('path.allCourses')}</a>
 	</section>
 </div>
 

@@ -49,7 +49,7 @@
 	const stops = $derived(inWords(data.stops ?? [], zone));
 
 	/** What kind of step, and its title: the sheet. */
-	const kind = (s: Stop) => (data.first ? t('path.do.first', { n: s.minutes ?? 0 }) : t(k(`path.do.${s.act}`), { n: s.minutes ?? 0, time: s.startsAt ? time(s.startsAt) : '', who: data.who ?? '' }));
+	const kind = (s: Stop) => ((data.first || s.act === 'try') && s.minutes === 1 ? t(data.first ? 'path.do.first1' : 'path.do.try1') : data.first ? t('path.do.first', { n: s.minutes ?? 0 }) : t(k(`path.do.${s.act}`), { n: s.minutes ?? 0, time: s.startsAt ? time(s.startsAt) : '', who: data.who ?? '' }));
 	const what = titleOf;
 	const full = (s: Stop) => `${kind(s)}${s.act === 'try' ? ` · ${fieldName(s.field)}` : ''}`;
 

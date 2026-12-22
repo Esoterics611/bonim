@@ -109,6 +109,7 @@
 				{#each data.applications as a (a.id)}
 					<li>
 						<div><strong>{a.name}</strong> · {a.contact}</div>
+						{#if a.course}<div>{t('desk.wantsCourse')} <bdi>{a.course}</bdi></div>{/if}
 						{#if a.link}<div><a href={a.link} rel="noopener noreferrer nofollow" target="_blank">{a.link}</a></div>{/if}
 						{#if a.words}<p class="words">{a.words}</p>{/if}
 						<form class="row" method="POST" action={act('decide')} {@attach send}>

@@ -7,6 +7,18 @@ ends_with: כל צוות מפרסם דף קטן שמצייר את הלוחות �
 teaches: קוראים את הטקסט, עושים ביד, ואז בודקים בקוד. בסדר של הספר עצמו, מן הקל אל הכבד.
 # Adapted from sefer-forge, discourse 009, the course on ספר הצירוף (chapters tz-00 to tz-05).
 # status: ready = only needs our format. adapt = source exists, must be rewritten. write = no source yet.
+face:
+  order: 7
+  question: 'מה קורה כששתי אותיות נפגשות?'
+  about: 'ספר עתיק לוקח עשרים ושתיים אותיות ומחבר כל אחת עם כל השאר. בקורס קוראים אותו, מציירים את הלוחות שלו ביד, וכותבים כמה שורות קוד שבודקות אם הוא צדק.'
+  hold: 'דף שמצייר את הלוחות'
+  hold_line: 'כל לוח בו נבדק בתוכנה שכתבתם.'
+  needs: 'מחשב נייד. לא צריך לדעת לתכנת.'
+  open: the-231-gates/p-gates
+  drawing:
+    - ring 134 96 58 20
+    - ring 208 96 58 20
+    - ground dot 171 96 13
 lessons:
   - { n: 1, week: 1, title: 'רל"א שערים', ship: מאגר ציבורי שהתוכנה בו כותבת את כל שורות השערים וסופרת 231, status: ready, sources: [sefer-forge/discourses/009-chochmat-hatzeruf/course/chapters/tz-00-intro.md, sefer-forge/discourses/009-chochmat-hatzeruf/course/chapters/tz-01-gates.md, sefer-forge/discourses/009-chochmat-hatzeruf/course/he/t02-shearim.md] }
   - { n: 2, week: 1, title: בניין המלים, ship: תוכנה שמונה את כל הסדרים של מלה לפי סדר הגלגל, status: ready, sources: [sefer-forge/discourses/009-chochmat-hatzeruf/course/chapters/tz-02-building.md] }

@@ -12,6 +12,27 @@ teaches: Read a chapter, take it apart with your partner, solve its questions be
 rules:
   - Reading public data only. No wallet, no real money, no advice on buying anything.
   - Figures in the text carry the book's own dates (2024). Check them against the live source before using them in your work.
+face:
+  order: 1
+  question: 'כמה שווה ארגון שאין לו בעלים?'
+  about: 'יש ארגונים בלי מנהל ובלי בעלים, שמחזיקים מיליארדים ומחליטים בהצבעה. בקורס עושים בשבילם את העבודה שבנק השקעות עושה: קוראים את המספרים, מעריכים כמה הם שווים, ומציעים מה לעשות.'
+  hold: 'ספר המלצות לארגון אחד'
+  hold_line: 'הערכת שווי, עסקה, גיוס ואסטרטגיה, כתובים כך שקהילה תוכל להצביע עליהם.'
+  needs: 'היכרות בסיסית עם דוחות כספיים, ועם ארנקים וטוקנים. לא צריך ניסיון בבנקאות.'
+  open: emergence/1-1-why-this-field-must-exist
+  parts:
+    foundations: 'מיהו הלקוח, ומאיפה הכסף'
+    valuation: 'כמה הוא שווה, ואיך יודעים'
+    mergers: 'עסקה, מהסיבה ועד היום המאה'
+    token-launch: 'השקה, מתוכננת עד היום'
+    capital: 'גיוס שמוכן לצאת לדרך'
+    advisory: 'ספר ההמלצות עצמו'
+  drawing:
+    - line 46 M62 46V150
+    - line 46 M146 128V150
+    - soft dots 7 M86 46H122C140 46 146 60 146 76
+    - soft dots 7 M170 116H204C218 116 226 116 229 120
+    - amber dot 230 150 23
 lessons:
   - { n: 1, week: 1, title: The Emergence of DAO Investment Banking, ship: 'A half-page profile of the DAO you will follow: what it is, who decides, and the question you want to answer about it' }
   - { n: 2, week: 2, title: Financial Analysis Frameworks, ship: 'Practice Exercise 1.1: a protocol deep dive, in seven sections' }

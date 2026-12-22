@@ -10,6 +10,24 @@ teaches: 'Read a chapter, let your partner play the investor who asks the hard q
 rules:
   - Public data and paper trading only. No real money is needed, and nothing here is advice to buy or sell anything.
   - Results in the text carry their own dates and sample sizes. Quote them with both, or measure again.
+face:
+  order: 6
+  question: 'איך יודעים שהרווח הוא לא מזל?'
+  about: 'מי שמחזיקים השקעה שנים מקבלים תשובה פעם בשנה, וזה מעט מדי כדי לדעת. בקורס שואלים מאיפה בכלל בא הרווח, כמה מותר לסכן, ומה ייחשב הוכחה עוד לפני שמסתכלים.'
+  hold: 'כתב מנדט לשולחן השקעות קטן'
+  hold_line: 'ההבטחה, הגודל, העלויות והראיות, עם אסטרטגיה אחת בפנים.'
+  needs: 'הסתברות פשוטה, ולקרוא קוד. הכול על הנייר, בלי כסף.'
+  open: the-edge/what-it-is
+  tone: ink
+  parts:
+    the-edge: 'מאיפה בא הרווח'
+    the-book: 'כמה, ומול מה משווים'
+    the-evidence: 'נתונים, עלויות וזמן'
+    the-desk: 'המנדט'
+  drawing:
+    - line 18 M24 158H78V128H140V92H206V64H282V44H318
+    - soft dots 6 M24 158L318 44
+    - amber dot 318 44 17
 lessons:
   - { n: 1, week: 1, title: 'What buy-side investing actually is', ship: 'A mandate on one page: whose money, for how long, and what you will never do' }
   - { n: 2, week: 2, title: 'Where is the edge — a taxonomy, not a hope', ship: 'One strategy idea, placed in its bucket - or thrown out' }

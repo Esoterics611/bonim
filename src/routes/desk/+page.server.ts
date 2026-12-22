@@ -127,7 +127,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 			.map((i) => ({ ...i, state: inviteProblem(i, now) ?? 'invite.open' })),
 		others,
-		applications: applications.docs.map((d) => d.data() as Application).sort((a, b) => a.at.localeCompare(b.at)),
+		applications: await Promise.all(applications.docs.map((d) => d.data() as Application).sort((a, b) => a.at.localeCompare(b.at)).map(async (a) => ({ ...a, course: a.courseId ? (((await db.doc(`courses/${a.courseId}`).get()).data() as Course | undefined)?.title.he ?? '') : '' }))),
 		// Lessons that have a page, for planning a live session.
 		// Each member's חיבור in this cohort, published or still a draft (phase 12).
 		works: worksFound.docs

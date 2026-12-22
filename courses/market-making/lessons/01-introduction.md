@@ -14,7 +14,7 @@ sources:
   - meridian-markets/courses/market-making/docs/01-introduction.md
 ---
 
-## Home {#home}
+## About This Course {#about-this-course}
 
 > Theory, math, and code for the strategy family that pays *the other half* of the rent on modern quant desks. The companion to statistical arbitrage — same flat voice, same citation discipline, same refusal to ship equity curves as proof. {#s1-1}
 
@@ -116,7 +116,7 @@ Electronic market making is one of the most over-promised topics in quantitative
 
 There is also a real, working version of the field. Its math is settled and has been since [Glosten & Milgrom (1985)](/learn/market-making/shelf#b-appendix-b-source-notebook), [Kyle (1985)](/learn/market-making/shelf#b-appendix-b-source-notebook), and [Ho & Stoll (1981)](/learn/market-making/shelf#b-appendix-b-source-notebook). Its modern operational form was written down by [Avellaneda & Stoikov (2008)](/learn/market-making/shelf#b-appendix-b-source-notebook) and extended in closed form by [Guéant, Lehalle & Fernandez-Tapia (2013)](/learn/market-making/shelf#b-appendix-b-source-notebook). The textbook synthesis is [Cartea, Jaimungal & Penalva (2015)](/learn/market-making/shelf#b-appendix-b-source-notebook). What changes year to year is not the math — it is the *venue plumbing*: tick sizes, fee schedules, queue priority rules, message-rate caps, post-only flags, the difference between FIFO and pro-rata matching engines. This course teaches the math the field has agreed on and the operational discipline that makes the math survive contact with a real venue. It is the companion to the stat-arb course, same voice, same rules, same refusal to ship equity curves as proof. {#s2-4}
 
-This is **not** a textbook. A textbook would prove every result; we cite where the proof is and say which proofs are worth reading end-to-end versus which to skim. Read [Cartea, Jaimungal & Penalva (2015)](/learn/market-making/shelf#b-appendix-b-source-notebook) cover-to-cover; skim [Avellaneda & Stoikov (2008)](/learn/market-making/shelf#b-appendix-b-source-notebook) once you have implemented the closed-form quotes twice. It is also **not** a "secrets revealed" pitch — the math is public, the edge is in latency, queue position, inventory control, and the operational stack the math sits inside. We are not teaching the latency arms race; see the [home page](/path/market-making/introduction/home) for who the course is and is not for. {#s2-5}
+This is **not** a textbook. A textbook would prove every result; we cite where the proof is and say which proofs are worth reading end-to-end versus which to skim. Read [Cartea, Jaimungal & Penalva (2015)](/learn/market-making/shelf#b-appendix-b-source-notebook) cover-to-cover; skim [Avellaneda & Stoikov (2008)](/learn/market-making/shelf#b-appendix-b-source-notebook) once you have implemented the closed-form quotes twice. It is also **not** a "secrets revealed" pitch — the math is public, the edge is in latency, queue position, inventory control, and the operational stack the math sits inside. We are not teaching the latency arms race; see the [home page](/path/market-making/introduction/about-this-course) for who the course is and is not for. {#s2-5}
 
 ### 0.2 The source-tiering rule {#s2-6}
 

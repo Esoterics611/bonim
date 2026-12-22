@@ -641,3 +641,18 @@ Walked on the laptop stage with four browsers. No sound between people, and no r
 | 1 | Reads any section, sees every pair's answer under its question | The same pages | works |
 | 2 | Publishes the course | Desk, Courses: "פרסום מהקוד": all 21 at once | works |
 | 3 | Turns another book into a course | On the laptop or with Claude Code: the `course-from-book` skill and `npm run book:new`, `book:lay`, `book:draw`, `book:check` | works for six books; no button, because the books' repositories are not on the server |
+
+---
+
+# The way in, step 1: seeing and choosing (`atlas/ONBOARDING.md`)
+
+| # | Who | What | Where | State |
+|---|---|---|---|---|
+| 1 | Stranger | Sees every course by its question, and narrows by subject | `/` | works |
+| 2 | Stranger | Opens a course: what is in hand at the end, every lesson by name, shares it | `/c/<course>` | works; the share sheet not tried on a real phone |
+| 3 | Stranger | Reads one section with no account | "לקרוא", `/c/<course>/read` | works |
+| 4 | Stranger | Asks to join, for that course | "לבקש להצטרף" → `/apply` | works; the desk shows which course |
+| 5 | Member | Is asked what to learn when nothing was chosen, chooses, and begins at a good section | `/courses`, "לבחור בקורס הזה" | works |
+| 6 | Member | Sees every lesson of a course, what is done and what is now | `/courses` | works |
+| 7 | Member | Adds a second course | `/courses`, "עוד דברים ללמוד" | works |
+| 8 | Owner | Writes a course's face and sees its poster as it is written | Desk, Courses, the course, "הפנים של הקורס" | works; the drawing is changed in the outline's text |

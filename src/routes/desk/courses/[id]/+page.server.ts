@@ -4,6 +4,7 @@
 import { error, fail } from '@sveltejs/kit';
 import { stringify } from 'yaml';
 import type { Actions, PageServerLoad } from './$types';
+import { faceText, readFace } from '#lib/domain/face.ts';
 import { sourceDoc, type LessonSource, type StoredCourse } from '#lib/domain/authoring.ts';
 import type { Cohort } from '#lib/domain/types.ts';
 import { translate } from '#lib/i18n/index.ts';
@@ -12,6 +13,8 @@ import { act, isFailed } from '#lib/server/actions.ts';
 import { ask, materialOf } from '#lib/server/ai.ts';
 import { fillSources } from '#lib/server/library.ts';
 import { checkLesson, ownerOnly, readOutline, type CheckedLesson } from '#lib/server/authoring.ts';
+import { triesOf } from '#lib/domain/path.ts';
+import { lessonsOf } from '#lib/server/kept-lessons.ts';
 import { newId } from '#lib/server/commands.ts';
 import { db } from '#lib/server/firebase.ts';
 
@@ -23,7 +26,18 @@ async function courseOf(id: string, locale: App.Locals['locale']): Promise<Store
 
 /** The outline as text, written from what is stored. */
 const outlineOf = (course: StoredCourse) =>
-	stringify({ id: course.id, title: course.title.he, ...(course.field ? { field: course.field } : {}), weeks: course.weeks, for: course.for ?? '', ends_with: course.endsWith ?? '', ...(course.teaches ? { teaches: course.teaches } : {}), lessons: course.lessons.map(({ n, week, title, ship }) => ({ n, week, title, ship })), ...(course.workshops ? { workshops: course.workshops } : {}) });
+	stringify({ id: course.id, title: course.title.he, ...(course.field ? { field: course.field } : {}), ...(course.language ? { language: course.language } : {}), weeks: course.weeks, for: course.for ?? '', ends_with: course.endsWith ?? '', ...(course.teaches ? { teaches: course.teaches } : {}), ...(course.face ? { face: faceText(course.face) } : {}), lessons: course.lessons.map(({ n, week, title, ship, shelf }) => (shelf ? { n, week, title, shelf } : { n, week, title, ship })), ...(course.workshops ? { workshops: course.workshops } : {}) });
+
+async function sectionsOf(course: StoredCourse) {
+	const pages = await lessonsOf(db, course.id);
+	const now = course.face?.open?.split('/')[0];
+	return course.lessons
+		.filter((l) => l.id && !l.shelf && (l.n <= 2 || l.id === now))
+		.flatMap((l) => {
+			const page = pages.find((p) => p.id === l.id && p.locale === 'he') ?? pages.find((p) => p.id === l.id);
+			return page ? triesOf(page).map((t) => ({ key: `${page.id}/${t.at}`, title: t.title, lesson: `${l.n}` })) : [];
+		});
+}
 
 export const load: PageServerLoad = async ({ locals, params, url }) => {
 	ownerOnly(locals, `/desk/courses/${params.id}`);
@@ -36,6 +50,8 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 	return {
 		requestId: newId(),
 		course,
+		// What can be opened to anyone: the first two lessons' sections, and the one that is.
+		sections: await sectionsOf(course),
 		// A course published from the repo has no pasted outline: write one from what is stored.
 		outline: course.outline ?? outlineOf(course),
 		working,
@@ -88,6 +104,23 @@ export const actions: Actions = {
 		const ran = await act(locals, form, () => ({ type: 'saveCourse', course: next, outline }));
 		if (isFailed(ran)) return fail(ran.status, { shapeProblems: [ran.data.error] });
 		return { shaped: true };
+	},
+
+	// What it shows before anyone joins. Written into the same outline; its drawing stays as it is.
+	face: async ({ locals, request, params }) => {
+		ownerOnly(locals, `/desk/courses/${params.id}`);
+		const course = await courseOf(params.id, locals.locale);
+		const form = await request.formData();
+		const said = (k: string) => String(form.get(k) ?? '').trim();
+		const parts = Object.fromEntries((course.workshops ?? []).flatMap((w) => (said(`part-${w.id}`) ? [[w.id, said(`part-${w.id}`)]] : [])));
+		const read = readFace({ ...(course.face ? faceText(course.face) : {}), question: said('question'), about: said('about'), hold: said('hold'), hold_line: said('hold_line'), needs: said('needs'), hours: said('hours'), open: said('open'), tone: said('tone') || undefined, parts });
+		if ('problems' in read) return fail(400, { faceProblems: read.problems });
+		const outline = outlineOf({ ...course, face: read.face });
+		const { course: next, problems } = readOutline(outline);
+		if (!next) return fail(400, { faceProblems: problems });
+		const ran = await act(locals, form, () => ({ type: 'saveCourse', course: next, outline }));
+		if (isFailed(ran)) return fail(ran.status, { faceProblems: [ran.data.error] });
+		return { faced: true };
 	},
 
 	lesson: async ({ locals, request, params }) => {

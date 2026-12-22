@@ -3,6 +3,7 @@
 
 import type { Course, CourseLesson, CourseWorkshop, Field, Locale } from './types.ts';
 import type { LessonError } from './lesson.ts';
+import { readFace } from './face.ts';
 
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -118,10 +119,15 @@ export function parseCourse(source: string, parseYaml: (s: string) => unknown): 
 		if (!errors.length && out.length) fail(lineOf('workshops'), `No workshop holds lesson ${out.join(', ')}. Every lesson belongs to one.`);
 	}
 
+	const read = raw.face === undefined ? null : readFace(raw.face);
+	if (read && 'problems' in read) read.problems.forEach((m) => fail(lineOf('face'), m));
+	const face = read && 'face' in read ? read.face : undefined;
+	for (const id of Object.keys(face?.parts ?? {})) if (!workshops.some((w) => w.id === id)) fail(lineOf('face'), `face.parts has "${id}", and no workshop has that id.`);
+
 	if (errors.length) return { ok: false, errors: errors.sort((a, b) => a.line - b.line) };
 	return {
 		ok: true,
-		course: { id, title, weeks: weeks as number, field, ...(raw.language === 'en' ? { language: 'en' as const } : {}), ...(workshops.length ? { workshops } : {}), lessons, for: forWhom, endsWith, ...(teaches ? { teaches } : {}) }
+		course: { id, title, weeks: weeks as number, field, ...(raw.language === 'en' ? { language: 'en' as const } : {}), ...(workshops.length ? { workshops } : {}), lessons, for: forWhom, endsWith, ...(teaches ? { teaches } : {}), ...(face ? { face } : {}) }
 	};
 }
 

@@ -7,7 +7,7 @@ math: true
 lessons:
   1:
     id: introduction
-    pages: ['index.md', '00-charter-and-sources.md', '01-introduction.md#*']
+    pages: [[index.md, About This Course], '00-charter-and-sources.md', '01-introduction.md#*']
     ship: 'Choose two assets you will follow through the course. Write why they should move together - the reason, before any chart - and what could end it. Your partner argues that it is a coincidence.'
     explain:
       - 'What is the bet, in one sentence, with no formula?'

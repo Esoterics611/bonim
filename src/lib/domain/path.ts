@@ -238,6 +238,18 @@ function aheadOf(works: Work[], x: PathInput): Work[] {
 /** The order ahead, for Bend to start from: what the path shows. */
 export const orderOf = (x: PathInput): string[] => shownOf(aheadOf(worksOf(x), x)).map((w) => w.key);
 
+/** A course I chose, or did something in. */
+export const courseBegun = (x: PathInput, courseId: string): boolean =>
+	!!x.choice?.order.some((k) => k.startsWith(`${courseId}/`)) || worksOf(x).some((w) => w.courseId === courseId && (!!w.shipped || w.card?.ownerId === x.me || w.tries.some((t) => t.done)));
+
+/** Choosing a course: its workshops first, then what I had chosen or begun. The path is then of my courses alone. */
+export function orderWith(x: PathInput, courseId: string): string[] {
+	const left = worksOf(x).filter((w) => !w.shipped && w.tries.length > 0);
+	const own = left.filter((w) => w.courseId === courseId);
+	const before = x.choice ? x.choice.order : left.filter((w) => courseBegun(x, w.courseId)).map((w) => w.key);
+	return own.length ? [...new Set([...own.map((w) => w.key), ...before])].slice(0, MAX) : before;
+}
+
 export interface Offer {
 	key: string;
 	field: Field;

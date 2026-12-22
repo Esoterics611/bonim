@@ -525,6 +525,9 @@ Everything in the demo is made up, anyone can be anyone there, and it starts ove
 | 2026-12-22 | Formulas are drawn by the browser (MathML, made on the server with KaTeX) and diagrams are pictures made ahead of time: a page sends no script for either. A formula page fetches one font of 270 KB, after its text. |
 | 2026-12-22 | Law is a field of its own (`law`, משפט), since a book of regulation is neither economics nor history. |
 | 2026-12-22 | One chapter a week, 20 weeks: my reading of the book's own times (2 to 6 hours a chapter, plus exercises). The owner may change it in `course.yaml`. |
+| 2026-12-22 | **The courses are shown as posters** (owner): a question and a drawing in thick lines, from the course's own outline. The front page is the shelf |
+| 2026-12-22 | Choosing a course puts it on the path, and the path holds only courses chosen or begun. Before, it mixed all of the group's courses |
+| 2026-12-22 | A course stands on the shelf only when all of its lessons are written: nobody is asked to join half a course |
 
 ## Open
 

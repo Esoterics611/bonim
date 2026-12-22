@@ -7,7 +7,7 @@ math: true
 lessons:
   1:
     id: introduction
-    pages: ['index.md', '00-charter-and-sources.md', '01-introduction.md#*']
+    pages: [[index.md, About This Course], '00-charter-and-sources.md', '01-introduction.md#*']
     ship: 'Take one listed option and write it as an insurance policy: what is insured, for how long, the premium, who would want to buy it and who would sell. End with the day on which the seller regrets it.'
     explain:
       - 'Which of the three franchise lines is closest to insurance, and which to a loan?'

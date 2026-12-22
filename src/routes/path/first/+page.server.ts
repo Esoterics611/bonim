@@ -11,6 +11,9 @@ import { db } from '#lib/server/firebase.ts';
 import { seatsOf } from '#lib/server/lessons.ts';
 import { readPath } from '#lib/server/path.ts';
 
+/** With more than one course, what one begins with is a course (atlas/ONBOARDING.md), and it is chosen by its question. */
+const manyCourses = (c: Awaited<ReturnType<typeof choices>>) => !!c && c.input.courses.length > 1;
+
 async function choices(locals: App.Locals, asked: string | null) {
 	const seats = await seatsOf(db, locals.actor, locals.user);
 	const seat = seats.find((s) => s.cohort.id === asked) ?? seats.find((s) => s.me?.role === 'member') ?? seats[0];
@@ -21,6 +24,7 @@ async function choices(locals: App.Locals, asked: string | null) {
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const c = await choices(locals, url.searchParams.get('c'));
+	if (manyCourses(c) && c!.tries.length > 1) redirect(303, '/courses');
 	// Already on the way, or nothing to choose between: the path itself.
 	if (!c || c.tries.length < 2) redirect(303, '/path');
 	return { requestId: newId(), cohortId: c.cohort.id, cohortName: c.cohort.name, tries: c.tries };

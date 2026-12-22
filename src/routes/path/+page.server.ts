@@ -1,6 +1,7 @@
 // Home: the path (phase 19, atlas/PATH.md 6.1, design/path/home.png). What is behind me, one
 // thing now, what comes next. Worked out in src/lib/domain/path.ts; read in src/lib/server/path.ts.
 
+import { redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { parseCommand } from '#lib/domain/commands.ts';
 import { attendancePath, wallTime } from '#lib/domain/live.ts';
@@ -38,6 +39,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	]);
 	const many = seats.length > 1;
 	const stops = stopsFor(read, cohort, many);
+	// Nothing chosen and nothing begun, with more than one course to learn: the first thing is to choose (atlas/ONBOARDING.md).
+	if (seat.me?.role === 'member' && isFirstDay(stops) && !read.input.choice && read.input.courses.length > 1) redirect(303, '/courses');
 	const at = stops.find((s) => s.state === 'now')!;
 	const notices = news
 		.flatMap((n) => n.docs.map((d) => d.data() as Notice))

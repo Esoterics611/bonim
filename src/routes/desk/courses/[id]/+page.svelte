@@ -7,6 +7,7 @@
 	import type { PageProps } from './$types';
 	import { t } from '#lib/app/i18n.ts';
 	import type { Key } from '#lib/i18n/index.ts';
+	import Face from './Face.svelte';
 	import Shape from './Shape.svelte';
 	import PlaceTitle from '#lib/app/PlaceTitle.svelte';
 	import { fixLessonPrompt, writeLessonPrompt } from '#lib/config/prompts.ts';
@@ -45,6 +46,8 @@
 	<p><a href="/desk/courses">{t('courses.all')}</a></p>
 	{#if data.course.for}<p class="hint" dir="auto">{t('courses.for')}: {data.course.for}</p>{/if}
 	{#if data.course.endsWith}<p class="hint" dir="auto">{t('courses.endsWith')}: {data.course.endsWith}</p>{/if}
+
+	{#key data.requestId}<Face course={data.course} sections={data.sections} requestId={data.requestId} problems={form && 'faceProblems' in form ? (form.faceProblems ?? []) : []} saved={!!form && 'faced' in form} />{/key}
 
 	{#key data.requestId}<Shape course={data.course} requestId={data.requestId} problems={form && 'shapeProblems' in form ? (form.shapeProblems ?? []) : []} saved={!!form && 'shaped' in form} />{/key}
 

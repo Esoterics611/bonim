@@ -10,6 +10,24 @@ teaches: 'Read a chapter, take its formula apart with your partner until both of
 rules:
   - Public data and paper trading only. No real money is needed, and nothing here is advice to buy or sell anything.
   - Results in the text carry their own dates and sample sizes. Quote them with both, or measure again.
+face:
+  order: 2
+  question: 'ממה חי מי שקונה ומוכר באותו רגע?'
+  about: 'בכל רגע מישהו מוכן גם לקנות וגם למכור, ומרוויח מההפרש הקטן שביניהם. בקורס מבינים מי מפסיד לו ומתי, גוזרים את המחיר שלו, ובודקים ביושר אם זה מחזיק.'
+  hold: 'שולחן מסחר על הנייר'
+  hold_line: 'מחיר, גבולות סיכון, בדיקה על נתונים אמיתיים, והתשובה אם כדאי לו לסחור.'
+  needs: 'לקרוא קוד, והסתברות ברמה של שנה ראשונה. הכול על הנייר, בלי כסף.'
+  open: introduction/1-1-the-one-paragraph-definition
+  parts:
+    foundations: 'למה בכלל יש הפרש'
+    live-quotes: 'מחיר שמחזיק מעמד בשוק'
+    honest-tests: 'בדיקה שאפשר להאמין לה'
+    the-desk: 'שולחן עם דעה משלו'
+  drawing:
+    - line 20 M24 62C80 30 130 88 186 58S282 36 318 60
+    - line 20 M24 140C80 108 130 166 186 136S282 114 318 138
+    - soft dots 6 M66 92L112 112L158 90L204 104
+    - amber dot 232 98 14
 lessons:
   - { n: 1, week: 1, title: 'What market making actually is', ship: 'One real order book, and who is paid what in its spread' }
   - { n: 2, week: 2, title: 'Microstructure foundations', ship: 'Two models of the same spread, explained without formulas' }

@@ -39,6 +39,31 @@ workshops:                     # optional: lessons that lead to one thing made t
 - A value with a comma goes in quotes: `title: 'אחת, שתיים'`.
 - `status` and `sources` per lesson are for the writer: `ready` (only needs our format), `adapt` (a source exists), `write` (no source yet).
 
+## The face of a course
+
+What someone sees before joining: on the front page, at `/c/<course>`, and in the row of courses inside. It is part of the outline, and the desk has a form for it ("הפנים של הקורס"). A course with no face, or with lessons still unwritten, is not on the shelf.
+
+```yaml
+face:
+  order: 1                      # its place on the shelf
+  question: כמה שווה ארגון שאין לו בעלים?     # up to 60 letters. The first thing anyone reads
+  about: ...                    # two or three sentences, up to 420 letters
+  hold: ספר המלצות לארגון אחד     # what is in hand at the end
+  hold_line: ...                # and a line about it
+  needs: ...                    # what one needs to know already
+  hours: 4-6                    # hours a week, only when you know. Without it the page gives the reading time
+  open: emergence/1-1-why-this-field-must-exist   # lesson id / section id: the one section anyone may read
+  tone: full                    # full, pale or ink
+  parts: { foundations: מיהו הלקוח }             # a line for each workshop
+  drawing:                      # on a sheet of 342 by 190, in thick lines
+    - line 46 M62 46V150        # a line: its width, then its way (an SVG path)
+    - soft dots 7 M86 46H122    # dotted, in the second colour
+    - amber dot 265 124 24      # a full circle: where, and how large
+    - ring 134 96 58 20         # an empty one, and how thick
+```
+
+Written in Hebrew, also for a course in English. **The question is a real one**, that the course does answer, and not a slogan. **The drawing is the question drawn**: two or three thick lines and one amber dot, which is the thing to look at. Colours: `main` (when none is written), `soft`, `amber`, `ink`, `ground`. The open section should be good on its own, with no pictures, and not an overview.
+
 ## A lesson
 
 One Markdown file: `lessons/01-the-231-gates.he.md`. Front matter, then the body.

@@ -10,6 +10,25 @@ teaches: 'Read a chapter, argue with your partner about where the result breaks,
 rules:
   - Public data and paper trading only. No real money is needed, and nothing here is advice to buy or sell anything.
   - Results in the text carry their own dates and sample sizes. Quote them with both, or measure again.
+face:
+  order: 5
+  question: 'שני מחירים נעים יחד. קשר, או מקרה?'
+  about: 'לפעמים שני מחירים נקשרים זה לזה, מתרחקים וחוזרים. לפעמים זה רק נראה כך. בקורס לוקחים זוג אחד אמיתי, בודקים אותו צעד אחר צעד, ומגיעים לתשובה שאפשר לחתום עליה.'
+  hold: 'פסק דין על זוג אחד אמיתי'
+  hold_line: 'הבדיקה, העלויות, הסיכון, וכל מה שניסיתם בדרך.'
+  needs: 'סטטיסטיקה של שנה ראשונה, ולקרוא קוד. הכול על הנייר, בלי כסף.'
+  open: introduction/1-1-the-one-paragraph-definition
+  tone: pale
+  parts:
+    the-signal: 'זוג, סיבה ומבחן'
+    trading-it: 'אותו זוג, אחרי עלויות'
+    the-truth: 'האם זה אמיתי'
+    more: 'לשוק אחר, ולפרסום'
+  drawing:
+    - line 20 M20 118C60 40 100 40 140 96S222 152 262 96S310 62 324 74
+    - ink line 20 M20 70C60 140 100 146 140 96S222 40 262 96S310 128 324 118
+    - amber dot 140 96 13
+    - amber dot 262 96 13
 lessons:
   - { n: 1, week: 1, title: 'What stat arb actually is', ship: 'Two prices that should move together, and why' }
   - { n: 2, week: 2, title: 'Cointegration & pairs trading', ship: 'The Engle-Granger test on your pair, step by step' }

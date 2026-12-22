@@ -50,7 +50,7 @@ export type DoorsCommand =
 	| { type: 'setPaid'; cohortId: string; userId: string; paid: boolean }
 	| { type: 'createCrew'; cohortId: string; name: string }
 	| { type: 'assignCrew'; cohortId: string; userId: string; crewId: string | null }
-	| { type: 'applyToJoin'; name: string; contact: string; link?: string; words?: string; locale: Locale }
+	| { type: 'applyToJoin'; name: string; contact: string; link?: string; words?: string; courseId?: string; locale: Locale }
 	| { type: 'decideApplication'; cohortId: string; applicationId: string; accept: boolean; codeHash: string };
 
 type Of<T extends DoorsCommand['type']> = Extract<DoorsCommand, { type: T }>;
@@ -425,6 +425,7 @@ function applyToJoin(state: Docs, actor: Actor, cmd: Of<'applyToJoin'>, now: str
 		contact,
 		...(link ? { link } : {}),
 		...(words ? { words } : {}),
+		...(cmd.courseId ? { courseId: cmd.courseId } : {}),
 		locale: cmd.locale,
 		at: now,
 		status: 'new'

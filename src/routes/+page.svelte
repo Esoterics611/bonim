@@ -1,65 +1,78 @@
 <!--
-	The public page: one line, one button, and a walk along what people made here. With no work on
-	the shelf yet, the walk is what the courses make, drawn as what is ahead. No school words, and
-	nothing about who members are (rules 10 and 11).
+	The public page: what one can learn here (design/onboarding/1-shelf.png, desktop.png). Each course is a
+	poster with its question. Then what people made, and how a week goes. No school words, and nothing
+	about who members are (rules 10 and 11).
 -->
 <script lang="ts">
+	import { page } from '$app/state';
 	import type { PageProps } from './$types';
 	import PlaceTitle from '#lib/app/PlaceTitle.svelte';
 	import { t } from '#lib/app/i18n.ts';
+	import type { Key } from '#lib/i18n/index.ts';
+	import Poster from '#lib/app/courses/Poster.svelte';
 	import Thumb from '#lib/app/path/Thumb.svelte';
 	import Walk from '#lib/app/path/Walk.svelte';
 	import { brand } from '#lib/config/brand.ts';
 
 	let { data }: PageProps = $props();
 	const steps = ['learn', 'build', 'show', 'explain'] as const;
+	const fields = $derived([...new Set(data.courses.map((c) => c.field))]);
+	/** A subject, from the address: the same page with no script. */
+	const only = $derived(fields.find((f) => f === page.url.searchParams.get('f')));
+	const shown = $derived(only ? data.courses.filter((c) => c.field === only) : data.courses);
 </script>
 
+<svelte:head>
+	<meta name="description" content={t('see.sub')} />
+	<meta property="og:title" content="{brand.name.he}: {t('see.title')}" />
+	<meta property="og:description" content={t('see.sub')} />
+</svelte:head>
 <PlaceTitle title={brand.name.he} />
 
 <div class="front">
 	<header>
 		<div class="top"><b>{brand.mark}</b><a href="/sign-in?next=/path">{t('front.signIn')}</a></div>
-		<h1>{t('front.line')}</h1>
-		<p>{t('front.sub')}</p>
-		<a class="go" href="/apply">{t('front.apply')}</a>
+		<h1>{t('see.title')}</h1>
+		<p>{t('see.sub')}</p>
 	</header>
 
-	{#if data.works.length}
-		<section aria-labelledby="walk-h">
-			<h2 id="walk-h">{t('front.made')}</h2>
-			<Walk items={data.works}>
-				{#snippet stop(w)}
-					<a class="stop" href="/w/{w.key}"><Thumb thumb={w.thumb} field={w.field} /><b dir="auto">{w.title}</b><span>{t('night.madeBy', { name: w.author })}</span>{#if w.opening}<span dir="auto">{w.opening}</span>{/if}</a>
-				{/snippet}
-			</Walk>
-			<p class="more"><a href="/library">{t('front.shelfOpen')}</a></p>
+	<div class="rest">
+		<section aria-labelledby="shelf-h">
+			<h2 id="shelf-h" class={{ hidden: data.courses.length > 0 }}>{t('see.all')}</h2>
+			{#if data.courses.length > 5 && fields.length > 1}
+				<nav aria-label={t('see.fields')}>
+					<a href="/" aria-current={only ? undefined : 'true'} data-sveltekit-noscroll>{t('see.every')}</a>
+					{#each fields as f (f)}<a href="/?f={f}" style:--f="var(--f-{f})" aria-current={only === f ? 'true' : undefined} data-sveltekit-noscroll>{t(`field.${f}` as Key)}</a>{/each}
+				</nav>
+			{/if}
+			{#if data.courses.length}
+				<ul class="posters">{#each shown as c (c.id)}<li><Poster {c} href="/c/{c.id}" /></li>{/each}</ul>
+			{:else}<p>{t('see.none')}</p>{/if}
 		</section>
-	{:else if data.ahead.length}
-		<section aria-labelledby="ahead-h">
-			<h2 id="ahead-h">{t('front.ahead')}</h2>
-			<Walk items={data.ahead} hollow>
-				{#snippet stop(w)}<div class="stop card"><span>{w.course}</span><b dir="auto">{w.title}</b><span dir="auto">{w.makes}</span></div>{/snippet}
-			</Walk>
-		</section>
-	{/if}
 
-	<section class="how" aria-labelledby="how-h">
-		<h2 id="how-h">{t('front.how')}</h2>
-		<ol>{#each steps as s, i (s)}<li><i aria-hidden="true">{i + 1}</i><div><h3>{t(`front.step.${s}`)}</h3><p>{t(`front.stepSub.${s}`)}</p></div></li>{/each}</ol>
-	</section>
-	{#if data.sample}
-		<section aria-labelledby="sample-h">
-			<h2 id="sample-h">{t('front.sample', { course: data.sample.course })}</h2>
-			<article class="sample" style:background="var(--f-{data.sample.field}-pale)"><h3 dir="auto">{data.sample.title}</h3>{#each data.sample.blocks as html, i (i)}{@html html}{/each}</article>
+		{#if data.works.length}
+			<section aria-labelledby="walk-h">
+				<h2 id="walk-h">{t('front.made')}</h2>
+				<Walk items={data.works}>
+					{#snippet stop(w)}
+						<a class="stop" href="/w/{w.key}"><Thumb thumb={w.thumb} field={w.field} /><b dir="auto">{w.title}</b><span>{t('night.madeBy', { name: w.author })}</span>{#if w.opening}<span dir="auto">{w.opening}</span>{/if}</a>
+					{/snippet}
+				</Walk>
+				<p class="more"><a href="/library">{t('front.shelfOpen')}</a></p>
+			</section>
+		{/if}
+
+		<section class="how" aria-labelledby="how-h">
+			<h2 id="how-h">{t('front.how')}</h2>
+			<ol>{#each steps as s, i (s)}<li><i aria-hidden="true">{i + 1}</i><div><h3>{t(`front.step.${s}`)}</h3><p>{t(`front.stepSub.${s}`)}</p></div></li>{/each}</ol>
 		</section>
-	{/if}
-	<section aria-labelledby="facts-h">
-		<h2 id="facts-h">{t('front.what')}</h2>
-		<ul>{#each ['small', 'live', 'record', 'phone'] as const as f (f)}<li>{t(`front.fact.${f}`)}</li>{/each}</ul>
-		<a class="go ink" href="/apply">{t('front.apply')}</a>
-	</section>
-	<footer><a href="/library">{t('front.shelf')}</a><a href="/privacy">{t('front.privacy')}</a><a href="/terms">{t('front.terms')}</a></footer>
+		<section aria-labelledby="facts-h">
+			<h2 id="facts-h">{t('front.what')}</h2>
+			<ul class="plain">{#each ['small', 'live', 'record', 'phone'] as const as f (f)}<li>{t(`front.fact.${f}`)}</li>{/each}</ul>
+			<a class="go" href="/apply">{t('front.apply')}</a>
+		</section>
+		<footer><a href="/library">{t('front.shelf')}</a><a href="/privacy">{t('front.privacy')}</a><a href="/terms">{t('front.terms')}</a></footer>
+	</div>
 </div>
 
 <style>
@@ -74,7 +87,7 @@
 	header,
 	section,
 	footer {
-		padding-inline: max(24px, calc(50% - 230px));
+		padding-inline: 24px;
 	}
 	header {
 		padding-block: max(18px, env(safe-area-inset-top)) 34px;
@@ -107,24 +120,58 @@
 		font: 900 42px/1.03 var(--font-ui);
 	}
 	header p {
-		margin: 12px 0 20px;
+		margin: 12px 0 0;
 		font-size: 18px;
+	}
+	.hidden {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+	nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-block-end: 16px;
+	}
+	nav a {
+		display: grid;
+		place-items: center;
+		min-block-size: 44px;
+		padding-inline: 17px;
+		border-radius: 22px;
+		box-shadow: inset 0 0 0 3px var(--f, var(--p-ink));
+		font-size: 15.5px;
+		font-weight: 500;
+		text-decoration: none;
+	}
+	nav a[aria-current] {
+		background: var(--p-ink);
+		box-shadow: none;
+		color: var(--p-ground);
+		font-weight: 700;
+	}
+	.posters {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+		gap: 14px;
+	}
+	.posters li {
+		display: grid;
 	}
 	.go {
 		display: grid;
 		place-items: center;
 		min-block-size: 56px;
+		margin-block-start: 22px;
 		border-radius: 28px;
-		background: #15131f;
-		color: #ffffff;
+		background: var(--p-ink);
+		color: var(--p-ground);
 		font-size: 18px;
 		font-weight: 700;
 		text-decoration: none;
-	}
-	.ink {
-		margin-block-start: 22px;
-		background: var(--p-ink);
-		color: var(--p-ground);
 	}
 	section {
 		padding-block: 34px 6px;
@@ -146,21 +193,6 @@
 	.stop b {
 		font-size: 18px;
 		line-height: 1.2;
-	}
-	.sample {
-		display: grid;
-		gap: 10px;
-		padding: 20px 22px;
-		border-radius: 28px;
-	}
-	.sample :global(p) {
-		margin: 0;
-	}
-	.card {
-		margin-block-start: 46px;
-		padding: 14px 16px;
-		border-radius: 24px;
-		background: var(--pale);
 	}
 	.more a {
 		display: inline-grid;
@@ -203,12 +235,12 @@
 	.how p {
 		margin: 2px 0 0;
 	}
-	ul li {
+	.plain li {
 		padding: 12px 18px;
 		border-radius: 22px;
 		background: var(--p-card);
 	}
-	ul li + li {
+	.plain li + li {
 		margin-block-start: 8px;
 	}
 	footer {
@@ -225,5 +257,38 @@
 	:is(a):focus-visible {
 		outline: 3px solid #2b50ff;
 		outline-offset: 2px;
+	}
+	/* On a computer the line stays beside the posters. */
+	@media (min-width: 1000px) {
+		.front {
+			display: grid;
+			grid-template-columns: minmax(320px, 430px) minmax(0, 1fr);
+		}
+		header {
+			position: sticky;
+			inset-block-start: 0;
+			align-self: start;
+			block-size: 100vh;
+			padding: 40px 44px;
+			border-radius: 0;
+		}
+		.top {
+			margin-block-end: 64px;
+			font-size: 24px;
+		}
+		h1 {
+			font-size: 62px;
+		}
+		header p {
+			margin-block-start: 18px;
+			font-size: 20px;
+		}
+		section,
+		footer {
+			padding-inline: 40px;
+		}
+		section:not(:first-child) {
+			max-inline-size: 640px;
+		}
 	}
 </style>

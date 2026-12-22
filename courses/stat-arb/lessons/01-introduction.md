@@ -5,7 +5,7 @@ n: 1
 week: 1
 title: What stat arb actually is
 locale: en
-minutes: 32
+minutes: 33
 status: draft
 book: true
 sources:
@@ -14,7 +14,7 @@ sources:
   - meridian-markets/courses/stat-arb/docs/01-introduction.md
 ---
 
-## Home {#home}
+## About This Course {#about-this-course}
 
 > Theory, math, and code for the strategy family that pays the rent on modern quant desks. No marketing voice, no "secrets revealed," and no curve-fit equity charts. The point is to make you genuinely dangerous, not to sell you a course. {#s1-1}
 
@@ -143,7 +143,7 @@ The chapters are designed to be read in order, but each chapter's "Where this ch
 
 **The fast-orient.** §1 and §7 together give the cost / benefit picture: what stat arb actually is, and what the operational envelope looks like. Two hours of reading, no math required. Use this if you're vetting whether the whole programme is worth your engineering time. {#s2-18}
 
-**The reference-lookup.** Use the chapter map in [the home page](/path/stat-arb/introduction/home) to find the specific topic, jump in. Every chapter's first section is a self-contained "what is this and why does it matter," so you can drop in without reading the predecessors. Cross-chapter links resolve to the section level so you can follow the trail. {#s2-19}
+**The reference-lookup.** Use the chapter map in [the home page](/path/stat-arb/introduction/about-this-course) to find the specific topic, jump in. Every chapter's first section is a self-contained "what is this and why does it matter," so you can drop in without reading the predecessors. Cross-chapter links resolve to the section level so you can follow the trail. {#s2-19}
 
 ### 0.5 The RohOnChain archive (verified Tier-C) {#s2-20}
 

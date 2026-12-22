@@ -82,6 +82,10 @@ export function readCourseDir(id: string, root = 'courses'): ReadCourse {
 		if (pair.en && pair.he) problems.push(...compareLocales(pair.en.lesson, pair.he.lesson).map((message) => ({ file: pair.he!.file, line: 0, message })));
 	}
 
+	// The section anyone may read is one that exists.
+	const free = raw.face?.open?.split('/');
+	if (free && !lessons.some((l) => l.id === free[0] && l.blocks.some((b) => b.kind === 'portion' && b.id === free[1]))) problems.push({ file: yamlFile, line: 1, message: `face.open is "${raw.face!.open}", and no lesson has that section.` });
+
 	return { course: linkLessons(raw, lessons), lessons, problems, drafts, sources, outline: outlineText };
 }
 

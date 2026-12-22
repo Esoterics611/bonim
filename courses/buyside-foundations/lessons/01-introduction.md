@@ -14,7 +14,7 @@ sources:
   - sal-capital/courses/buyside-foundations/docs/01-introduction.md
 ---
 
-## Home {#home}
+## About This Course {#about-this-course}
 
 > Theory, math, and code for the slowest end of the trading spectrum: **positions held for
 > weeks to years**, where patience, structure, and cost discipline — not reaction speed —

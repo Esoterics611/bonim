@@ -7,7 +7,7 @@ math: true
 lessons:
   1:
     id: introduction
-    pages: ['index.md', '00-charter-and-sources.md', '01-introduction.md#*']
+    pages: [[index.md, About This Course], '00-charter-and-sources.md', '01-introduction.md#*']
     ship: 'Pick one public order book and write down its bid, its ask and its size at five moments of one day. Split the spread you saw into the three components of 1.3, as well as you can, and say which one you could not see.'
     explain:
       - 'Who pays the market maker, and for what?'

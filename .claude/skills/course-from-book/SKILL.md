@@ -13,6 +13,7 @@ Six books came in this way on 2026-12-22. An hour of thinking goes into step 3; 
 3. **Think.** Fill every TODO. This is the part a tool cannot do, so read the index and the opening of each chapter first.
    - `for`, `ends_with`, `teaches`: plain words, no assumption about who the reader is.
    - Workshops: the book's parts, or three to five groups of chapters that each end in one thing made. The last is `kind: lab`.
+   - `face`: the question the course answers, in Hebrew, and its drawing (`courses/STRUCTURE.md`, "The face of a course"). It is what makes anyone come in, so give it the most care. Look at the poster beside the others: `npm run look -- - phone home=/`.
    - `ship`: the book's own exercise or review question where there is one (give its number). Otherwise write one: a thing a person can finish and a partner can check, about something real they chose. It carries over from chapter to chapter, and the last one gathers the chapters and publishes them.
    - `explain`: two questions about their own work, not about definitions.
    - `field`: a new subject may need a new one (`types.ts`, `course.ts`, `draw.ts`, `Shape.svelte`, `he.ts`, `layout.css`; the colour test checks the contrast).

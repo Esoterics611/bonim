@@ -143,7 +143,7 @@ export function stopsFor(read: PathRead, cohort: Cohort, many: boolean): (Stop &
 		if (s.cardKey) return `/build?c=${cohort.id}&crew=${crewOf.get(s.cardKey)}&card=${s.cardKey}`;
 		if (s.kind === 'try' && s.lessonKey) return `/path/${s.lessonKey}/${s.block}${q}`;
 		if (s.lessonKey) return `/learn/${s.lessonKey}${q}#b-${s.block ?? 'ship'}`;
-		return '/learn';
+		return '/courses';
 	};
 	return pathOf(read.input).map((s) => ({ ...s, href: href(s) }));
 }

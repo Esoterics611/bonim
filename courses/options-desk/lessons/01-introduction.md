@@ -14,7 +14,7 @@ sources:
   - meridian-markets/courses/options-desk/docs/01-introduction.md
 ---
 
-## Home {#home}
+## About This Course {#about-this-course}
 
 > Theory, math, and code for the third strategy family on the desk: **options held for weeks to months**, where the *structure* — not reaction speed — carries the risk discipline. The companion to market making and statistical arbitrage — same flat voice, same citation discipline, same refusal to ship equity curves as proof. {#s1-1}
 

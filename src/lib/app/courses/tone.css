@@ -1,0 +1,31 @@
+/* A course's poster and its page: the field's colour, full, pale or on ink, and what its drawing is drawn with. */
+.tone {
+	--amber: #ffb300;
+	--ink-line: #15131f;
+}
+.tone-full {
+	--bg: var(--f);
+	--fg: var(--on);
+	--main: var(--on);
+	--second: color-mix(in srgb, var(--on) 62%, transparent);
+	--quiet: var(--soft);
+}
+.tone-pale {
+	--bg: var(--pale);
+	--fg: var(--p-ink);
+	--main: var(--f-ink);
+	--second: var(--p-ink);
+	--ink-line: var(--p-ink);
+	--quiet: color-mix(in srgb, var(--p-ground) 62%, transparent);
+}
+.tone-ink {
+	--bg: var(--p-ink);
+	--fg: var(--p-on-ink);
+	--main: color-mix(in srgb, var(--f) 58%, var(--p-on-ink));
+	--second: color-mix(in srgb, var(--p-on-ink) 60%, transparent);
+	--quiet: color-mix(in srgb, var(--p-on-ink) 16%, transparent);
+}
+/* On amber, the bright mark is white. */
+.tone-code {
+	--amber: #ffffff;
+}

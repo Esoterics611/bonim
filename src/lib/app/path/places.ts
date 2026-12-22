@@ -1,6 +1,7 @@
-// The three places (atlas/PATH.md section 6). Learn and Build are reached from a stop, so they belong to the path.
+// The places (atlas/PATH.md section 6; courses: atlas/ONBOARDING.md). Build is reached from a stop, so it belongs to the path.
 export const PLACES = [
-	{ key: 'path.place.path', href: '/path', also: ['/learn', '/build', '/library'] },
+	{ key: 'path.place.path', href: '/path', also: ['/build'] },
+	{ key: 'path.place.courses', href: '/courses', also: ['/learn', '/c', '/library'] },
 	{ key: 'path.place.here', href: '/here', also: ['/hall'] },
 	{ key: 'path.place.made', href: '/made', also: ['/me'] }
 ] as const;

@@ -101,6 +101,13 @@ weeks: ${chapters.length} # one chapter a week
 for: TODO who it is for, and what they need to know already
 ends_with: TODO what exists at the end that did not exist before
 teaches: Read a chapter, take it apart with your partner, and write its piece of work.
+face: # what a stranger sees (courses/STRUCTURE.md, "The face of a course"). Without it the course is not on the shelf.
+  question: TODO the question the course answers, in Hebrew, up to 60 letters
+  about: TODO three sentences, in Hebrew
+  hold: TODO what is in hand at the end
+  needs: TODO what one needs to know already
+  open: TODO the lesson's id / the id of the section anyone may read
+  drawing: [line 20 M40 150C110 150 110 96 171 96S232 42 302 42, amber dot 302 42 24] # TODO its own
 lessons:
 ${chapters.map((c) => `  - { n: ${n(c)}, week: ${n(c)}, title: ${q(c.title)}, ship: 'TODO' }`).join('\n')}
 ${shelf.length ? `  - { n: ${chapters.length + 1}, week: 1, title: Glossary and Appendices, shelf: true }\n` : ''}workshops:
@@ -116,7 +123,7 @@ source: ${source}
 contents: ${contents}
 ${math ? 'math: true\n' : ''}lessons:
 ${chapters
-	.map((c) => `  ${n(c)}:\n    id: ${slug(c.title).split('-').slice(0, 4).join('-')}\n${c.nested ? `${c.before.length ? `    before: [${c.before.join(', ')}]\n` : ''}    chapter: ${c.file}` : `    pages: [${[...c.before.map((b) => q(b)), q(`${c.file}#*`)].join(', ')}]`}\n    ship: TODO\n    explain: [TODO]`)
+	.map((c) => `  ${n(c)}:\n    id: ${slug(c.title).split('-').slice(0, 4).join('-')}\n${c.nested ? `${c.before.length ? `    before: [${c.before.join(', ')}]\n` : ''}    chapter: ${c.file}` : `    pages: [${[...c.before.map((b) => (/^(?:index|README)\.md$/i.test(b) ? `[${b}, About This Course]` : q(b))), q(`${c.file}#*`)].join(', ')}]`}\n    ship: TODO\n    explain: [TODO]`)
 	.join('\n')}
 ${shelf.length ? `  ${chapters.length + 1}:\n    id: shelf\n    pages:\n${shelf.map((s) => `      - ${normalize(s)}`).join('\n')}\n` : ''}`
 );

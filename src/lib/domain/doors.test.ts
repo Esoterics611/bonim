@@ -326,6 +326,10 @@ describe('applications', () => {
 		expect(result.docs['rates/visitor-1']).toEqual({ windowStart: NOW, count: 1 });
 	});
 
+	it('keeps the course they chose before asking', () => {
+		expect(applyCommand({}, visitor, { ...application, courseId: 'stat-arb' }, NOW, ids('a1')).docs['applications/a1']).toMatchObject({ courseId: 'stat-arb' });
+	});
+
 	it(`refuses more than ${APPLY_LIMIT} a day from one visitor`, () => {
 		const full = { 'rates/visitor-1': { windowStart: '2026-12-20T01:00:00.000Z', count: APPLY_LIMIT } };
 		expect(refusal(() => run(full, visitor, application))).toBe('apply.tooMany');

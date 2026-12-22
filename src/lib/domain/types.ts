@@ -64,6 +64,8 @@ export interface Application {
   contact: string;
   link?: string;
   words?: string;
+  /** The course they chose before asking. */
+  courseId?: string;
   locale: Locale;
   at: string;
   status: 'new' | 'accepted' | 'declined';
@@ -198,6 +200,30 @@ export interface Course {
   for?: string;
   endsWith?: string;
   teaches?: string;
+  face?: CourseFace;
+}
+
+/** What someone who was never here sees of a course. With none, the course is not on the shelf (domain/face.ts). */
+export interface CourseFace {
+  /** The question the course answers: the first thing anyone reads. */
+  question: string;
+  about: string;
+  /** What is in hand at the end, and a line about it. */
+  hold?: string;
+  holdLine?: string;
+  /** What one needs to know already. */
+  needs?: string;
+  /** Hours a week, as its author counts them ("4-6"). Without it the page gives the reading time. */
+  hours?: string;
+  /** `${lessonId}/${portionId}`: the one section anyone may read. */
+  open?: string;
+  /** A line for each part of the way, by workshop id. */
+  parts?: Record<string, string>;
+  /** Its drawing, in strokes (`readStroke`). */
+  drawing?: string[];
+  tone?: 'full' | 'pale' | 'ink';
+  /** Its place on the shelf. */
+  order?: number;
 }
 
 /** A lesson as the course lists it, before its page is published. */

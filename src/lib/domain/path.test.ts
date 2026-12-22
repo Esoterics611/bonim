@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { hearOf } from '#lib/server/try.ts';
-import { applyPath, bend, firstTries, isFirstDay, offersOf, orderOf, pressField, pathOf, triesOf, workshopsOf, type PathInput, type Stop } from './path.ts';
+import { applyPath, bend, courseBegun, firstTries, isFirstDay, offersOf, orderOf, orderWith, pressField, pathOf, triesOf, workshopsOf, type PathInput, type Stop } from './path.ts';
 import { theirsFor } from '#lib/server/path.ts';
 import type { Block, Card, Course, PathChoice, Reading } from './types.ts';
 
@@ -209,5 +209,20 @@ describe('bending', () => {
 		expect(set(['econ/l1', 'stat/lies']).docs['cohorts/c/paths/noam'] as PathChoice).toEqual({ userId: 'noam', order: ['econ/l1', 'stat/lies'], left: { 'econ/l2': NOW }, changedAt: NOW });
 		expect(() => set(['econ/nothing'])).toThrow('refused.notFound');
 		expect(() => set(['econ/l1'], 'eden')).toThrow('refused.notInCohort');
+	});
+});
+
+describe('choosing a course', () => {
+	const [stat, econ, law] = [course('stat', 'stat', [1, 2]), course('econ', 'econ', [1]), course('law', 'law', [1])];
+	const x = (more: Partial<PathInput> = {}): PathInput => ({ me: 'noam', now: NOW, away: false, courses: [stat, econ, law].map((c) => ({ course: c, tries: tries(c), open: c.lessons.map((l) => l.id!) })), pairLines: [], cards: [], sessions: [], partners: [], ...more });
+	it('makes the path its own, whole and in order, and drops what was never begun', () => {
+		expect(orderWith(x(), 'stat')).toEqual(['stat/l1', 'stat/l2']);
+		expect(courseBegun(x(), 'stat')).toBe(false);
+	});
+	it('goes before what I had chosen or begun, and takes nothing off', () => {
+		expect(orderWith(x({ reading: { done: { 'econ/l1': ago(5) }, tries: {} } }), 'law')).toEqual(['law/l1', 'econ/l1']);
+		const chosen = x({ choice: { order: ['stat/l2', 'econ/l1'] } });
+		expect(orderWith(chosen, 'econ')).toEqual(['econ/l1', 'stat/l2']);
+		expect(courseBegun(chosen, 'stat')).toBe(true);
 	});
 });
