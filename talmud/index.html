@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HaDaf: learn a page together</title>
+<link rel="stylesheet" href="screens/next.css">
+<style>
+.home { max-width: 66rem; margin-inline: auto; padding: 56px 24px 80px; }
+.home .mark { font: 900 34px/1 var(--font-page); }
+.home h1 { font-size: clamp(38px, 6vw, 64px); line-height: 1.06; margin-block: 26px 14px; max-width: 13em; }
+.home .lead { font-size: 20px; line-height: 1.5; color: var(--ink-soft); max-width: 36em; margin: 0; }
+.home .go { display: flex; flex-wrap: wrap; gap: 14px; margin-block: 28px 0; }
+.home .pic { display: block; margin-block-start: 44px; border: 1px solid var(--rule); }
+.home .pic img { display: block; width: 100%; }
+.home h2 { font-size: 30px; margin-block: 60px 12px; }
+.home ul { list-style: none; margin: 0; padding: 0; border-block-start: 2px solid var(--ink); }
+.home li { display: grid; grid-template-columns: minmax(0, 15rem) 1fr; gap: 4px 28px; padding-block: 14px; border-block-end: 1px solid var(--rule); }
+.home li a { font-weight: 600; min-height: 28px; }
+.home li span { color: var(--ink-soft); }
+@media (max-width: 640px) { .home li { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="home">
+	<span class="mark" lang="he">הדף</span>
+	<h1>Learn a page of Talmud with a partner</h1>
+	<p class="lead">You read one page together. Each of you writes a line alone, both open at once, and you argue it out. The page keeps what you said, and by the end you have written a book.</p>
+	<div class="go"><a class="btn" href="screens/index.html#walk">Walk through the demo</a><a class="btn edge" href="screens/index.html">See every screen</a></div>
+	<a class="pic" href="screens/daf.html"><img src="screens/png/daf-1280-day.png" alt="A finished page: the source in the middle, the teacher's notes on one side and the learners' questions on the other"></a>
+	<h2>Documents</h2>
+	<ul>
+		<li><a href="documents/report/">Research report</a><span>How people learn together, with sources and how sure we are of each finding.</span></li>
+		<li><a href="documents/public/">Public page</a><span>The story for anyone, laid out as a page of Talmud in English.</span></li>
+		<li><a href="documents/deck/">Pitch deck</a><span>Twenty slides, first draft. Use the arrow keys.</span></li>
+		<li><a href="documents/design/NEXT_GENERATION.md">Design</a><span>The idea, the look, every screen, and a hard critique.</span></li>
+		<li><a href="documents/report/notes.md">Research notes</a><span>Every source, marked as read or not.</span></li>
+	</ul>
+	<h2>What this is today</h2>
+	<p class="lead">A demo made of drawn screens. There are no accounts, no server and no real people in it. HaDaf is a working name. The documents were written when this was a design for another project, so they still say Bonim.</p>
+</main>
+</body>
+</html>
