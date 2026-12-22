@@ -74,7 +74,7 @@
 		</section>
 
 		{#if d.id}
-			<ul class="seats" aria-label={t('ws.seats')}>
+			<ul class="seats" style:--ring="var(--on)" aria-label={t('ws.seats')}>
 				{#each d.people as p, i (p.uid)}<li><Face name={p.name} {i} />{p.name}</li>{/each}
 				{#each Array.from({ length: Math.max(0, d.seats - d.people.length) }) as _, i (i)}<li><span class="free"></span>{t('ws.free')}</li>{/each}
 			</ul>

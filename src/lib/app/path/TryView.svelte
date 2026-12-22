@@ -16,6 +16,7 @@
 	import Voices from './Voices.svelte';
 	import HearPart from './HearPart.svelte';
 	import Say from './Say.svelte';
+	import Reading from './Reading.svelte';
 	import Threads from './Threads.svelte';
 	import { fieldName } from './words.ts';
 
@@ -85,7 +86,7 @@
 			events = new EventSource(`/learn/${path}/events?cohort=${encodeURIComponent(page.cohort.id)}`);
 			events.addEventListener('page', (e) => {
 				const d = JSON.parse((e as MessageEvent).data);
-				lesson.update(d.questions, d.notes);
+				lesson.update(d.questions, d.notes, found.reading ? d.lines : undefined);
 			});
 		}
 		return () => {
@@ -126,8 +127,9 @@
 	{/if}
 {/snippet}
 
-<article class="try" style:--f="var(--f-{found.field})" style:--on="var(--f-{found.field}-on)" style:--pale="var(--f-{found.field}-pale)">
-	<div class="in">
+<article class={{ try: !found.reading }} style:--f="var(--f-{found.field})" style:--on="var(--f-{found.field}-on)" style:--pale="var(--f-{found.field}-pale)" style:--f-ink="var(--f-{found.field}-ink)">
+	{#if found.reading && (page.open || page.guide)}<Reading {found} {q} {end} />
+	{:else}<div class="in">
 		<div class="top">
 			<a href="/path">{t('try.back')}</a>
 			{#if found.here.length}
@@ -156,7 +158,7 @@
 			{#if !tool}<div class="end">{@render end()}</div>{/if}
 			<a class="whole" href="/learn/{path}{q}#b-{found.try.at}">{t('try.whole')}</a>
 		{/if}
-	</div>
+	</div>{/if}
 	<!-- Inside the page, so it has the field's colour. -->
 	{#if !page.guide && page.open}<Say bind:open={saying} {ask} {partner} was={said} send={finish} />{/if}
 </article>

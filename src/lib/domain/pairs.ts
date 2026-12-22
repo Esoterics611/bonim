@@ -6,7 +6,7 @@ import { Refused } from './types.ts';
 import type { Member, Pair, PairLine } from './types.ts';
 import type { Actor, Docs, Result } from './commands.ts';
 
-export const PAIR = { line: 600 };
+export const PAIR = { line: 4000 };
 export const pairPath = (c: string, pairId: string) => `cohorts/${c}/pairs/${pairId}`;
 export const pairLinePath = (c: string, lessonId: string, blockId: string, pairId: string) => `cohorts/${c}/pairLines/${lessonId}_${blockId}_${pairId}`;
 

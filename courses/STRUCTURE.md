@@ -2,7 +2,12 @@
 
 Every course and every lesson has the same shape, whoever writes it and whichever AI helps. The checker (`npm run course:check`, and the desk's Courses page) refuses what breaks the page, and points out what breaks the shape. The prompts that produce this shape are in `courses/PROMPTS.md`, and at the desk, filled in for each course.
 
-Lessons are written in Hebrew. An English copy is optional and must have the same ids.
+Lessons are written in Hebrew. An English copy is optional and must have the same ids. **A course taught from an English book stays in English** (`language: en` in the outline), and the app around it stays in Hebrew (owner, 2026-12-22).
+
+There are two kinds of lesson, in one format:
+
+- **A chapter of a book.** The book's own text is the lesson, whole and unchanged: its sections, tables, case studies, exercises and review questions. People talk, solve and write around it. No tools and no games. See "A course from a book" at the end. The model is `courses/decentralized-investment-banking`.
+- **A lesson written for the platform**, short, with something in the hands. The rest of this page describes it. The model for the tools is `courses/samples/` (written with AI, in no cohort, not listed at the desk).
 
 ## A course
 
@@ -128,7 +133,7 @@ still: הממוצע 15.4 והחציון 12. שמונה מתוך עשרה מתח�
 :::
 ```
 
-A formula knows numbers, `x`, `d`, `pi`, `+ - * / ^`, brackets, and `sin cos tan sqrt exp log log2 abs min max rad` (`rad(d)` turns degrees into what `sin` needs). Values with a comma or a colon go in quotes. There is a real example of each: `statistics` 2 (numbers), `physics` 1 (curve), `programming` 1 (order), `economics` 1 (guess), `history` 1 (compare).
+A formula knows numbers, `x`, `d`, `pi`, `+ - * / ^`, brackets, and `sin cos tan sqrt exp log log2 abs min max rad` (`rad(d)` turns degrees into what `sin` needs). Values with a comma or a colon go in quotes. There is a real example of each in `courses/samples`: `statistics` 2 (numbers), `physics` 1 (curve), `programming` 1 (order), `economics` 1 (guess), `history` 1 (compare).
 
 ### The pieces of a workshop (phase 21)
 
@@ -152,9 +157,9 @@ A workshop is a case that no one can solve alone. Each seat holds one **piece**:
 ### Rules the checker enforces
 
 - Every paragraph, portion title, code block, picture, `show`, `discuss` and `ship` has an id: small letters, digits and hyphens, unique in the lesson. **Never change an id after publishing.** Questions, notes and recordings hang on it.
-- 400 to 900 words of main text (paragraphs only; titles, notes, questions and code are extra).
+- At least 400 words of main text (paragraphs only; titles, notes, questions and code are extra). A lesson written for the platform keeps to 900; a chapter of a book has no upper limit.
 - One `ship`, one `explain`.
-- Only `## ` headings, one line each. No other headings.
+- `## ` opens a portion. Inside it, headings are `### ` and `#### `, one line each, with an id.
 - No HTML beyond `kbd`, `sub`, `sup`, `br`, `mark`. Links go to http, https or mailto.
 - Pictures are in `lessons/img/`. A lesson pasted at the desk has no pictures yet.
 
@@ -167,3 +172,25 @@ The checker also lists portions with no question to discuss. That does not stop 
 - Speak to everyone: plural imperative in Hebrew (בחרו, כתבו, הראו), no assumption of gender, age, job, background, religion or country (`atlas/PRODUCT.md`).
 - Say member, guide, live session, cohort, crew. Never student, teacher, class, lecture, grade, certificate (`atlas/DESIGN.md`).
 - Name no AI tool in the text (`courses/AI_TOOLS.md`).
+
+## A course from a book
+
+```
+node scripts/course-from-book.ts <course> [folder with the books' repositories, or reference/]
+```
+
+It reads `courses/<course>/book.yaml` (which pages make each lesson) and the book's Markdown (GitBook; MkDocs books with other marks need a look first), and writes the lesson files. It lays the text out and changes no word. Run it before publishing; after that the lesson files are the source, because questions hang on their ids.
+
+| In the book | In the course |
+|---|---|
+| Part | Workshop |
+| Chapter | Lesson |
+| Section, case study, exercise, review questions | Portion: a stop on the path, read on a page of its own |
+| Heading inside a section | `### ` or `#### ` with an id |
+| Call-out | `::: note {#id} Title`, `::: key` (the point to keep), `::: warn` (a mistake to avoid) |
+| "Think About It", a review question | `::: discuss`: the pair writes one answer |
+| Solution, hidden guidance | `::: reveal {#id} Full solution`: closed until it is opened |
+| Practice exercise | A portion with its full text; the lesson's `ship` points to it |
+| Glossary, appendices | A lesson with `shelf: true` in the outline: on the course's list, never on the path, with nothing to make |
+
+Tables stay tables. The id goes on a line of its own under a table or a list. `ship` and `explain` in `book.yaml` are the only words written for the course. `home` is optional.

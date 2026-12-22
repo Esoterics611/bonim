@@ -1,0 +1,185 @@
+/* The words of a lesson, wherever they are read: tables of figures, call-outs, closed answers and
+   headings. For the book's pages (Reading.svelte) and the whole lesson (LessonView.svelte). */
+.prose :is(h3, h4) {
+	font-family: var(--font-ui);
+	text-wrap: balance;
+}
+.prose h3 {
+	margin: 26px 0 0;
+	font-size: 23px;
+	font-weight: 700;
+	line-height: 1.25;
+}
+.prose h4 {
+	margin: 12px 0 0;
+	font-size: 18.5px;
+	font-weight: 700;
+	line-height: 1.35;
+}
+.prose :is(ul, ol) {
+	margin: 0;
+	padding-inline-start: 1.35em;
+}
+.prose ul {
+	list-style: disc;
+}
+.prose ol {
+	list-style: decimal;
+}
+.prose ul ul {
+	list-style: circle;
+	margin-block-start: 6px;
+}
+.prose :is(p, ul, ol, pre, .figures) + :is(p, ul, ol, pre, .figures) {
+	margin-block-start: 10px;
+}
+.prose p + :is(ul, ol) {
+	margin-block-start: 6px;
+}
+.prose li + li {
+	margin-block-start: 6px;
+}
+.prose li::marker {
+	color: var(--f-ink, var(--muted));
+	font-weight: 700;
+}
+.prose blockquote {
+	margin: 0;
+	padding-inline-start: 18px;
+	font-size: 1.08em;
+	color: var(--ink-soft);
+}
+
+/* A table slides sideways inside its own frame, never the page. */
+.prose .figures {
+	overflow-x: auto;
+	overscroll-behavior-inline: contain;
+	scrollbar-width: thin;
+}
+.prose .figures:focus-visible {
+	outline: 3px solid var(--ink);
+	outline-offset: 4px;
+	border-radius: 6px;
+}
+.prose table {
+	inline-size: 100%;
+	border-collapse: collapse;
+	font-family: var(--font-ui);
+	font-size: 15.5px;
+	line-height: 1.4;
+}
+.prose :is(th, td) {
+	padding-block: 10px;
+	padding-inline: 0 18px;
+	text-align: start;
+	vertical-align: top;
+	min-inline-size: 5.5em;
+}
+.prose :is(th, td):last-child {
+	padding-inline-end: 0;
+}
+.prose th {
+	border-block-end: 2px solid currentcolor;
+	font-size: 14px;
+	font-weight: 700;
+	vertical-align: bottom;
+}
+.prose tbody tr + tr td {
+	border-block-start: 1px solid var(--rule);
+}
+.prose .num {
+	text-align: end;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+.prose th.num {
+	white-space: normal;
+}
+.prose .total td {
+	border-block-start: 2px solid currentcolor !important;
+}
+
+/* Beside the text: what to know first, the point to keep, a mistake to avoid. */
+.prose .aside {
+	padding: 18px 20px 20px;
+	border-radius: 20px;
+	background: var(--ground);
+}
+.prose .aside-title {
+	margin: 0 0 8px;
+	font-weight: 700;
+}
+.prose .aside.key {
+	background: var(--pale, var(--ground));
+}
+.prose .aside.warn {
+	background: var(--live-weak);
+	color: #15131f;
+}
+.prose .aside.warn tbody tr + tr td {
+	border-color: rgb(21 19 31 / 0.16);
+}
+
+/* An answer stays closed until it is wanted. */
+.prose .reveal > summary {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-block-size: 44px;
+	inline-size: fit-content;
+	padding-inline: 16px 18px;
+	border-radius: 22px;
+	background: var(--ground);
+	font-weight: 700;
+	font-size: 16px;
+	cursor: pointer;
+	list-style: none;
+}
+.prose .reveal > summary::-webkit-details-marker {
+	display: none;
+}
+.prose .reveal > summary::before {
+	content: '';
+	inline-size: 9px;
+	block-size: 9px;
+	border: solid currentcolor;
+	border-width: 0 2.5px 2.5px 0;
+	rotate: 45deg;
+	translate: 0 -2px;
+	transition: rotate var(--fast, 160ms) var(--ease, ease);
+}
+.prose .reveal[open] > summary::before {
+	rotate: -135deg;
+	translate: 0 3px;
+}
+.prose .reveal > summary:focus-visible {
+	outline: 3px solid var(--ink);
+	outline-offset: 2px;
+}
+.prose .reveal > div {
+	padding-block-start: 14px;
+}
+.prose pre {
+	overflow-x: auto;
+	margin: 0;
+	padding: 16px 18px;
+	border-radius: 16px;
+	background: var(--ground);
+	font: 15px/1.6 ui-monospace, Menlo, Consolas, monospace;
+	text-align: left;
+}
+.prose :not(pre) > code {
+	padding: 1px 6px;
+	border-radius: 6px;
+	background: var(--ground);
+	font: 0.9em ui-monospace, Menlo, Consolas, monospace;
+	overflow-wrap: anywhere;
+}
+.prose .aside :is(pre, code) {
+	background: rgb(255 255 255 / 0.6);
+}
+@media (prefers-color-scheme: dark) {
+	.prose .aside:not(.warn) :is(pre, code) {
+		background: rgb(0 0 0 / 0.28);
+	}
+}

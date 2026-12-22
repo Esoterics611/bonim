@@ -15,11 +15,9 @@ export const load: PageServerLoad = async ({ locals }) => {
 		for (const courseId of cohort.courseIds) {
 			const course = (await db.doc(`courses/${courseId}`).get()).data() as Course | undefined;
 			if (!course) continue;
-			const weeks = Array.from({ length: course.weeks }, (_, i) => ({
-				n: i + 1,
-				opensOn: lessonOpensOn(cohort, i + 1),
-				lessons: course.lessons
-					.filter((l) => l.week === i + 1)
+			const list = (which: (l: Course['lessons'][number]) => boolean) =>
+				course.lessons
+					.filter(which)
 					.map((l) => {
 						const key = l.id ? lessonKey(courseId, l.id) : '';
 						return {
@@ -31,8 +29,11 @@ export const load: PageServerLoad = async ({ locals }) => {
 							done: !!(key && reading?.done[key]),
 							resume: !!(key && reading?.place[key])
 						};
-					})
-			}));
+					});
+			const weeks = Array.from({ length: course.weeks }, (_, i) => ({ n: i + 1, opensOn: lessonOpensOn(cohort, i + 1), lessons: list((l) => l.week === i + 1 && !l.shelf) }));
+			// A glossary and the like: after the last week, to look things up in.
+			const shelf = list((l) => !!l.shelf);
+			if (shelf.length) weeks.push({ n: 0, opensOn: lessonOpensOn(cohort, 1), lessons: shelf });
 			// The course's library: חיבורים members published and chose to show here, from every cohort (phase 12).
 			const library = (await db.collection('works').where('courseId', '==', courseId).get()).docs
 				.map((d) => d.data() as Work)

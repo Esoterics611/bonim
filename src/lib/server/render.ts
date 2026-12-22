@@ -7,6 +7,8 @@ import { libraryUrl } from '#lib/domain/sources.ts';
 import type { Block } from '#lib/domain/types.ts';
 import { translate } from '#lib/i18n/index.ts';
 
+/** A cell that is a figure: a number with its sign, currency, unit or range; or nothing. */
+const FIGURE = /^\**[~≈<>+\-−–—(]*\s*(?:[$€₪£]\s*)?(?:\d[\d,.]*\s*(?:[%xX×]|[KMBT]n?\b|bps)?\+?\)?(?:\s*(?:-|–|—|to)\s*[$€₪£]?\d[\d,.]*\s*(?:[%xX×]|[KMBT]n?\b)?\+?)?)?\**$/;
 const ALLOWED = /^<\/?(kbd|sub|sup|br|mark)\s*\/?>$/i;
 
 export const escapeHtml = (s: string) =>
@@ -59,6 +61,15 @@ const marked = new Marked({
 			// Code and file names read left to right, also inside a Hebrew sentence.
 			return `<code dir="ltr">${escapeHtml(text)}</code>`;
 		},
+		table({ header, rows }: Tokens.Table) {
+			// A column of figures lines up at its end, and a line in bold from side to side is a total.
+			const figures = header.map((_, i) => rows.length > 0 && rows.every((r) => FIGURE.test(r[i].text.trim())) && rows.some((r) => /\d/.test(r[i].text)));
+			const cell = (tag: 'th' | 'td', c: Tokens.TableCell, i: number) => `<${tag}${tag === 'th' ? ' scope="col"' : ''}${figures[i] ? ' class="num"' : ''}>${this.parser.parseInline(c.tokens)}</${tag}>`;
+			const total = (r: Tokens.TableCell[]) => r.some((c) => /\d/.test(c.text)) && r.every((c) => !c.text.trim() || /^\*\*[^*]+\*\*$/.test(c.text.trim()));
+			// A table with no words in its header (a protocol at a glance) has none to show.
+			const head = header.some((c) => c.text.trim()) ? `<thead><tr>${header.map((c, i) => cell('th', c, i)).join('')}</tr></thead>` : '';
+			return `<div class="figures" tabindex="0"><table>${head}<tbody>${rows.map((r) => `<tr${total(r) ? ' class="total"' : ''}>${r.map((c, i) => cell('td', c, i)).join('')}</tr>`).join('')}</tbody></table></div>`;
+		},
 		code({ text, lang }: Tokens.Code) {
 			return `<pre dir="ltr"${lang ? ` data-lang="${escapeHtml(lang)}"` : ''}><code>${escapeHtml(text)}</code></pre>`;
 		}
@@ -83,6 +94,14 @@ export function renderBlock(block: Block, courseId: string): string {
 			return sourceHtml(block.ref ?? '', renderMarkdown(block.md));
 		case 'portion':
 			return `<h2>${marked.parseInline(block.md, { async: false })}</h2>`;
+		case 'heading': {
+			const h = block.level === 4 ? 'h4' : 'h3';
+			return `<${h}>${marked.parseInline(block.md, { async: false })}</${h}>`;
+		}
+		case 'note':
+			return `<aside class="aside ${block.tone ?? 'note'}">${block.ref ? `<p class="aside-title">${escapeHtml(block.ref)}</p>` : ''}${renderMarkdown(block.md)}</aside>`;
+		case 'reveal':
+			return `<details class="reveal"><summary>${escapeHtml(block.ref ?? '')}</summary><div>${renderMarkdown(block.md)}</div></details>`;
 		default:
 			return renderMarkdown(block.md);
 	}

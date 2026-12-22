@@ -13,7 +13,7 @@ import { db } from './firebase.ts';
 import { renderBlock } from './render.ts';
 
 /** Pasted text is capped: a lesson is a few thousand words. */
-export const MAX_TEXT = 100_000;
+export const MAX_TEXT = 250_000;
 
 export function ownerOnly(locals: App.Locals, back: string): void {
 	if (!locals.actor) redirect(303, `/sign-in?next=${back}`);

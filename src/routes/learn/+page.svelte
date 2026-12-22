@@ -28,7 +28,7 @@
 	</span>
 	<span class="words">
 		<span class="title" dir="auto">{l.title}</span>
-		<span class="ship">{t('learn.ship', { ship: l.ship })}</span>
+		{#if l.ship}<span class="ship">{t('learn.ship', { ship: '' })}<bdi>{l.ship}</bdi></span>{/if}
 		<span class="status">
 			{#if !l.href}
 				<Chip>{t('learn.notWritten')}</Chip>
@@ -48,7 +48,7 @@
 			<p class="cohort">{g.cohort.name}</p>
 			<h2 id="c-{g.cohort.id}-{g.course.id}">{g.course.title}</h2>
 			{#each g.weeks as w (w.n)}
-				<h3 class="over">{t('learn.week', { n: w.n })}</h3>
+				<h3 class="over">{w.n ? t('learn.week', { n: w.n }) : t('read.shelf')}</h3>
 				<ol class="lessons surface">
 					{#each w.lessons as l (l.n)}
 						<li class={{ open: l.open, done: l.done }} data-lesson={l.n}>

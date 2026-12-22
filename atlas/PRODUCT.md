@@ -69,6 +69,7 @@ A research and teaching network: a seminar on a text (the page), study in pairs,
 2. **Build with AI**, 4 weeks
 3. **Playwright automation**, 6 weeks
 4. **Blockchain basics**, 4 weeks, test networks only
-5. Later, from the owner's books: investment banking, derivatives law, history and philosophy, managing a team
+5. **Decentralized Investment Banking**, 20 weeks, in English: the owner's book, whole (in the app since 2026-12-22)
+6. Later, from the owner's other books: derivatives law, market making, options, statistical arbitrage, buy-side foundations, Playwright, history and philosophy, managing a team
 
 Which course cohort 1 takes is the owner's. Blockchain opens when its lessons are written. Later, members can propose and lead courses of their own. Keep the model ready for that, and do not build it yet.

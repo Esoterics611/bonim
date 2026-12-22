@@ -32,10 +32,13 @@ export interface Try {
 
 const wordsOf = (md: string) => md.split(/\s+/).filter(Boolean).length;
 
+/** A portion that is read, not handled: pages of a book, with headings, call-outs or closed answers of their own. */
+export const isReading = (blocks: { kind: string }[]) => blocks.some((b) => b.kind === 'heading' || b.kind === 'note' || b.kind === 'reveal');
+
 /** A lesson's tries: a portion each. What stands before the first portion belongs to the first. */
 export function triesOf(lesson: Pick<Lesson, 'id' | 'courseId' | 'title' | 'minutes' | 'blocks'>): Try[] {
 	const lessonKey = `${lesson.courseId}/${lesson.id}`;
-	const parts: { at: string; title: string; words: number; ask?: string; blocks: string[] }[] = [];
+	const parts: { at: string; title: string; words: number; ask?: string; read?: boolean; blocks: string[] }[] = [];
 	const opening: string[] = [];
 	let before = 0;
 	for (const b of lesson.blocks) {
@@ -50,6 +53,7 @@ export function triesOf(lesson: Pick<Lesson, 'id' | 'courseId' | 'title' | 'minu
 			p.words += wordsOf(b.md);
 			p.blocks.push(b.id);
 			if (b.kind === 'discuss') p.ask = b.id;
+			if (isReading([b])) p.read = true;
 		}
 	}
 	if (!parts.length) parts.push({ at: lesson.blocks[0]?.id ?? lesson.id, title: lesson.title, words: before, blocks: opening });
@@ -63,7 +67,8 @@ export function triesOf(lesson: Pick<Lesson, 'id' | 'courseId' | 'title' | 'minu
 		// The lesson's own minutes, shared by length.
 		minutes: Math.max(1, Math.round((lesson.minutes * p.words) / all)),
 		blocks: p.blocks,
-		...(p.ask ? { ask: p.ask } : {})
+		// In a book's section the questions stand where they come up, and none of them closes it.
+		...(p.ask && !p.read ? { ask: p.ask } : {})
 	}));
 }
 

@@ -47,6 +47,8 @@ export interface PageData {
 	tries: { at: string; title: string; minutes: number; done: boolean }[];
 	lesson: Pick<Lesson, 'id' | 'n' | 'week' | 'title' | 'minutes' | 'version' | 'home' | 'explain'>;
 	fallback: boolean;
+	/** The Hebrew copy is still missing. Never of a course that is taught in English. */
+	notYet: boolean;
 	opensOn: string;
 	open: boolean;
 	blocks: PageBlock[];

@@ -41,6 +41,23 @@ function lesson(src: string, o: ParseOptions = opts): Lesson {
 	return r.lesson;
 }
 
+describe('pages of a book', () => {
+	const body = `${words(400)} {#promise}\n\n## 2.1 Statements {#p-one}\n\n### Revenue {#h}\n\n::: warn {#w} Critical Distinction\nGross is not net.\n:::\n\n| a | b |\n|---|---|\n| 1 | 2 |\n{#t}\n\n::: reveal {#r} Full solution\n20 months.\n:::`;
+	it('hold headings, call-outs, tables and closed answers', () => {
+		const l = lesson(source(`${body}\n\n${SHIP}`));
+		expect(l.blocks.filter((b) => ['heading', 'note', 'reveal'].includes(b.kind))).toEqual([
+			{ id: 'h', kind: 'heading', level: 3, md: 'Revenue' },
+			{ id: 'w', kind: 'note', tone: 'warn', ref: 'Critical Distinction', md: 'Gross is not net.' },
+			{ id: 'r', kind: 'reveal', ref: 'Full solution', md: '20 months.' }
+		]);
+		expect(l.blocks.find((b) => b.id === 't')?.md).toMatch(/^\| a/);
+	});
+	it('on the shelf have nothing to make', () => {
+		expect(lesson(source(body, { shelf: 'true' }))).toMatchObject({ ship: '', explain: [] });
+		expect(errors(source(body))[0].message).toMatch(/ship/);
+	});
+});
+
 describe('a tool in the file', () => {
 	const tool = (id: string) => `::: play {#${id} tool=order}\ncards: [א, ב, ג]\nstill: 'א, ואז ב, ואז ג'\n:::\n\n`;
 	it('is a block of its own, with its still picture in words', () => {
@@ -110,13 +127,16 @@ describe('parseLesson refuses a broken file and says the line', () => {
 
 	it('front matter that is missing or wrong', () => {
 		expect(errors(source(OK, { locale: 'fr' }))[0]).toEqual({ line: 7, message: 'locale must be en or he.' });
-		expect(errors(source(OK, { home: '' }))[0].message).toMatch(/home/);
 		expect(errors('No front matter.')[0]).toEqual({ line: 1, message: 'The file must start with front matter between --- lines.' });
 	});
 
-	it('main text outside 400 to 900 words', () => {
+	it('main text under 400 words, and a chapter of a book at any length', () => {
 		expect(errors(source(`${words(120)} {#promise}\n\n${SHIP}`))[0].message).toMatch(/120 words/);
-		expect(errors(source(`${words(901)} {#promise}\n\n${SHIP}`))[0].message).toMatch(/901 words/);
+		expect(lesson(source(`${words(7000)} {#promise}\n\n${SHIP}`)).blocks).toHaveLength(2);
+	});
+	it('a heading before any portion, and an answer that does not say what it hides', () => {
+		expect(errors(source(`### Early {#early}\n\n${OK}`))[0].message).toMatch(/after the portion/);
+		expect(errors(source(`${OK}\n\n::: reveal {#r}\nText.\n:::`))[0].message).toMatch(/what it hides/);
 	});
 });
 

@@ -190,6 +190,8 @@ export interface Course {
   lessons: CourseLesson[];
   /** Missing on courses published before phase 19: `fieldOf` answers for them. */
   field?: Field;
+  /** The course is taught from an English text and stays in English, whatever the app around it speaks (owner, 2026-12-22). */
+  language?: 'en';
   /** None: each lesson is its own workshop (`workshopsOf`). */
   workshops?: CourseWorkshop[];
   /** Who it is for, what it ends with, how it teaches: from the outline, and fed to the AI prompts. */
@@ -204,7 +206,10 @@ export interface CourseLesson {
   n: number;
   week: number;
   title: string;
+  /** Empty for a page on the shelf. */
   ship: string;
+  /** Pages to look things up in (a glossary, formulas): on the course's list, never on the path. */
+  shelf?: true;
 }
 
 /** A pair for two weeks. cohorts/{id}/pairs/{pairId}, written when the guide announces the round. */
@@ -307,7 +312,7 @@ export interface Lesson {
 /** source: words quoted from a text, with its reference (ספר יצירה ב, ד). */
 /** part: a piece of a workshop's story, for one seat (phase 21). Its title is in `ref`. Never drawn with the lesson. */
 /** play: the thing in your hands (phase 20). Its `md` is what it shows, in words. */
-export type BlockKind = 'text' | 'code' | 'image' | 'guide' | 'show' | 'ship' | 'portion' | 'discuss' | 'source' | 'play' | 'part';
+export type BlockKind = 'text' | 'code' | 'image' | 'guide' | 'show' | 'ship' | 'portion' | 'heading' | 'discuss' | 'source' | 'play' | 'part' | 'note' | 'reveal';
 
 export interface Block {
   /** Stable for ever: notes, questions and recordings hang on it. */
@@ -323,8 +328,12 @@ export interface Block {
   src?: string;
   /** For a play block: the tool and its fields. */
   play?: Play;
-  /** For a source: what it quotes, as the library names it (תניא, ליקוטי אמרים א׳). */
+  /** For a source: what it quotes, as the library names it (תניא, ליקוטי אמרים א׳). For a note or a hidden answer: its title. */
   ref?: string;
+  /** For a heading inside a portion: ### is 3, #### is 4. */
+  level?: 3 | 4;
+  /** For a note: beside the text, the point to keep, or a mistake to avoid. */
+  tone?: 'note' | 'key' | 'warn';
 }
 
 /** cohorts/{id}/questions/{id}. A question on one block of a lesson. */

@@ -3,11 +3,12 @@
 
 import type { Firestore } from 'firebase-admin/firestore';
 import { playTimes } from '#lib/domain/recording.ts';
-import { fieldOf, triesOf } from '#lib/domain/path.ts';
+import { fieldOf, isReading, smallLessons, triesOf, workshopsOf } from '#lib/domain/path.ts';
 import type { Course, Field, Locale, Reading } from '#lib/domain/types.ts';
 import type { PageData } from '#lib/app/lesson/types.ts';
 import { lessonPage, readLesson, type Seat } from './lessons.ts';
 import { readPath, stopsFor } from './path.ts';
+import { renderMarkdown } from './render.ts';
 import { voicesAt, type HeardVoice } from './voices.ts';
 
 export interface TryPage {
@@ -26,6 +27,10 @@ export interface TryPage {
 	next: { href: string; title: string; field: Field } | null;
 	/** Left here by whoever explained at this stop. Sent only after my own sentence. */
 	voices: HeardVoice[];
+	/** Pages of a book (Reading.svelte), and not one idea with something in the hands. */
+	reading: boolean;
+	/** What the chapter asks to write, and where it is written. */
+	work: { html: string; href: string } | null;
 	/** Where the lesson's recording speaks about this try, in seconds. */
 	hear: { liveId: string; at: number } | null;
 }
@@ -44,7 +49,14 @@ export async function tryPage(db: Firestore, seat: Seat, course: Course, lessonI
 	const own = found && triesOf(found.lesson).find((t) => t.at === portionId);
 	if (!page || !own) return null;
 	const c = seat.cohort.id;
-	const base = { page: { ...page, blocks: page.blocks.filter((b) => own.blocks.includes(b.id)), lesson: { ...page.lesson, explain: [], home: '' } }, try: { at: own.at, title: own.title, minutes: own.minutes, ask: own.ask ?? null }, field: fieldOf(course) };
+	const reading = isReading(page.blocks.filter((b) => own.blocks.includes(b.id)));
+	const w = workshopsOf(course).find((w) => w.lessons.includes(found.lesson.n));
+	const where = many ? `?c=${c}` : '';
+	const work = found.lesson.ship && w ? { html: renderMarkdown(found.lesson.ship), href: smallLessons(course).includes(lessonId) ? `/path/small/${course.id}/${lessonId}${where}` : `/workshop/${course.id}/${w.id}${where}` } : null;
+	const base = {
+		reading,
+		work,
+		 page: { ...page, blocks: page.blocks.filter((b) => own.blocks.includes(b.id)), lesson: { ...page.lesson, explain: [], home: '' } }, try: { at: own.at, title: own.title, minutes: own.minutes, ask: own.ask ?? null }, field: fieldOf(course) };
 	const hear = hearOf(page.replay, own.blocks);
 	const nobody = { here: [], partners: [], mine: null, theirs: [], everyone: null, next: null, voices: [], hear: page.open || seat.guide ? hear : null };
 	if (!page.open && !seat.guide) return { ...base, ...nobody };
@@ -81,7 +93,8 @@ export async function tryPage(db: Firestore, seat: Seat, course: Course, lessonI
 		hear,
 		voices: await voicesAt(db, own.key, seat.cohort, seat.me!, read.input.reading),
 		// The pair's lines hold what my partner wrote: not before I have written mine.
-		page: { ...base.page, pairLines: [] },
+		// Questions inside a book's section are answered together, on one line of the pair's.
+		page: { ...base.page, pairLines: reading ? base.page.pairLines.filter((l) => own.blocks.includes(l.blockId)) : [] },
 		next: at && at.key !== own.key ? { href: at.act === 'rest' ? '/path' : at.href, title: at.title, field: at.field } : null
 	};
 }

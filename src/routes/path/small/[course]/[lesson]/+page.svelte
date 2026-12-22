@@ -32,7 +32,10 @@
 <div class="ws" style:--f="var(--f-{data.field})" style:--on="var(--f-{data.field}-on)" style:--soft="var(--f-{data.field}-soft)">
 	<div class="in">
 		<a class="back" href="/path">{t('try.back')}</a>
-		<div><p class="kind">{t('small.title')}, {data.lesson}</p><div class="ship" dir="auto">{@html data.ship}</div></div>
+		<div><p class="kind">{t(data.book ? 'read.toWork' : 'small.title')}, <bdi>{data.lesson}</bdi></p><div class="ship" dir="auto">{@html data.ship}</div></div>
+		{#if data.book}
+			<div class="deep brief"><div dir="auto">{@html data.book.brief}</div><a href={data.book.href}>{t('read.toText')}</a></div>
+		{/if}
 		{#if c?.back && c.stage === 'building'}<p class="deep">{t('small.back', { why: c.back })}</p>{/if}
 
 		{#if writing}
@@ -42,7 +45,7 @@
 					<ul>{#each data.said as s, i (i)}<li><span dir="auto">{s}</span><button class="small" onclick={() => (md = md ? `${md.trimEnd()}\n\n${s}` : s)}>{t('small.use')}</button></li>{/each}</ul>
 				</section>
 			{/if}
-			<label class="white">{t('small.text')}<textarea bind:value={md} rows="7" maxlength="20000" dir="auto"></textarea></label>
+			<label class="white">{t(data.book ? 'read.writeHere' : 'small.text')}<textarea bind:value={md} rows={data.book ? 18 : 7} maxlength="60000" dir="auto"></textarea></label>
 			{#if c?.stage === 'show'}<p>{t('small.with', { name: c.reader })}</p>{/if}
 			<div class="foot">
 				{#if data.partner}<button class="go" disabled={busy || !md.trim() || (c?.stage === 'show' && md === c.md)} onclick={() => save(true)}>{t('small.give', { name: data.partner.name })}</button><p>{t('small.giveSays', { name: data.partner.name })}</p>{:else}<p>{t('refused.noReader')}</p>{/if}
@@ -67,6 +70,16 @@
 	}
 	.ship :global(p) {
 		margin: 0;
+	}
+	.brief :global(p) {
+		margin: 0;
+	}
+	.brief a {
+		display: inline-flex;
+		align-items: center;
+		min-block-size: 44px;
+		color: inherit;
+		font-weight: 500;
 	}
 	h2 {
 		font-size: 17px;

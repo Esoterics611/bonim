@@ -52,6 +52,8 @@ export function parseCourse(source: string, parseYaml: (s: string) => unknown): 
 	const field = text('field') as Field | undefined;
 	if (field && !FIELDS.includes(field)) fail(lineOf('field'), `field is "${field}". It must be one of ${FIELDS.join(', ')}.`);
 
+	if (raw.language !== undefined && raw.language !== 'he' && raw.language !== 'en') fail(lineOf('language'), 'language must be he or en. Without it the course is in Hebrew.');
+
 	const lessons: CourseLesson[] = [];
 	const list = raw.lessons;
 	if (!Array.isArray(list) || !list.length) fail(lineOf('lessons'), 'lessons is missing: one line per lesson, with n, week, title and ship.');
@@ -70,6 +72,7 @@ export function parseCourse(source: string, parseYaml: (s: string) => unknown): 
 				return fail(at, `Lesson ${n}: week must be from 1 to ${Number.isInteger(weeks) ? weeks : 'weeks'}.`);
 			}
 			if (typeof l.title !== 'string' || !l.title.trim()) return fail(at, `Lesson ${n}: title is missing.`);
+			if (l.shelf === true) return void lessons.push({ n: n as number, week: week as number, title: l.title.trim(), ship: '', shelf: true });
 			if (typeof l.ship !== 'string' || !l.ship.trim()) return fail(at, `Lesson ${n}: ship is missing: the one thing the member makes and shows.`);
 			lessons.push({ n: n as number, week: week as number, title: l.title.trim(), ship: l.ship.trim() });
 		});
@@ -111,14 +114,14 @@ export function parseCourse(source: string, parseYaml: (s: string) => unknown): 
 				...(w.kind === 'lab' ? { kind: 'lab' as const } : {})
 			});
 		});
-		const out = lessons.filter((l) => !taken.has(l.n)).map((l) => l.n);
+		const out = lessons.filter((l) => !taken.has(l.n) && !l.shelf).map((l) => l.n);
 		if (!errors.length && out.length) fail(lineOf('workshops'), `No workshop holds lesson ${out.join(', ')}. Every lesson belongs to one.`);
 	}
 
 	if (errors.length) return { ok: false, errors: errors.sort((a, b) => a.line - b.line) };
 	return {
 		ok: true,
-		course: { id, title, weeks: weeks as number, field, ...(workshops.length ? { workshops } : {}), lessons, for: forWhom, endsWith, ...(teaches ? { teaches } : {}) }
+		course: { id, title, weeks: weeks as number, field, ...(raw.language === 'en' ? { language: 'en' as const } : {}), ...(workshops.length ? { workshops } : {}), lessons, for: forWhom, endsWith, ...(teaches ? { teaches } : {}) }
 	};
 }
 

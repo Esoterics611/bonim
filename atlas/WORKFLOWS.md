@@ -619,3 +619,25 @@ Walked on the laptop stage with four browsers. No sound between people, and no r
 | K-M7 | Anyone | Check sound before sitting down, or when nothing is heard: microphone, speaker, line | `/here` → לבדוק קול; the table → לא שומעים? | works on the laptop stage; not yet on two real devices |
 | K-M5 | Member | End joining by choosing a first try | `/path/first` | works |
 
+---
+
+# A real course: the owner's book (2026-12-22)
+
+## A member
+
+| # | What | Where | State |
+|---|---|---|---|
+| 1 | Sees the chapter's sections as stops, and opens the one that is now | The path | works |
+| 2 | Reads the section in English on a page of its own, with the chapter's sections beside it | `/path/<course>/<chapter>/<section>` | works |
+| 3 | Asks about a paragraph, table or sum, and reads what others asked | Beside it on a computer; a touch on the paragraph on a phone | works |
+| 4 | Solves a review question with a partner in one shared answer, then opens the solution | In place, under the question | works |
+| 5 | Writes the chapter's exercise, keeps a draft, hands it to the partner | "העבודה של הפרק" | works; the last chapter of a part is written in its workshop |
+| 6 | Looks up a term or a formula | The course's list, "לחפש בזה כשצריך" | works |
+
+## The guide
+
+| # | What | Where | State |
+|---|---|---|---|
+| 1 | Reads any section, sees every pair's answer under its question | The same pages | works |
+| 2 | Publishes the course | Desk, Courses: "פרסום מהקוד": all 21 at once | works |
+| 3 | Turns another book into a course | A script, on the laptop: `scripts/course-from-book.ts` | works; no button, because the book's repository is not on the server |

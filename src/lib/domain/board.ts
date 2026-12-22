@@ -15,7 +15,7 @@ import { zonedToUtc } from './live.ts';
 import { isGuide, lessonKey, lessonOpensOn } from './page.ts';
 import { isCalendarDate } from './commands.ts';
 
-export const BOARD_LIMITS = { title: 120, why: 600, goal: 160, line: 300, target: 50, sprintDays: 42, review: 400, question: 300, questions: 3, note: 300, audioBytes: 3_000_000, piece: 20_000 };
+export const BOARD_LIMITS = { title: 120, why: 600, goal: 160, line: 300, target: 50, sprintDays: 42, review: 400, question: 300, questions: 3, note: 300, audioBytes: 3_000_000, piece: 60_000 };
 /** The actor GitHub's events run as. */
 export const SYSTEM = 'system';
 

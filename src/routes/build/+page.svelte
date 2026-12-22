@@ -510,7 +510,7 @@
 								<details class="write" open={!!c.piece || c.stage === 'building'}>
 									<summary>{t('build.pieceWrite')}</summary>
 									<p class="hint">{t('build.pieceHint')}</p>
-									<textarea bind:this={area} bind:value={pieceDraft} rows="10" maxlength={20000} dir="auto" aria-label={t('build.piece')}></textarea>
+									<textarea bind:this={area} bind:value={pieceDraft} rows="10" maxlength={60000} dir="auto" aria-label={t('build.piece')}></textarea>
 									<div class="cite">
 										{#if cite.open}
 											<label class="field">{t('source.refLabel')}<input bind:value={cite.ref} dir="auto" maxlength="160" placeholder={t('source.refHint')} onkeydown={(e) => e.key === 'Enter' && cite.ref.trim() && (e.preventDefault(), findSource())} /></label>

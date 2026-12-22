@@ -76,6 +76,7 @@ export async function lessonPage(
 		tries: [] as PageData['tries'],
 		lesson: { id: lesson.id, n: lesson.n, week: lesson.week, title: lesson.title, minutes: lesson.minutes, version: lesson.version, home: '', explain: [] as string[] },
 		fallback,
+		notYet: fallback && course.language !== 'en',
 		opensOn: lessonOpensOn(cohort, lesson.week),
 		open
 	};

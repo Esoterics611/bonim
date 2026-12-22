@@ -9,11 +9,14 @@ import { lessonPath, readCourseDir } from './courses.ts';
 import { wallTime, zonedToUtc } from '#lib/domain/live.ts';
 import type { Work } from '#lib/domain/work.ts';
 import { READY_PLAN } from '#lib/domain/workshop.ts';
-import type { Card, Cohort, KeptQuestion, Locale, Member, PageNote, Question, LiveSession, Sprint, User, Workshop, NightLine, OpenNight } from '#lib/domain/types.ts';
+import type { Card, Cohort, KeptQuestion, Locale, Member, PageNote, PathChoice, Question, LiveSession, Sprint, User, Workshop, NightLine, OpenNight } from '#lib/domain/types.ts';
 
 export const DEMO_COHORT = 'demo-cohort';
-/** Five small academic courses in five fields, each with one of the five tools; then the first two courses. */
-const COURSES = ['statistics', 'economics', 'physics', 'programming', 'history', 'build-with-ai', 'chochmat-hatzeruf'];
+/** The owner's book, whole, as a course in English; then the first two courses. */
+const BANKING = 'decentralized-investment-banking';
+const COURSES = [BANKING, 'build-with-ai', 'chochmat-hatzeruf'];
+/** The book's first two chapters, and a section of either: where the demo's people are. */
+const [ONE, TWO] = [`${BANKING}/emergence`, `${BANKING}/financial-analysis`];
 const AT = '2026-12-01T09:00:00.000Z';
 
 export interface DemoPerson {
@@ -91,9 +94,9 @@ export async function seedDemo(db: Firestore, auth: Auth): Promise<'seeded' | 'a
 	);
 	const cohort = made.docs[`cohorts/${DEMO_COHORT}`] as Cohort;
 	cohort.crews = CREWS.map((c) => ({ id: c.id, name: c.name, memberIds: c.members.map(uidOf) }));
-	// The cohort starts later; the guide has opened every lesson of the small courses early, and
-	// the first of each of the others.
-	cohort.opened = courses.flatMap(({ course }) => course.lessons.filter((l) => l.id && (['statistics', 'economics', 'physics', 'programming', 'history'].includes(course.id) || l.n === 1)).map((l) => `${course.id}/${l.id}`));
+	// The cohort starts later; the guide has opened the whole book early, and the first lesson of
+	// each of the others.
+	cohort.opened = courses.flatMap(({ course }) => course.lessons.filter((l) => l.id && (course.id === BANKING || l.n === 1)).map((l) => `${course.id}/${l.id}`));
 	const board = demoBoard(cohort);
 	const workshop = demoWorkshop(cohort, seated);
 	const works = demoMade(cohort);
@@ -117,27 +120,39 @@ export async function seedDemo(db: Firestore, auth: Auth): Promise<'seeded' | 'a
 }
 
 /**
- * Twelve people at different points of their path (phase 19). Noam is in the middle of the
- * statistics workshop, with Gal for a partner; Eden has work sent back; Alex builds; Sam reads
- * Tal's change; Maya and Uri are at the start of economics; Dani is away; Ben is just back; Yael,
- * Lior and Tal are on their first day. One session ended two days ago, with "what you missed".
+ * Twelve people at different points of their path (phase 19). Noam is in the second chapter of the
+ * book, with Gal for a partner a section ahead; Eden finished both and has work sent back; Alex
+ * builds; Sam reads Tal's change; Maya and Uri are in the first chapter; Dani is away; Ben is just
+ * back; Yael is on the first day. One session ended two days ago, with "what you missed".
  */
 function demoToday(): Record<string, object> {
 	const now = Date.now();
 	const ago = (h: number) => new Date(now - h * 3_600_000).toISOString();
 	const c = `cohorts/${DEMO_COHORT}`;
 	const docs: Record<string, object> = {};
-	/** Lessons finished, each with how many hours ago. */
-	const read = (name: string, done: Record<string, number>) =>
-		(docs[`${c}/reading/${uidOf(name)}`] = { userId: uidOf(name), place: {}, done: Object.fromEntries(Object.entries(done).map(([k, h]) => [k, ago(h)])) });
-	const [far, average, tax, site, gates] = ['statistics/the-one-far-away', 'statistics/one-person-moves-the-average', 'economics/who-pays-the-tax', 'build-with-ai/put-your-name-on-the-internet', 'chochmat-hatzeruf/the-231-gates'];
-	read('Noam', { [gates]: 200, [site]: 80, [far]: 26 });
-	read('Gal', { [tax]: 60, [far]: 20 });
-	read('Eden', { [far]: 90, [average]: 40 });
-	read('Alex', { [gates]: 90, [far]: 30 });
-	read('Dani', { [far]: 100 });
-	for (const name of ['Maya', 'Uri']) read(name, { [far]: 50, [average]: 30 });
-	for (const name of ['Sam', 'Ben']) read(name, { [far]: 50 });
+	/** Lessons finished whole, each with how many hours ago; then sections finished one at a time, with what was said. */
+	const read = (name: string, done: Record<string, number>, sections: Record<string, [hours: number, said?: string]> = {}) =>
+		(docs[`${c}/reading/${uidOf(name)}`] = {
+			userId: uidOf(name), place: {}, done: Object.fromEntries(Object.entries(done).map(([k, h]) => [k, ago(h)])),
+			tries: Object.fromEntries(Object.entries(sections).map(([k, [h, said]]) => [k, { at: ago(h), ...(said ? { said } : {}) }]))
+		});
+	const [site, gates] = ['build-with-ai/put-your-name-on-the-internet', 'chochmat-hatzeruf/the-231-gates'];
+	const [overview, statements, lido] = [`${TWO}/chapter-2-overview`, `${TWO}/2-1-dao-financial-statements`, `${TWO}/case-study-lido-income-statement`];
+	read('Noam', { [gates]: 200, [site]: 160, [ONE]: 50 }, {
+		[overview]: [28, 'אין דוח אחד לפתוח, אז קודם מחליטים אילו מקורות מרכיבים את התמונה.'],
+		[statements]: [26, 'לפני כל מספר של הכנסה שואלים מי באמת מקבל אותו.']
+	});
+	read('Gal', { [ONE]: 60 }, {
+		[overview]: [44, 'הנתונים פתוחים לכולם, והעבודה היא לחבר אותם.'],
+		[statements]: [40, 'אותו אוצר נראה אחר לגמרי בלי הטוקנים של הארגון עצמו.'],
+		[lido]: [20, 'מתוך 525 מיליון נשארים לארגון 26, וזה בקושי מכסה את ההוצאות.']
+	});
+	read('Eden', { [ONE]: 90, [TWO]: 40 });
+	read('Alex', { [gates]: 90, [ONE]: 30 });
+	const [first, why, entity] = ['part-i-overview', '1-1-why-this-field-must-exist', '1-2-the-dao-as-an-economic-entity'].map((x) => `${ONE}/${x}`);
+	read('Dani', {}, { [first]: [102], [why]: [100] });
+	for (const name of ['Maya', 'Uri']) read(name, {}, { [first]: [50], [why]: [48], [entity]: [30] });
+	for (const name of ['Sam', 'Tal', 'Lior', 'Ben']) read(name, { [ONE]: 50 });
 	// The pairs of these two weeks.
 	const day = (d: number) => new Date(now + d * 86_400_000).toISOString().slice(0, 10);
 	const groups = [['Noam', 'Gal'], ['Eden', 'Yael'], ['Sam', 'Tal'], ['Alex', 'Maya'], ['Uri', 'Lior', 'Ben']].map((g) => g.map(uidOf));
@@ -161,8 +176,8 @@ function demoToday(): Record<string, object> {
 }
 
 /**
- * "נתונים שמשקרים", open: four of six seats taken, four of its five pieces held (the numbers wait
- * for whoever sits next), two evenings planned, and one draft the team can see, with notes on it.
+ * The book's first part, "Foundations", open as a workshop: four of six seats taken, two evenings
+ * planned, and one draft the team can see, with notes on it.
  */
 function demoWorkshop(cohort: Cohort, seated: string[]): Record<string, object> {
 	const c = `cohorts/${DEMO_COHORT}`;
@@ -172,30 +187,30 @@ function demoWorkshop(cohort: Cohort, seated: string[]): Record<string, object> 
 	const id = 'demo-ws-1';
 	const key = `${cohort.cardPrefix}-${cohort.nextCardNumber}`;
 	cohort.nextCardNumber++;
-	cohort.crews = [...cohort.crews, { id: `w-${id}`, name: 'נתונים שמשקרים', memberIds: seated.map(uidOf), workshopId: id, building: { [sam]: key } }];
+	cohort.crews = [...cohort.crews, { id: `w-${id}`, name: 'Foundations', memberIds: seated.map(uidOf), workshopId: id, building: { [sam]: key } }];
 	const evening = (n: number, days: number): LiveSession => {
 		const startsLocal = `${wallTime(now + days * 86_400_000, 'Asia/Jerusalem').slice(0, 10)}T20:00`;
-		return { id: `demo-evening-${n}`, courseId: 'statistics', lessonId: 'one-person-moves-the-average', guideId: uidOf('Ronnie'), startsLocal, timeZone: 'Asia/Jerusalem', startsAt: zonedToUtc(startsLocal, 'Asia/Jerusalem'), minutes: 60, state: 'planned', marks: [], hands: [], sharers: [], workshopId: id, plan: READY_PLAN, planAt: 0 };
+		return { id: `demo-evening-${n}`, courseId: BANKING, lessonId: 'financial-analysis', guideId: uidOf('Ronnie'), startsLocal, timeZone: 'Asia/Jerusalem', startsAt: zonedToUtc(startsLocal, 'Asia/Jerusalem'), minutes: 60, state: 'planned', marks: [], hands: [], sharers: [], workshopId: id, plan: READY_PLAN, planAt: 0 };
 	};
 	return {
 		[`${c}/live/demo-evening-1`]: evening(1, 3),
 		[`${c}/live/demo-evening-2`]: evening(2, 6),
 		[`${c}/workshops/${id}`]: {
-			id, key: 'statistics/data-that-lies', guideId: uidOf('Ronnie'), crewId: `w-${id}`, seats: 6, memberIds: [eden, sam, tal, lior],
-			parts: { article: eden, graph: sam, comments: tal, method: lior }, works: { [sam]: key }, evenings: ['demo-evening-1', 'demo-evening-2'], state: 'running', createdAt: ago(48)
+			id, key: `${BANKING}/foundations`, guideId: uidOf('Ronnie'), crewId: `w-${id}`, seats: 6, memberIds: [eden, sam, tal, lior],
+			parts: {}, works: { [sam]: key }, evenings: ['demo-evening-1', 'demo-evening-2'], state: 'running', createdAt: ago(48)
 		} satisfies Workshop,
 		[`${c}/cards/${key}`]: {
-			key, crewId: `w-${id}`, title: 'אותם מספרים, שני סיפורים', why: 'נתונים שמשקרים', stage: 'building', ownerId: sam, lessonId: 'statistics/one-person-moves-the-average', createdAt: ago(40), movedAt: ago(40),
-			piece: { md: 'בגרף של הכתבה העמודה של אפריל גבוהה פי חמישה מזו של פברואר. כשמתחילים את הציר מאפס, היא גבוהה ממנה בפחות מכפול.\n\n| חודש | בגרף של הכתבה | כשהציר מתחיל באפס |\n|---|---|---|\n| פברואר | עמודה נמוכה מאוד | 0.3 |\n| אפריל | עמודה ענקית | 0.5 |\n\nשני הגרפים מראים אותם מספרים. מה שהשתנה הוא רק המקום שבו מתחיל הציר.', at: ago(5), shown: true },
+			key, crewId: `w-${id}`, title: 'Arbitrum, on paper and in practice', why: 'Foundations', stage: 'building', ownerId: sam, lessonId: TWO, createdAt: ago(40), movedAt: ago(40),
+			piece: { md: 'On paper this is one of the wealthiest DAOs ever created. Almost all of it is its own token.\n\n| US$ millions | Notional | With a 65% discount |\n|---|---|---|\n| ARB holdings | 3,500 | 1,225 |\n| Stablecoins and ETH | 35 | 35 |\n| Other assets | 15 | 15 |\n| **Total assets** | **3,550** | **1,275** |\n\nThe money it could spend tomorrow is the second line.', at: ago(5), shown: true },
 			notes: [
-				{ id: 'n1', by: eden, kind: 'works', text: 'רואים את הטריק בשנייה אחת.', at: ago(4) },
-				{ id: 'n2', by: tal, kind: 'question', text: 'מה אם ההפרש הקטן דווקא חשוב?', at: ago(3) }
+				{ id: 'n1', by: eden, kind: 'works', text: 'השורה האחרונה אומרת הכול.', at: ago(4) },
+				{ id: 'n2', by: tal, kind: 'question', text: 'למה דווקא 65 אחוז, ולא 30?', at: ago(3) }
 			]
 		} satisfies Card
 	};
 }
 
-/** Three works Noam finished, in three subjects, and one of Gal's that waits to be explained (phase 22). */
+/** Three works Noam finished, and one of Gal's that waits to be explained (phase 22). */
 function demoMade(cohort: Cohort): Record<string, object> {
 	const ago = (d: number) => new Date(Date.now() - d * 86_400_000).toISOString();
 	const docs: Record<string, object> = {};
@@ -205,10 +220,11 @@ function demoMade(cohort: Cohort): Record<string, object> {
 	};
 	const [noam, ronnie] = [uidOf('Noam'), uidOf('Ronnie')];
 	const score = (note: string, days: number): Partial<Card> => ({ score: { works: 4, clear: 3, tested: 3, explained: 4, note, by: ronnie, at: ago(days) } });
-	add(12, 'שני מכתבים, יום אחד', 'שני עדים כתבו על אותו לילה. במה הם חלוקים, ולמה.', 'history/two-letters-one-night', 'המכתב הראשון נכתב באותו לילה, בידי מי שעמד ברחוב.\n\nהשני נכתב שבוע אחר כך, בידי מי ששמע מאחרים.\n\nשניהם מסכימים על השעה.\n\nהם חלוקים על מי התחיל, וזה בדיוק מה שהכותב השני לא יכול היה לראות.', { ownerId: noam, reviewerId: uidOf('Gal'), ...score('ההבחנה בין מה שנראה למה שנשמע חדה.', 12) });
-	add(7, 'מי משלם על הלחם', 'מס של שקל על כל כיכר: כמה ממנו מגיע לקונים.', 'economics/who-pays-the-tax', '| מי | חלק מהמס |\n|---|---|\n| קונים | 0.7 |\n| מאפייה | 0.2 |\n| טחנה | 0.1 |\n\nהמס כתוב על המאפייה, אבל רובו משולם בקופה.', { ownerId: noam, reviewerId: uidOf('Eden'), ...score('המספרים ברורים. חסר מקור לאחד מהם.', 7) });
-	add(2, 'הגרף שלא סיפר הכול', 'אותם מספרים בשני צירים.', 'statistics/the-one-far-away', '| חודש | עלייה |\n|---|---|\n| ינואר | 0.3 |\n| פברואר | 0.5 |\n| מרץ | 0.9 |\n| אפריל | 0.7 |\n| מאי | 0.8 |\n\nכשמתחילים את הציר מאפס, הקפיצה נעלמת.', { ownerId: noam, reviewerId: uidOf('Eden'), ...score('הסבר שלם, בלי דף.', 2), notes: [{ id: 'm1', by: uidOf('Gal'), kind: 'works', text: 'שני הגרפים זה ליד זה עושים את כל העבודה.', at: ago(4) }] });
-	add(1, 'מתי החציון עדיף', 'שלושה מקרים, ומה בחרתי בכל אחד.', 'statistics/the-one-far-away', 'כשיש אדם אחד רחוק מכולם, החציון נשאר במקום.', { ownerId: uidOf('Gal'), reviewerId: noam, stage: 'explain', explanation: { mode: 'recorded', tries: 0, by: ronnie, at: ago(1), questions: [{ text: 'מתי נכון להאמין דווקא לממוצע, ולא לחציון?' }] } });
+	add(12, 'Uniswap: who decides, and who earns', 'A profile of the DAO I will follow through the course.', ONE, 'Uniswap is a Protocol DAO: it governs an exchange that no company runs.\n\nWhoever holds UNI votes on it.\n\nWhoever supplies the liquidity earns the trading fees.\n\nIn the book these are two different groups, and the second one is paid. My question for the course: what is a vote worth when no money comes with it?', { small: true, ownerId: noam, reviewerId: uidOf('Gal'), explanation: { questions: [{ text: 'מי מפסיד אם הכסף עובר לבעלי הטוקן?' }], mode: 'live', tries: 0, by: uidOf('Gal'), at: ago(12), passed: true } });
+	docs[`cohorts/${DEMO_COHORT}/paths/${noam}`] = { userId: noam, order: [], small: { [ONE]: `${cohort.cardPrefix}-${cohort.nextCardNumber - 1}` }, changedAt: ago(12) } satisfies PathChoice;
+	add(7, 'Lido: from rewards to treasury', 'Where 525 million dollars go before any of it reaches the DAO.', ONE, '| US$ millions a year | |\n|---|---|\n| Staking rewards | 525 |\n| Commission, 10% | 52.5 |\n| Half of it, to the DAO | 26.25 |\n\nUsing the first line in a valuation would overstate the DAO twenty times over.', { ownerId: noam, reviewerId: uidOf('Eden'), ...score('המספרים ברורים. חסר תאריך לנתונים.', 7) });
+	add(2, 'Two runways for one treasury', 'The same DAO has 70 months, or 20.', ONE, '| If the native token | Runway in months |\n|---|---|\n| can be sold at full price | 70 |\n| cannot be sold | 20 |\n\nStablecoins 50, ETH 30 and native tokens 200, in millions, with 4 million going out every month. The second line is the one to plan by.', { ownerId: noam, reviewerId: uidOf('Eden'), ...score('הסבר שלם, בלי דף.', 2), notes: [{ id: 'm1', by: uidOf('Gal'), kind: 'works', text: 'שתי השורות זו מתחת לזו עושות את כל העבודה.', at: ago(4) }] });
+	add(1, 'The fee switch, in two columns', 'What one vote does to the cash flow of a DAO.', ONE, '| US$ millions a year | Without | With 15% |\n|---|---|---|\n| Fees to the treasury | 0 | 75 |\n| Costs, at the low end | 30 | 30 |\n| **Left over** | **-30** | **45** |\n\nThe question the table cannot answer is how many liquidity providers would leave.', { ownerId: uidOf('Gal'), reviewerId: noam, stage: 'explain', explanation: { mode: 'recorded', tries: 0, by: ronnie, at: ago(1), questions: [{ text: 'מה צריך לקרות כדי שהעמודה השנייה תהיה שגויה?' }] } });
 	// An open night that is on now: Noam and Gal said yes to theirs (phase 24).
 	const mine = Object.entries(docs).filter(([, d]) => (d as Card).stage === 'shipped').map(([, d]) => d as Card);
 	const nightAt = `cohorts/${DEMO_COHORT}/nights/demo-night`;
@@ -218,7 +234,7 @@ function demoMade(cohort: Cohort): Record<string, object> {
 	// Ronnie walks around for two hours, and Eden's hand is up at a try (phase 23).
 	const c = `cohorts/${DEMO_COHORT}`;
 	docs[`${c}/tables/office-${ronnie}`] = { id: `office-${ronnie}`, kind: 'office', guideId: ronnie, until: new Date(Date.now() + 2 * 3_600_000).toISOString() };
-	docs[`${c}/hands/${uidOf('Eden')}`] = { userId: uidOf('Eden'), name: HE.Eden, at: new Date().toISOString(), where: '/path/history/two-letters-one-night', room: 'open-demohand', text: 'איזה מכתב נכתב קודם?' };
+	docs[`${c}/hands/${uidOf('Eden')}`] = { userId: uidOf('Eden'), name: HE.Eden, at: new Date().toISOString(), where: `/path/${TWO}/case-study-arbitrum-balance-sheet`, room: 'open-demohand', text: 'איך בוחרים את גובה ההנחה על הטוקנים?' };
 	return docs;
 }
 
@@ -235,8 +251,8 @@ function demoEarlier(cohort: Cohort): Record<string, object> {
 		docs[`cohorts/${id}/cards/${key}`] = { key, crewId: 'one', title, why, stage: 'shipped', ownerId: uid, lessonId: `${courseId}/${lessonId}`, createdAt: at, movedAt: at, piece: { md, at, handedIn: at } } satisfies Card;
 		docs[`works/${id}_${uid}`] = { id: `${id}_${uid}`, link: `demoearlier${n}book`, userId: uid, authorName: name, cohortId: id, courseId, title: book, opening: why, chapters: [key], on: true, library: true, shelf: true, at, publishedAt: at } satisfies Work;
 	};
-	add(1, 'demo-shira', 'שירה', 'statistics', 'one-person-moves-the-average', 'ממוצע של שכונה אחת', 'איך דירה אחת הזיזה את המחיר הממוצע של רחוב שלם.', 'רחוב אחד, שני מספרים', '| רבעון | מחיר ממוצע במיליונים |\n|---|---|\n| ראשון | 1.8 |\n| שני | 1.9 |\n| שלישי | 3.4 |\n| רביעי | 2.0 |\n\nברבעון השלישי נמכר בית אחד גדול. החציון כמעט לא זז.\n\nהנתונים מומצאים, כדי שיהיה קל לראות.');
-	add(2, 'demo-omer', 'עומר', 'history', 'two-letters-one-night', 'מי ראה, ומי שמע', 'שני תיאורים של אותו לילה, ומה כל כותב יכול היה לדעת.', 'שני חלונות אל רחוב אחד', 'הכותב הראשון עמד בחלון.\n\nהכותבת השנייה שמעה את הסיפור בבוקר, במאפייה.\n\nשניהם צודקים לגבי הגשם, ורק אחד מהם יכול לדעת מי צעק ראשון.\n\nהאירוע והמכתבים מומצאים.');
+	add(1, 'demo-shira', 'שירה', BANKING, 'financial-analysis', 'Rich on paper', 'What a treasury is worth on the day it has to pay someone.', 'Rich on paper', '| US$ millions | |\n|---|---|\n| In its own token | 200 |\n| In stablecoins | 50 |\n| In ETH | 30 |\n\nTwo thirds of this treasury can only be spent by hurting it. The example is the one in the review questions of Chapter 2.');
+	add(2, 'demo-omer', 'עומר', BANKING, 'integration', 'What day one was missing', 'What Fei and Rari left for later.', 'What day one was missing', 'The code was not reviewed line by line.\n\nNobody owned the risk of both sides together.\n\nThe two communities had never said what they would do after a loss.\n\nNo one had agreed who decides in an emergency.\n\nAnd the people who could have fixed it were free to leave.');
 	return docs;
 }
 
@@ -264,7 +280,11 @@ function demoPage(): Record<string, object> {
 		at: AT,
 		...extra
 	});
+	const inBook = { courseId: BANKING, lessonId: 'financial-analysis' };
 	const questions = [
+		q('demo-b1', 's3-17', 'Gal', 'מאיפה לוקחים את החלוקה של חצי-חצי? היא קבועה או שהארגון יכול לשנות אותה?', [['Ronnie', 'היא נקבעת בהצבעה, ולכן היא יכולה להשתנות. כשכותבים על זה, רושמים תאריך ליד המספר.']], inBook),
+		q('demo-b2', 's3-22', 'Eden', 'שכר בטוקנים נכנס לטבלה הזאת, או רק מה שיוצא בדולרים?', [], inBook),
+		q('demo-b3', 's2-8', 'Alex', 'אז מי שמצטט את 500 המיליון פשוט טועה?', [['Gal', 'לא טועה, מודד דבר אחר: כמה העסק מגלגל, לא כמה הארגון מקבל.']], inBook),
 		q('demo-q1', 'the-book', 'Eden', 'Do I need to read Hebrew for this?', [['Yael', 'No. The letters and their places are enough.']]),
 		q('demo-q2', 'the-rule', 'Alex', 'Why does 22 count as 0?', [['Ronnie', 'Think of a clock with 22 hours. After ת comes א again.']], { kept: true }),
 		q('demo-q3', 'the-rule', 'Noam', 'Is the sum the same in every row of the book?'),

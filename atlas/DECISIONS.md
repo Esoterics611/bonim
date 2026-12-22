@@ -519,6 +519,9 @@ Everything in the demo is made up, anyone can be anyone there, and it starts ove
 | 1 | The system check shows names and error codes only; `/api/health` says ok and the release, nothing more, and asks the server at most twice a minute | The owner can diagnose staging from the screen; nothing useful leaks to a stranger |
 | 1b | When not ok, `/api/health` also names the core parts that fail (`database:permissionDenied`, `keyFile:missing`) | Staging failed and the owner could not sign in to read Desk → מערכת; codes say nothing a stranger can use |
 | 2 | Testing stays light: check, unit tests, one click-through of what changed | Owner, 2026-12-22: no users yet; put the time into functionality |
+| 2026-12-22 | **Real courses replace the samples, starting with the owner's Decentralized Investment Banking book.** The book's text is the lesson, whole and in English, with conversation, joint answers and written work around it (owner). A part is a workshop, a chapter a lesson, a section a stop. |
+| 2026-12-22 | So: no upper limit of words, a page for reading (`Reading.svelte`), sub-headings, call-outs and closed solutions in the format, answers of up to 4,000 letters for a pair and works of up to 60,000. The five sample courses moved to `courses/samples`: examples of the tools, in no cohort and not at the desk. |
+| 2026-12-22 | One chapter a week, 20 weeks: my reading of the book's own times (2 to 6 hours a chapter, plus exercises). The owner may change it in `course.yaml`. |
 
 ## Open
 

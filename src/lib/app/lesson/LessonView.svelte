@@ -12,6 +12,7 @@
 	import { toast } from '#lib/app/toast.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import State from '#lib/ui/State.svelte';
+	import './prose.css';
 	import Notes from './Notes.svelte';
 	import Questions from './Questions.svelte';
 	import PairLine from './PairLine.svelte';
@@ -101,7 +102,7 @@
 	// svelte-ignore state_referenced_locally
 	const blocks = page.blocks;
 	const first = blocks[0]?.id;
-	const colours = $derived(`--f:var(--f-${page.field});--on:var(--f-${page.field}-on);--pale:var(--f-${page.field}-pale);--soft:var(--f-${page.field}-soft)`);
+	const colours = $derived(`--f-ink:var(--f-${page.field}-ink);--f:var(--f-${page.field});--on:var(--f-${page.field}-on);--pale:var(--f-${page.field}-pale);--soft:var(--f-${page.field}-soft)`);
 	const tryHref = (at: string) => `/path/${page.course.id}/${page.lesson.id}/${at}?cohort=${page.cohort.id}`;
 	const tryAt = (id: string) => (page.open ? page.tries.find((x) => x.at === id) : undefined);
 	// ── The thing in your hands ─────────────────────────────────────────────
@@ -140,7 +141,7 @@
 	const toggle = (id: string, kind: 'notes' | 'questions') => (tabs[id] = tabs[id] === kind ? undefined : kind);
 
 	const count = (n: number, one: 'page.notes1' | 'page.questions1', many: 'page.notes' | 'page.questions') => (n === 1 ? t(one) : t(many, { n }));
-	const asksAbout = (kind: string) => kind === 'text' || kind === 'source' || kind === 'code' || kind === 'image' || kind === 'show' || kind === 'ship' || kind === 'discuss' || kind === 'play';
+	const asksAbout = (kind: string) => kind === 'text' || kind === 'source' || kind === 'code' || kind === 'image' || kind === 'show' || kind === 'ship' || kind === 'discuss' || kind === 'play' || kind === 'note' || kind === 'reveal';
 
 	// ── Computer: groups beside their paragraphs, one measured pass ─────────
 	let root: HTMLElement | undefined = $state();
@@ -347,7 +348,7 @@
 	{/key}
 {/if}
 
-{#if page.fallback}<p class="notice">{t('page.inEnglish')}</p>{/if}
+{#if page.notYet}<p class="notice">{t('page.inEnglish')}</p>{/if}
 
 {#if !page.open && !page.guide}
 	<State kind="empty" text={t('page.closed', { date: day })} />
@@ -417,7 +418,7 @@
 					{#if b.kind === 'show'}<p class="kicker">{t('page.show')}</p>{/if}
 					{#if b.kind === 'ship'}<p class="kicker">{t('page.ship')}</p>{/if}
 					{#if b.kind === 'discuss'}<p class="kicker">{t('page.discuss')}</p>{/if}
-					<div class={['md', { covered: covered(b.id) }]} inert={covered(b.id)}>{#if b.play}<div class="tool"><Tool play={b.play} blockId={b.id} split={b.split} /></div>{:else}{@html b.html}{/if}</div>
+					<div class={['md prose', { covered: covered(b.id) }]} inert={covered(b.id)}>{#if b.play}<div class="tool"><Tool play={b.play} blockId={b.id} split={b.split} /></div>{:else}{@html b.html}{/if}</div>
 					{#if b.kind === 'portion' && tryAt(b.id)}<a class="to-try" href={tryHref(b.id)}>{t(tryAt(b.id)!.done ? 'page.tryAgain' : 'page.tryThis', { n: tryAt(b.id)!.minutes })}</a>{/if}
 					{#if covered(b.id)}<button type="button" class="uncover" onclick={() => done.push(play!.waits[b.id])}>{t('play.first')}</button>{/if}
 					{#if b.kind === 'discuss' && (page.pair || page.guide)}<PairLine blockId={b.id} />{/if}
@@ -466,14 +467,20 @@
 				</div>
 			{/each}
 
-			<section class="explain" aria-labelledby="explain-h">
-				<h2 id="explain-h">{t('page.explain')}</h2>
-				<ul>
-					{#each page.lesson.explain as e, i (i)}<li>{e}</li>{/each}
-				</ul>
-				<h2>{t('page.home')}</h2>
-				<p class="home">{page.lesson.home}</p>
-			</section>
+			{#if page.lesson.explain.length || page.lesson.home}
+				<section class="explain" aria-labelledby="explain-h">
+					{#if page.lesson.explain.length}
+						<h2 id="explain-h">{t('page.explain')}</h2>
+						<ul>
+							{#each page.lesson.explain as e, i (i)}<li>{e}</li>{/each}
+						</ul>
+					{/if}
+					{#if page.lesson.home}
+						<h2>{t('page.home')}</h2>
+						<p class="home">{page.lesson.home}</p>
+					{/if}
+				</section>
+			{/if}
 			{#if !page.guide && page.open}<Feedback />{/if}
 		</article>
 

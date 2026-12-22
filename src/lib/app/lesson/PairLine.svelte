@@ -9,7 +9,8 @@
 	import Button from '#lib/ui/Button.svelte';
 	import { useLesson } from './state.svelte.ts';
 
-	let { blockId }: { blockId: string } = $props();
+	/** `answer`: a question with a solution under it. The two of us answer first. */
+	let { blockId, answer = false }: { blockId: string; answer?: boolean } = $props();
 	const lesson = useLesson();
 	const page = $derived(lesson.page);
 	const lines = $derived(lesson.lines.filter((l) => l.blockId === blockId));
@@ -57,8 +58,8 @@
 			<p class="hint">{t('pair.guideNone')}</p>
 		{/if}
 	{:else if page.pair}
-		<label class="head" for="pl-{blockId}">{t('pair.title', { names: page.pair.partners.join(' ו־') })}</label>
-		<textarea id="pl-{blockId}" rows="2" maxlength="600" dir="auto" placeholder={t('pair.placeholder')} bind:value={text}></textarea>
+		<label class="head" for="pl-{blockId}">{t(answer ? 'pair.answer' : 'pair.title', { names: page.pair.partners.join(' ו־') })}</label>
+		<textarea id="pl-{blockId}" rows={answer ? 4 : 2} maxlength="4000" dir="auto" placeholder={t(answer ? 'pair.answerFirst' : 'pair.placeholder')} bind:value={text}></textarea>
 		<div class="foot">
 			<p class="hint">{ours ? t('pair.by', { name: name(ours.by), time: time(ours.at) }) : t('pair.hint')}</p>
 			{#if changed}<Button tone="main" disabled={busy} onclick={save}>{t('pair.save')}</Button>{/if}

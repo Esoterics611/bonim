@@ -23,10 +23,12 @@ export type ParseResult =
 	| { ok: true; lesson: Lesson; status: LessonStatus; sources: string[]; mainWords: number }
 	| { ok: false; errors: LessonError[] };
 
-export const MAIN_WORDS = { min: 400, max: 900 };
+/** The least a lesson holds. No most: a chapter of a book keeps its length (owner, 2026-12-22). */
+export const MAIN_WORDS = { min: 400 };
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ALLOWED_TAGS = new Set(['kbd', 'sub', 'sup', 'br', 'mark']);
-const FENCED = new Set(['guide', 'show', 'discuss', 'ship', 'explain', 'source', 'play', 'part']);
+const NOTES = new Set(['note', 'key', 'warn']);
+const FENCED = new Set(['guide', 'show', 'discuss', 'ship', 'explain', 'source', 'play', 'part', 'reveal', ...NOTES]);
 
 export function parseLesson(source: string, opts: ParseOptions): ParseResult {
 	const lines = source.replace(/\r\n?/g, '\n').split('\n');
@@ -70,7 +72,9 @@ export function parseLesson(source: string, opts: ParseOptions): ParseResult {
 	const minutes = whole('minutes');
 	const status = fm.status as LessonStatus;
 	if (!['draft', 'checked', 'taught'].includes(status)) fail(keyLine('status'), 'status must be draft, checked or taught.');
-	const home = text('home');
+	// A book's reference pages: read when needed, with nothing to make.
+	const shelf = fm.shelf === true;
+	const home = typeof fm.home === 'string' ? fm.home.trim() : '';
 	const sources = fm.sources ?? [];
 	if (!Array.isArray(sources) || sources.some((s) => typeof s !== 'string')) fail(keyLine('sources'), 'sources must be a list.');
 
@@ -138,8 +142,8 @@ export function parseLesson(source: string, opts: ParseOptions): ParseResult {
 			const rest = head?.[5]?.trim() ?? '';
 			let close = i + 1;
 			while (close < lines.length && lines[close].trim() !== ':::') close++;
-			if (!FENCED.has(kind)) fail(at, `Unknown block "${line}". Use guide, show, discuss, ship, explain, source, play or part.`);
-			else if (rest && kind !== 'source' && kind !== 'part') fail(at, `Write nothing after ::: ${kind} and its braces.`);
+			if (!FENCED.has(kind)) fail(at, `Unknown block "${line}". Use guide, show, discuss, ship, explain, source, play, part, note, key, warn or reveal.`);
+			else if (rest && !['source', 'part', 'reveal'].includes(kind) && !NOTES.has(kind)) fail(at, `Write nothing after ::: ${kind} and its braces.`);
 			if (close >= lines.length) {
 				fail(at, `This ::: ${kind} block is never closed with :::.`);
 				break;
@@ -195,6 +199,15 @@ export function parseLesson(source: string, opts: ParseOptions): ParseResult {
 					else if (!md) fail(at, `The piece "${rest}" is empty.`);
 					else blocks.push({ id: blockId!, kind: 'part', ref: rest, md, line: at });
 				}
+			} else if (NOTES.has(kind) || kind === 'reveal') {
+				// Beside the text: a point to keep, a mistake to avoid; or an answer that stays closed until it is opened.
+				const blockId = attr === '#' ? value : undefined;
+				if (claim(blockId, at, `This ::: ${kind} block has no id. Write ::: ${kind} {#some-id} and its title`)) {
+					if (!md) fail(at, `This ::: ${kind} block is empty.`);
+					else if (kind === 'reveal' && !rest) fail(at, 'A hidden answer says what it hides after its id: ::: reveal {#some-id} Full solution');
+					else if (rest.length > 120) fail(at, `The title of a ::: ${kind} block has up to 120 letters.`);
+					else blocks.push({ id: blockId!, kind: kind === 'reveal' ? 'reveal' : 'note', ...(kind === 'reveal' ? {} : { tone: kind as Block['tone'] }), ...(rest ? { ref: rest } : {}), md, line: at });
+				}
 			} else if (kind === 'explain') {
 				const items = md
 					.split('\n')
@@ -211,7 +224,12 @@ export function parseLesson(source: string, opts: ParseOptions): ParseResult {
 		// A portion's title: one line, `## Title {#id}`. Portions are the lesson's parts, read one at a time.
 		if (line.startsWith('#')) {
 			const head = /^##\s+(.+?)\s*(?:\{#([^}]*)\})?\s*$/.exec(line);
-			if (!head || line.startsWith('###')) fail(at, 'A portion title is one line that starts with "## ". Other headings are not used.');
+			const inside = /^(###|####)\s+(.+?)\s*(?:\{#([^}]*)\})?\s*$/.exec(line);
+			if (inside) {
+				safe(inside[2], at);
+				if (!blocks.some((b) => b.kind === 'portion')) fail(at, 'A heading inside a portion comes after the portion\'s own title, which starts with "## ".');
+				else if (claim(inside[3]?.trim(), at, 'This heading has no id. End it with {#some-id}.')) blocks.push({ id: inside[3].trim(), kind: 'heading', level: inside[1].length as 3 | 4, md: inside[2], line: at });
+			} else if (!head) fail(at, 'A portion title is one line that starts with "## ". Inside a portion, headings start with "### " or "#### ".');
 			else {
 				safe(head[1], at);
 				if (claim(head[2]?.trim(), at, 'This portion title has no id. End it with {#some-id}.')) blocks.push({ id: head[2].trim(), kind: 'portion', md: head[1], line: at });
@@ -256,13 +274,11 @@ export function parseLesson(source: string, opts: ParseOptions): ParseResult {
 
 	const pieces = blocks.filter((b) => b.kind === 'part');
 	if (pieces.length === 1) fail(pieces[0].line, 'A workshop has two pieces or more, or none: one alone has nobody to complete it.');
-	if (!ship) fail(0, 'The lesson has no ship block.');
-	if (!explain) fail(0, 'The lesson has no explain block.');
+	if (!ship && !shelf) fail(0, 'The lesson has no ship block.');
+	if (!explain && !shelf) fail(0, 'The lesson has no explain block.');
 
 	const mainWords = blocks.filter((b) => b.kind === 'text').reduce((sum, b) => sum + countWords(b.md), 0);
-	if (!errors.length && (mainWords < MAIN_WORDS.min || mainWords > MAIN_WORDS.max)) {
-		fail(0, `The main text has ${mainWords} words. A lesson has ${MAIN_WORDS.min} to ${MAIN_WORDS.max}.`);
-	}
+	if (!errors.length && mainWords < MAIN_WORDS.min && !shelf) fail(0, `The main text has ${mainWords} words. A lesson has at least ${MAIN_WORDS.min}.`);
 
 	if (errors.length) return { ok: false, errors: errors.sort((a, b) => a.line - b.line) };
 	return {
@@ -279,8 +295,8 @@ export function parseLesson(source: string, opts: ParseOptions): ParseResult {
 			locale,
 			minutes,
 			version: 1,
-			ship: ship!.md,
-			explain: explain!.items,
+			ship: ship?.md ?? '',
+			explain: explain?.items ?? [],
 			home,
 			blocks: blocks.map(({ line: _, ...b }) => Object.fromEntries(Object.entries(b).filter(([, v]) => v !== undefined)) as unknown as Block)
 		}

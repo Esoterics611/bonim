@@ -1,0 +1,276 @@
+# Which of the book's pages make each lesson, for scripts/course-from-book.ts. The words are the book's.
+# Only what stands here under ship and explain was written for the course: a line on the work, and
+# questions about it (from Part II on, taken from the book's own "Assessment Questions").
+source: vanguard-academy/english-book
+contents: SUMMARY.md
+lessons:
+  1:
+    id: emergence
+    pages:
+      - part-1-foundations/README.md
+      - [part-1-foundations/chapter-1-emergence/README.md, 1.1 Why This Field Must Exist]
+      - part-1-foundations/chapter-1-emergence/1.2-dao-economic-entity.md
+      - part-1-foundations/chapter-1-emergence/case-study-makerdao.md
+      - part-1-foundations/chapter-1-emergence/1.3-ib-function.md
+      - part-1-foundations/chapter-1-emergence/1.4-professional-standards.md
+      - part-1-foundations/chapter-1-emergence/1.5-market-opportunity.md
+      - part-1-foundations/chapter-1-emergence/review-questions.md
+    ship: Choose the DAO you will follow through the course. In half a page, write what it does, which of the five categories it belongs to, where its money comes from and who decides. End with the one question you want to be able to answer about it. Your partner reads it and asks one question back.
+    explain:
+      - Which of the four distinctions from a corporation matters most for the DAO you chose, and why?
+      - If you were advising it, who exactly would you have to persuade?
+  2:
+    id: financial-analysis
+    pages:
+      - [part-1-foundations/chapter-2-financial-analysis/README.md, Chapter 2 Overview]
+      - part-1-foundations/chapter-2-financial-analysis/2.1-dao-financial-statements.md
+      - part-1-foundations/chapter-2-financial-analysis/case-study-lido.md
+      - part-1-foundations/chapter-2-financial-analysis/case-study-arbitrum.md
+      - part-1-foundations/chapter-2-financial-analysis/case-study-uniswap.md
+      - part-1-foundations/chapter-2-financial-analysis/2.2-key-performance-indicators.md
+      - part-1-foundations/chapter-2-financial-analysis/2.3-data-sources-tools.md
+      - part-1-foundations/chapter-2-financial-analysis/2.4-protocol-deep-dive.md
+      - [part-1-foundations/chapter-2-financial-analysis/practice-exercise.md, 'Practice Exercise 1.1: Protocol Deep Dive']
+      - [part-1-foundations/chapter-2-financial-analysis/review-questions.md, Review Questions]
+    ship: Write the protocol deep dive from Practice Exercise 1.1 - all seven sections, with an income statement, a balance sheet with and without the native token, and the runway. Every financial claim has a number and a source behind it.
+    explain:
+      - Which of your revenue figures is gross and which is net? Who receives the difference?
+      - What happens to the runway you calculated if the native token cannot be sold?
+      - Which number in your analysis are you least sure of, and what would settle it?
+  3:
+    id: valuation-foundations
+    pages:
+      - part-2-valuation/README.md
+      - [part-2-valuation/chapter-3-foundations/README.md, Chapter 3 Overview]
+      - part-2-valuation/chapter-3-foundations/3.1-valuation-challenge.md
+      - part-2-valuation/chapter-3-foundations/3.2-cost-of-capital.md
+    ship: Build the cost of equity for your protocol, one premium at a time, with a sentence that defends each number. Your partner picks the premium that convinces them least.
+    explain:
+      - Can you defend your assumptions against skilled critics?
+      - Which of the four layers of value does your discount rate say nothing about?
+  4:
+    id: protocol-dcf
+    pages:
+      - [part-2-valuation/chapter-4-dcf/README.md, Chapter 4 Overview]
+      - part-2-valuation/chapter-4-dcf/4.1-protocol-dcf-framework.md
+      - part-2-valuation/chapter-4-dcf/4.2-aave-case-study.md
+      - part-2-valuation/chapter-4-dcf/4.3-complex-token-mechanics.md
+      - part-2-valuation/chapter-6-advanced/review-questions.md#Practice Exercise 4.1
+    ship: Write the complete protocol DCF from Practice Exercise 4.1, with the assumptions, the year-by-year cash flows and the sensitivity table.
+    explain:
+      - Can you build a 5-year DCF model from scratch?
+      - Which single assumption moves your result the most?
+  5:
+    id: relative-valuation
+    pages:
+      - [part-2-valuation/chapter-5-relative-valuation/README.md, Chapter 5 Overview]
+      - part-2-valuation/chapter-5-relative-valuation/5.1-comparable-framework.md
+      - part-2-valuation/chapter-5-relative-valuation/5.2-dex-case-study.md
+      - part-2-valuation/chapter-5-relative-valuation/5.3-precedent-transactions.md
+      - part-2-valuation/chapter-6-advanced/review-questions.md#Practice Exercise 5.1
+    ship: Write the comparable company analysis from Practice Exercise 5.1, with the peer group and why each peer is in it.
+    explain:
+      - Can you construct a peer group and apply multiples?
+      - Which protocol did you leave out of the peer group, and what would have changed if it were in?
+  6:
+    id: advanced-valuation
+    pages:
+      - [part-2-valuation/chapter-6-advanced/README.md, Chapter 6 Overview]
+      - part-2-valuation/chapter-6-advanced/6.1-network-value-models.md
+      - part-2-valuation/chapter-6-advanced/6.2-real-options.md
+      - part-2-valuation/chapter-6-advanced/6.3-sotp-valuation.md
+      - part-2-valuation/chapter-6-advanced/6.4-triangulation.md
+      - part-2-valuation/chapter-6-advanced/6.5-common-pitfalls.md
+      - part-2-valuation/chapter-6-advanced/review-questions.md#Additional Challenge
+      - [part-2-valuation/chapter-6-advanced/review-questions.md#Review Questions, Review Questions - Part II]
+      - part-2-valuation/chapter-6-advanced/review-questions.md#Self-Assessment Rubric
+    ship: Bring your DCF, your comparables and at least one more method together on one football field for the same protocol. Say which method you trust most here, and why they disagree.
+    explain:
+      - Can you create a football field chart integrating 4+ methods?
+      - Can you identify the 5 common pitfalls in live protocol valuations? Which of them is closest to your own work?
+      - Can you present a valuation to a DAO governance forum?
+  7:
+    id: ma-landscape
+    pages:
+      - part-3-mergers-acquisitions/README.md
+      - [part-3-mergers-acquisitions/chapter-7-landscape/README.md, Chapter 7 Overview]
+      - part-3-mergers-acquisitions/chapter-7-landscape/7.1-strategic-rationales.md
+      - part-3-mergers-acquisitions/chapter-7-landscape/7.2-ma-process.md
+    ship: Propose one possible deal between two real protocols. Name its type, the rationale, and the first thing that could stop it. Half a page.
+    explain:
+      - Can you classify any DAO transaction into the correct type?
+      - Why would the token holders of the smaller side say yes?
+  8:
+    id: due-diligence
+    pages:
+      - [part-3-mergers-acquisitions/chapter-8-due-diligence/README.md, Chapter 8 Overview]
+      - part-3-mergers-acquisitions/chapter-8-due-diligence/8.1-smart-contract-dd.md
+      - part-3-mergers-acquisitions/chapter-8-due-diligence/8.2-tokenomic-financial-dd.md
+      - part-3-mergers-acquisitions/chapter-8-due-diligence/8.3-governance-legal-team-dd.md
+      - part-3-mergers-acquisitions/chapter-8-due-diligence/8.4-market-onchain-community-dd.md
+      - part-3-mergers-acquisitions/review-questions.md#Practice Exercise 8.1
+    ship: Write the due diligence report from Practice Exercise 8.1, ending in a clear recommendation - proceed, proceed with conditions, or do not proceed.
+    explain:
+      - Can you conduct smart contract DD and identify red flags?
+      - What did you not manage to find out, and how does the price reflect it?
+  9:
+    id: transaction-structuring
+    pages:
+      - [part-3-mergers-acquisitions/chapter-9-structuring/README.md, Chapter 9 Overview]
+      - part-3-mergers-acquisitions/chapter-9-structuring/9.1-token-exchange.md
+      - part-3-mergers-acquisitions/chapter-9-structuring/9.2-governance-deal-protection.md
+      - part-3-mergers-acquisitions/chapter-9-structuring/9.3-fairness-opinions.md
+      - part-3-mergers-acquisitions/review-questions.md#Practice Exercise 9.1
+    ship: Structure the transaction in Practice Exercise 9.1, with the exchange ratio, how the synergies are shared, and how both communities vote.
+    explain:
+      - Can you calculate an exchange ratio with synergy allocation?
+      - Can you construct a fairness opinion for a token swap?
+  10:
+    id: integration
+    pages:
+      - [part-3-mergers-acquisitions/chapter-10-integration/README.md, Chapter 10 Overview]
+      - part-3-mergers-acquisitions/chapter-10-integration/10.1-hundred-day-plan.md
+      - part-3-mergers-acquisitions/chapter-10-integration/10.2-technical-community-integration.md
+      - part-3-mergers-acquisitions/chapter-10-integration/10.3-fei-rari-postmortem.md
+      - [part-3-mergers-acquisitions/review-questions.md#Review Questions, Review Questions - Part III]
+      - part-3-mergers-acquisitions/review-questions.md#Self-Assessment Rubric
+    ship: Write the 100-day integration plan for the deal you structured in Chapter 9 - who owns each step, how you will know it worked, and what Fei and Rari did that you will not.
+    explain:
+      - Can you design a 100-day integration plan with KPIs?
+      - Can you advise on crisis protocol design? What happens in your plan if the day-one contract fails?
+  11:
+    id: tge-overview
+    pages:
+      - part-4-token-generation/README.md
+      - [part-4-token-generation/chapter-11-tge-overview/README.md, Chapter 11 Overview]
+      - part-4-token-generation/chapter-11-tge-overview/11.1-understanding-tge.md
+      - part-4-token-generation/chapter-11-tge-overview/11.2-tge-readiness.md
+    ship: Take one protocol that has no token yet and assess its readiness with the framework in 11.2. End with one line - launch, wait, or never.
+    explain:
+      - Can you explain the six TGE advisory workstreams?
+      - What would have to change for you to give the opposite answer?
+  12:
+    id: tokenomics
+    pages:
+      - [part-4-token-generation/chapter-12-tokenomics/README.md, Chapter 12 Overview]
+      - part-4-token-generation/chapter-12-tokenomics/12.1-supply-allocation.md
+      - part-4-token-generation/chapter-12-tokenomics/12.2-value-accrual-governance.md
+      - part-4-token-generation/chapter-12-tokenomics/12.3-modeling-simulation.md
+      - part-4-token-generation/review-questions.md#Practice Exercise 12.1
+    ship: Write the complete tokenomics design from Practice Exercise 12.1, with the allocation, the vesting and the supply year by year.
+    explain:
+      - Can you design a token allocation within benchmark ranges?
+      - Can you build a multi-year token supply model?
+  13:
+    id: distribution
+    pages:
+      - [part-4-token-generation/chapter-13-distribution/README.md, Chapter 13 Overview]
+      - part-4-token-generation/chapter-13-distribution/13.1-airdrop-design.md
+      - part-4-token-generation/chapter-13-distribution/13.2-mining-private-sales.md
+    ship: Design an airdrop for the token in your tokenomics design. Write who is eligible, how much each group gets, and how you keep out one person with a hundred wallets. Your partner tries to cheat it.
+    explain:
+      - Can you design a complete airdrop with Sybil defense?
+      - Who that deserves tokens does your rule leave out?
+  14:
+    id: launch
+    pages:
+      - [part-4-token-generation/chapter-14-launch/README.md, Chapter 14 Overview]
+      - part-4-token-generation/chapter-14-launch/14.1-market-making.md
+      - part-4-token-generation/chapter-14-launch/14.2-listings-regulatory.md
+      - part-4-token-generation/review-questions.md#Practice Exercise 13.1
+      - [part-4-token-generation/review-questions.md#Review Questions, Review Questions - Part IV]
+      - part-4-token-generation/review-questions.md#Self-Assessment Rubric
+    ship: Write the TGE execution plan from Practice Exercise 13.1, from the first working group to the week after launch.
+    explain:
+      - Can you evaluate a market maker proposal for red flags?
+      - Can you analyze a token under the Howey test? What is the weakest point in yours?
+      - Can you coordinate a multi-venue TGE launch?
+  15:
+    id: treasury
+    pages:
+      - part-5-capital-raising/README.md
+      - [part-5-capital-raising/chapter-15-treasury-management/README.md, Chapter 15 Overview]
+      - part-5-capital-raising/chapter-15-treasury-management/15.1-treasury-strategic-asset.md
+      - part-5-capital-raising/chapter-15-treasury-management/15.2-strategic-asset-allocation.md
+      - part-5-capital-raising/chapter-15-treasury-management/case-study-lido-otc.md
+      - part-5-capital-raising/chapter-15-treasury-management/15.3-risk-management.md
+      - part-5-capital-raising/chapter-15-treasury-management/15.4-treasury-governance.md
+      - part-5-capital-raising/review-questions.md#Practice Exercise 15.1
+    ship: Write the treasury strategy from Practice Exercise 15.1, with the three buckets, the native token plan and the rules for an emergency.
+    explain:
+      - Can you explain the Three-Bucket Model and why native tokens are excluded from the allocation?
+      - Can you design a complete 12-month treasury strategy with cash flow projections?
+  16:
+    id: capital-raising
+    pages:
+      - [part-5-capital-raising/chapter-16-capital-raising/README.md, Chapter 16 Overview]
+      - part-5-capital-raising/chapter-16-capital-raising/16.1-capital-needs-instruments.md
+      - part-5-capital-raising/chapter-16-capital-raising/16.2-structuring-capital-raises.md
+      - part-5-capital-raising/chapter-16-capital-raising/16.3-investor-relations.md
+      - part-5-capital-raising/chapter-16-capital-raising/16.4-cap-table-design.md
+    ship: Set out two ways for your protocol to raise the same amount. For each, the price, the dilution and who ends up holding what. Recommend one.
+    explain:
+      - Can you calculate an OTC sale price, capital raised, and dilution from a term sheet?
+      - Can you compare OTC sales, bonds, and convertible notes with specific trade-offs?
+  17:
+    id: fundraising
+    pages:
+      - [part-5-capital-raising/chapter-17-fundraising-execution/README.md, Chapter 17 Overview]
+      - part-5-capital-raising/chapter-17-fundraising-execution/17.1-capital-raising-process.md
+      - part-5-capital-raising/chapter-17-fundraising-execution/17.2-capital-markets-advisory.md
+      - part-5-capital-raising/review-questions.md#Practice Exercise 16.1
+      - [part-5-capital-raising/review-questions.md#Review Questions, Review Questions - Part V]
+      - part-5-capital-raising/review-questions.md#Self-Assessment Rubric
+    ship: Write the capital raise from Practice Exercise 16.1, ready to execute.
+    explain:
+      - Can you structure a capital raise with multiple alternatives and a supported recommendation?
+      - Can you determine when emergency treasury authority applies and outline the required process?
+  18:
+    id: competitive-analysis
+    pages:
+      - part-6-strategic-advisory/README.md
+      - [part-6-strategic-advisory/chapter-18-competitive-analysis/README.md, Chapter 18 Overview]
+      - part-6-strategic-advisory/chapter-18-competitive-analysis/18.1-strategic-advisory-mandate.md
+      - part-6-strategic-advisory/chapter-18-competitive-analysis/18.2-porters-five-forces-defi.md
+      - part-6-strategic-advisory/chapter-18-competitive-analysis/18.3-competitive-landscape-map.md
+      - part-6-strategic-advisory/chapter-18-competitive-analysis/case-study-lending-sector.md
+      - part-6-strategic-advisory/review-questions.md#Practice Exercise 18.1
+    ship: Write the competitive landscape analysis from Practice Exercise 18.1, with a score and its evidence in every cell of the matrix.
+    explain:
+      - Can you apply Porter's Five Forces to a specific DeFi sector with appropriate DeFi adaptations?
+      - Can you score a protocol across the 10-dimension Competitive Matrix with evidence-based rationale?
+  19:
+    id: positioning
+    pages:
+      - [part-6-strategic-advisory/chapter-19-market-positioning/README.md, Chapter 19 Overview]
+      - part-6-strategic-advisory/chapter-19-market-positioning/19.1-positioning-frameworks.md
+      - part-6-strategic-advisory/chapter-19-market-positioning/19.2-growth-strategy.md
+      - part-6-strategic-advisory/chapter-19-market-positioning/19.3-business-development.md
+    ship: Write a positioning statement for your protocol and three growth priorities, in order. For each, what it costs and what you would stop doing to pay for it.
+    explain:
+      - Can you integrate competitive analysis, positioning, and GTM into a coherent strategy recommendation?
+      - Which competitor could write the same positioning statement, and what would make theirs false?
+  20:
+    id: go-to-market
+    pages:
+      - [part-6-strategic-advisory/chapter-20-gtm-advisory/README.md, Chapter 20 Overview]
+      - part-6-strategic-advisory/chapter-20-gtm-advisory/20.1-go-to-market-strategy.md
+      - part-6-strategic-advisory/chapter-20-gtm-advisory/20.2-strategic-advisory-delivery.md
+      - [part-6-strategic-advisory/review-questions.md#Review Questions, Review Questions - Part VI]
+      - ['part-6-strategic-advisory/review-questions.md#Practice Exercise D', 'Capstone: NexusDAO']
+      - ['part-6-strategic-advisory/review-questions.md#Course Conclusion', Course Conclusion]
+      - part-6-strategic-advisory/review-questions.md#Self-Assessment Rubric
+    ship: Write the Strategic Pitch Book for NexusDAO from the capstone. Gather it with the chapters you have written, put them in order, add an opening, and publish it from "Me".
+    explain:
+      - Can you build a Strategic Pitch Book with financial projections and implementation plan?
+      - Can you advise a protocol on a live competitive crisis and navigate governance to adopt your recommendation?
+      - What would the delegate faction that likes your plan least say, and what is your answer?
+  21:
+    id: shelf
+    pages:
+      - GLOSSARY.md
+      - appendices/formula-reference.md
+      - appendices/tool-setup-guide.md
+      - appendices/valuation-templates.md
+      - appendices/data-sources.md
+      - appendices/recommended-reading.md

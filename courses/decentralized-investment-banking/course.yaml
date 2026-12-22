@@ -1,0 +1,43 @@
+# The owner's book, "Investment Banking for DAOs" (Esoterics611/vanguard-academy, english-book), as a
+# course. The text is the book's own, in English (owner, 2026-12-22): a part is a workshop, a chapter
+# is a lesson, a section or a case study is a portion. Which pages make each lesson: book.yaml.
+id: decentralized-investment-banking
+title: Decentralized Investment Banking
+field: econ
+language: en
+weeks: 20
+for: Anyone who wants to do the work an investment bank does, for organizations that live on a blockchain. You need a basic grasp of financial statements and of wallets, tokens and smart contracts. No banking experience.
+ends_with: A Strategic Pitch Book for one protocol - valuation, merger, treasury, capital raise and strategy - ready to put before the community that votes on it.
+teaches: Read a chapter, take it apart with your partner, solve its questions before opening the solutions, and write the exercise for a real protocol.
+rules:
+  - Reading public data only. No wallet, no real money, no advice on buying anything.
+  - Figures in the text carry the book's own dates (2024). Check them against the live source before using them in your work.
+lessons:
+  - { n: 1, week: 1, title: The Emergence of DAO Investment Banking, ship: 'A half-page profile of the DAO you will follow: what it is, who decides, and the question you want to answer about it' }
+  - { n: 2, week: 2, title: Financial Analysis Frameworks, ship: 'Practice Exercise 1.1: a protocol deep dive, in seven sections' }
+  - { n: 3, week: 3, title: Foundations of Protocol Valuation, ship: 'The cost of equity of your protocol, premium by premium, with a reason for each' }
+  - { n: 4, week: 4, title: DCF Analysis for Protocols, ship: 'Practice Exercise 4.1: a complete protocol DCF' }
+  - { n: 5, week: 5, title: Relative Valuation, ship: 'Practice Exercise 5.1: a comparable company analysis' }
+  - { n: 6, week: 6, title: Advanced Valuation Frameworks, ship: 'A valuation of one protocol by several methods, on one football field' }
+  - { n: 7, week: 7, title: The Landscape of DAO M&A, ship: 'One possible deal: who buys whom, which type it is, and why it makes sense' }
+  - { n: 8, week: 8, title: Due Diligence for DAO Acquisitions, ship: 'Practice Exercise 8.1: a complete due diligence report' }
+  - { n: 9, week: 9, title: Transaction Structuring, ship: 'Practice Exercise 9.1: the structure of a transaction' }
+  - { n: 10, week: 10, title: Post-Merger Integration, ship: 'A 100-day integration plan for the deal you structured' }
+  - { n: 11, week: 11, title: The TGE as Decentralized IPO, ship: 'A readiness assessment for one protocol that has not launched its token' }
+  - { n: 12, week: 12, title: Tokenomics Design, ship: 'Practice Exercise 12.1: a complete tokenomics design' }
+  - { n: 13, week: 13, title: Distribution Strategy and Execution, ship: 'An airdrop, with who is eligible and how false accounts are kept out' }
+  - { n: 14, week: 14, title: 'Market Making, Listings, and Launch', ship: 'Practice Exercise 13.1: a TGE execution plan' }
+  - { n: 15, week: 15, title: Treasury Management, ship: 'Practice Exercise 15.1: a treasury strategy' }
+  - { n: 16, week: 16, title: Capital Raising Strategies, ship: 'Two ways to raise the same amount, side by side, and the one you would recommend' }
+  - { n: 17, week: 17, title: Fundraising Execution, ship: 'Practice Exercise 16.1: the execution of a capital raise' }
+  - { n: 18, week: 18, title: Competitive Analysis for Protocols, ship: 'Practice Exercise 18.1: a competitive landscape analysis' }
+  - { n: 19, week: 19, title: Market Positioning and Growth Strategy, ship: 'A positioning statement and three growth priorities, in order, for your protocol' }
+  - { n: 20, week: 20, title: Go-to-Market and Advisory Delivery, ship: 'The Strategic Pitch Book for NexusDAO, gathered from your chapters and published' }
+  - { n: 21, week: 1, title: Glossary and Appendices, shelf: true }
+workshops:
+  - { id: foundations, title: Foundations, makes: A deep dive into one protocol, lessons: [1, 2] }
+  - { id: valuation, title: Valuation, makes: What one protocol is worth and how you know, lessons: [3, 4, 5, 6] }
+  - { id: mergers, title: Mergers and Acquisitions, makes: A deal from the first reason to day 100, lessons: [7, 8, 9, 10] }
+  - { id: token-launch, title: Token Generation Events, makes: A token launch planned to the day, lessons: [11, 12, 13, 14] }
+  - { id: capital, title: Capital Raising, makes: A raise ready to execute, lessons: [15, 16, 17] }
+  - { id: advisory, title: Strategic Advisory, makes: A Strategic Pitch Book, lessons: [18, 19, 20], kind: lab }

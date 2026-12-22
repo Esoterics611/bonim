@@ -24,6 +24,16 @@ describe('renderMarkdown', () => {
 	});
 });
 
+describe('a table of figures', () => {
+	it('lines numbers up, and knows a total from a line of words', () => {
+		const html = renderMarkdown('| Line | US$ | Note |\n|---|---|---|\n| ARB | $3,500M | own token |\n| Costs | $15-20M | a year |\n| **Total** | **$3,550M** | |');
+		expect(html).toContain('<th scope="col" class="num">US$</th>');
+		expect(html).toContain('<th scope="col">Note</th>');
+		expect(html).toContain('<tr class="total"><td><strong>Total</strong></td>');
+		expect(html.match(/class="total"/g)).toHaveLength(1);
+	});
+});
+
 describe('renderBlock', () => {
 	it('escapes code and points pictures at the course route', () => {
 		expect(renderBlock({ id: 'c', kind: 'code', lang: 'html', md: '<b>x</b>' }, 'tz')).toContain('&lt;b&gt;x&lt;/b&gt;');

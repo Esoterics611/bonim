@@ -2,7 +2,7 @@
 import { error, redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { cardPath } from '#lib/domain/board.ts';
-import { fieldOf, pathPath, smallLessons, triesOf } from '#lib/domain/path.ts';
+import { fieldOf, pathPath, smallLessons, isReading, triesOf } from '#lib/domain/path.ts';
 import { SKIPPED } from '#lib/domain/small.ts';
 import type { Card, Course, PathChoice, Reading } from '#lib/domain/types.ts';
 import { translate } from '#lib/i18n/index.ts';
@@ -33,6 +33,8 @@ export const load: PageServerLoad = async ({ params, url, locals }) => {
 	const name = (u?: string) => (u ? (read.names[u] ?? '') : '');
 	const listed = course.lessons.find((l) => l.id === params.lesson)!;
 	return {
+		// A chapter of a book asks for more than a few lines: its words in full, and the way back to the exercise.
+		book: isReading(lesson.blocks) ? { brief: renderMarkdown(lesson.ship), href: `/path/${at}/${(triesOf(lesson).find((t) => /^(practice|capstone)/i.test(t.title)) ?? triesOf(lesson)[0]).at}` } : null,
 		cohortId: c, courseId: course.id, lessonId: params.lesson, field: fieldOf(course), lesson: listed.title, ship: renderMarkdown(listed.ship),
 		said: triesOf(lesson).flatMap((t) => (tries[t.key]?.said ? [tries[t.key].said!] : [])),
 		partner: partner ? { uid: partner, name: name(partner) } : null,

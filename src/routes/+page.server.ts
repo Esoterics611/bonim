@@ -50,13 +50,15 @@ async function shelf(): Promise<Shown[]> {
 	}));
 }
 
+/** The course whose opening stands on the front page. */
+const OPENS = 'decentralized-investment-banking';
 /** The opening words of a real lesson: no code or pictures, so it reads before anything loads. */
 async function opening(): Promise<Sample[]> {
-	const courses = (await db.collection('courses').get()).docs.map((d) => d.data() as Course).sort((a, b) => Number(b.id === 'statistics') - Number(a.id === 'statistics') || a.id.localeCompare(b.id));
+	const courses = (await db.collection('courses').get()).docs.map((d) => d.data() as Course).sort((a, b) => Number(b.id === OPENS) - Number(a.id === OPENS) || a.id.localeCompare(b.id));
 	for (const c of courses) {
 		const first = c.lessons.filter((l) => l.id).sort((a, b) => a.n - b.n)[0];
 		const found = first ? await readLesson(db, c.id, first.id!, 'he') : null;
-		if (found?.lesson.locale !== 'he') continue;
+		if (!found || (found.lesson.locale !== 'he' && c.language !== 'en')) continue;
 		const blocks = found.lesson.blocks.filter((b) => b.kind === 'text').slice(0, 2).map((b) => renderBlock(b, c.id));
 		if (blocks.length) return [{ course: c.title.he ?? c.title.en, title: found.lesson.title, field: fieldOf(c), blocks }];
 	}

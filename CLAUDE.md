@@ -43,6 +43,7 @@ Read this before every step, and again when a task gets long.
 ## Focus (from the owner, 2026-12-21)
 
 - **Functionality over tests.** An MVP. Build what the workflows in `atlas/WORKFLOWS.md` need and check it by using it.
+- **A real course is a real book** (owner, 2026-12-22). For the owner's books the text itself is the lesson, whole and well laid out, and people talk, solve and write around it. Not rewritten, not shortened, no games. `courses/STRUCTURE.md`, "A course from a book".
 - **Making courses is the core tool.** The owner makes courses with AI: one fixed structure (`courses/STRUCTURE.md`), prompts that produce it (`courses/PROMPTS.md`, `src/lib/config/prompts.ts`), and the desk's Courses page to check and publish. Keep these three in step when one changes.
 - **Hebrew only.** See rule 4.
 
@@ -77,7 +78,7 @@ Read only what the phase names. Do not re-derive the system each session.
 1. **One writer.** Every change except chat, presence and drafts is a `Command` applied by pure functions in `src/lib/domain`, run by the server inside a Firestore transaction. Screens never write program data directly.
 2. **Closed by default.** Firestore and Storage rules deny everything, then open what is needed. Every rule has a test for who may and a test for who may not.
 3. **The domain is pure.** `src/lib/domain` imports no Svelte, Firebase or network code. Time and ids are passed in.
-4. **Hebrew only, for now** (owner, 2026-12-21). Every string goes in `he.ts`, the source of keys; a test fails if one is missing. `en.ts` is not offered and may lag (missing keys fall back to Hebrew): do not add English strings. Lessons are written in Hebrew; an English copy is optional. `LOCALES` in `src/lib/i18n/index.ts` brings English back. Keep logical CSS (`margin-inline-start`, not `margin-left`).
+4. **Hebrew only, for now** (owner, 2026-12-21). Every string goes in `he.ts`, the source of keys; a test fails if one is missing. `en.ts` is not offered and may lag (missing keys fall back to Hebrew): do not add English strings. Lessons are written in Hebrew; an English copy is optional. A course taught from one of the owner's English books stays in English, inside the Hebrew app (owner, 2026-12-22). `LOCALES` in `src/lib/i18n/index.ts` brings English back. Keep logical CSS (`margin-inline-start`, not `margin-left`).
 5. **Phone first.** Build at 390 px, then widen. Touch targets are at least 44 px.
 6. **The lesson is text.** Pages must be readable on a weak connection before any video, font or picture arrives.
 7. **The name is in one place:** `src/lib/config/brand.ts`.
