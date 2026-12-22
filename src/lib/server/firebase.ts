@@ -6,7 +6,8 @@ import { getApps, initializeApp, type App } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
-import { FIREBASE_PROJECT_ID } from '$app/env/private';
+import { FIREBASE_PROJECT_ID, STAGE } from '$app/env/private';
+import { diskBucket } from './disk-bucket.ts';
 
 const app: App = getApps()[0] ?? initializeApp({ projectId: FIREBASE_PROJECT_ID });
 
@@ -20,6 +21,10 @@ if (!g.__bonimDb) {
 export const db: Firestore = g.__bonimDb;
 export const auth = getAuth(app);
 
-/** Where files go. Pictures with questions now; recordings later. Needs Blaze outside the laptop. */
-export const bucket = () =>
-	getStorage(app).bucket(process.env.FIREBASE_STORAGE_BUCKET || `${FIREBASE_PROJECT_ID}.firebasestorage.app`);
+type Bucket = ReturnType<ReturnType<typeof getStorage>['bucket']>;
+/** The public demo keeps files on its own disk (demo/Dockerfile): it has no room for the Storage emulator. */
+const disk = STAGE === 'laptop' && process.env.FILES_ON_DISK ? (diskBucket(process.env.FILES_ON_DISK) as unknown as Bucket) : null;
+
+/** Where files go: pictures, recorded answers, recordings. Needs Blaze outside the laptop. */
+export const bucket = (): Bucket =>
+	disk ?? getStorage(app).bucket(process.env.FIREBASE_STORAGE_BUCKET || `${FIREBASE_PROJECT_ID}.firebasestorage.app`);

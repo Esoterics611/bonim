@@ -7,6 +7,7 @@ import { auth, db } from '#lib/server/firebase.ts';
 import { seedDemo } from '#lib/server/demo.ts';
 import { startMakingRecordings } from '#lib/server/maker.ts';
 import { CLEAR_KEPT_PAGES, endSession, SESSION_COOKIE, sessionFrom } from '#lib/server/session.ts';
+import { passThrough, placeOf, throughApp } from '#lib/server/through.ts';
 import { passOnAuthPage } from '#lib/server/web-config.ts';
 import { frames, logError } from '#lib/server/errors.ts';
 
@@ -39,6 +40,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// Firebase's own sign-in pages, passed on unchanged. No session is read for them.
 	if (stage !== 'laptop' && /^\/__\/(auth|firebase)\//.test(event.url.pathname)) {
 		return passOnAuthPage(event.request, event.url);
+	}
+	// The public demo only: the browser's live connection to the database inside this container.
+	if (throughApp) {
+		const place = placeOf(event.url.pathname);
+		if (place) return passThrough(event.request, event.url, place);
 	}
 	event.locals.stage = stage;
 	const session = await sessionFrom(auth, event.cookies.get(SESSION_COOKIE));

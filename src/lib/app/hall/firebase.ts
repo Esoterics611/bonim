@@ -13,7 +13,7 @@ async function open() {
 	const auth = a.initializeAuth(app, { persistence: a.inMemoryPersistence });
 	if (config.emulator) a.connectAuthEmulator(auth, config.emulator, { disableWarnings: true });
 	await a.signInWithCustomToken(auth, token);
-	const db = f.initializeFirestore(app, {});
+	const db = f.initializeFirestore(app, config.firestoreHost ?? {});
 	if (config.firestoreEmulator) {
 		const [host, port] = config.firestoreEmulator.split(':');
 		f.connectFirestoreEmulator(db, host, Number(port));

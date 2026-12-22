@@ -8,4 +8,6 @@ export interface WebConfig {
 	emulator?: string;
 	/** The Firestore emulator's host:port, on the laptop stage only. */
 	firestoreEmulator?: string;
+	/** The public demo: the database is reached through the app's own address. */
+	firestoreHost?: { host: string; ssl: boolean };
 }

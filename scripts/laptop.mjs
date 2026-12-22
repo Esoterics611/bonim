@@ -30,8 +30,9 @@ if (java.error || major < 25) {
 // LiveKit for live sessions: `livekit-server --dev` if it is installed (START_HERE.md).
 // Without it the app runs and the page works; only pictures and sound in a live session are missing.
 const lkPath = process.env.LIVEKIT_SERVER ?? 'livekit-server';
-const lk = spawnSync(lkPath, ['--version'], { encoding: 'utf8' }).status === 0 ? spawn(lkPath, ['--dev', '--bind', '127.0.0.1'], { stdio: 'ignore' }) : null;
-if (!lk) console.warn('livekit-server is not installed: live sessions will have no pictures or sound. See START_HERE.md.');
+const lk = !process.env.LIVEKIT_URL && spawnSync(lkPath, ['--version'], { encoding: 'utf8' }).status === 0 ? spawn(lkPath, ['--dev', '--bind', '127.0.0.1'], { stdio: 'ignore' }) : null;
+const cloud = !!process.env.LIVEKIT_URL;
+if (!lk && !cloud) console.warn('livekit-server is not installed: live sessions will have no pictures or sound. See START_HERE.md.');
 process.on('exit', () => lk?.kill());
 
 const child = spawn(
@@ -45,6 +46,8 @@ const child = spawn(
 			...process.env,
 			// So it also works when run with node directly, not through npm.
 			PATH: `${resolve('node_modules/.bin')}${delimiter}${process.env.PATH ?? ''}`,
+			// No voice server here and no keys to one elsewhere: the app says so instead of trying.
+			...(lk || cloud ? {} : { NO_LIVEKIT: '1' }),
 			STAGE: 'laptop',
 			FIREBASE_PROJECT_ID: PROJECT
 		}

@@ -14,6 +14,11 @@ RUN npm run build && npx firebase setup:emulators:firestore
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     EMULATORS=auth,firestore \
+    EMULATORS_THROUGH_APP=1 \
+    FILES_ON_DISK=/tmp/bonim-files \
     JAVA_TOOL_OPTIONS=-Xmx192m
-# Render gives PORT and ORIGIN. The Storage emulator is left out to fit in 512 MB.
+# Render gives PORT and ORIGIN. The Storage emulator is left out to fit in 512 MB: files go to the
+# container's disk (FILES_ON_DISK). The browser reaches the emulators through the app
+# (EMULATORS_THROUGH_APP). Sound and pictures need LIVEKIT_URL, LIVEKIT_API_KEY and
+# LIVEKIT_API_SECRET, set in Render, never here.
 CMD ["node", "scripts/laptop.mjs", "node build"]

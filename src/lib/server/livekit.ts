@@ -10,7 +10,7 @@ import { db } from './firebase.ts';
 import { LIVE_LIMITS, roomName, type Grant, type Source } from '#lib/domain/live.ts';
 
 const laptop = STAGE === 'laptop';
-export const livekitUrl = LIVEKIT_URL || (laptop ? 'ws://127.0.0.1:7880' : '');
+export const livekitUrl = LIVEKIT_URL || (laptop && !process.env.NO_LIVEKIT ? 'ws://127.0.0.1:7880' : '');
 const key = process.env.LIVEKIT_API_KEY || (laptop ? 'devkey' : '');
 const secret = process.env.LIVEKIT_API_SECRET || (laptop ? 'secret' : '');
 export const livekitReady = Boolean(livekitUrl && key && secret);

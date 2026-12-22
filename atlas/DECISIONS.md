@@ -370,6 +370,17 @@ Proposed in the design study (now HaDaf's, in `talmud/documents/design/`: a sepa
 | 6 | The weekly pair time has no notice yet | A scheduled notice needs a worker; Today shows it on the day |
 | 7 | The pair clock is the "go to your tables" button with minutes and the pair's Hall table, not breakout rooms in the session | SCOPE.md keeps breakout rooms out |
 
+## The demo is where we work (owner, 2026-12-22)
+
+| # | Choice | Why |
+|---|---|---|
+| 1 | While we build, the one place to use is `bonim-demo`. Staging waits until real people need accounts that last | One place, no key to look after |
+| 2 | The browser reaches the demo's database through the app (`src/lib/server/through.ts`): only signing in and Firestore's own live calls, never the emulators' "owner" pass. Off everywhere but the demo | Chat, who is here and hands need a live connection, and the emulators answer inside the container only |
+| 3 | Files go to the demo server's disk, up to 300 MB, oldest first out | No room for the Storage emulator in 512 MB |
+| 4 | Without LiveKit keys the demo says there is no sound, instead of trying | It is true |
+
+Everything in the demo is made up, anyone can be anyone there, and it starts over at each restart: nothing private goes in.
+
 ## Phase 24 (2026-12-22)
 
 | # | Choice | Why |

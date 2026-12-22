@@ -6,11 +6,17 @@ import {
 	FIREBASE_PROJECT_ID,
 	STAGE
 } from '$app/env/private';
+import { throughApp } from './through.ts';
 import type { WebConfig } from '#lib/config/web.ts';
 
 export function webConfig(): WebConfig {
 	const projectId = FIREBASE_PROJECT_ID ?? '';
 	if (STAGE === 'laptop') {
+		// The public demo's emulators answer inside the container only: through this address (through.ts).
+		if (throughApp && process.env.ORIGIN) {
+			const { origin, host, protocol } = new URL(process.env.ORIGIN);
+			return { apiKey: 'demo-key', authDomain: 'localhost', projectId, emulator: origin, firestoreHost: { host, ssl: protocol === 'https:' } };
+		}
 		return { apiKey: 'demo-key', authDomain: 'localhost', projectId, emulator: `http://${FIREBASE_AUTH_EMULATOR_HOST}`, firestoreEmulator: process.env.FIRESTORE_EMULATOR_HOST };
 	}
 	if (!FIREBASE_API_KEY || !FIREBASE_AUTH_DOMAIN) throw new Error('Set FIREBASE_API_KEY and FIREBASE_AUTH_DOMAIN.');
