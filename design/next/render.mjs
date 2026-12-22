@@ -1,5 +1,5 @@
 // Pictures of the mockups: node design/next/render.mjs [name …]
-// 390 px and 1280 px, day and night, into design/next/png/. Needs Playwright (in the cloud image; not a dependency of the app).
+// 390 px (at 2x) and 1280 px (at 1.5x), day and night, into design/next/png/. Needs Playwright (in the cloud image; not a dependency of the app).
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFile, mkdir, readdir } from 'node:fs/promises';
@@ -23,7 +23,7 @@ const jobs = names.flatMap((n) => sizes.flatMap((w) => lights.map((l) => [n, w, 
 await Promise.all(Array.from({ length: 4 }, async () => {
 	while (jobs.length) {
 		const [n, w, l] = jobs.shift();
-		const page = await browser.newPage({ viewport: { width: w, height: w < 700 ? 844 : 800 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
+		const page = await browser.newPage({ viewport: { width: w, height: w < 700 ? 844 : 800 }, deviceScaleFactor: w < 700 ? 2 : 1.5, reducedMotion: 'reduce' });
 		page.on('pageerror', (e) => console.log(`${n} ${w}: ${e.message}`));
 		page.on('response', (r) => r.status() >= 400 && !r.url().endsWith('favicon.ico') && console.log(`${n}: ${r.status()} ${r.url()}`));
 		await page.goto(`${base}${n}.html?${l}`);

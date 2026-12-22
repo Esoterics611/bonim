@@ -12,6 +12,8 @@
 .wk { position: relative; background: var(--guide-weak); border-inline-end: 1px solid var(--ink); border-block-start: 1.5px solid var(--ink); }
 .wk.gone { background: var(--guide); color: var(--on-guide); }
 .wk.nowk { background: linear-gradient(to bottom, var(--guide) 34%, var(--guide-weak) 34%); }
+.wk.nowk b { color: var(--on-guide); }
+.wk.nowk::before { inset-block: 34% 0 !important; } .wk.nowk::after { content: ''; position: absolute; inset-block: 0 66%; inset-inline-end: 0; width: 9px; color: var(--on-guide); background: repeating-linear-gradient(to bottom, transparent 0 calc(100% / 3 - 1px), currentColor calc(100% / 3 - 1px) calc(100% / 3)); opacity: 0.8; }
 .wk::before { content: ''; position: absolute; inset-block: 0; inset-inline-end: 0; width: 9px; background: repeating-linear-gradient(to bottom, transparent 0 calc(100% / 7 - 1px), currentColor calc(100% / 7 - 1px) calc(100% / 7)); opacity: 0.8; }
 .wk b { position: absolute; inset-block-start: 10px; inset-inline-start: 11px; font: 600 17px/1 var(--font-ui); }
 .wk:last-of-type { border-block-end: 1.5px solid var(--ink); }
@@ -20,6 +22,7 @@
 .les > li:first-child { border-block-start-color: transparent; padding-block-start: 8px; }
 .les h2 { font-size: 23px; }
 .les .st { font-size: var(--t-sm); color: var(--muted); margin-block-start: 3px; }
+.closed { position: relative; } .closed a::after { content: ''; position: absolute; inset: 0; }
 .closed { display: grid; grid-template-columns: 74px 1fr; gap: 16px; align-items: center; }
 /* a small picture of the page the cohort closed: as many lines on each side as there really are */
 .tiny { display: grid; grid-template-columns: 1fr 1.7fr 1fr; gap: 3px; background: var(--paper); border: 1px solid var(--rule); width: 74px; height: 98px; padding: 8px 6px; }
@@ -54,7 +57,7 @@
 		<div class="wk gone"><b>1</b></div>
 		<ol class="les">
 			<li class="closed"><span class="tiny" style="--g:78%;--m:96%" aria-hidden="true"><i></i><i></i><i></i></span><div><h2><a href="daf.html">רל״א שערים</a></h2><p class="st">הדף שלנו: 7 שאלות, 6 זוגות</p></div></li>
-			<li class="closed"><span class="tiny" style="--g:52%;--m:74%" aria-hidden="true"><i></i><i></i><i></i></span><div><h2>בניין המלים</h2><p class="st">הדף שלנו: 4 שאלות, 6 זוגות</p></div></li>
+			<li class="closed"><span class="tiny" style="--g:52%;--m:74%" aria-hidden="true"><i></i><i></i><i></i></span><div><h2><a href="daf.html">בניין המלים</a></h2><p class="st">הדף שלנו: 4 שאלות, 6 זוגות</p></div></li>
 		</ol>
 		<div class="wk nowk"><b>2</b></div>
 		<ol class="les">

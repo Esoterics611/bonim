@@ -2,11 +2,20 @@
 
 **For a fresh session.** The owner (2026-12-22): "Take it further and harder. Make something good, unique, the next generation: the place to learn in the AI age, to replace the old research academies. Design it well. Make me proud." The owner's biggest rule (top of `CLAUDE.md`): **do not stifle creativity**. Limits are reviewed when we get there. Inside the product it may be called an academy, or a better word if you find one; never in marketing material (rule 10). Make the thing the owner means.
 
-## Order, changed by the owner (2026-12-22)
+## Where it stands (2026-12-22)
 
-**Research and design first, on the strongest model. Everything technical afterwards, on lower models.** So: part B, then part C, then a build hand-off. Part A (run the app, take pictures), part D (build), staging's database and part E (the guide) come after that, in their own sessions.
+The owner changed the order: **research and design first, on the strongest model; everything technical afterwards, on lower models.**
 
-**Parts B and C are under way.** Do not start over: read `atlas/NEXT_GENERATION.md`, go to its last section, "Where this stands", and carry on from the first step that is not done. The sources are in `atlas/NEXT_GENERATION_RESEARCH.md`. Claims about today's app were checked in the code; the pictures come with part A.
+| Part | State |
+|---|---|
+| B, research and design | **Done.** `atlas/NEXT_GENERATION.md`, the screens in `design/next/` (open `index.html`), the research in `atlas/research/` |
+| C, the hard check | **Done.** Section 8 of `NEXT_GENERATION.md`; the design was changed by it |
+| The owner looks at the screens and says yes, no or change | **Next.** Do not build before that |
+| A, pictures of today's app | After the yes. It is slice 0 of the build |
+| D, the build | After that. **Follow `atlas/NEXT_GENERATION_BUILD.md`**, slice by slice; it replaces the order in part D below |
+| E, the user guide | Last, when the app looks like the screens |
+
+**A session that builds starts like this:** read `CLAUDE.md`, the top of `atlas/PROGRESS.md`, `atlas/NEXT_GENERATION_BUILD.md`, and the mockups of its slice. Nothing else until a slice asks for it. One or two slices fit in a session.
 
 ## Start here
 
@@ -14,7 +23,7 @@
 2. **Read, in this order:** `CLAUDE.md`; `atlas/PROGRESS.md` (phases 13 to 17 and "Later"); `atlas/PRODUCT.md`; `atlas/COMPETITIVE.md` (the verdict and the 15 changes); `atlas/DESIGN.md` ("The look"); `atlas/DESIGN_REVIEW.md`; `atlas/VISION_CHECK.md`; `atlas/WORKFLOWS.md`; `atlas/SCOPE.md`; `design/*.png`. Do not re-derive the code: read it only where a step needs it.
 3. **Make a task list** for the five parts below, one task per step, and keep it current. Tell the owner in one line what you are on whenever a part starts.
 
-## Part A: see it as it is
+## Part A: see it as it is (slice 0 of the build)
 
 Run the app on the laptop (`npm run dev`, Node 24; data resets on restart). Sign in with `POST /dev/sign-in` (`uid` = `demo-ronnie` owner and guide, `demo-noam`, `demo-eden`, `demo-alex` members). The demo has no pairs: make them at the desk ("זוגות"). Its cohort starts on 2027-01-10.
 
@@ -28,7 +37,7 @@ Take a picture of **every screen** the workflows touch, as each person who uses 
 
 Look at each picture as a designer would and write what you see. Use short throwaway scripts in the scratchpad, not new test suites (CLAUDE.md, Testing).
 
-## Part B: the best learning experience on the planet
+## Part B: the best learning experience on the planet (done)
 
 Write `atlas/NEXT_GENERATION.md`. Go well past `COMPETITIVE.md`:
 
@@ -44,7 +53,7 @@ Write `atlas/NEXT_GENERATION.md`. Go well past `COMPETITIVE.md`:
    - Components, and their states: empty, loading, failed, offline.
 5. **Screen by screen.** For each main place (Today, Learn and the lesson page live and alone, the Hall and the pair, Build, Me and the חיבור, the desk and the course studio, the front page and the shelf), say what it is for in one line, the one main action, what changes and why. Make a mockup as HTML in `design/next/` and render it to PNG at 390 px and 1280 px, day and night.
 
-## Part C: check yourself, hard, before building
+## Part C: check yourself, hard, before building (done)
 
 Add a section "Critique" to `NEXT_GENERATION.md` and revise the plan from it:
 
@@ -56,7 +65,7 @@ Add a section "Critique" to `NEXT_GENERATION.md` and revise the plan from it:
 
 ## Part D: build the new design
 
-Build it in this order, keeping every workflow working: tokens and the shell; Today; the lesson page, alone and live; the Hall and the pair; Build; Me and the חיבור; the desk and the course studio; the front page and the shelf.
+**Follow `atlas/NEXT_GENERATION_BUILD.md`.** What this part first said, for reference: build it in this order, keeping every workflow working: tokens and the shell; Today; the lesson page, alone and live; the Hall and the pair; Build; Me and the חיבור; the desk and the course studio; the front page and the shelf.
 
 After each place:
 - walk its workflows in `WORKFLOWS.md` and update their state;

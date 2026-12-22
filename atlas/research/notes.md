@@ -1,6 +1,6 @@
 # Research notes for the next generation (2026-12-22)
 
-Working notes behind `NEXT_GENERATION.md`, kept so that nothing has to be searched twice. Short on purpose.
+Working notes behind `../NEXT_GENERATION.md`, kept so that nothing has to be searched twice. Short on purpose.
 
 - **Part 1 was opened and read** on 2026-12-22.
 - **Part 2 is what the search tool returned**, not the page itself. Treat a line there as **(unchecked)** unless the same source is also in part 1.

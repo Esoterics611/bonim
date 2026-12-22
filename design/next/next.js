@@ -28,7 +28,7 @@ function frame() {
 	if (!main || !at) return;
 	const box = document.createElement('div');
 	box.className = 'frame';
-	const foot = document.body.dataset.foot ?? '<span class="here">עדן כאן</span><br>קוראים, פסקה 6';
+	const foot = document.body.dataset.foot ?? '<span class="here">עדן כאן</span><br>בפסקה 6';
 	box.innerHTML = `<nav class="rail-nav" aria-label="מקומות"><div class="mark">בונים</div>${places(at)}<div class="foot">${foot}</div></nav>`;
 	main.replaceWith(box);
 	box.append(main);

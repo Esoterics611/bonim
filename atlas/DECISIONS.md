@@ -315,6 +315,14 @@ Proposed in `NEXT_GENERATION.md`, until the owner says otherwise. Nothing of it 
 | 5 | Yellow means only the guide and "now"; blue only members; red only live; green goes | Yellow is in five places today and stopped meaning anything |
 | 6 | Each partner writes a line alone before the two open together | People argue more after they commit; no claim that they learn more |
 | 7 | Written work shows a chapter title and a one-line claim, never a key like BON-12 | It is a chapter, not a ticket |
+| 8 | All time is one thing, a yellow tape measure: the week, the course, the session, the pair's minutes, the ninety seconds | One picture to learn, and it is ours alone |
+| 9 | The interface letter is IBM Plex Sans Hebrew; the page stays Frank Ruhl Libre | Set side by side with Rubik, Assistant, Heebo and Noto: the crispest letters and the clearest numbers, and lighter to load |
+| 10 | The ground is a cool plaster, not warm paper | Yellow on it reads as light. Every pair of colours was computed |
+| 11 | The last step of joining is an empty book with your name on it | The finish is visible from the first minute |
+| 12 | Never a verb on one name in Hebrew: "שורה מעדן", not "עדן כתבו" | It guesses nobody's gender and still sounds like Hebrew |
+| 13 | Supporters may listen to the closing evening (was post-MVP in `SCOPE.md`) | Finishing in front of people who care is one of the six moments. Listen-only, that evening only, never under 18 |
+| 14 | Guides see a pair's lines only once they are open, and the page says so | Rule 12 |
+| 15 | Cut: a rehearsal of the ninety seconds, bands on spines, turning books | They did not earn their place |
 
 ## Phase 17 (2026-12-22)
 

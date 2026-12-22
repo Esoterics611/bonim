@@ -17,7 +17,7 @@ main { min-height: 100vh; display: flex; flex-direction: column; padding: 0; }
 .name { padding-block: 24px 8px; }
 .name .field { font: 700 24px/1.2 var(--font-page); }
 .cloths { display: flex; gap: 0; justify-content: space-between; margin-block: 14px 22px; }
-.cloths label { display: grid; place-items: center; width: 40px; height: 44px; }
+.cloths label { display: grid; place-items: center; flex: 1; height: 48px; }
 .cloths input { position: absolute; opacity: 0; }
 .cloths span { display: block; width: 30px; height: 38px; border-radius: 3px 3px 1px 1px; }
 .cloths input:checked + span { outline: 2.5px solid var(--ink); outline-offset: 3px; }
@@ -26,7 +26,7 @@ main { min-height: 100vh; display: flex; flex-direction: column; padding: 0; }
 </head>
 <body>
 <main><div class="wrap">
-	<div class="public-top"><span class="mark">בונים</span><span class="small">שלב אחרון</span></div>
+	<div class="public-top"><span class="mark">בונים</span><span class="small">בית מלאכה למחשבה</span></div>
 	<div class="say"><h1>זה הספר שלכם.</h1><p>עוד אין בו כלום. בעוד ארבעה שבועות הוא יעמוד על המדף, ליד אחד עשר אחרים.</p></div>
 	<div class="stand"><span class="spine cloth c-pine"><b>נעם</b><i>מחזור 1</i></span></div>
 	<div class="name"><label class="over" for="n">השם שלך, כפי שיופיע על הספר</label><input class="field" id="n" value="נעם"></div>

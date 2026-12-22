@@ -13,7 +13,12 @@ main { background: var(--paper); }
 .top p { font-size: var(--t-sm); color: var(--muted); }
 .pick { position: relative; background: color-mix(in srgb, var(--member) 20%, transparent); }
 .pick + .askbtn { display: inline-flex; }
-.askline { position: relative; height: 34px; }
+.askline { display: none; position: relative; height: 34px; }
+/* on a phone the words are marked with the finger, and the action waits at the thumb: the phone's own menu sits over the words */
+.askbar { position: sticky; inset-block-end: calc(var(--bar) + 11px); z-index: 4; display: flex; align-items: center; gap: 14px; background: var(--member); color: var(--on-member); padding: 10px var(--gutter); }
+.askbar .words { flex: 1; min-width: 0; font: 500 var(--t-md)/1.3 var(--font-page); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.askbar button { min-height: 44px; border: 0; border-radius: var(--r-btn); padding: 0 18px; background: var(--on-member); color: var(--member); font-weight: 600; }
+.askbar .no { background: none; color: inherit; padding: 0 4px; font-weight: 400; }
 .askbtn { position: absolute; inset-block-start: -8px; inset-inline-start: 74px; z-index: 2; min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--r-btn); background: var(--member); color: var(--on-member); font: 600 var(--t-sm)/1 var(--font-ui); white-space: nowrap; }
 .askbtn::before { content: ''; position: absolute; inset-block-start: -7px; inset-inline-start: 24px; border: 8px solid transparent; border-block-start: 0; border-block-end-color: var(--member); }
 .gloss .reply { margin-block-start: 8px; padding-inline-end: 14px; }
@@ -25,6 +30,7 @@ figcaption { font-size: var(--t-xs); color: var(--muted); margin-block-start: 8p
 .end { margin-block-start: 44px; border-block-start: 1px solid var(--ink); }
 .end li { display: grid; grid-template-columns: 5.6em 1fr; gap: 12px; padding-block: 14px; border-block-end: 1px solid var(--rule); }
 .end li span:last-child { font-family: var(--font-page); font-size: var(--t-lg); line-height: 1.5; }
+@media (min-width: 760px) { .askline { display: block; } .askbar { display: none; } }
 @media (min-width: 1100px) {
 	.top { padding-block: 44px 22px; }
 	.top h1 { font-size: 44px; }
@@ -72,11 +78,11 @@ figcaption { font-size: var(--t-xs); color: var(--muted); margin-block-start: 8p
 		<div class="row ask-two"><div class="body mine">
 			<span class="over">לדיון בזוג</span>
 			<p class="q">למה הספר מתעקש שכל חיתוך ישמור על סדר המעגל? מה היה הולך לאיבוד אילו מותר היה לקחת כל אותיות שרוצים?</p>
-			<label class="over" for="line">השורה שלי</label>
+			<label class="over" for="line">השורה שלי. אפשר גם שאלה, או מה לא ברור</label>
 			<textarea class="field pen" id="line" rows="3">כי בלי הסדר זו כבר לא אותה מלה. אלה סתם אותיות שלה.</textarea>
 			<div class="acts"><button class="btn">לסגור את השורה</button><span class="small">אחרי שסוגרים אי אפשר לשנות.</span></div>
-			<p class="small" style="margin-block-start:10px">עדן יראו אותה כששתי השורות ייפתחו. מאותו רגע גם המנחה.</p>
-			<div class="slip sealed"><span>עדן כבר כתבו. שתי השורות ייפתחו יחד.</span><span class="wax">ע</span></div>
+			<p class="small" style="margin-block-start:10px">היא תיפתח יחד עם השורה של עדן. מאותו רגע גם המנחה רואה אותה.</p>
+			<div class="slip sealed"><span>השורה של עדן כבר כאן. שתי השורות ייפתחו יחד.</span><span class="wax">ע</span></div>
 		</div></div>
 
 		<div class="row"><div class="body"><ul class="end">
@@ -84,6 +90,7 @@ figcaption { font-size: var(--t-xs); color: var(--muted); margin-block-start: 8p
 			<li><b>ומסבירים</b><span>תשעים שניות על השורות שלכם, בלי עזרה.</span></li>
 		</ul></div></div>
 	</div>
+	<div class="askbar" role="toolbar" aria-label="מילים מסומנות"><span class="words">״חלק מאותה מלה״</span><button>לשאול</button><button class="no">ביטול</button></div>
 </main>
 <script src="next.js"></script>
 <template id="drawing"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" font-family="Frank Ruhl Libre, David Libre, serif">
@@ -150,7 +157,7 @@ const fig = document.getElementById('fig');
 const DRAWING = document.getElementById('drawing').innerHTML;
 const cut = (box, w) => `<div style="max-width:${w}px;margin:0 auto 10px">${DRAWING.replace(/viewBox="[^"]+"/, `viewBox="${box}"`)}</div>`;
 // On a phone the drawing comes apart into its two halves, so its letters stay readable.
-fig.insertAdjacentHTML('afterbegin', innerWidth < 700 ? cut('545 72 190 214', 210) + cut('62 62 420 180', 420) : cut('100 44 640 222', 640));
+fig.insertAdjacentHTML('afterbegin', innerWidth < 700 ? cut('545 72 190 214', 210) + cut('54 64 484 192', 440) : cut('54 44 692 224', 660));
 </script>
 </body>
 </html>
