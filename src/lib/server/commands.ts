@@ -2,6 +2,7 @@
 // read what it needs, apply the pure domain function, write only what changed.
 // Takes the database as an argument so the emulator test can run it without SvelteKit.
 
+import { forgetLessons } from './kept-lessons.ts';
 import { randomBytes } from 'node:crypto';
 import { Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { applyCommand, needs, type Actor, type Command, type Docs } from '#lib/domain/commands.ts';
@@ -80,6 +81,7 @@ export async function runCommand(
 		});
 		return { paths, repeated: false };
 	});
+	forgetLessons(db, ran.paths);
 	// To the phones, after the command is safe. Never awaited by the person who sent it.
 	if (notices.length) void deliver(db, notices);
 	return ran;

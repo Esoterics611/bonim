@@ -87,6 +87,14 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	// Who has gone quiet (phase 9): no step in seven days, and not away. A step: something they did
 	// on the board, a point, a lesson finished, a question asked.
 	const weekAgo = new Date(Date.parse(now) - 8 * 86_400_000).toISOString();
+	let sayQuiet!: (uids: string[]) => void;
+	const reading = Promise.all([
+		overview(db, cohort, new Promise<string[]>((r) => (sayQuiet = r)), now),
+		db.collection('works').where('cohortId', '==', cohort.id).get(),
+		workshopsFor(cohort.id, cohort),
+		nightsFor(cohort.id, members)
+	]);
+	reading.catch(() => {}); // it is awaited below, where a failure is answered
 	const [stepEvents, stepPoints, stepQuestions, readings, people] = await Promise.all([
 		db.collection(`cohorts/${cohort.id}/events`).where('at', '>=', weekAgo).get(),
 		db.collection(`cohorts/${cohort.id}/points`).where('at', '>=', weekAgo).get(),
@@ -102,12 +110,14 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	for (const r of readings) for (const at of Object.values(r.done ?? {})) stepped(r.userId, at);
 	const joined = Object.fromEntries(people.map((d) => [d.id, String(d.get('createdAt') ?? now)]));
 	const quiet = goneQuiet(members, last, joined, now).map((u) => ({ userId: u, name: members.find((m) => m.userId === u)?.name ?? '', last: null as string | null }));
+	sayQuiet(quiet.map((q) => q.userId));
+	const [seen, worksFound, workshops, nights] = await reading;
 	const announced = rounds.find((r) => r.state === 'announced');
 	const paid = new Set(privates.filter((p) => p.paid).map((p) => p.userId));
 	return {
 		...base,
 		cohort,
-		overview: await overview(db, cohort, quiet.map((q) => q.userId), now),
+		overview: seen,
 		members: members
 			.filter((m) => m.active)
 			.map((m) => ({ ...m, paid: paid.has(m.userId), points: tally[m.userId]?.total ?? 0, raise: m.role === 'member' && nextLevel(m.level, tally[m.userId]).open ? nextLevel(m.level, tally[m.userId]).next : null }))
@@ -120,7 +130,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		applications: applications.docs.map((d) => d.data() as Application).sort((a, b) => a.at.localeCompare(b.at)),
 		// Lessons that have a page, for planning a live session.
 		// Each member's חיבור in this cohort, published or still a draft (phase 12).
-		works: (await db.collection('works').where('cohortId', '==', cohort.id).get()).docs
+		works: worksFound.docs
 			.map((d) => d.data() as Work)
 			.sort((a, b) => Number(b.on) - Number(a.on) || a.authorName.localeCompare(b.authorName))
 			.map((w) => ({ link: w.link, title: w.title, author: w.authorName, on: w.on, chapters: w.chapters.length })),
@@ -137,8 +147,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		// The next round to plan: after the last announced, and never one already over.
 		nextRound: pairRound(cohort.startsOn, Math.max((announced?.n ?? 0) + 1, roundOn(cohort.startsOn, wallTime(Date.now(), cohort.timeZone).slice(0, 10)))),
 		// Workshops a guide can open, and those that run.
-		workshops: await workshopsFor(cohort.id, cohort),
-		nights: await nightsFor(cohort.id, members),
+		workshops,
+		nights,
 		live: live.filter((l) => l.state !== 'ended').sort((a, b) => a.startsAt.localeCompare(b.startsAt)),
 		// Sessions that ended, newest first, with what became of their recordings.
 		ended: live

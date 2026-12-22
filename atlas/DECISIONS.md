@@ -383,6 +383,9 @@ Proposed in the design study (now HaDaf's, in `talmud/documents/design/`: a sepa
 | 7 | The board opens with what waits for me: sent back, explain, hear, read, then what I am building. The stages are stops on a line, a finished work wears its field. A small work shows to the crew that it is there, not its words | The board is reached from the path's goal now, so it answers the same question: what now |
 | 6 | The full lesson page wears its field's colour and shows its tries as circles; each portion leads into its try | It is the same stop as on the path, read whole |
 
+| 8 | Lessons are kept in the server's memory (`kept-lessons.ts`): dropped at once when a command writes the course, checked after a minute for anything written elsewhere | Measured on the demo, the path took 3 to 4 seconds: it read every lesson of every course, twice |
+| 9 | Every form uses `enhance` from `src/lib/app/enhance.ts`, never `$app/forms` | So its button shows it is working and sends once |
+
 **For the owner:** should a small work pay points to either partner? Today it pays none.
 
 ## The demo is where we work (owner, 2026-12-22)

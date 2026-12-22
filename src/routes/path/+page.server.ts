@@ -14,7 +14,7 @@ import { newId } from '#lib/server/commands.ts';
 import { pushKey } from '#lib/server/push.ts';
 import { db } from '#lib/server/firebase.ts';
 import { seatsOf } from '#lib/server/lessons.ts';
-import { meetingOf, readPath, stopsFor, theirsFor } from '#lib/server/path.ts';
+import { meetingOf, readPath, readShared, stopsFor, theirsFor } from '#lib/server/path.ts';
 
 const DAY = 86_400_000;
 
@@ -29,8 +29,9 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 	// Notices of the last week, not yet seen: mine and the cohort's, never about my own acts.
 	const since = new Date(Math.max(Date.parse(now) - 7 * DAY, Date.parse(locals.user.noticesSeenAt ?? '1970-01-01'))).toISOString();
+	const shared = readShared(db, cohort, now);
 	const [read, ended, ...news] = await Promise.all([
-		readPath(db, cohort, uid, now),
+		readPath(db, cohort, uid, now, shared),
 		db.collection(`cohorts/${cohort.id}/live`).where('state', '==', 'ended').get().then((s) => s.docs.map((d) => d.data() as LiveSession).filter((x) => !x.workshopId || !!seat.me?.seats?.includes(`w-${x.workshopId}`))),
 		db.collection(`users/${uid}/notices`).where('at', '>', since).get(),
 		db.collection(`cohorts/${cohort.id}/notices`).where('at', '>', since).get()
@@ -47,11 +48,12 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 	// My partner's line beside mine: the first of them, when we are three.
 	const other = read.input.partners[0];
-	const theirs = other ? theirsFor((await readPath(db, cohort, other, now)).input, stops) : null;
+	// Notices on the screen are asked for only after a first live session.
+	const [partnerRead, attendances] = await Promise.all([other ? readPath(db, cohort, other, now, shared) : null, ended.length ? db.getAll(...ended.map((s) => db.doc(attendancePath(cohort.id, s.id, uid)))) : []]);
+	const theirs = partnerRead ? theirsFor(partnerRead.input, stops) : null;
 	const meet = theirs && !read.input.away ? meetingOf(theirs, stops) : undefined;
 	const taught = new Set(read.input.courses.map((x) => fieldOf(x.course)));
-	// Notices on the screen are asked for only after a first live session.
-	const attended = ended.length > 0 && (await db.getAll(...ended.map((s) => db.doc(attendancePath(cohort.id, s.id, uid))))).some((d) => ((d.data() as Attendance | undefined)?.liveSeconds ?? 0) > 0 || !!d.get('joinedAt'));
+	const attended = attendances.some((d) => ((d.data() as Attendance | undefined)?.liveSeconds ?? 0) > 0 || !!d.get('joinedAt'));
 	const myCards = read.input.cards.filter((x) => x.ownerId === uid && (x.stage === 'next' || x.stage === 'building')).map((x) => ({ key: x.key, title: x.title }));
 	const today = localDate(now, cohort.timeZone);
 	const weekly = read.pair?.weekly;

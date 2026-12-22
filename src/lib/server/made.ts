@@ -3,7 +3,7 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import { fieldOf, triesOf } from '#lib/domain/path.ts';
 import { workPath, type Work } from '#lib/domain/work.ts';
-import { anyLesson } from './lessons.ts';
+import { lessonsOf } from './kept-lessons.ts';
 import type { Card, Cohort, Course, Field, Member, Reading, User, Voice } from '#lib/domain/types.ts';
 
 /** A small picture of the work itself: the numbers in its table, or the lengths of its lines. */
@@ -57,7 +57,7 @@ export async function madeBy(db: Firestore, user: User) {
 		const done = new Map(Object.entries(read?.tries ?? {}).map(([k, v]) => [k, v.at]));
 		await Promise.all(Object.entries(read?.done ?? {}).map(async ([key, at]) => {
 			const [courseId, lessonId] = key.split('/');
-			const lesson = field.has(courseId) ? await anyLesson(db, courseId, lessonId) : null;
+			const lesson = field.has(courseId) ? (await lessonsOf(db, courseId)).filter((l) => l.id === lessonId).sort((a, b) => Number(b.locale === 'he') - Number(a.locale === 'he'))[0] : null;
 			for (const t of lesson ? triesOf(lesson) : []) if (!done.has(t.key)) done.set(t.key, at);
 		}));
 		const shipped = cards.docs.map((d) => d.data() as Card).filter((x) => x.stage === 'shipped');

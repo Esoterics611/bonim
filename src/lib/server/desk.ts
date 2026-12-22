@@ -23,9 +23,10 @@ export type DeskWait =
 	| { kind: 'hear' | 'questions' | 'live'; key: string; crewId: string; name: string; at: string; title: string }
 	| { kind: 'quiet'; uid: string; name: string; at: string; title: string };
 
-export async function overview(db: Firestore, cohort: Cohort, quiet: string[], now: string) {
+export async function overview(db: Firestore, cohort: Cohort, quietSoon: Promise<string[]>, now: string) {
 	const c = `cohorts/${cohort.id}`;
-	const [read, members, handDocs, explaining, said, live, workshops] = await Promise.all([
+	const [quiet, read, members, handDocs, explaining, said, live, workshops] = await Promise.all([
+		quietSoon,
 		readPaths(db, cohort, now),
 		db.collection(`${c}/members`).where('active', '==', true).get(),
 		db.collection(`${c}/hands`).get(),

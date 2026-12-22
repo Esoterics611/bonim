@@ -2,13 +2,14 @@
 // guide looking at someone's path. The rule itself is src/lib/domain/path.ts.
 
 import type { Firestore, Timestamp } from 'firebase-admin/firestore';
+import { lessonsOf } from './kept-lessons.ts';
 import { isLessonOpen, lessonKey, localDate } from '#lib/domain/page.ts';
 import { pairOn } from '#lib/domain/pairs.ts';
 import { pathOf, pathPath, sessionLike, triesOf, type PathInput, type Stop } from '#lib/domain/path.ts';
 import type { TheirStop } from '#lib/app/path/draw.ts';
 import { courseWeek, isAway } from '#lib/domain/today.ts';
 import { workPath } from '#lib/domain/work.ts';
-import type { Card, Cohort, Course, Lesson, LiveSession, Member, MemberPrivate, Pair, PairLine, PathChoice, Reading } from '#lib/domain/types.ts';
+import type { Card, Cohort, Course, LiveSession, Member, MemberPrivate, Pair, PairLine, PathChoice, Reading } from '#lib/domain/types.ts';
 
 /** As in the hall: a minute without a beat is gone. */
 const GONE = 60_000;
@@ -22,30 +23,22 @@ export interface PathRead {
 }
 
 /** Everything one member's path needs. The caller has checked who may see it. */
-export const readPath = async (db: Firestore, cohort: Cohort, uid: string, now: string): Promise<PathRead> => (await readPaths(db, cohort, now, uid))(uid);
+export const readPath = async (db: Firestore, cohort: Cohort, uid: string, now: string, shared?: Shared): Promise<PathRead> => (await readPaths(db, cohort, now, uid, shared))(uid);
 
-/** The cohort read once, for every path in it (the desk), or only what one member's path needs. */
-export async function readPaths(db: Firestore, cohort: Cohort, now: string, only?: string): Promise<(uid: string) => PathRead> {
+/** What is the same for everyone in the cohort at this moment: read once for me and my partner. */
+export type Shared = ReturnType<typeof readShared>;
+export function readShared(db: Firestore, cohort: Cohort, now: string) {
 	const c = `cohorts/${cohort.id}`;
-	const all = async <T>(q: FirebaseFirestore.Query) => (await q.get()).docs.map((d) => d.data() as T);
-	const one = async <T>(path: string) => (await db.doc(path).get()).data() as T | undefined;
-	/** Documents with a person's id for their own: that person's, or everyone's. */
-	const each = async <T>(name: string) => new Map(only ? [[only, await one<T>(`${c}/${name}/${only}`)] as const] : (await db.collection(`${c}/${name}`).get()).docs.map((d) => [d.id, d.data() as T] as const));
-	const [members, privs, readings, choices, sessions, allPairs, allPairLines, beats, courses] = await Promise.all([
-		all<Member>(db.collection(`${c}/members`)),
-		each<MemberPrivate>('private'),
-		each<Reading>('reading'),
-		each<PathChoice>('paths'),
-		all<LiveSession>(db.collection(`${c}/live`).where('state', 'in', ['planned', 'live'])),
-		all<Pair>(only ? db.collection(`${c}/pairs`).where('memberIds', 'array-contains', only) : db.collection(`${c}/pairs`)),
-		all<PairLine>(only ? db.collection(`${c}/pairLines`).where('memberIds', 'array-contains', only) : db.collection(`${c}/pairLines`)),
+	return Promise.all([
+		db.collection(`${c}/members`).get().then((s) => s.docs.map((d) => d.data() as Member)),
+		db.collection(`${c}/live`).where('state', 'in', ['planned', 'live']).get().then((s) => s.docs.map((d) => d.data() as LiveSession)),
 		db.collection(`${c}/presence`).get(),
 		Promise.all(
 			cohort.courseIds.map(async (id) => {
-				const course = await one<Course>(`courses/${id}`);
+				const [doc, lessons] = await Promise.all([db.doc(`courses/${id}`).get(), lessonsOf(db, id)]);
+				const course = doc.data() as Course | undefined;
 				if (!course) return null;
 				// The Hebrew page, or the only one there is.
-				const lessons = await all<Lesson>(db.collection(`courses/${id}/lessons`));
 				const pages = lessons.filter((l) => l.locale === 'he' || !lessons.some((o) => o.id === l.id && o.locale === 'he'));
 				return {
 					course,
@@ -54,6 +47,23 @@ export async function readPaths(db: Firestore, cohort: Cohort, now: string, only
 				};
 			})
 		)
+	]);
+}
+
+/** The cohort read once, for every path in it (the desk), or only what one member's path needs. */
+export async function readPaths(db: Firestore, cohort: Cohort, now: string, only?: string, shared: Shared = readShared(db, cohort, now)): Promise<(uid: string) => PathRead> {
+	const c = `cohorts/${cohort.id}`;
+	const all = async <T>(q: FirebaseFirestore.Query) => (await q.get()).docs.map((d) => d.data() as T);
+	const one = async <T>(path: string) => (await db.doc(path).get()).data() as T | undefined;
+	/** Documents with a person's id for their own: that person's, or everyone's. */
+	const each = async <T>(name: string) => new Map(only ? [[only, await one<T>(`${c}/${name}/${only}`)] as const] : (await db.collection(`${c}/${name}`).get()).docs.map((d) => [d.id, d.data() as T] as const));
+	const [[members, sessions, beats, courses], privs, readings, choices, allPairs, allPairLines] = await Promise.all([
+		shared,
+		each<MemberPrivate>('private'),
+		each<Reading>('reading'),
+		each<PathChoice>('paths'),
+		all<Pair>(only ? db.collection(`${c}/pairs`).where('memberIds', 'array-contains', only) : db.collection(`${c}/pairs`)),
+		all<PairLine>(only ? db.collection(`${c}/pairLines`).where('memberIds', 'array-contains', only) : db.collection(`${c}/pairLines`)),
 	]);
 	// My home crew's cards, my workshops' teams', and my own wherever they are.
 	const sole = members.find((m) => m.userId === only);
