@@ -86,6 +86,9 @@
 	--fast: 120ms;
 	--mid: 220ms;
 	--slow: 360ms;
+	/* A quoted source: warm paper, a thin gold edge. */
+	--source: #fbf6e7;
+	--source-edge: #b08a3e;
 }
 
 /* Night version */
@@ -105,6 +108,8 @@
 		--guide-deep: #ffd84d;
 		--live-weak: #3d1512;
 		--ok: #5cc98a;
+		--source: #24211a;
+		--source-edge: #c9a55a;
 		--on-member: #16150f;
 		--sh-1: 0 0 0 1px rgb(255 255 255 / 0.06);
 		--sh-2: 0 0 0 1px rgb(255 255 255 / 0.06), 0 8px 24px rgb(0 0 0 / 0.4);
@@ -337,4 +342,63 @@
 	border-inline-start: 4px solid var(--live);
 	border-radius: var(--r-sm);
 	padding: 10px 12px;
+}
+
+/* A source, in a lesson, a piece, a published work and its printed book (render.ts). Plain
+   selectors: the same card wherever Markdown is drawn. */
+figure.source {
+	margin: 1.25em 0;
+	padding: 14px 18px 18px;
+	background: var(--source);
+	border-inline-start: 3px solid var(--source-edge);
+	border-radius: var(--r-card);
+}
+figure.source figcaption {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 2px 12px;
+}
+figure.source cite {
+	font-style: normal;
+	font-weight: 700;
+	font-size: var(--t-sm);
+	color: var(--source-edge);
+	letter-spacing: 0.01em;
+}
+figure.source a.library {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	font-size: var(--t-xs);
+	color: var(--muted);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+figure.source blockquote {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	font-family: var(--font-page);
+	font-size: 1.14em;
+	line-height: 1.85;
+	color: var(--ink);
+}
+figure.source blockquote > :first-child {
+	margin-top: 0;
+}
+figure.source blockquote > :last-child {
+	margin-bottom: 0;
+}
+@media print {
+	figure.source {
+		background: none;
+		border-radius: 0;
+		padding: 0 12pt 0 0;
+		break-inside: avoid;
+	}
+	figure.source a.library {
+		display: none;
+	}
 }

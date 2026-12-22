@@ -3,7 +3,9 @@
 // scripts and odd links, and this renderer refuses them again rather than trust that.
 
 import { Marked, type Tokens } from 'marked';
+import { libraryUrl } from '#lib/domain/sources.ts';
 import type { Block } from '#lib/domain/types.ts';
+import { translate } from '#lib/i18n/index.ts';
 
 const ALLOWED = /^<\/?(kbd|sub|sup|br|mark)\s*\/?>$/i;
 
@@ -15,8 +17,29 @@ function safeHref(href: string): string | null {
 	return !scheme || ['http', 'https', 'mailto'].includes(scheme) ? href : null;
 }
 
+/** A source: what it quotes on top, a way to the whole page, the words in the reading font. */
+function sourceHtml(ref: string, inner: string): string {
+	return `<figure class="source"><figcaption><cite dir="auto">${escapeHtml(ref)}</cite><a class="library" href="${escapeHtml(libraryUrl(ref))}" rel="noopener noreferrer" target="_blank">${escapeHtml(translate('he', 'source.library'))}</a></figcaption><blockquote dir="auto">${inner}</blockquote></figure>`;
+}
+
 const marked = new Marked({
 	gfm: true,
+	// In a written piece, ::: source <what it quotes> ... ::: is drawn like a lesson's source.
+	extensions: [
+		{
+			name: 'source',
+			level: 'block',
+			start: (src: string) => /^:::\s*(?:source|מקור)/m.exec(src)?.index,
+			tokenizer(src: string) {
+				const m = /^:::\s*(?:source|מקור)(?:\s*\{#[^}]*\})?\s+([^\n]+)\n([\s\S]*?)\n:::[ \t]*(?:\n|$)/.exec(src);
+				if (!m) return undefined;
+				return { type: 'source', raw: m[0], ref: m[1].trim(), tokens: this.lexer.blockTokens(m[2].trim(), []) };
+			},
+			renderer(token) {
+				return sourceHtml(String(token.ref), this.parser.parse(token.tokens ?? []));
+			}
+		}
+	],
 	renderer: {
 		html({ text }: Tokens.HTML | Tokens.Tag) {
 			return ALLOWED.test(text.trim()) ? text.trim() : escapeHtml(text);
@@ -56,6 +79,8 @@ export function renderBlock(block: Block, courseId: string): string {
 			const name = (block.src ?? '').replace(/^img\//, '');
 			return `<img src="/learn/${courseId}/img/${encodeURIComponent(name)}" alt="${escapeHtml(block.md)}" loading="lazy" decoding="async">`;
 		}
+		case 'source':
+			return sourceHtml(block.ref ?? '', renderMarkdown(block.md));
 		case 'portion':
 			return `<h2>${marked.parseInline(block.md, { async: false })}</h2>`;
 		default:

@@ -9,4 +9,5 @@ description: Start or continue a build phase of the platform. Use when the owner
 4. List its steps as tasks. Write the failing domain test for the first one.
 5. Build one step at a time. Run the tests after each.
 6. Before adding anything the phase does not name, check `atlas/SCOPE.md`.
-7. Finish as `CLAUDE.md` says under "How a phase ends".
+7. Before finishing, look at each changed screen as a member would, and compare it with the best in `atlas/COMPETITIVE.md`: is this awesome, and better than the alternatives? Fix what is not.
+8. Finish as `CLAUDE.md` says under "How a phase ends".

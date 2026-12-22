@@ -32,3 +32,13 @@ describe('renderBlock', () => {
 		);
 	});
 });
+
+describe('sources in a written piece', () => {
+	it('draws ::: מקור as a source card with a link to the whole page', () => {
+		const html = renderMarkdown('פתיחה\n\n::: מקור ספר יצירה ב׳:ד׳\nעשרים ושתים\n:::\n\nסוף');
+		expect(html).toContain('<figure class="source">');
+		expect(html).toContain('<cite dir="auto">ספר יצירה ב׳:ד׳</cite>');
+		expect(html).toContain('https://www.sefaria.org/');
+		expect(html).toContain('<p>סוף</p>');
+	});
+});

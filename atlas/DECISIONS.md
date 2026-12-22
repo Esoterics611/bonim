@@ -292,6 +292,16 @@ Phase 0 checked the kit against current releases and official docs on 2026-12-20
 | 5 | At most three toasts; many new points become one toast | Four toasts covered the board |
 | 6 | `design/*.png` stay the structure; the finish follows `DESIGN.md` "The look" | The owner asked for a modern finish after the designs were drawn |
 
+## Phase 15 (2026-12-22)
+
+| # | Choice | Why |
+|---|---|---|
+| 1 | Sources come from Sefaria, asked by the server only, filled into the text at the desk and stored with the lesson | Reads offline and stays the same; the browser never talks to another site |
+| 2 | The block shows the library's own Hebrew name for the reference after filling | The owner sees what was matched; the link then always resolves |
+| 3 | In a piece the block word is Hebrew (`::: מקור`); a lesson keeps `::: source` like its other blocks | Members write in Hebrew; the lesson format is the owner's |
+| 4 | The parser and the library code read the library's answer field by field, with the older API as a fallback; any odd answer is "not found", and the words can always be pasted | The API could not be checked from here |
+| 5 | Sefaria is the text library, not a competitor; competitors are programs that run their own learning (`atlas/COMPETITIVE.md`) | Owner, 2026-12-22 |
+
 ## Phase 14 (2026-12-22)
 
 | # | Choice | Why |

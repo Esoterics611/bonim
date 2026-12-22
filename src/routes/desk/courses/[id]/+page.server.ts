@@ -10,6 +10,7 @@ import { translate } from '#lib/i18n/index.ts';
 import { fixLessonPrompt, writeLessonPrompt } from '#lib/config/prompts.ts';
 import { act, isFailed } from '#lib/server/actions.ts';
 import { ask, materialOf } from '#lib/server/ai.ts';
+import { fillSources } from '#lib/server/library.ts';
 import { checkLesson, ownerOnly, readOutline, type CheckedLesson } from '#lib/server/authoring.ts';
 import { newId } from '#lib/server/commands.ts';
 import { db } from '#lib/server/firebase.ts';
@@ -42,6 +43,13 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 /** What the workbench shows after a check. */
 const backOf = (n: number, source: string, c: CheckedLesson) => ({ n, source, problems: c.problems, shape: c.shape, preview: c.preview, removed: c.removed });
 
+/** Empty sources filled from the open library first, so their words are checked and stored with the lesson. */
+async function checkFilled(text: string, course: StoredCourse, n: number): Promise<{ source: string; checked: CheckedLesson }> {
+	const filled = await fillSources(text);
+	const checked = await checkLesson(filled.md, course, n);
+	return { source: filled.md, checked: { ...checked, problems: [...filled.problems, ...checked.problems.filter((p) => !/has no words/.test(p) || !filled.problems.length)] } };
+}
+
 export const actions: Actions = {
 	outline: async ({ locals, request, params }) => {
 		ownerOnly(locals, `/desk/courses/${params.id}`);
@@ -60,8 +68,7 @@ export const actions: Actions = {
 		const course = await courseOf(params.id, locals.locale);
 		const form = await request.formData();
 		const n = Number(form.get('n'));
-		const source = String(form.get('source') ?? '');
-		const checked = await checkLesson(source, course, n);
+		const { source, checked } = await checkFilled(String(form.get('source') ?? ''), course, n);
 		const { lesson } = checked;
 		const back = backOf(n, source, checked);
 		if (!lesson) return fail(400, back);
@@ -83,7 +90,8 @@ export const actions: Actions = {
 		if (!material.text && !material.pdf) return fail(400, { n, aiFailure: 'noSource' });
 		const answer = await ask(writeLessonPrompt(course, n), material);
 		if ('failure' in answer) return fail(502, { n, aiFailure: answer.failure });
-		return { ...backOf(n, answer.text, await checkLesson(answer.text, course, n)), checked: true, aiWrote: true };
+		const wrote = await checkFilled(answer.text, course, n);
+		return { ...backOf(n, wrote.source, wrote.checked), checked: true, aiWrote: true };
 	},
 
 	// One line from the owner, and the checker's problems, sent back with the file.
@@ -98,7 +106,8 @@ export const actions: Actions = {
 		if (!change && !before.problems.length) return fail(400, { ...backOf(n, source, before), aiFailure: 'noChange' });
 		const answer = await ask(fixLessonPrompt(source, before.problems, change));
 		if ('failure' in answer) return fail(502, { ...backOf(n, source, before), change, aiFailure: answer.failure });
-		return { ...backOf(n, answer.text, await checkLesson(answer.text, course, n)), checked: true, aiWrote: true };
+		const changed = await checkFilled(answer.text, course, n);
+		return { ...backOf(n, changed.source, changed.checked), checked: true, aiWrote: true };
 	},
 
 	addToCohort: async ({ locals, request, params }) => {

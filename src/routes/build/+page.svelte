@@ -20,6 +20,8 @@
 	import Sheet from '#lib/ui/Sheet.svelte';
 	import State from '#lib/ui/State.svelte';
 	import { STAGES, type Card, type Stage } from '#lib/domain/types.ts';
+	import { citations, sourceBlock } from '#lib/domain/sources.ts';
+	import type { Key } from '#lib/i18n/index.ts';
 	import type { Command } from '#lib/domain/commands.ts';
 
 	let { data }: PageProps = $props();
@@ -176,6 +178,31 @@
 		await run({ type: 'writePiece', cohortId: b!.cohort.id, key: c.key, md: pieceDraft, handIn }, t(handIn ? 'build.pieceHanded' : 'build.pieceSaved'));
 	}
 	const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
+
+	// A source in the piece (phase 15): a reference, its words from the open library, put where the cursor is.
+	let area: HTMLTextAreaElement | undefined = $state();
+	let cite = $state({ open: false, ref: '', busy: false, found: null as { ref: string; words: string } | null, failure: '' });
+	async function findSource() {
+		cite.busy = true;
+		cite.failure = '';
+		cite.found = null;
+		try {
+			const res = await fetch(`/api/library?ref=${encodeURIComponent(cite.ref.trim())}`);
+			const body = await res.json();
+			if (res.ok) cite.found = body;
+			else cite.failure = String(body.failure ?? 'unreachable');
+		} catch {
+			cite.failure = 'unreachable';
+		}
+		cite.busy = false;
+	}
+	function putSource(ref: string, text: string) {
+		const at = area?.selectionStart ?? pieceDraft.length;
+		const before = pieceDraft.slice(0, at).replace(/\s*$/, '');
+		const after = pieceDraft.slice(at).replace(/^\s*/, '');
+		pieceDraft = `${before}${before ? '\n\n' : ''}${sourceBlock(ref, text)}\n\n${after}`;
+		cite = { open: false, ref: '', busy: false, found: null, failure: '' };
+	}
 	const lessonTitle = (id?: string) => b?.lessons.find((l) => l.id === id)?.title ?? '';
 
 	// ── A new card ──
@@ -410,6 +437,7 @@
 						{#if c.pieceHtml && (c.piece?.handedIn || !isOwner(c) || c.stage !== 'building')}
 							<section class="piece" aria-label={t('build.piece')}>
 								<h4>{t('build.piece')}{#if !c.piece?.handedIn} · <span class="draft">{t('build.pieceDraft')}</span>{/if}</h4>
+								{#if c.piece && citations(c.piece.md).length}<p class="cites" dir="auto">{t('source.cites', { list: citations(c.piece.md).join(' · ') })}</p>{/if}
 								<div class="text" dir="auto">{@html c.pieceHtml}</div>
 							</section>
 						{/if}
@@ -424,7 +452,27 @@
 								<details class="write" open={!!c.piece || c.stage === 'building'}>
 									<summary>{t('build.pieceWrite')}</summary>
 									<p class="hint">{t('build.pieceHint')}</p>
-									<textarea bind:value={pieceDraft} rows="10" maxlength={20000} dir="auto" aria-label={t('build.piece')}></textarea>
+									<textarea bind:this={area} bind:value={pieceDraft} rows="10" maxlength={20000} dir="auto" aria-label={t('build.piece')}></textarea>
+									<div class="cite">
+										{#if cite.open}
+											<label class="field">{t('source.refLabel')}<input bind:value={cite.ref} dir="auto" maxlength="160" placeholder={t('source.refHint')} onkeydown={(e) => e.key === 'Enter' && cite.ref.trim() && (e.preventDefault(), findSource())} /></label>
+											{#if cite.found}
+												<figure class="source"><figcaption><cite dir="auto">{cite.found.ref}</cite></figcaption><blockquote class="found" dir="auto">{cite.found.words}</blockquote></figure>
+											{/if}
+											{#if cite.failure}<p class="said refused" role="alert">{t(`source.failure.${cite.failure}` as Key)}</p>{/if}
+											<div class="acts">
+												{#if cite.found}
+													<Button tone="main" onclick={() => putSource(cite.found!.ref, cite.found!.words)}>{t('source.add')}</Button>
+												{:else}
+													<Button tone="main" disabled={cite.busy || !cite.ref.trim()} onclick={findSource}>{cite.busy ? t('source.finding') : t('source.find')}</Button>
+												{/if}
+												{#if cite.failure}<Button onclick={() => putSource(cite.ref, t('source.paste'))}>{t('source.addEmpty')}</Button>{/if}
+												<Button tone="quiet" onclick={() => (cite = { open: false, ref: '', busy: false, found: null, failure: '' })}>{t('build.cancel')}</Button>
+											</div>
+										{:else}
+											<Button onclick={() => (cite.open = true)}>{t('source.cite')}</Button>
+										{/if}
+									</div>
 									<p class="hint">{t('build.pieceWords', { n: words(pieceDraft) })}</p>
 									<div class="acts">
 										<Button tone="main" disabled={busy || !pieceDraft.trim()} onclick={() => savePiece(true)}>{c.piece?.handedIn ? t('build.save') : t('build.pieceHandIn')}</Button>
@@ -1001,7 +1049,7 @@
 	.piece .text :global(p) {
 		margin: 0 0 10px;
 	}
-	.piece .text :global(blockquote) {
+	.piece .text :global(:not(figure) > blockquote) {
 		margin: 8px 0;
 		padding-inline-start: 12px;
 		border-inline-start: 3px solid var(--rule);
@@ -1019,11 +1067,33 @@
 		font-weight: 700;
 		cursor: pointer;
 	}
+	.piece .cites {
+		margin: 0 0 8px;
+		font-size: var(--t-sm);
+		font-weight: 600;
+		color: var(--source-edge);
+	}
+	.piece :global(figure.source) {
+		background: var(--paper);
+	}
+	.cite {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		margin-block: 8px;
+	}
+	.cite .found {
+		white-space: pre-line;
+		max-height: 14em;
+		overflow: auto;
+	}
 	.write textarea {
 		inline-size: 100%;
 		font: 18px/1.6 var(--font-page);
 		padding: 12px 14px;
 		resize: vertical;
+		/* Each line its own direction: a ::: מקור line and a Hebrew paragraph both read right. */
+		unicode-bidi: plaintext;
 	}
 	.write .hint {
 		color: var(--muted);

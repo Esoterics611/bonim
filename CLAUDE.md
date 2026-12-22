@@ -89,4 +89,5 @@ Put the time into the product, not into the test suite. The owner found the earl
 3. If rules changed, run the `rules-auditor` agent and fix what it finds.
 4. Update `atlas/PROGRESS.md`: what works, what does not, what the owner must do by hand.
 5. Record any choice you made in `atlas/DECISIONS.md`.
-6. Commit. Then tell the owner, in plain words, what they can now do and how to try it. List anything you did not test.
+6. Ask honestly: is this the best way to do it today? Compare the screens with the best platforms in `atlas/COMPETITIVE.md` (owner, 2026-12-22). Fix what is clearly worse; say in the report where it is better and where not yet.
+7. Commit. Then tell the owner, in plain words, what they can now do and how to try it. List anything you did not test.

@@ -417,3 +417,31 @@ Spec: `prompts/14-course-studio.md`. Needs `ANTHROPIC_API_KEY` on the server (`a
 | O3. Write a lesson: open its workbench, paste or attach its pages, press "כתיבה עם AI"; the lesson appears with its problems, shape and the member's view | Desk → קורסים → a course → a lesson | works (stand-in API) |
 | O4. Change a lesson with one line ("shorter second portion", "fix the problems"), press "שינוי עם AI"; it is checked again | the same workbench, under the lesson box | works (stand-in API) |
 | O5. Publish; the lesson is on the page for every cohort with the course | the same workbench, "פרסום" | works (phase 7) |
+
+# Phase 15: sources
+
+Spec: `prompts/15-sources.md`. The open library is Sefaria; the server asks it, never the browser.
+
+## The owner
+
+| Step | Where | State |
+|---|---|---|
+| O1. Put a source in a lesson: `::: source {#id} תניא, ליקוטי אמרים א` with an empty body; press בדיקה; the words appear in the box under the library's own name for it, the preview shows the source card | Desk → קורסים → a course → a lesson | works (stand-in library) |
+| O2. A reference the library does not know: a problem with its line ("not found in the open library"); paste the words by hand and it passes | the same workbench | works (stand-in library) |
+| O3. "כתיבה עם AI" writes source blocks when the lesson reads a text | the same workbench | prompt written; not tried on the real API |
+
+## A member
+
+| Step | Where | State |
+|---|---|---|
+| M1. Read a source in a lesson: the reference, the words in the reading font, "בספריא" opens the whole page | Learn → a lesson | works (stand-in library) |
+| M2. Ask a question or write a note on a source, like on a paragraph | the same page | works (stand-in library) |
+| M3. Quote a source in my written piece: "הוספת מקור", type a reference, see the words, add them | Build → my card → the piece editor | works (stand-in library) |
+| M4. My חיבור shows my sources, on the web and in print | Me → החיבור שלי → `/w/…`, print | works (stand-in library) |
+
+## A guide
+
+| Step | Where | State |
+|---|---|---|
+| G1. See a piece's sources beside "מבוסס על מקורות" when scoring | Build → the card | works (stand-in library) |
+| G2. As the partner reading a written piece: three checks (the claim in one line, does the source say it, one question to explain), with the piece's sources above them | Build → the card in מראים | works |

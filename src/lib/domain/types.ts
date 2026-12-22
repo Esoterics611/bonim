@@ -259,7 +259,8 @@ export interface Lesson {
 }
 
 /** portion: a portion's title. discuss: a question for partners to talk over at the end of a portion. */
-export type BlockKind = 'text' | 'code' | 'image' | 'guide' | 'show' | 'ship' | 'portion' | 'discuss';
+/** source: words quoted from a text, with its reference (ספר יצירה ב, ד). */
+export type BlockKind = 'text' | 'code' | 'image' | 'guide' | 'show' | 'ship' | 'portion' | 'discuss' | 'source';
 
 export interface Block {
   /** Stable for ever: notes, questions and recordings hang on it. */
@@ -273,6 +274,8 @@ export interface Block {
   lang?: string;
   /** For a picture: its path, such as img/fork.png. */
   src?: string;
+  /** For a source: what it quotes, as the library names it (תניא, ליקוטי אמרים א׳). */
+  ref?: string;
 }
 
 /** cohorts/{id}/questions/{id}. A question on one block of a lesson. */

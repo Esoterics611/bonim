@@ -153,7 +153,7 @@
 	.text :global(p) {
 		margin: 0 0 14px;
 	}
-	.text :global(blockquote) {
+	.text :global(:not(figure) > blockquote) {
 		margin: 12px 0;
 		padding-inline-start: 14px;
 		border-inline-start: 3px solid var(--guide);

@@ -105,7 +105,7 @@
 	const toggle = (id: string, kind: 'notes' | 'questions') => (tabs[id] = tabs[id] === kind ? undefined : kind);
 
 	const count = (n: number, one: 'page.notes1' | 'page.questions1', many: 'page.notes' | 'page.questions') => (n === 1 ? t(one) : t(many, { n }));
-	const asksAbout = (kind: string) => kind === 'text' || kind === 'code' || kind === 'image' || kind === 'show' || kind === 'ship' || kind === 'discuss';
+	const asksAbout = (kind: string) => kind === 'text' || kind === 'source' || kind === 'code' || kind === 'image' || kind === 'show' || kind === 'ship' || kind === 'discuss';
 
 	// ── Computer: groups beside their paragraphs, one measured pass ─────────
 	let root: HTMLElement | undefined = $state();

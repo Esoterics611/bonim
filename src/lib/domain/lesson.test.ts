@@ -213,3 +213,17 @@ describe('portions and questions to discuss (courses/STRUCTURE.md)', () => {
 		expect(lesson(source(OK, { locale: 'he', title: 'ענפים' })).locale).toBe('he');
 	});
 });
+
+describe('a source in a lesson', () => {
+	it('keeps its reference and words, apart from the main text', () => {
+		const l = lesson(source(`::: source {#sy-2-4} ספר יצירה ב, ד\nעשרים ושתים אותיות יסוד\n:::\n\n${OK}`));
+		expect(l.blocks[0]).toMatchObject({ id: 'sy-2-4', kind: 'source', ref: 'ספר יצירה ב, ד', md: 'עשרים ושתים אותיות יסוד' });
+	});
+
+	it('needs an id, a reference and words', () => {
+		expect(errors(source(`::: source ספר יצירה ב, ד\nמילים\n:::\n\n${OK}`))[0].message).toMatch(/no id/);
+		expect(errors(source(`::: source {#s}\nמילים\n:::\n\n${OK}`))[0].message).toMatch(/what it quotes/);
+		expect(errors(source(`::: source {#s} תניא א\n:::\n\n${OK}`))[0].message).toMatch(/no words/);
+		expect(errors(source(`::: ship {#ship} extra\nx\n:::\n\n${OK}`))[0].message).toMatch(/nothing after/);
+	});
+});

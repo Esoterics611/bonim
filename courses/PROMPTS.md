@@ -12,6 +12,8 @@ Desk, then **Courses** (owner only). With the Claude key set on the server (`atl
    - Problems that stop publishing (an id missing, a block never closed, too few words), with lines.
    - The shape: how many portions, and which have no question to discuss.
    - The lesson as a member will see it.
+**Sources.** When a lesson reads a text, it quotes it in a `::: source {#id} reference` block (`STRUCTURE.md`). Leave the words out and press Check: the server fills them from the open library (Sefaria) and stores them with the lesson. A reference it does not know is listed as a problem; fix the reference or paste the words.
+
 4. **Change it with one line.** Under the lesson, write what to change ("shorter second portion, add a question to it") and press "שינוי עם AI". The AI gets the file, the checker's problems and your line, and keeps every id. With no line, it fixes only the problems. It is checked again.
 5. **Publish.** It is on the page at once for every cohort that has the course. Lessons open week by week from the cohort's start date. To open one early, open it and press "Open now" on the page.
 6. **Change it later.** The workbench opens with the published text. Change it by hand or with one line, Check, Publish. Keep the ids: questions, notes and recordings hang on them. The checker lists any block you removed. Questions on it are kept, but have no paragraph to sit on.

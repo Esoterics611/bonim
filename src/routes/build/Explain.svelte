@@ -10,6 +10,7 @@
 	import Button from '#lib/ui/Button.svelte';
 	import type { Command } from '#lib/domain/commands.ts';
 	import type { Card, Mark } from '#lib/domain/types.ts';
+	import { citations } from '#lib/domain/sources.ts';
 
 	type Place = { file: string; lines: string; label: string };
 	let {
@@ -102,6 +103,10 @@
 
 	// ── Pass and score ──
 	let scoring = $state(false);
+	// What a written piece quotes, beside "grounded in sources" (phase 15).
+	const refs = $derived(c.piece ? citations(c.piece.md) : []);
+	// For a written piece the partner's three lines are three checks: the claim, the source, a question.
+	const rk = (f: 'works' | 'question' | 'suggestion') => (c.piece && !c.pr ? (`build.rW.${f}` as const) : f === 'works' ? 'build.rWorks' : f === 'question' ? 'build.rQuestion' : 'build.rSuggestion');
 	const LINES = ['works', 'clear', 'tested', 'explained'] as const;
 	// Written work reads two of the four marks in its own words (phase 12).
 	const mk = (l: (typeof LINES)[number]) => (c.piece && !c.pr && (l === 'works' || l === 'tested') ? 'build.markW' : 'build.mark');
@@ -126,9 +131,9 @@
 	{#if c.review}
 		<section class="box" aria-labelledby="review-{c.key}">
 			<h4 id="review-{c.key}">{t('build.reviewBy', { name: nameOf(c.review.by) })}</h4>
-			{#if c.review.works}<p><strong>{t('build.rWorks')}</strong> <span dir="auto">{c.review.works}</span></p>{/if}
-			{#if c.review.question}<p><strong>{t('build.rQuestion')}</strong> <span dir="auto">{c.review.question}</span></p>{/if}
-			{#if c.review.suggestion}<p><strong>{t('build.rSuggestion')}</strong> <span dir="auto">{c.review.suggestion}</span></p>{/if}
+			{#if c.review.works}<p><strong>{t(rk('works'))}</strong> <span dir="auto">{c.review.works}</span></p>{/if}
+			{#if c.review.question}<p><strong>{t(rk('question'))}</strong> <span dir="auto">{c.review.question}</span></p>{/if}
+			{#if c.review.suggestion}<p><strong>{t(rk('suggestion'))}</strong> <span dir="auto">{c.review.suggestion}</span></p>{/if}
 			{#if c.review.useful !== undefined}
 				<p class="hint">{c.review.useful ? t('build.markedUseful') : t('build.markedNotUseful')}</p>
 			{:else if owner}
@@ -141,10 +146,11 @@
 		</section>
 	{:else if c.stage === 'show' && canRead}
 		<form class="form" onsubmit={(e) => (e.preventDefault(), sendReview())}>
-			<h4>{t('build.reviewTitle')}</h4>
-			<label class="field">{t('build.rWorks')}<textarea rows="2" maxlength="400" bind:value={review.works} dir="auto"></textarea></label>
-			<label class="field">{t('build.rQuestion')}<textarea rows="2" maxlength="400" bind:value={review.question} dir="auto"></textarea></label>
-			<label class="field">{t('build.rSuggestion')}<textarea rows="2" maxlength="400" bind:value={review.suggestion} dir="auto"></textarea></label>
+			<h4>{t(c.piece && !c.pr ? 'build.reviewTitleW' : 'build.reviewTitle')}</h4>
+			{#if c.piece && !c.pr}<p class="cites" dir="auto">{refs.length ? t('source.cites', { list: refs.join(' · ') }) : t('source.citesNone')}</p>{/if}
+			<label class="field">{t(rk('works'))}<textarea rows="2" maxlength="400" bind:value={review.works} dir="auto"></textarea></label>
+			<label class="field">{t(rk('suggestion'))}<textarea rows="2" maxlength="400" bind:value={review.suggestion} dir="auto"></textarea></label>
+			<label class="field">{t(rk('question'))}<textarea rows="2" maxlength="400" bind:value={review.question} dir="auto"></textarea></label>
 			<Button type="submit" disabled={busy}>{t('build.sendReview')}</Button>
 		</form>
 	{/if}
@@ -234,6 +240,9 @@
 									{/each}
 								</div>
 								{#if marks[l]}<small>{t(`${mk(l)}.${l}.${marks[l]}` as 'build.mark.works.1')}</small>{/if}
+								{#if l === 'tested' && c.piece && !c.pr}
+									<p class="cites" dir="auto">{refs.length ? t('source.cites', { list: refs.join(' · ') }) : t('source.citesNone')}</p>
+								{/if}
 							</fieldset>
 						{/each}
 						<label class="field">{t('build.scoreNote')}<input bind:value={note} maxlength="300" required dir="auto" /></label>
@@ -258,6 +267,12 @@
 {/if}
 
 <style>
+	.cites {
+		margin: 6px 0 0;
+		font-size: var(--t-sm);
+		color: var(--source-edge);
+		font-weight: 600;
+	}
 	.box {
 		margin-top: 16px;
 		padding: 14px 16px;

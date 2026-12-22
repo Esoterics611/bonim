@@ -25,7 +25,7 @@ export type ParseResult =
 export const MAIN_WORDS = { min: 400, max: 900 };
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ALLOWED_TAGS = new Set(['kbd', 'sub', 'sup', 'br', 'mark']);
-const FENCED = new Set(['guide', 'show', 'discuss', 'ship', 'explain']);
+const FENCED = new Set(['guide', 'show', 'discuss', 'ship', 'explain', 'source']);
 
 export function parseLesson(source: string, opts: ParseOptions): ParseResult {
 	const lines = source.replace(/\r\n?/g, '\n').split('\n');
@@ -128,11 +128,13 @@ export function parseLesson(source: string, opts: ParseOptions): ParseResult {
 		}
 
 		if (line.startsWith(':::')) {
-			const head = /^:::\s*([a-z]+)\s*(?:\{(#|on=)([^}]*)\})?\s*$/.exec(line);
+			const head = /^:::\s*([a-z]+)\s*(?:\{(#|on=)([^}]*)\})?\s*(.*)$/.exec(line);
 			const kind = head?.[1] ?? '';
+			const rest = head?.[4]?.trim() ?? '';
 			let close = i + 1;
 			while (close < lines.length && lines[close].trim() !== ':::') close++;
-			if (!FENCED.has(kind)) fail(at, `Unknown block "${line}". Use guide, show, discuss, ship or explain.`);
+			if (!FENCED.has(kind)) fail(at, `Unknown block "${line}". Use guide, show, discuss, ship, explain or source.`);
+			else if (rest && kind !== 'source') fail(at, `Write nothing after ::: ${kind} and its braces.`);
 			if (close >= lines.length) {
 				fail(at, `This ::: ${kind} block is never closed with :::.`);
 				break;
@@ -155,6 +157,13 @@ export function parseLesson(source: string, opts: ParseOptions): ParseResult {
 						if (ship) fail(at, `A lesson has one ship block. The first is on line ${ship.line}.`);
 						else ship = { md, line: at };
 					}
+				}
+			} else if (kind === 'source') {
+				const blockId = attr === '#' ? value : undefined;
+				if (claim(blockId, at, 'This source has no id. Write ::: source {#some-id} and what it quotes, such as תניא, ליקוטי אמרים א')) {
+					if (!rest) fail(at, 'A source says what it quotes after its id: ::: source {#some-id} ספר יצירה ב, ד');
+					else if (!md) fail(at, `The source "${rest}" has no words. Check it at the desk to fill them from the open library, or paste them.`);
+					else blocks.push({ id: blockId!, kind: 'source', ref: rest, md, line: at });
 				}
 			} else if (kind === 'explain') {
 				const items = md

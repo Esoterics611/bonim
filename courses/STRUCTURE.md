@@ -91,6 +91,7 @@ The one thing the member makes and shows, with how to check it.
 | `::: discuss` | one at the end of each portion | Partners talk it over before going on |
 | `::: guide {on=id}` | where needed | What the guide adds beside one block. Only guides see it |
 | `::: show {#id}` | optional | What the guide does on the shared screen |
+| `::: source {#id} ספר יצירה ב, ד` | where the lesson reads a text | The words quoted, with what they quote. Empty, it is filled from the open library (Sefaria) at the desk and stored with the lesson. Members ask and note on it. Not counted in the words |
 | Code, pictures | optional | Code runs and its output is pasted as printed. Pictures have words that describe them |
 | `::: ship {#id}` | exactly one | The one thing to make and show |
 | `::: explain` | exactly one, 2 or 3 questions | Asked about the member's own work, not definitions |

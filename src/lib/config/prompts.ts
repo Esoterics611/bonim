@@ -83,12 +83,16 @@ A short paragraph that stands on its own. {#some-id}
 
 Another short paragraph. {#another-id}
 
+::: source {#src-first} תניא, ליקוטי אמרים א
+The exact words of the passage the members read here, as in the source pages.
+:::
+
 ::: guide {on=some-id}
 What a guide at the front would add beside that paragraph: where people get stuck, what to draw or show.
 :::
 
 ::: discuss {#d-first}
-A question for the two partners to talk over before the next portion. Open, about doing or deciding, not a quiz.
+A question for the two partners to talk over before the next portion: a real dispute, two readings or two choices that can both be defended, so the partners have something to argue. Not a quiz.
 :::
 
 ## The second portion's title {#p-second}
@@ -109,6 +113,7 @@ Rules for the file:
 - Each portion has 1 to 5 short paragraphs. Every paragraph ends with its own id in braces: {#some-id}. Ids are small English letters, digits and hyphens, unique in the file.
 - 400 to 900 words in the paragraphs. Titles, notes, questions and code do not count.
 - Guide notes ("::: guide {on=id}") hang on a paragraph or code block above them. Two or three in the lesson is enough.
+- When the lesson reads a text (a verse, a mishnah, a chapter of Tanya or Sefer Yetzirah), quote it in a "::: source {#id} reference" block, with the reference in Hebrew as a library would name it (תניא, ליקוטי אמרים א; ספר יצירה ב, ד). Copy the words exactly from the source pages; if they are not in the pages, leave the block empty and the open library will fill it. Then explain it in your own paragraphs. Source words do not count toward the 400 to 900.
 - Optional: "::: show {#id}" for what the guide does on the shared screen, step by step.
 - Code goes in fenced blocks with a language and an id: \`\`\`python {#first-program}. Code must run. If you show its output, put it in a \`\`\`text {#...-output} block, exactly as it prints.
 - Exactly one "::: ship {#ship}" and one "::: explain" with 2 or 3 questions, at the end.
