@@ -20,7 +20,7 @@ export const GET: RequestHandler = async ({ params, url, locals, request }) => {
 	if (!locals.actor) error(401, { message: 'Sign in first.' });
 	const seat = seatFor(await seatsOf(db, locals.actor, locals.user), params.course, url.searchParams.get('cohort'));
 	const course = seat && ((await db.doc(`courses/${params.course}`).get()).data() as Course | undefined);
-	const found = course && (await readLesson(db, course.id, params.lesson, 'en'));
+	const found = course && (await readLesson(db, course.id, params.lesson, 'he'));
 	if (!seat || !course || !found) error(404, { message: 'Not found.' });
 	if (!seat.guide && !isLessonOpen(seat.cohort, course.id, found.lesson, new Date().toISOString())) error(404, { message: 'Not found.' });
 

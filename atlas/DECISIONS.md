@@ -329,6 +329,12 @@ Proposed in the design study (`atlas/research/design-study-2026-12-22/`). **Supe
 | 19 | **The Talmud page is out as the direction** (owner, 2026-12-22). Row 0 no longer holds. What we are building is a **school**, and phase 18 redesigns its existing screens | It was one idea, chosen early and never shown beside others. The study is kept as research to draw on |
 | 17 | Members are told once how to use AI: let it explain, write your own line first | Fifteen trials: a small gain on average, which lasts when AI explains and fades when it writes |
 
+## Lessons in Hebrew only (2026-12-22)
+
+| # | Choice | Why |
+|---|---|---|
+| 1 | Anything that needs "the lesson" reads the Hebrew page, and the English one only when that is all there is | The desk publishes Hebrew only, and everything used to look for the English copy |
+
 ## The Path (2026-12-22)
 
 | # | Choice | Why |
