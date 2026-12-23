@@ -179,7 +179,7 @@ Each step is worth having alone.
 - **Opening a group plans its evenings**, one a week, each on the first lesson of its week. The guide sees them under "ערבי סדנה" and can cancel one. Moving the first evening or the hour moves those ahead, and whoever sits is told.
 - **The list of who sits is on the group's own document**, so the last seat goes to one person. A guide's yes and an invite link keep to the number of seats too.
 - **Done:** 3, 11 to 20, 23, 24, 28, 31, 32, 33.
-- **Choices made:** the door starts at "אחרי שאתם מאשרים", until the owner says otherwise. The first letter is shown only of those who ticked it. A request that was refused is final for that group. The voice is asked on "יש לכם מקום", and is no until answered. Reading before the start is the first week, and the section anyone may read. Whoever is taken out by a guide cannot sit again; whoever got up can.
+- **Choices made:** the door starts at "כל מי שבא" (owner, 2026-12-23). The first letter is shown only of those who ticked it. A request that was refused is final for that group. The voice is asked on "יש לכם מקום", and is no until answered. Reading before the start is the first week, and the section anyone may read. Whoever is taken out by a guide cannot sit again; whoever got up can.
 - **Changed from the pictures:** "להכניס ליומן" waits for step 3, and the voice question stands in its place. "להגיד שלום" opens the group's talk. The left column of "לפתוח קבוצה" shows requests that came through `/apply`, until there are waiting lists.
 - **Not there yet:** nobody is told by email. Someone who asked sees the answer on the same page, and on their phone if they turned notices on. The desk has a link that opens a letter to them.
 - **By hand:** Google sign-in must be turned on in Firebase (`atlas/DEPLOY.md`, 2b).
@@ -207,7 +207,7 @@ Five people who were never here get a course link on their phone, and nobody hel
 | | Question | Until you say otherwise |
 |---|---|---|
 | 1 | Posters, map or departures | Posters |
-| 2 | The first groups: open to anyone, or after your yes? | After your yes. You are filling twelve seats and want to know who comes |
+| 2 | The first groups: open to anyone, or after your yes? | **Answered 2026-12-23: anyone can sit** |
 | 3 | Is there a price? | None is mentioned anywhere |
 | 4 | Which course opens first, on which evening, from when? | Only you can say. The dates in the pictures are made up |
 | 5 | The questions on the posters | They are drafts of mine. They are the first thing anyone reads, so they should be yours |

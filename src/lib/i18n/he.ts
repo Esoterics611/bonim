@@ -1651,6 +1651,7 @@ export const he = {
 	'see.all': 'כל הקורסים',
 	'see.every': 'הכול',
 	'see.fields': 'לפי נושא',
+	'see.failed': 'הקורסים לא נטענו עכשיו. אפשר לנסות שוב בעוד דקה.',
 	'see.none': 'הקורסים יעלו לכאן בקרוב.',
 	'see.weeks': '{n} שבועות',
 	'see.weeksWord': 'שבועות',

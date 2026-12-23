@@ -530,7 +530,7 @@ Everything in the demo is made up, anyone can be anyone there, and it starts ove
 | 2026-12-22 | A course stands on the shelf only when all of its lessons are written: nobody is asked to join half a course |
 | 2026-12-22 | **A group is a cohort with one course, an evening, seats and a door** (owner: "build step 2, joining the groups"). No new kind of thing beside the cohort: everything that works in one works in a group |
 | 2026-12-22 | Opening a group plans all of its evenings, so the evening it promises is one that exists |
-| 2026-12-22 | A new group's door starts at "after the guide says yes". The owner has not answered yet who may join |
+| 2026-12-23 | **Anyone can sit in the first groups** (owner). A new group's door starts at "כל מי שבא"; the guide can choose another for each group |
 | 2026-12-22 | The first letter of a name is shown to strangers only when its owner ticked it. Everyone else is a taken seat |
 | 2026-12-22 | Waiting for a course needs an address and no account. It is erased once a letter was written, or when they ask |
 | 2026-12-22 | In the line of a full group everyone is told at once and the first to sit has the seat. Holding it for one person would need a clock that runs by itself; the guide can give the seat by hand |

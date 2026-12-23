@@ -17,7 +17,14 @@ Another book: the `course-from-book` skill. Not done: nobody has read them in th
 
 **The way in is built, but for its messages** (2026-12-22): courses as posters, groups with an evening, seats and a door, waiting lists, and the evenings in a calendar. `atlas/ONBOARDING.md` says what each step holds. Left from step 3: emails (they need a mail service), a line to the group on its own page, a picture in a chat.
 
-**For the owner:** turn on Google sign-in (`atlas/DEPLOY.md`, 2b). Then open the first real group: the course, the evening and who may join are yours to say. Not tried on a real phone, nor with real Google or email accounts.
+**To the first real group, in order** (2026-12-23; anyone can sit, the owner's word):
+
+1. **The key file** (owner): staging cannot reach its database, and every course page there fails. `/api/health` says `keyFile:missing`. Steps: `atlas/RUNBOOK.md`, "Is the server set up?", 6. Until then the front page says that the courses did not load.
+2. **Rules and indexes** on staging (`atlas/DEPLOY.md`), and the owner's account: sign in once, then `owner:grant`.
+3. **Google sign-in** (owner, `atlas/DEPLOY.md`, 2b).
+4. **Publish the course** from the desk: קורסים → קורסים בקוד → פרסום מהקוד.
+5. **Open the group**: the course, the first evening and the hour are the owner's to say.
+6. **Walk it there** as a stranger, with a real account and a real phone, before a link is sent to anyone.
 
 **Open phase:** none. **Phases 19 to 24 are built. Merged to `main` on 2026-12-22 at the owner's word: the demo runs it. Staging has it too, but cannot reach its database until the key file `firebase-admin.json` is in Render (`atlas/RUNBOOK.md`), and the new rules and indexes are not deployed there. The real evening with friends (`atlas/GATE_PATH.md`) is still ahead.** **The Path is the mission** (owner, 2026-12-22): the school's new experience, led by TUMO's personal path, with the best of the other schools inside it, and no AI in anything a student meets. The design is `atlas/PATH.md`, the pictures are in `design/path/`, and six focused sessions build it: `prompts/PATH-START.md` holds the instructions and a ready prompt for each, `prompts/19` to `prompts/24` the detail. Phase 18 is done: the report (`atlas/research/schools-report-2026-12-22.md`) and the design. Phases 13 to 17 are built.
 

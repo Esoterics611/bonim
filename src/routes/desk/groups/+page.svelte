@@ -21,7 +21,7 @@
 	let minutes = $state(g?.minutes ?? 90);
 	let line = $state(g?.line ?? '');
 	let seats = $state(g?.seats ?? 12);
-	let door = $state<Door>(g?.door ?? 'ask');
+	let door = $state<Door>(g?.door ?? 'open');
 	let busy = $state(false);
 	/** Those who wait for this course hear of it, unless the group is behind a link. */
 	const tells = $derived(door === 'link' ? 0 : (data.wanted.find((w) => w.id === courseId)?.n ?? 0));

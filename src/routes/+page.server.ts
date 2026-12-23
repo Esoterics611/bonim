@@ -16,10 +16,12 @@ import { shelfOf, type PosterData } from '#lib/server/shelf.ts';
 export const load: PageServerLoad = async ({ locals, setHeaders }) => {
 	if (locals.actor) redirect(307, '/path');
 	// The page stands without them: a stranger must always see it.
-	const [courses, works, groups] = (await Promise.all([shelfOf(db), made(), groupsOn(db, new Date().toISOString())].map((p) => (p as Promise<unknown[]>).catch((e) => (console.error('[front]', (e as Error)?.name), []))))) as [PosterData[], Shown[], GroupCard[]];
+	// Whether the courses could be read: with no answer from the database, the page says that, and never that there are none.
+	let failed = false;
+	const [courses, works, groups] = (await Promise.all([shelfOf(db).catch((e) => ((failed = true), Promise.reject(e))), made(), groupsOn(db, new Date().toISOString())].map((p) => (p as Promise<unknown[]>).catch((e) => (console.error('[front]', (e as Error)?.name), []))))) as [PosterData[], Shown[], GroupCard[]];
 	// Seats change: the page is kept for a minute.
-	setHeaders({ 'cache-control': 'public, max-age=60' });
-	return { courses, works, groups, waiting: await waitCounts(db).catch(() => ({}) as Record<string, number>) };
+	if (!failed) setHeaders({ 'cache-control': 'public, max-age=60' });
+	return { failed, courses, works, groups, waiting: await waitCounts(db).catch(() => ({}) as Record<string, number>) };
 };
 
 interface Shown {
